@@ -408,7 +408,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// <param name="userName">操作人</param>
         /// <param name="userId">操作人Id</param>
         /// <returns></returns>
-        public async Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string userName, string userId)
+        public async Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string belongingBusiness, string belongingBusinessId, string userName, string userId)
         {
             var basicInformationIdArray = gpsRenewalProveAddDataList.Select(x => x.Id).ToArray();
             var queryGpsRenewalProveList =await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
@@ -442,8 +442,8 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.ServeValidStartDate = item.ServeValidStartDate;
                 entity.ServeValidLastDate = item.ServeValidLastDate;
                 entity.OldServeValidLastDate = item.NextTimePayDate;
-                entity.BelongingBusiness = userName;
-                entity.BelongingBusinessId = userId;
+                entity.BelongingBusiness = belongingBusiness;
+                entity.BelongingBusinessId = belongingBusinessId;
                 entity.ProveRemarks = item.ProveRemarks;
                 entity.Remarks = item.Remarks;
                 entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
@@ -535,6 +535,18 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             return dto;
+        }
+
+        /// <summary>
+        /// 根据批量id返回GPS续费证明数据
+        /// </summary>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        public async Task<GpsRenewalProveEntity> GetGpsRenewalProveDataByBatchPlaceAnOrderIdAsync(string batchPlaceAnOrderId)
+        {
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.BatchPlaceAnOrderId == batchPlaceAnOrderId);
+
+            return query;
         }
 
         /// <summary>
@@ -1950,6 +1962,28 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 result = "生成失败";
             }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 更改所属业务员操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<string> EditBelongingBusinessOperateAsync(GpsRenewalProveFiters filters)
+        {
+            var result = ""; //初始化返回值
+
+            var queryList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BatchPlaceAnOrderId == filters.BatchPlaceAnOrderId).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                item.BelongingBusiness = filters.BelongingBusiness;
+                item.BelongingBusinessId = filters.BelongingBusinessId;
+            }
+
+            result = (await _context.SaveChangesAsync() > 0) ? "成功" : "失败";
 
             return result;
         }

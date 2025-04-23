@@ -104,6 +104,22 @@ function editModel(batchPlaceAnOrderId) {
     });
 }
 
+//更改所属业务员操作
+function editBelongingBusinessModel(batchPlaceAnOrderId) {
+    parent.layer.open({
+        title: "更改所属业务员",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/GpsRenewalProve/editBelongingBusiness?batchPlaceAnOrderId=' + batchPlaceAnOrderId],
+        area: ['40%', '50%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        },
+    });
+}
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -114,7 +130,7 @@ $(document).ready(function () {
         url: '/GpsRenewalProve/GetListWithPager',
         colNames: ['操作', '生成电子档状态', '车主/业主', '车牌号', '车辆数', '所属业务员', '下单人', '下单时间', '批量下单id'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 100, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
             { name: 'generatedState', index: 'generatedState', width: 150, hidden: common.fieldVisible('GeneratedState') },
             { name: 'carOwner', index: 'carOwner', width: 220, hidden: common.fieldVisible('CarOwner') },
             { name: 'carNum', index: 'carNum', width: 250, hidden: common.fieldVisible('CarNum') },
@@ -129,6 +145,7 @@ $(document).ready(function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
                 var batchPlaceAnOrderId = allRowsInGrid[i].batchPlaceAnOrderId;
+                var generatedState = allRowsInGrid[i].generatedState;
 
                 var auditAction = "";
                 //更新行的值，rowid为行id。
@@ -139,6 +156,9 @@ $(document).ready(function () {
                 auditAction += "<div style='text-align: center;'>";
                 if (editRight == "'True'") {
                     auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7'>操作</a>";
+                    if (generatedState == "待生成") {
+                        auditAction += "<a onclick=\"editBelongingBusinessModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7;margin-left:15px'>更改所属业务员</a>";
+                    }
                 }
 
                 auditAction += "</div>";

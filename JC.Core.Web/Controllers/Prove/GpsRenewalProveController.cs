@@ -88,6 +88,8 @@ namespace JC.Core.Web.Controllers.Prove
         {
             GpsRenewalProveDto dto = new();
             dto.IdArrayStr = idArrayStr;
+            dto.BelongingBusiness = User.Identity.GetLoginUserName();
+            dto.BelongingBusinessId = User.Identity.GetLoginUserId();
 
             return View(dto);
         }
@@ -217,7 +219,7 @@ namespace JC.Core.Web.Controllers.Prove
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("GPS续费证明-存储要开GPS续费证明的数据")]
-        public async Task<IActionResult> GpsRenewalProvePlaceAnOrder(string gpsRenewalProveAddData)
+        public async Task<IActionResult> GpsRenewalProvePlaceAnOrder(string gpsRenewalProveAddData, string belongingBusiness, string belongingBusinessId)
         {
             var gpsRenewalProveAddDataList = JsonConvert.DeserializeObject<List<GpsRenewalProveDto>>(gpsRenewalProveAddData);
 
@@ -225,7 +227,7 @@ namespace JC.Core.Web.Controllers.Prove
 
             var userId = User.Identity.GetLoginUserId();
 
-            var result = await _gpsRenewalProveService.GpsRenewalProvePlaceAnOrderAsync(gpsRenewalProveAddDataList, userName, userId).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.GpsRenewalProvePlaceAnOrderAsync(gpsRenewalProveAddDataList, belongingBusiness, belongingBusinessId, userName, userId).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -265,6 +267,20 @@ namespace JC.Core.Web.Controllers.Prove
         [Description("GPS续费证明-编辑GPS续费证明页面")]
         public IActionResult Edit(GpsRenewalProveDto dto)
         {
+            return View(dto);
+        }
+
+
+        /// <summary>
+        /// 编辑GPS续费证明所属业务员页面
+        /// </summary>
+        /// <returns></returns>
+        [Description("编辑GPS续费证明所属业务员页面")]
+        public async Task<IActionResult> EditBelongingBusiness(GpsRenewalProveDto dto)
+        {
+            var result = await _gpsRenewalProveService.GetGpsRenewalProveDataByBatchPlaceAnOrderIdAsync(dto.BatchPlaceAnOrderId).ConfigureAwait(false);
+            dto.BelongingBusiness = result.BelongingBusiness;
+            dto.BelongingBusinessId = result.BelongingBusinessId;
             return View(dto);
         }
 
@@ -677,6 +693,27 @@ namespace JC.Core.Web.Controllers.Prove
         {
             filters.UserName = User.Identity.GetLoginUserName();
             var result = await _gpsRenewalProveService.CustomerEntryAsync(filters).ConfigureAwait(false);
+            if (result.Contains("成功"))
+            {
+                return Json(new { success = true, message = "" });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
+        /// 更改所属业务员操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-入账操作")]
+        public async Task<IActionResult> EditBelongingBusinessOperate(GpsRenewalProveFiters filters)
+        {
+            filters.UserName = User.Identity.GetLoginUserName();
+            var result = await _gpsRenewalProveService.EditBelongingBusinessOperateAsync(filters).ConfigureAwait(false);
             if (result.Contains("成功"))
             {
                 return Json(new { success = true, message = "" });

@@ -1,4 +1,5 @@
-﻿using JC.Core.Infrastructure;
+﻿using JC.Core.Data.Entity.Prove;
+using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Prove;
@@ -51,7 +52,7 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="userName">操作人</param>
         /// <param name="userId">操作人Id</param>
         /// <returns></returns>
-        Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string userName, string userId);
+        Task<bool> GpsRenewalProvePlaceAnOrderAsync(List<GpsRenewalProveDto> gpsRenewalProveAddDataList, string belongingBusiness, string belongingBusinessId, string userName, string userId);
 
         /// <summary>
         /// 返回GPS续费证明数据
@@ -59,6 +60,14 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="id">主键id</param>
         /// <returns></returns>
         Task<GpsRenewalProveDto> GetGpsRenewalProveDataAsync(string id);
+
+
+        /// <summary>
+        /// 根据批量id返回GPS续费证明数据
+        /// </summary>
+        /// <param name="batchPlaceAnOrderId">批量id</param>
+        /// <returns></returns>
+        Task<GpsRenewalProveEntity> GetGpsRenewalProveDataByBatchPlaceAnOrderIdAsync(string batchPlaceAnOrderId);
 
         /// <summary>
         /// 删除GPS续费证明数据
@@ -203,6 +212,13 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         Task<string> CustomerEntryAsync(GpsRenewalProveFiters filters);
+
+        /// <summary>
+        /// 更改所属业务员操作
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<string> EditBelongingBusinessOperateAsync(GpsRenewalProveFiters filters);
 
         /// <summary>
         /// 批量编辑操作

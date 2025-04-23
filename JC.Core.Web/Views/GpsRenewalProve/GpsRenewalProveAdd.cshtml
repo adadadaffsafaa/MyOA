@@ -57,10 +57,13 @@
         width: 100%;
         overflow-x: auto; /* 启用水平滚动 */
     }
+    .col-sm-2 {
+        width: 5%;
+    }
 </style>
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
-        <div class="ibox-content">
+        <div class="ibox-content" style="width:98%">
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="BatchSelect" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
@@ -95,13 +98,31 @@
                     </tr>
                 </table>
             </div>
-            <div class="table-container">
+             <div class="row" style="margin-top: 30px">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        <select id="BelongingBusiness" style="width:300px" name="BelongingBusiness" class="form-control">
+                            <option value="@Model.BelongingBusiness" selected="selected">@Model.BelongingBusiness</option>
+                        </select>
+                        <input id="BelongingBusinessName" name="BelongingBusinessName" type="hidden" value=@Model.BelongingBusiness>
+                    </div>
+                    <div class="col-sm-4" style="display: none;">
+                        <select id="BelongingBusiness" style="width:300px" name="BelongingBusiness" class="form-control">
+                            <option value="@Model.BelongingBusinessId" selected="selected">@Model.BelongingBusinessId</option>
+                        </select>
+                        <input id="BelongingBusinessId" name="BelongingBusinessId" type="hidden" value=@Model.BelongingBusinessId>
+                    </div>
+                </div>
+            </div>
+            <div class="table-container" style="margin-top: 30px">
                 <table id="J_Table" style="border-right: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5; width: 100%; border-collapse: collapse; table-layout: fixed;">
                     <thead>
                         <tr>
                             <td style="width: 40px; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5 "><input id="all" type="checkbox" style="margin-left:15px"></td>
                             <td style="width: 50px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">序号</td>
                             <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">操作</td>
+                            <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">所属业务员</td>
                             <td style="width: 120px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车牌号</td>
                             <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">车载号</td>
                             <td style="width: 130px; height: 35px; background-color: #f4f4f4; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5">是否打印实体证明</td>

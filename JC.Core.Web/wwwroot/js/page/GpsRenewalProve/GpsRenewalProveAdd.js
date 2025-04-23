@@ -7,6 +7,27 @@
     $("#SelectDiv").toggle();
 });
 
+
+$('#BelongingBusiness').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
+$("#BelongingBusiness").on("change", function (e) {
+    var BelongingBusiness = $(this).val();
+    if (BelongingBusiness != "" && BelongingBusiness != null) {
+        $("#BelongingBusinessName").val($("#BelongingBusiness").select2("data")[0].text);
+        $("#BelongingBusinessId").val($("#BelongingBusiness").select2("data")[0].id);
+    } else {
+        $("#BelongingBusinessName").val("");
+        $("#BelongingBusinesssId").val("");
+    }
+});
+
 //复选框功能,实现全选或者全不选
 $("#all").click(function (e) {
     const single = document.getElementsByName("ic");
@@ -402,11 +423,20 @@ $("#BatchPlaceAnOrder").click(function (e) {
             }
         });
 
+        var belongingBusiness = $("#BelongingBusinessName").val();
+        var belongingBusinessId = $("#BelongingBusinessId").val();
+
+        if (common.isEmpty(belongingBusiness)) {
+            layer.msg("请选择所属业务员");
+            isFinite = false;
+            return false;
+        }
+
         if (isFinite) {
             $.ajax({
                 type: 'POST',
                 url: '/GpsRenewalProve/GpsRenewalProvePlaceAnOrder',	//这是后端接口的url
-                data: { gpsRenewalProveAddData: JSON.stringify(gpsRenewalProveAddData) },
+                data: { gpsRenewalProveAddData: JSON.stringify(gpsRenewalProveAddData), belongingBusiness: belongingBusiness, belongingBusinessId: belongingBusinessId },
                 dataType: 'json',
                 success: function (res) {
                     $('#loading').hide();
