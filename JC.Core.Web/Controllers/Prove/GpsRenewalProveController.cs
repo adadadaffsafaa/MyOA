@@ -44,8 +44,10 @@ namespace JC.Core.Web.Controllers.Prove
             var userid = User.Identity.GetLoginUserId();
             var addRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Add").Result;
             var editRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/Edit").Result;
+            var editBelongingBusinessRight = _userService.HasRightAsync(userid, "/GpsRenewalProve/BelongingBusinessEdit").Result;
             @ViewBag.AddRight = addRight;
             @ViewBag.EditRight = editRight;
+            @ViewBag.EditBelongingBusinessRight = editBelongingBusinessRight;
             return View();
         }
 

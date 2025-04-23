@@ -1,4 +1,5 @@
 ﻿var editRight = $("#EditRight").val();
+var editBelongingBusinessRight = $("#EditBelongingBusinessRight").val();
 var addRight = $("#AddRight").val();
 
 $("#Select").click(function (e) {
@@ -156,9 +157,10 @@ $(document).ready(function () {
                 auditAction += "<div style='text-align: center;'>";
                 if (editRight == "'True'") {
                     auditAction += "<a onclick=\"editModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7'>操作</a>";
-                    if (generatedState == "待生成") {
-                        auditAction += "<a onclick=\"editBelongingBusinessModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7;margin-left:15px'>更改所属业务员</a>";
-                    }
+                }
+                if (editBelongingBusinessRight == "'True'" && generatedState == "待生成") {
+                    auditAction += "<a onclick=\"editBelongingBusinessModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7;margin-left:15px'>更改所属业务员</a>";
+
                 }
 
                 auditAction += "</div>";
