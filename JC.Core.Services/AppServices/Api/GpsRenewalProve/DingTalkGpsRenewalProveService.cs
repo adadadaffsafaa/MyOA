@@ -258,8 +258,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 entity.ServeValidStartDate = DateTime.Parse(dto.ServeValidStartDateStr);
                 entity.ServeValidLastDate = DateTime.Parse(dto.ServeValidLastDateStr);
                 entity.OldServeValidLastDate = dto.NextTimePayDate;
-                entity.BelongingBusiness = userName;
-                entity.BelongingBusinessId = dto.UserId;
+                entity.BelongingBusiness = dto.BelongingBusiness;
+                entity.BelongingBusinessId = dto.BelongingBusinessId;
                 entity.ProveRemarks = dto.ProveRemarks;
                 entity.Remarks = dto.Remarks;
                 entity.BatchPlaceAnOrderId = Guid.NewGuid().ToString("N");
