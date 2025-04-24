@@ -84,9 +84,10 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// </summary>
         /// <param name="id">主键id</param>
         /// <param name="isSuperAdminFlag">是否拥有超级管理员角色</param>
+        /// <param name="isIssuedAllRenewalProveFlag">是否拥有开具所有续费证明角色</param>
         /// <param name="userId">当前登录人</param>
         /// <returns></returns>
-        Task<string> IsVerifyBasicInformationAsync(string id, bool isSuperAdminFlag, string userId);
+        Task<string> IsVerifyBasicInformationAsync(string id, bool isSuperAdminFlag, bool isIssuedAllRenewalProveFlag, string userId);
 
         /// <summary>
         /// 返回设备型号，生产厂家，批次的字典

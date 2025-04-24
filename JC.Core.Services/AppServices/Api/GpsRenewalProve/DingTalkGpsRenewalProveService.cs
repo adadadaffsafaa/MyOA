@@ -136,7 +136,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             return queryList;
         }
 
-        public async Task<string> IsVerifyBasicInformationAsync(string id, bool isSuperAdminFlag, string userId)
+        public async Task<string> IsVerifyBasicInformationAsync(string id, bool isSuperAdminFlag, bool isIssuedAllRenewalProveFlag, string userId)
         {
             var result = "成功";
 
@@ -149,8 +149,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 return result;
             }
 
-            //超级管理员不用校验
-            if (data.CarType == "行业车" && data.BelongingBusinessId != userId && !isSuperAdminFlag)
+            //超级管理员、开具所有续费证明不用校验
+            if (data.CarType == "行业车" && data.BelongingBusinessId != userId && !isSuperAdminFlag && !isIssuedAllRenewalProveFlag)
             {
                 result = data.CarNum + "是行业车并且所属业务员不是你，请更改所属业务员为你再来下续费证明单";
                 return result;

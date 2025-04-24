@@ -316,9 +316,10 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <param name="isSuperAdminFlag">是否拥有超级管理员角色</param>
+        /// <param name="isIssuedAllRenewalProveFlag">是否拥有开具所有续费证明角色</param>
         /// <param name="userId">当前登录人</param>
         /// <returns></returns>
-        public async Task<string> IsVerifyBasicInformationAsync(string[] ids, bool isSuperAdminFlag, string userId)
+        public async Task<string> IsVerifyBasicInformationAsync(string[] ids, bool isSuperAdminFlag, bool isIssuedAllRenewalProveFlag, string userId)
         {
             var result = "";
 
@@ -333,8 +334,8 @@ namespace JC.Core.Services.AppServices.Prove
                 result += carNumArrayString + "是退网或暂停车辆或转卖车辆，请恢复使用后再来下续费证明单";
             }
 
-            //超级管理员不用校验
-            if (queryCarTypeList.Count > 0 && !isSuperAdminFlag)
+            //超级管理员、开具所有续费证明不用校验
+            if (queryCarTypeList.Count > 0 && !isSuperAdminFlag && !isIssuedAllRenewalProveFlag)
             {
                 var carNumArrayString = queryCarTypeList.Select(x => x.CarNum).ToArray().Join(",");
                 result += "\n" + carNumArrayString + "是行业车并且所属业务员不是你，请更改所属业务员为你再来下续费证明单";

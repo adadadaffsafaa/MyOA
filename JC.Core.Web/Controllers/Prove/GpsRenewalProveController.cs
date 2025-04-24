@@ -134,8 +134,9 @@ namespace JC.Core.Web.Controllers.Prove
         {
             var userId = User.Identity.GetLoginUserId();
             bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
+            bool isIssuedAllRenewalProveFlag = await _roleService.IsPossessRoleNameAsync(userId, "开具所有续费证明").ConfigureAwait(false);
 
-            var result = await _gpsRenewalProveService.IsVerifyBasicInformationAsync(ids, isSuperAdminFlag, userId).ConfigureAwait(false);
+            var result = await _gpsRenewalProveService.IsVerifyBasicInformationAsync(ids, isSuperAdminFlag, isIssuedAllRenewalProveFlag, userId).ConfigureAwait(false);
             if (result.Contains("成功"))
             {
                 return Json(new { success = true, message = "" });

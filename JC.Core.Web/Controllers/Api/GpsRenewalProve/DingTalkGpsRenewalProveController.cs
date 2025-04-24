@@ -169,8 +169,9 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         {
             var userId = apiFilters.UserId;
             bool isSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(userId, "超级管理员").ConfigureAwait(false);
+            bool isIssuedAllRenewalProveFlag = await _roleService.IsPossessRoleNameAsync(userId, "开具所有续费证明").ConfigureAwait(false);
 
-            var result = await _dingTalkGpsRenewalProveService.IsVerifyBasicInformationAsync(apiFilters.Id, isSuperAdminFlag, userId).ConfigureAwait(false);
+            var result = await _dingTalkGpsRenewalProveService.IsVerifyBasicInformationAsync(apiFilters.Id, isSuperAdminFlag, isIssuedAllRenewalProveFlag, userId).ConfigureAwait(false);
             if (result.Contains("成功"))
             {
                 return Json(new { success = true, message = "" });
