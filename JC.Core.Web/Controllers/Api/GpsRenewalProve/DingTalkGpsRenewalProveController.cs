@@ -158,6 +158,19 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
             return Json(result);
         }
 
+        /// <summary>
+        /// 返回异常车辆数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetCarAbnormalData([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.GetCarAbnormalDataAsync(apiFilters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
 
         /// <summary>
         /// 校验基础资料数据

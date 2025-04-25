@@ -26,6 +26,7 @@ using Aspose.Pdf.Devices;
 using JC.Core.Models.Filters;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Data.Entity.Customer;
+using JC.Core.Models.XJData;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
@@ -114,26 +115,31 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        ServeValidStartDateStr = i.NextTimePayDate != null ? i.NextTimePayDate.Value.ToString("yyyy-MM-dd") : "",
                                        ServeValidLastDateStr = i.NextTimePayDate != null ? i.NextTimePayDate.Value.AddYears(1).ToString("yyyy-MM-dd") : "",
                                    }).OrderBy(x => x.CarNum).Skip(skip).Take(30).ToListAsync();
+            return queryList;
+        }
 
-            var carNumArray = queryList.Select(x => x.CarNum).ToArray();
-            CXCarFilter cXCarFilter = new();
-            cXCarFilter.CarNumArray = carNumArray;
-            cXCarFilter.page = 1;
-            cXCarFilter.rows = 50;
-            var result = await _sysService.GetCarInfo(cXCarFilter);
+        /// <summary>
+        /// 返回异常车辆数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<CarAbnormalDto> GetCarAbnormalDataAsync(ApiFilters apiFilters)
+        {
+            CarAbnormalDto dto = new();
 
-            var carAbnormalDtoList = result.rows.Any() ? result.rows : null;
+            CXCarFilter filters = new();
+            filters.CarNum = apiFilters.CarNum;
+            filters.page = 1;
+            filters.rows = 15;
+            var result = await _sysService.GetCarInfo(filters);
 
-            foreach (var item in queryList)
+            if (result.rows.Any())
             {
-                if (carAbnormalDtoList != null)
-                {
-                    var carAbnormalDto = carAbnormalDtoList.FirstOrDefault(x => item.CarNum == x.CarNum && item.TerminalID == x.TerminalID);
-                    item.AbnormalDateStr = carAbnormalDto?.AbnormalDate?.ToString("yyyy-MM-dd HH:mm:ss");
-                }
+                dto = result.rows.FirstOrDefault();
+                dto.AbnormalDateString = dto?.AbnormalDate?.ToString("yyyy-MM-dd HH:mm:ss");
             }
 
-            return queryList;
+            return dto;
         }
 
         public async Task<string> IsVerifyBasicInformationAsync(string id, bool isSuperAdminFlag, bool isIssuedAllRenewalProveFlag, string userId)
