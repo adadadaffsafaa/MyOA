@@ -19,9 +19,6 @@
             <div class="tool-div">
                 <button id="btnAdd" type="button" class="btn btn-info " onclick="addModel()"><i class="fa fa-check"></i>&nbsp;添加</button>
                 <button id="btnEdit" type="button" class="btn btn-info " onclick="editModel()"><i class="fa fa-paste"></i> 编辑</button>
-                <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
-                    <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
-                </button>
                 <input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
                 <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
             </div>
@@ -63,10 +60,6 @@
             }
         }
 
-        function delData() { //删除
-            XPage.DelData("@Url.Action("Delete")");
-        }
-
         function searchData() { //搜索
             var json = {
                 keywords: $("#txtSearchKey").val()
@@ -78,26 +71,21 @@
             var config = {
                 title: '列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '短信内容','手机号码','创建者','更新人','更新时间','是否删除', '添加时间'],
+                colNames: ['主键','发送场景','模板内容','模板代码','短信签名','创建者', '添加时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
-                    		{ name: 'content', index: 'content', width: 60 },
-		{ name: 'phone', index: 'phone', width: 60 },
-		{ name: 'creator', index: 'creator', width: 60 },
-		{ name: 'updater', index: 'updater', width: 60 },
-		{ name: 'updateTime', index: 'updateTime', width: 60 },
-		{ name: 'isDeleted', index: 'isDeleted', width: 60 },
-
-
-                    { name: 'name', index: 'name', width: 60 },
-                    { name: 'quantity', index: 'quantity', width: 60 },
-                    {
-                        name: 'createDateTime',
-                        index: 'createDateTime',
-                        width: 150,
-                        formatter: "date",
-                        formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
-                    }
+                    { name: 'sceneName', index: 'sceneName', width: 60 },
+		            { name: 'content', index: 'content', width: 250 },
+                    { name: 'templateCode', index: 'templateCode', width: 60 },
+                    { name: 'sign', index: 'sign', width: 60 },
+                    { name: 'creator', index: 'creator', width: 60 },
+                            {
+                                name: 'createDateTime',
+                                index: 'createDateTime',
+                                width: 150,
+                                formatter: "date",
+                                formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
+                            }
                 ]
             };
             JucheapGrid.Load(config);

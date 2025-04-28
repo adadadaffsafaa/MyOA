@@ -25,6 +25,8 @@ using JC.Core.Models.RoutineTask;
 using JC.Core.Models.Customer;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Data.Entity.DingTalkConfiguration;
+using JC.Core.Models.SMS;
+using JC.Core.Data.Entity.SMS;
 
 namespace JC.CoreServices
 {
@@ -361,6 +363,16 @@ namespace JC.CoreServices
                 .ForMember(m => m.id, e => e.MapFrom(item => item.Id))
                 .ForMember(m => m.name, e => e.MapFrom(item => item.Name));
 
+            //短信模板
+            config.CreateMap<SmsTemplateEntity, SmsTemplateAddDto>().ReverseMap();
+            config.CreateMap<SmsTemplateEntity, SmsTemplateUpdateDto>().ReverseMap();
+            config.CreateMap<SmsTemplateEntity, SmsTemplateDto>().ReverseMap();
+            config.CreateMap<SmsTemplateDto, SmsTemplateUpdateDto>().ReverseMap();
+
+            //短信
+            config.CreateMap<SMSDataEntity, SMSDataAddDto>().ReverseMap();
+            config.CreateMap<SMSDataEntity, SMSDataUpdateDto>().ReverseMap();
+            config.CreateMap<SMSDataEntity, SMSDataDto>().ReverseMap();
         }
     }
 }

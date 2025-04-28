@@ -23,5 +23,23 @@ namespace JC.Core.Data.Entity.SMS
         /// </summary>
         [Description("手机号码")]
         public string Phone { get; set; }
+
+        /// <summary>
+        /// 发送状态
+        /// </summary>
+        [Description("发送状态")]
+        public int Status { get; set; }
+
+        /// <summary>
+        /// 发送场景
+        /// </summary>
+        [Description("发送场景")]
+        public int Scene { get; set; }
+
+        /// <summary>
+        /// 发送异常信息
+        /// </summary>
+        [Description("发送异常信息")]
+        public string ErrorMsg { get; set; }
     }
 }

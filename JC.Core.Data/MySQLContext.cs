@@ -821,6 +821,11 @@ namespace JC.Core.Data
         /// 实体类--GPS续费证明
         /// </summary>
         public DbSet<GpsRenewalProveEntity> GpsRenewalProve { get; set; }
+
+        /// <summary>
+        /// 实体类--短信模板
+        /// </summary>
+        public DbSet<SmsTemplateEntity> SmsTemplate { get; set; }
         #endregion
     }
 }

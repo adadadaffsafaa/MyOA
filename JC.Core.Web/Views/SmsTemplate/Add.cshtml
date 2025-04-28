@@ -1,0 +1,120 @@
+@model JC.Core.Models.SMS.SmsTemplateAddDto
+@using JC.Core.Models.Enum
+@{
+    ViewBag.Title = "添加";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        
+        <div class="ibox-content"><br>
+            <form asp-controller="SmsTemplate" asp-action="Add" class="form-horizontal" method="POST">
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="Scene"></label>
+                    <div class="col-sm-8">
+                        <select asp-for="Scene" asp-items="@Html.GetEnumSelectList(typeof(SMSScene))" class="form-control"></select>
+                        <span asp-validation-for="Scene"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="TemplateCode"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="TemplateCode" class="form-control" placeholder="模板代码" />
+                        <span asp-validation-for="TemplateCode"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="Sign"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="Sign" class="form-control" readonly placeholder="短信签名" />
+                        <span asp-validation-for="Sign"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="TemplateParam"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="TemplateParam" class="form-control" readonly placeholder="模板参数" />
+                        <span asp-validation-for="TemplateParam"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="Content"></label>
+                    <div class="col-sm-8">
+                        <textarea asp-for="Content" class="form-control" placeholder="模板内容" readonly></textarea>
+                        可用模板变量：<br />
+                        验证码:{code},车牌号:{carnum},佳创客服联系电话:{hotline},超速报警条数:{csnum},疲劳报警条数{plnum}<br />
+                        当前状态{status},时间:{time},当前登录用户姓名:{username},系统登录账号:{loginname}
+                        <span asp-validation-for="Content"></span>
+                    </div>
+                </div>
+
+
+
+
+
+                <div class="form-group text blok">
+                    <div class="col-sm-offset-3 col-sm-8">
+                        <button class="btn btn-info" type="submit">保存</button>
+                        <button class="btn btn-white" type="button" id="btnBack">返回</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+
+        $(function () {
+            $("#TemplateCode").blur(function () {
+                var tCode = $("#TemplateCode").val();
+                console.log("tCode=====" + tCode);
+                if (tCode == "") {
+                    layer.alert("模板代码不能为空！");
+                } else {
+                    //获取短信模板内容
+                    $.ajax({
+                        url: '@Url.Action("QuerySmsTemplateByCode", "smsTemplate")?templateCode=' + $.trim($("#TemplateCode").val()),
+                        dataType: "json",
+                        async: false,
+                        success: function (data) {
+                            console.log(data.body);
+                            console.log(data.statusCode);
+                            console.log(data.body.TemplateContent);
+                            if (data.statusCode == 200) {
+                                $("#Content").val(data.body.TemplateContent);
+                                $("#Sign").val(data.body.RelatedSignName);
+                                $("#TemplateParam").val(data.body.VariableAttribute);
+                                if (data.body.TemplateStatus != 1) {
+                                    layer.alert("模板还未审核通过，不能使用！");
+                                }
+                            }else{
+                                layer.alert("模板获取失败，请去阿里短信管理确认模板代码正确！");
+                            }
+                        }
+                    });
+                }
+            });
+
+            
+        });
+    </script>
+}

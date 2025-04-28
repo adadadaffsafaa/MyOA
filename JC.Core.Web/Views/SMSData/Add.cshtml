@@ -1,0 +1,147 @@
+@model JC.Core.Models.SMS.SMSDataAddDto
+@using JC.Core.Models.Enum
+@{
+    ViewBag.Title = "添加";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>发送短信</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <form asp-controller="SMSData" asp-action="Add" class="form-horizontal" method="POST">
+                <input asp-for="TemplateParam" type="hidden" />
+                <input asp-for="TemplateCode" type="hidden" />
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="Scene"></label>
+                    <div class="col-sm-8">
+                        <select asp-for="Scene" asp-items="@Html.GetEnumSelectList(typeof(SMSScene))" class="form-control"></select>
+                        <span asp-validation-for="Scene"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="Sign"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="Sign" class="form-control" readonly placeholder="短信签名" />
+                        <span asp-validation-for="Sign"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="Content"></label>
+					<div class="col-sm-8">
+						<input asp-for="Content" class="form-control" readonly placeholder="短信内容" />
+						<span asp-validation-for="Content"></span>
+					</div>
+				</div>
+				<div class="form-group">
+                    <label class="col-sm-2 text_ri" asp-for="Phone"></label>
+					<div class="col-sm-8">
+						<input asp-for="Phone" class="form-control" placeholder="手机号码" />
+						<span asp-validation-for="Phone"></span>
+					</div>
+				</div>
+
+                <!-- 添加动态参数容器 -->
+                <div id="dynamicParamsContainer">
+
+                </div>
+
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-8">
+                        <button class="btn btn-info" type="submit">发送</button>&nbsp;&nbsp;&nbsp;&nbsp;
+                        <button class="btn btn-white" type="button" id="btnBack">返回</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section styles{    
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>    
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        $("#btnBack").bind("click", function (e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+
+        $(function () {
+            $("#Scene").change(function () {
+                var sceneId = $("#Scene").val();
+                console.log("Scene===" + sceneId);
+                //获取短信模板内容
+                $.ajax({
+                    url: '@Url.Action("QuerySmsTemplateByScene", "smsTemplate")?scene=' + $.trim($("#Scene").val()),
+                    dataType: "json",
+                    async: false,
+                    success: function (data) {
+                        console.log(data);
+                        if (data.flag == true) {
+                            $("#Sign").val(data.data.sign);
+                            $("#Content").val(data.data.content);
+                            $("#TemplateCode").val(data.data.templateCode);
+                            $("#TemplateParam").val(data.data.templateParam);
+
+                            // 清空之前的动态参数
+                            $("#dynamicParamsContainer").empty();
+                            try {
+                                // 解析模板参数
+                                var params = JSON.parse(data.data.templateParam);
+                                Object.keys(params).forEach(function (key) {
+                                    // 生成友好标签（示例：将carnum转为车牌号）
+                                    var friendlyLabel = key;
+                                    switch (key) {
+                                        case 'carnum': friendlyLabel = '车牌号'; break;
+                                        case 'hotline': friendlyLabel = '联系电话'; break;
+                                        case 'csnum': friendlyLabel = '超速报警条数'; break;
+                                        case 'plnum': friendlyLabel = '疲劳报警条数'; break;
+                                        // 添加其他字段的映射
+                                    }
+
+                                    // 构建输入框HTML
+                                    var inputGroup = `
+                                                <div class="form-group">
+                                                    <label class="col-sm-2 text_ri">${friendlyLabel}</label>
+                                                    <div class="col-sm-8">
+                                                        <input class="form-control param-input"
+                                                               name="${key}"
+                                                               placeholder="${params[key]}"
+                                                               data-original="${params[key]}" />
+                                                    </div>
+                                                </div>
+                                            `;
+                                    $("#dynamicParamsContainer").append(inputGroup);
+                                });
+                            } catch (e) {
+                                console.error("解析模板参数失败:", e);
+                            }
+
+                        } else {
+                            // 清空之前的动态参数
+                            $("#dynamicParamsContainer").empty();
+                            layer.alert("模板获取失败，请确认短信模板已初始化！");
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

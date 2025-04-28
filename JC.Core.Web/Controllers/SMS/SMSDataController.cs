@@ -13,6 +13,8 @@ using Microsoft.AspNetCore.Authorization;
 using JC.Core.Models.Sys;
 using JC.Core.Web.Filters;
 using System.ComponentModel;
+using JC.Core.Models.Enum;
+using Newtonsoft.Json;
 
 namespace JC.Core.Web.SMS.Controllers
 {
@@ -76,6 +78,58 @@ namespace JC.Core.Web.SMS.Controllers
         {
             if (ModelState.IsValid)
             {
+                dto.Creator = User.Identity.GetLoginUserName();
+                List<SMSDataAddDto> smsDatas = new List<SMSDataAddDto>();
+
+                //发送短信
+                // 1. 解析前端提交的TemplateParam
+                var paramDict = JsonConvert.DeserializeObject<Dictionary<string, string>>(dto.TemplateParam);
+                // 2. 获取所有表单字段（动态参数的键值对已包含在TemplateParam中）
+                var form = await Request.ReadFormAsync();
+
+                // 3. 动态更新参数值（示例）
+                foreach (var key in paramDict.Keys.ToList())
+                {
+                    // 从表单中获取用户输入的值
+                    var submittedValue = form[key].FirstOrDefault();
+
+                    // 优先使用用户输入的值，若未输入则保留原始值
+                    if (!string.IsNullOrWhiteSpace(submittedValue))
+                    {
+                        paramDict[key] = submittedValue;
+                    }
+                }
+
+                // 4. 重新序列化更新后的参数
+                dto.TemplateParam = JsonConvert.SerializeObject(paramDict);
+
+                //5.发送短信
+                var sendSms= await _smsdataService.SendSMSAsync(dto);
+
+                // 反序列化JSON响应
+                SmsApiResponse smsResponse = JsonConvert.DeserializeObject<SmsApiResponse>(sendSms);
+
+                if (smsResponse.Body.Message.Equals("OK"))
+                {
+                    dto.Status = SMSStatus.发送成功;
+                }
+                else
+                {
+                    dto.Status = SMSStatus.发送失败;
+                }
+
+                // 解析模板参数
+                var templateParams = JsonConvert.DeserializeObject<Dictionary<string, string>>(dto.TemplateParam);
+
+                // 动态替换短信内容
+                string finalContent = ReplaceTemplatePlaceholders(dto.Content,templateParams);
+
+                // 更新最终内容到DTO
+                dto.Content = finalContent;
+
+
+                dto.UpdateTime = DateTime.Now;
+                dto.ErrorMsg= smsResponse.Body.Message;
                 var result = await _smsdataService.AddAsync(dto);
                 if (result.IsNotBlank())
                     return RedirectToAction("Index");
@@ -130,5 +184,51 @@ namespace JC.Core.Web.SMS.Controllers
             return Json(result);
         }
 
+        /// <summary>
+        /// 替换短信内容
+        /// </summary>
+        /// <param name="template"></param>
+        /// <param name="parameters"></param>
+        /// <returns></returns>
+        private string ReplaceTemplatePlaceholders(string template, Dictionary<string, string> parameters)
+        {
+            foreach (var param in parameters)
+            {
+                template = template.Replace($"${{{param.Key}}}", param.Value);
+            }
+            return template;
+        }
+
+    }
+
+
+    // 定义响应模型类
+    public class SmsApiResponse
+    {
+        [JsonProperty("body")]
+        public ResponseBody Body { get; set; }
+
+        [JsonProperty("headers")]
+        public ResponseHeaders Headers { get; set; }
+
+        [JsonProperty("statusCode")]
+        public int StatusCode { get; set; }
+    }
+
+    public class ResponseBody
+    {
+        [JsonProperty("Message")]
+        public string Message { get; set; }
+
+        [JsonProperty("RequestId")]
+        public string RequestId { get; set; }
+
+        [JsonProperty("Code")]
+        public string Code { get; set; }
+    }
+
+    public class ResponseHeaders
+    {
+        // 根据实际需要定义headers字段
     }
 }

@@ -44,5 +44,12 @@ namespace JC.Core.Interfaces.SMS
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<SMSDataDto>> SearchAsync(SMSDataFilters filters);
+
+        /// <summary>
+        /// 发送短信
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        Task<string> SendSMSAsync(SMSDataAddDto smsDto);
     }
 }

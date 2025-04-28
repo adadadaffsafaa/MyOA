@@ -451,6 +451,9 @@ namespace JC.Core.Web
             //GPS续费证明
             services.AddScoped<IGpsRenewalProveService, GpsRenewalProveService>();
 
+            //短信模板
+            services.AddScoped<ISmsTemplateService, SmsTemplateService>();
+
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

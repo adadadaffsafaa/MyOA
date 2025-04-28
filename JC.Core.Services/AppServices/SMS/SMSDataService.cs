@@ -14,6 +14,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Org.BouncyCastle.Ocsp;
+using NPOI.XWPF.UserModel;
+using JC.Core.Models.Enum;
+using Nest;
 
 namespace JC.Core.Services.AppServices.SMS
 {
@@ -21,16 +25,18 @@ namespace JC.Core.Services.AppServices.SMS
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private readonly ISmsTemplateService _smsTemplateService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public SMSDataService(MySQLContext context, IMapper mapper)
+        public SMSDataService(MySQLContext context, IMapper mapper, ISmsTemplateService smsTemplateService)
         {
             _mapper = mapper;
             _context = context;
+            _smsTemplateService = smsTemplateService;
         }
 
         /// <summary>
@@ -120,7 +126,10 @@ namespace JC.Core.Services.AppServices.SMS
 					Creator=x.Creator,
 					Updater=x.Updater,
 					UpdateTime=x.UpdateTime,
-					IsDeleted=x.IsDeleted
+					IsDeleted=x.IsDeleted,
+                    ErrorMsg=x.ErrorMsg,
+                    Scenes = (SMSScene)x.Scene,
+                    Status = (SMSStatus) x.Status
 
 
                 }).PagingAsync(filters.page, filters.rows);
@@ -139,7 +148,10 @@ namespace JC.Core.Services.AppServices.SMS
 					Creator=x.Creator,
 					Updater=x.Updater,
 					UpdateTime=x.UpdateTime,
-					IsDeleted=x.IsDeleted
+					IsDeleted=x.IsDeleted,
+                        ErrorMsg = x.ErrorMsg,
+                        Scenes = (SMSScene)x.Scene,
+                        Status = (SMSStatus)x.Status
 
 
                     }).PagingAsync(filters.page, filters.rows);
@@ -156,13 +168,89 @@ namespace JC.Core.Services.AppServices.SMS
 					Creator=x.Creator,
 					Updater=x.Updater,
 					UpdateTime=x.UpdateTime,
-					IsDeleted=x.IsDeleted
+					IsDeleted=x.IsDeleted,
+                        ErrorMsg = x.ErrorMsg,
+                        Scenes = (SMSScene)x.Scene,
+                        Status = (SMSStatus)x.Status
 
 
                     }).PagingAsync(filters.page, filters.rows);
                 }
 
             }
+        }
+
+
+        /// <summary>
+        /// 发送短信
+        /// </summary>
+        /// <param name="smsDto"></param>
+        /// <returns></returns>
+        public async Task<string> SendSMSAsync(SMSDataAddDto smsDto)
+        {
+            var accessKeyIdList = await (from tg in _context.TypeGroup
+                                  join t in _context.Type on tg.Id equals t.TypeGroupId
+                                  where !tg.IsDeleted && !t.IsDeleted && tg.TypeGroupCode == "ALISMS" && t.TypeName == "AccessKeyId"
+                                  select new
+                                  {
+                                      t.TypeName,
+                                      t.TypeCode
+                                  }).ToListAsync();
+            var accessKeyId = accessKeyIdList.Where(a => a.TypeName == "AccessKeyId").FirstOrDefault().TypeCode;
+
+            var accessKeySecretList = await (from tg in _context.TypeGroup
+                                  join t in _context.Type on tg.Id equals t.TypeGroupId
+                                  where !tg.IsDeleted && !t.IsDeleted && tg.TypeGroupCode == "ALISMS" && t.TypeName == "AccessKeySecret"
+                                  select new
+                                  {
+                                      t.TypeName,
+                                      t.TypeCode
+                                  }).ToListAsync();
+            var accessKeySecret = accessKeySecretList.Where(a => a.TypeName == "AccessKeySecret").FirstOrDefault().TypeCode;
+
+            AlibabaCloud.OpenApiClient.Models.Config config = new AlibabaCloud.OpenApiClient.Models.Config
+            {
+                AccessKeyId = accessKeyId,
+                AccessKeySecret = accessKeySecret
+            };
+            config.Endpoint = "dysmsapi.aliyuncs.com";
+            AlibabaCloud.OpenApiClient.Client client = new AlibabaCloud.OpenApiClient.Client(config);
+
+            AlibabaCloud.OpenApiClient.Models.Params params_ = new AlibabaCloud.OpenApiClient.Models.Params
+            {
+                // 接口名称
+                Action = "SendSms",
+                // 接口版本
+                Version = "2017-05-25",
+                // 接口协议
+                Protocol = "HTTPS",
+                // 接口 HTTP 方法
+                Method = "POST",
+                AuthType = "AK",
+                Style = "RPC",
+                // 接口 PATH
+                Pathname = "/",
+                // 接口请求体内容格式
+                ReqBodyType = "json",
+                // 接口响应体内容格式
+                BodyType = "json",
+            };
+
+            // query params
+            Dictionary<string, object> queries = new Dictionary<string, object>() { };
+            queries["PhoneNumbers"] = smsDto.Phone;
+            queries["SignName"] = smsDto.Sign;
+            queries["TemplateCode"] = smsDto.TemplateCode;
+            queries["TemplateParam"] = smsDto.TemplateParam;
+
+            AlibabaCloud.TeaUtil.Models.RuntimeOptions runtime = new AlibabaCloud.TeaUtil.Models.RuntimeOptions();
+            AlibabaCloud.OpenApiClient.Models.OpenApiRequest request = new AlibabaCloud.OpenApiClient.Models.OpenApiRequest
+            {
+                Query = AlibabaCloud.OpenApiUtil.Client.Query(queries),
+            };
+
+            object resp = client.CallApi(params_, request, runtime);
+            return AlibabaCloud.TeaUtil.Common.ToJSONString(resp);
         }
     }
 }

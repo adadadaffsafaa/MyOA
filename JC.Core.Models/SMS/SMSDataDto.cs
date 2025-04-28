@@ -1,8 +1,10 @@
+using JC.Core.Models.Enum;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
+using JC.Core.Infrastructure.Extentions;
 
 namespace JC.Core.Models.SMS
 {
@@ -55,9 +57,64 @@ namespace JC.Core.Models.SMS
 		/// 是否删除
 		/// </summary>
 		[Display(Name = "是否删除")]
-		public Boolean IsDeleted {get;set;}
+		public Boolean IsDeleted {get;set; }
+
+		/// <summary>
+		/// 发送场景
+		/// </summary>
+		[Display(Name = "发送场景")]
+		public int Scene { get; set; }
+
+
+        /// <summary>
+        /// 发送场景
+        /// </summary>
+        [Display(Name = "发送场景")]
+        public SMSScene Scenes { get; set; }
+
+
+        /// <summary>
+        /// 发送状态
+        /// </summary>
+        [Display(Name = "发送状态")]
+        public SMSStatus Status { get; set; }
+
+        /// <summary>
+        /// 发送异常信息
+        /// </summary>
+        [Display(Name = "发送异常信息")]
+        public string ErrorMsg { get; set; }
+
+
+        /// <summary>
+        /// 状态名称
+        /// </summary>
+        public string StatusName
+        {
+            get
+            {
+                return Status.GetDescriptionForEnum();
+            }
+        }
+
+        /// <summary>
+        /// 场景名称
+        /// </summary>
+        public string SceneName
+        {
+            get
+            {
+                return Scenes.GetDescriptionForEnum();
+            }
+        }
+
+        /// <summary>
+        /// 模板参数
+        /// </summary>
+        [Display(Name = "模板参数")]
+        public string TemplateParam { get; set; }
 
 
 
-	}
+    }
 }

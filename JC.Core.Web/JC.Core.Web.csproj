@@ -74,6 +74,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Views\RecordEntry\Index.cshtml" />
+    <None Include="Views\SmsTemplate\Add.cshtml" />
+    <None Include="Views\SmsTemplate\Edit.cshtml" />
+    <None Include="Views\SmsTemplate\Index.cshtml" />
     <None Include="Views\TGroup\Add.cshtml" />
     <None Include="Views\TGroup\Edit.cshtml" />
     <None Include="Views\TGroup\Index.cshtml" />
