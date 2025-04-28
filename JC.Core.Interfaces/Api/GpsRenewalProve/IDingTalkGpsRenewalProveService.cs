@@ -2,6 +2,7 @@
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Models.Prove;
+using JC.Core.Models.XJData;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -78,6 +79,13 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         Task<List<GpsRenewalProveDto>> GetBasicInformationCarDataListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 返回异常车辆数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        Task<CarAbnormalDto> GetCarAbnormalDataAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 校验基础资料
