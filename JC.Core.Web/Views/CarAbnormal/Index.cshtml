@@ -232,6 +232,23 @@
                 }
             });
         }
+
+        //发送短信
+        function sendSMS(carnum, driverTel) {
+            parent.layer.open({
+                title: "发送短信",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/SMSData/SendSMS?carnum=' + carnum + '&phone=' + driverTel],
+                area: ['80%', '60%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }, end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
         // 批量处理
         function AllProcess() {
             //获取所有选中的ID
@@ -329,7 +346,7 @@
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
-                    { name: 'Cancel', index: 'Cancel', width: 50, sortable: false },
+                    { name: 'Cancel', index: 'Cancel', width: 80, sortable: false },
                     { name: 'carNum', index: 'carNum', width: 120 },
                     { name: 'carNumber', index: 'carNumber', width: 120 },
                     { name: 'driverTel', index: 'driverTel', width: 120 },
@@ -354,6 +371,9 @@
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
                         var id = ids[i];
+                        var rowData = jQuery("#table_list").jqGrid('getRowData', id); // 获取整行数据
+                        var carNum = rowData.carNum; // 直接获取车牌号
+                        var driverTel = rowData.driverTel; // 直接获取司机电话
                         var aaa = id.split("|");
                         var select = "";
                         var cancel = "";
@@ -364,7 +384,9 @@
 
                         //编辑
                //         if ('@ViewBag.Edit' == "True") {
-                            cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+                        cancel// 修改此处：传递车牌号和司机电话
+                        cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div> " +
+                            "<div class=\"btnsms\" onclick=\"sendSMS('" + carNum + "', '" + driverTel + "')\"></div>";
                //         }
 
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });

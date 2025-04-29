@@ -5829,6 +5829,14 @@ body.fixed-sidebar.mini-navbar .navbar-static-side {
     background: url(../images/icon_bianji.png) no-repeat;
     cursor: pointer;
 }
+.btnsms {
+	display: block;
+	width: 16px;
+	height: 16px;
+	margin: 0px auto;
+	background: url(../images/sms.png) no-repeat;
+	cursor: pointer;
+}
 .bg-deep-blue:hover, .bg-deep-blue:focus {
     color: #fff
 }
