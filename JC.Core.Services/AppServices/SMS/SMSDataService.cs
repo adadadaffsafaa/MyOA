@@ -18,6 +18,7 @@ using Org.BouncyCastle.Ocsp;
 using NPOI.XWPF.UserModel;
 using JC.Core.Models.Enum;
 using Nest;
+using JC.CoreInterfaces;
 
 namespace JC.Core.Services.AppServices.SMS
 {
@@ -26,17 +27,19 @@ namespace JC.Core.Services.AppServices.SMS
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private readonly ISmsTemplateService _smsTemplateService;
+        private readonly ITypeService _typeService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public SMSDataService(MySQLContext context, IMapper mapper, ISmsTemplateService smsTemplateService)
+        public SMSDataService(MySQLContext context, IMapper mapper, ISmsTemplateService smsTemplateService,ITypeService typeService)
         {
             _mapper = mapper;
             _context = context;
             _smsTemplateService = smsTemplateService;
+            _typeService = typeService;
         }
 
         /// <summary>
@@ -188,30 +191,14 @@ namespace JC.Core.Services.AppServices.SMS
         /// <returns></returns>
         public async Task<string> SendSMSAsync(SMSDataAddDto smsDto)
         {
-            var accessKeyIdList = await (from tg in _context.TypeGroup
-                                  join t in _context.Type on tg.Id equals t.TypeGroupId
-                                  where !tg.IsDeleted && !t.IsDeleted && tg.TypeGroupCode == "ALISMS" && t.TypeName == "AccessKeyId"
-                                  select new
-                                  {
-                                      t.TypeName,
-                                      t.TypeCode
-                                  }).ToListAsync();
-            var accessKeyId = accessKeyIdList.Where(a => a.TypeName == "AccessKeyId").FirstOrDefault().TypeCode;
+            var accessKeyId = await _typeService.GetTypeFormCode("AccessKeyId", "ALISMS");
 
-            var accessKeySecretList = await (from tg in _context.TypeGroup
-                                  join t in _context.Type on tg.Id equals t.TypeGroupId
-                                  where !tg.IsDeleted && !t.IsDeleted && tg.TypeGroupCode == "ALISMS" && t.TypeName == "AccessKeySecret"
-                                  select new
-                                  {
-                                      t.TypeName,
-                                      t.TypeCode
-                                  }).ToListAsync();
-            var accessKeySecret = accessKeySecretList.Where(a => a.TypeName == "AccessKeySecret").FirstOrDefault().TypeCode;
+            var accessKeySecret = await _typeService.GetTypeFormCode("AccessKeySecret", "ALISMS");
 
             AlibabaCloud.OpenApiClient.Models.Config config = new AlibabaCloud.OpenApiClient.Models.Config
             {
-                AccessKeyId = accessKeyId,
-                AccessKeySecret = accessKeySecret
+                AccessKeyId = accessKeyId.TypeCode,
+                AccessKeySecret = accessKeySecret.TypeCode
             };
             config.Endpoint = "dysmsapi.aliyuncs.com";
             AlibabaCloud.OpenApiClient.Client client = new AlibabaCloud.OpenApiClient.Client(config);

@@ -19,6 +19,8 @@ using AlibabaCloud.OpenApiClient.Models;
 using JC.Core.Models.Sys;
 using Tea;
 using Tea.Utils;
+using JC.CoreInterfaces;
+using JC.CoreServices.AppServices;
 
 namespace JC.Core.Services.AppServices.SMS
 {
@@ -26,16 +28,18 @@ namespace JC.Core.Services.AppServices.SMS
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private readonly ITypeService _typeService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public SmsTemplateService(MySQLContext context, IMapper mapper)
+        public SmsTemplateService(MySQLContext context, IMapper mapper, ITypeService typeService)
         {
             _mapper = mapper;
             _context = context;
+            _typeService = typeService;
         }
 
         /// <summary>
@@ -206,17 +210,11 @@ namespace JC.Core.Services.AppServices.SMS
         public async Task<string> QuerySmsTemplateAsync(string templateCode)
         {
 
-            var accessKeyId = (await _context.Type
-                .Where(t => t.TypeGroup.TypeGroupCode == "ALISMS" && t.TypeName == "AccessKeyId")
-                .Select(t => t.TypeCode)
-                .FirstOrDefaultAsync())?.Trim();
+            var accessKeyId = await _typeService.GetTypeFormCode("AccessKeyId", "ALISMS");
 
-            var accessKeySecret = (await _context.Type
-                .Where(t => t.TypeGroup.TypeGroupCode == "ALISMS" && t.TypeName == "AccessKeySecret")
-                .Select(t => t.TypeCode)
-                .FirstOrDefaultAsync())?.Trim();
+            var accessKeySecret = await _typeService.GetTypeFormCode("AccessKeySecret", "ALISMS");
 
-            if (string.IsNullOrEmpty(accessKeyId) || string.IsNullOrEmpty(accessKeySecret))
+            if (string.IsNullOrEmpty(accessKeyId.TypeCode) || string.IsNullOrEmpty(accessKeySecret.TypeCode))
             {
                 throw new Exception("未配置有效的阿里云短信AccessKey");
             }
@@ -224,8 +222,8 @@ namespace JC.Core.Services.AppServices.SMS
             // 2. 配置客户端
             var config = new AlibabaCloud.OpenApiClient.Models.Config
             {
-                AccessKeyId = accessKeyId,
-                AccessKeySecret = accessKeySecret,
+                AccessKeyId = accessKeyId.TypeCode,
+                AccessKeySecret = accessKeySecret.TypeCode,
                 Endpoint = "dysmsapi.aliyuncs.com",
                 Protocol = "HTTPS"
             };

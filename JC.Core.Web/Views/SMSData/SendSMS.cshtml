@@ -16,9 +16,11 @@
             </div>
         </div>
         <div class="ibox-content">
-            <form asp-controller="SMSData" asp-action="Add" class="form-horizontal" method="POST">
+            <form asp-controller="SMSData" asp-action="SendSMS" class="form-horizontal" method="POST">
                 <input asp-for="TemplateParam" type="hidden" />
                 <input asp-for="TemplateCode" type="hidden" />
+                <input type="hidden" id="hdnCarNum" value="@Model.carnum" />
+                <input type="hidden" id="hdnHotline" value="@Model.hotline" />
                 <div class="form-group">
                     <label class="col-sm-2 text_ri" asp-for="Scene"></label>
                     <div class="col-sm-8">
@@ -55,7 +57,7 @@
 
                 <div class="form-group">
                     <div class="col-sm-offset-3 col-sm-8">
-                        <button class="btn btn-info" type="submit">发送</button>&nbsp;&nbsp;&nbsp;&nbsp;
+                        <button class="btn btn-info" type="submit" id="btnSubmit">发送</button>&nbsp;&nbsp;&nbsp;&nbsp;
                         <button class="btn btn-white" type="button" id="btnBack">返回</button>
                     </div>
                 </div>
@@ -79,6 +81,45 @@
     </environment>    
     <script src="~/js/plugins/select2/js/select2.js"></script>
     <script>
+        // 从隐藏字段获取初始值
+        var initialParams = {
+            carnum: $("#hdnCarNum").val(),
+            hotline: $("#hdnHotline").val()
+        };
+        // 修改表单提交事件
+        $("form").submit(function (e) {
+            e.preventDefault();
+            var btn = $("#btnSubmit");
+            var originalText = btn.text();
+
+            if (!$(this).valid()) return false;
+
+            btn.prop("disabled", true).text("发送中...");
+
+            var form = $(this);
+            $.ajax({
+                url: form.attr("action"),
+                type: "POST",
+                data: form.serialize(),
+                complete: function () {  // 无论成功失败都会执行
+                    btn.prop("disabled", false).text(originalText);
+                },
+                success: function (response) {
+                    if (response.flag) {
+                        layer.msg("发送成功");
+                        // 清空表单
+                        $("#Phone").val("");
+                        $(".param-input").val(""); // 清空动态参数
+                        $("#dynamicParamsContainer").empty(); // 可选：清除动态参数容器
+                    } else {
+                        layer.alert("发送失败：" + response.data.Body.Message);
+                    }
+                },
+                error: function () {
+                    layer.alert("请求异常");
+                }
+            });
+        });
         $("#btnBack").bind("click", function (e) {
             XPage.GoTo(e.target, "@Url.Action("Index")");
         });
@@ -118,16 +159,17 @@
 
                                     // 构建输入框HTML
                                     var inputGroup = `
-                                                <div class="form-group">
-                                                    <label class="col-sm-2 text_ri">${friendlyLabel}</label>
-                                                    <div class="col-sm-8">
-                                                        <input class="form-control param-input"
-                                                               name="${key}"
-                                                               placeholder="${params[key]}"
-                                                               data-original="${params[key]}" />
-                                                    </div>
-                                                </div>
-                                            `;
+                                                        <div class="form-group">
+                                                            <label class="col-sm-2 text_ri">${friendlyLabel}</label>
+                                                            <div class="col-sm-8">
+                                                                <input class="form-control param-input"
+                                                                       name="${key}"
+                                                                       placeholder="${params[key]}"
+                                                                       value="${initialParams[key] || ''}"
+                                                                       data-original="${params[key]}" />
+                                                            </div>
+                                                        </div>
+                                                    `;
                                     $("#dynamicParamsContainer").append(inputGroup);
                                 });
                             } catch (e) {

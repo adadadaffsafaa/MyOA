@@ -114,6 +114,12 @@ namespace JC.Core.Models.SMS
         [Display(Name = "模板参数")]
         public string TemplateParam { get; set; }
 
+        /// <summary>
+        /// 发送回执 ID
+        /// </summary>
+        [Display(Name = "发送回执ID")]
+        public string BizId { get; set; }
+
 
 
     }

@@ -57,7 +57,13 @@ namespace JC.Core.Models.SMS
 		[Display(Name = "是否删除")]
 		public Boolean IsDeleted {get;set;}
 
+        /// <summary>
+        /// 发送回执 ID
+        /// </summary>
+        [Display(Name = "发送回执ID")]
+        public string BizId { get; set; }
 
 
-	}
+
+    }
 }

@@ -300,5 +300,18 @@ namespace JC.CoreServices.AppServices
                 await AddAsync(typeDto);
             }
         }
+
+        /// <summary>
+        /// 获取子字典值
+        /// </summary>
+        /// <param name="typeCode"></param>
+        /// <param name="typeGroupCOde"></param>
+        /// <returns></returns>
+        public async Task<TypeDto> GetTypeFormCode(string typeCode, string typeGroupCode)
+        {
+            var entity = await _context.Type.FirstOrDefaultAsync(x => !x.IsDeleted && x.TypeName.Equals(typeCode) && x.TypeGroup.TypeGroupCode.Equals(typeGroupCode));
+            var dto = _mapper.Map<TypeEntity, TypeDto>(entity);
+            return dto;
+        }
     }
 }

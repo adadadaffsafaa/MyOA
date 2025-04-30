@@ -72,5 +72,13 @@ namespace JC.CoreInterfaces
         /// <returns></returns>
         Task HaveType(string typeGroupCode, string typeName);
 
+        /// <summary>
+        /// 获取子字典值
+        /// </summary>
+        /// <param name="typeCode"></param>
+        /// <param name="typeGroupCOde"></param>
+        /// <returns></returns>
+        Task<TypeDto> GetTypeFormCode(string typeCode, string typeGroupCOde);
+
     }
 }

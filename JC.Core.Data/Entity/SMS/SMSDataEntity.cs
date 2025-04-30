@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace JC.Core.Data.Entity.SMS
@@ -41,5 +42,11 @@ namespace JC.Core.Data.Entity.SMS
         /// </summary>
         [Description("发送异常信息")]
         public string ErrorMsg { get; set; }
+
+        /// <summary>
+        /// 发送回执 ID
+        /// </summary>
+        [Description("发送回执ID")]
+        public string BizId { get; set; }
     }
 }

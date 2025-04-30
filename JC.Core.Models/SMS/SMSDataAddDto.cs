@@ -145,5 +145,11 @@ namespace JC.Core.Models.SMS
         [Display(Name = "疲劳报警条数")]
         public string plnum { get; set; }
 
+        /// <summary>
+        /// 发送回执 ID
+        /// </summary>
+        [Display(Name = "发送回执ID")]
+        public string BizId { get; set; }
+
     }
 }
