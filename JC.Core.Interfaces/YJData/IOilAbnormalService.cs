@@ -150,6 +150,13 @@ namespace JC.Core.Interfaces.YJData
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
+        Task<string> oilAbnoemalImportExcel(YjCarFilters filter);
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        /// <returns></returns>
         Task<bool> oilneedleImportExcel(YjCarFilters filter);
     }
 }

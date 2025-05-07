@@ -320,5 +320,26 @@ namespace JC.Core.Web.YjCar.Controllers
 
             return Json(data);
         }
+
+        /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filter"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> oilAbnoemalImportExcel(YjCarFilters filter)
+        {
+            var result = await _oilabnService.oilAbnoemalImportExcel(filter);
+
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
     }
 }

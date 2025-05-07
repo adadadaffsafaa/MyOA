@@ -827,6 +827,103 @@ namespace JC.Core.Services.AppServices.YJData
         }
 
         /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        public async Task<string> oilAbnoemalImportExcel(YjCarFilters filters)
+        {
+            var query = _context.OilAbnormal.Where(item => !item.IsDeleted && item.Type == "4" && item.EndTime < DateTime.Now.AddHours(-2.5));
+
+            if (filters.carnum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.carnum));
+            }
+            if (filters.customername.IsNotBlank())
+            {
+                query = query.Where(x => x.CostomerName.Contains(filters.customername));
+            }
+            if (filters.motorcadename.IsNotBlank())
+            {
+                query = query.Where(x => x.MotorCadeName.Contains(filters.motorcadename));
+            }
+            if (filters.starTime != null)
+            {
+                query = query.Where(x => x.StartTime >= filters.starTime);
+            }
+            if (filters.endTime != null)
+            {
+                DateTime endOfDay = filters.endTime.Value.Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+                query = query.Where(x => x.StartTime <= endOfDay);
+            }
+
+            var queryList = await query.OrderByDescending(x => x.CreateDateTime)
+               .Select(x => new OilAbnormalDto
+               {
+                   Id = x.Id,
+                   SimId = x.SimId,
+                   CarNum = x.CarNum,
+                   MotorCadeName = x.MotorCadeName,
+                   OilUnusual = x.OilUnusual,
+                   StartTimestring = x.StartTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                   EndTimestring = x.EndTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                   HandleType = x.HandleType,
+                   IsHandle = x.IsHandle,
+                   Remarks = x.Remarks,
+                   UserLogin = x.UserLogin,
+                   CostomerName = x.CostomerName,
+                   CostomerLevel = x.CostomerLevel,
+                   CostomerType = x.CostomerType,
+                   Reply = x.Reply,
+                   OwnNo = x.OwnNo,
+                   Week = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(x.StartTime.DayOfWeek)
+               }).ToListAsync();
+
+            //添加Excel列头
+            DataTable dt = new DataTable();
+            dt.Columns.Add("加油日期", typeof(string));
+            dt.Columns.Add("车队名称", typeof(string));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("加油量", typeof(string));
+
+            foreach (OilAbnormalDto ve in queryList)
+            {
+
+                //添加Excel值
+                DataRow row = dt.NewRow();
+                row["加油日期"] = ve.StartTimestring;
+                row["车队名称"] = ve.MotorCadeName;
+                row["车牌号"] = ve.CarNum;
+                row["加油量"] = ve.OilUnusual;
+
+                dt.Rows.Add(row);
+            }
+
+            var fileName = "加油记录报表";
+
+            var guid = Guid.NewGuid().ToString("N");
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+            var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+            var sheetName = fileName;
+
+            FileInfo file = new(path);
+            if (file.Exists)
+            {
+                file.Delete();
+                file = new FileInfo(path);
+            }
+
+            var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+            if (flag)
+            {
+                return "导出成功" + getpath;
+            }
+            else
+            {
+                return "导出失败";
+            }
+        }
+        /// <summary>
         /// 分页搜索
         /// </summary>
         /// <param name="filters">查询过滤参数</param>
@@ -901,6 +998,15 @@ namespace JC.Core.Services.AppServices.YJData
             if (filters.motorcadename.IsNotBlank())
             {
                 query = query.Where(x => x.MotorCadeName.Contains(filters.motorcadename));
+            }
+            if (filters.starTime != null)
+            {
+                query = query.Where(x => x.StartTime >= filters.starTime);
+            }
+            if (filters.endTime != null)
+            {
+                DateTime endOfDay = filters.endTime.Value.Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+                query = query.Where(x => x.StartTime <= endOfDay);
             }
 
 
