@@ -57,6 +57,7 @@
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
                 <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
                 @*<input id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>*@
             </div>
@@ -70,6 +71,7 @@
                         <td><input style="width:150px;" id="motorCadeName" name="motorCadeName" type="text" class="input form-control" placeholder="" /></td>
 
                         @*<td align="right"> 异常类型：</td>
+                         
         <td>
             <select id="yclx" name="yclx" class="form-control" placeholder="">
                 <option value="" selected="selected">全部</option>
@@ -77,7 +79,18 @@
                 <option value="车跑直线">车跑直线</option>
             </select>
         </td>*@
-
+                        <td>
+                            加油日期
+                        </td>
+                        <td>
+                            <input id="starTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="endTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
                         <td><button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button></td>
                     </tr>
 
@@ -119,6 +132,30 @@
                 }
                 $("#SelectDiv").toggle();
             });
+        });
+
+        $('#starTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+        
+        $('#endTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
         });
 
         function selectModel(id) {           
@@ -186,9 +223,63 @@
         function searchData() { //搜索
             var json = {
                 carnum: $("#carNum").val(),
-                motorcadename: $("#motorCadeName").val()
+                motorcadename: $("#motorCadeName").val(),
+                starTime: $("#starTime").val(),
+                endTime: $("#endTime").val()
             };
             XPage.Search(json);
+        }
+
+        function Exprot() { //导出
+            var ImportExcel = $("#ImportExcel").val();
+            var filters = new Object();
+            filters.carnum = $("#carNum").val();
+            filters.motorcadename = $("#motorCadeName").val();
+            filters.starTime = $("#starTime").val();
+            filters.endTime= $("#endTime").val();
+
+            var o = jQuery("#table_list");
+            var rowNum = o.jqGrid('getRowData'); //获取列表行数量
+            if (rowNum.length > 0) {
+                $('#loading').show();
+                layer.msg("正在导出...");
+                $.ajax({
+                    url: '/OilAbnormal/oilAbnoemalImportExcel',
+                    data: filters,
+                    success: function (result) {
+                        $('#loading').hide();
+                        if (result.success) {
+                            // 新文件名
+                            const newFileName = '加油记录报表';
+            
+                            // 发起fetch请求获取文件
+                            fetch(result.fileUrl)
+                                .then(response => response.blob())
+                                .then(blob => {
+                                    // 创建一个下载链接
+                                    const url = window.URL.createObjectURL(blob);
+                                    const a = document.createElement('a');
+                                    a.href = url;
+                                    a.download = newFileName;
+            
+                                    // 模拟点击下载链接
+                                    a.click();
+            
+                                    // 释放URL对象
+                                    window.URL.revokeObjectURL(url);
+                                })
+                                .catch(error => {
+                                    console.error('下载文件时出错:', error);
+                                });
+                        } else {
+                            layer.msg(result.message);
+                        }
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                });
+            } else {
+                alert("无数据，无法导出！");
+            }
         }
 
         $(document).ready(function () {
@@ -211,12 +302,11 @@
             var config = {
                 title: '列表',
                 url: '@Url.Action("GetAddOilListWithPager")',
-                colNames: ['主键', '油量曲线', '加油日期', '星期', '车队名称', '车牌号','加油量(L)'],
+                colNames: ['主键', '油量曲线', '加油日期', '车队名称', '车牌号','加油量(L)'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 70, sortable: false },
                     { name: 'startTimestring', index: 'startTimestring', width: 100 },
-                    { name: 'week', index: 'week', width: 100 },
                     { name: 'motorCadeName', index: 'motorCadeName', width: 150 },
                     { name: 'carNum', index: 'carNum', width: 150 },
                     { name: 'oilUnusual', index: 'oilUnusual', width: 90 }                    

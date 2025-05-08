@@ -40,12 +40,12 @@ namespace JC.Core.Models.Filters.YjCar
         /// <summary>
         /// 开始时间
         /// </summary>
-        public DateTime startime { get; set; }
+        public DateTime? starTime { get; set; }
 
         /// <summary>
         /// 结束时间
         /// </summary>
-        public DateTime endtime { get; set; }
+        public DateTime? endTime { get; set; }
 
         /// <summary>
         /// 终端id
