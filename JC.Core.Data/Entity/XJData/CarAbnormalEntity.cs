@@ -198,6 +198,18 @@ namespace JC.Core.Data.Entity.XJData
         [Description("维护日期")]
         public DateTime? MaintainDate { get; set; }
 
+        /// <summary>
+        /// 月疲劳驾驶次数
+        /// </summary>
+        [Description("月疲劳驾驶次数")]
+        public int plNum {  get; set; }
+
+        /// <summary>
+        /// 月超速驾驶次数
+        /// </summary>
+        [Description("月超速驾驶次数")]
+        public int csNum { get; set; }
+
 
         //____________关联主表的字段___________________________
 

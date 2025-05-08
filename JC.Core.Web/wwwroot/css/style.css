@@ -5831,8 +5831,8 @@ body.fixed-sidebar.mini-navbar .navbar-static-side {
 }
 .btnsms {
 	display: block;
-	width: 16px;
-	height: 16px;
+	width: 20px;
+	height: 20px;
 	margin: 0px auto;
 	background: url(../images/sms.png) no-repeat;
 	cursor: pointer;

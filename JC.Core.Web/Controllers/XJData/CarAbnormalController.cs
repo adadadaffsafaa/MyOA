@@ -11,6 +11,10 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Cors;
+using Microsoft.EntityFrameworkCore;
+using JC.Core.Interfaces.Sys;
+using JC.Core.Web.Models;
+using Newtonsoft.Json;
 
 namespace JC.Core.Web.Controllers.XJData
 {
@@ -30,12 +34,14 @@ namespace JC.Core.Web.Controllers.XJData
         private readonly IMapper _mapper;
         private readonly IUserService _userService;
         private readonly MySQLContext _context;
-        public CarAbnormalController(ICarAbnormalService _CarAbnormalSvc, IMapper mapper, IUserService userSvc, MySQLContext context)
+        private readonly ISysService _sysService;
+        public CarAbnormalController(ICarAbnormalService _CarAbnormalSvc, IMapper mapper, IUserService userSvc, MySQLContext context, ISysService sysService)
         {
             _CarAbnormalService = _CarAbnormalSvc;
             _mapper = mapper;
             _userService = userSvc;
             _context = context;
+            _sysService = sysService;
         }
 
         /// <summary>
@@ -225,5 +231,87 @@ namespace JC.Core.Web.Controllers.XJData
 
             return Json(query.FirstOrDefault().Company);
         }
+
+        /// <summary>
+        /// 同步报警统计
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [HttpPost]
+        public async Task<IActionResult> UpdateTerminalsAlarmTypeCount()
+        {
+            var result = new JsonResultModel<bool>();
+            try
+            {
+                var cars = await _context.CarAbnormal.ToListAsync();
+
+                foreach (var item in cars)
+                {
+                    // 初始化计数器
+                    item.csNum = 0;
+                    item.plNum = 0;
+                    // 获取报警统计
+                    // 获取报警统计（返回的是JSON字符串）
+                    var jsonResponse = await _sysService.GetTerminalsAlarmTypeCount(item.SimID);
+
+                    AlarmResponse alarmData = new AlarmResponse();
+                    // 在反序列化时增加错误处理
+                    try
+                    {
+                        alarmData = JsonConvert.DeserializeObject<AlarmResponse>(jsonResponse);
+                    }
+                    catch (JsonException jex)
+                    {
+                        continue; // 跳过当前车辆处理
+                    }
+
+                    // 验证数据结构
+                    if (alarmData?.response?.data != null)
+                    {
+                        foreach (var alarm in alarmData.response.data)
+                        {
+                            switch (alarm.ALARM)
+                            {
+                                case "2":  // 超速报警
+                                    item.csNum = alarm.Total;
+                                    break;
+                                case "15": // 疲劳预警
+                                    item.plNum = alarm.Total;
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                var updateCount = await _context.SaveChangesAsync();
+                result.flag = updateCount > 0;
+                result.msg = result.flag ? "同步成功" : "无数据更新";
+            }
+            catch (Exception ex)
+            {
+                result.flag = false;
+                result.msg = $"同步失败：{ex.Message}";
+            }
+            return Json(result);
+        }
+    }
+
+    /// <summary>
+    /// 报警响应数据结构
+    /// </summary>
+    public class AlarmResponse
+    {
+        public ResponseData response { get; set; }
+    }
+
+    public class ResponseData
+    {
+        public List<AlarmItem> data { get; set; }
+    }
+
+    public class AlarmItem
+    {
+        public string ALARM { get; set; }
+        public int Total { get; set; }
     }
 }

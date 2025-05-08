@@ -83,6 +83,7 @@
             @*<button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="~/images/tianjia.png">添加</button>*@
             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
             <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot1()"><i class="fa fa-upload"></i> 导出</button>
+            <button id="btnInpor" type="button" class="btn btn-info" onclick="AsyncCBL()"><i class="fa fa-upload"></i> 同步上月度疲劳驾驶及超速驾驶统计(比较耗时)</button>
             @*<button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
                 <i class="fa fa-dedent"></i>&nbsp;&nbsp;<span class="bold">删除</span>
             </button>*@
@@ -877,5 +878,33 @@
                 $("#btnUp").hide();
             }
         });
+
+        function AsyncCBL() {
+            const btn = $(this);
+            btn.prop('disabled', true); // 禁用按钮
+
+            layer.confirm('是否执行同步统计？', {
+                btn: ['确定', '取消'],
+                icon: 4
+            }, function (index) {
+                layer.close(index); // 立即关闭弹窗
+                $('#loading').show();
+                $.ajax({
+                    url: '/CarAbnormal/UpdateTerminalsAlarmTypeCount',
+                    type: 'POST'
+                }).done(res => {
+                    layer.msg(res.msg, { icon: res.flag ? 1 : 2 });
+                    if (res.flag) jQuery("#table_list").trigger("reloadGrid");
+                }).fail(xhr => {
+                    layer.msg('请求失败: ' + xhr.statusText, { icon: 2 });
+                }).always(() => {
+                    $('#loading').hide();
+                    btn.prop('disabled', false);
+                });
+            }, function (index) {
+                layer.close(index); // 关闭弹窗
+                btn.prop('disabled', false);
+            });
+        }
     </script>
 }

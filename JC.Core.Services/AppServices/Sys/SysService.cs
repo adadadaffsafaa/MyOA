@@ -1346,5 +1346,34 @@ namespace JC.Core.Services.AppServices.Sys
             return rs;
         }
 
+
+        /// <summary>
+        /// 获取终端上月报警统计信息
+        /// </summary>
+        /// <param name="simId"></param>
+        /// <returns></returns>
+        public async Task<string> GetTerminalsAlarmTypeCount(string simId)
+        {
+            string token = await GetCBLTokenAsync().ConfigureAwait(true);
+            string rs = "";
+            string apiUrl = await GetApiUrlAsync().ConfigureAwait(true) + "api/Terminals/GetTerminalsAlarmTypeCount?simId="+simId;
+            UserSubmit userSubmit = new UserSubmit
+            {
+                page = 1,
+                pageSize = 100000
+            };
+            try
+            {
+                rs = await SendPostRequestAsync(apiUrl, token, userSubmit).ConfigureAwait(false);
+            }
+            catch (WebException ex)
+            {
+                log.Error("取车百路API:" + ex.ToString());
+                string responseContent = new StreamReader(ex.Response.GetResponseStream()).ReadToEnd();
+                throw new System.Exception($"response :{responseContent}", ex);
+            }
+            return rs;
+        }
+
     }
 }

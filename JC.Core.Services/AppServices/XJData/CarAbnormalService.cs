@@ -95,7 +95,9 @@ namespace JC.Core.Services.AppServices.XJData
                     FollowUp = x.FollowUp,
                     QThreemaintain = x.QThreemaintain,
                     Remarks = x.Remarks,
-                    CarNumber = x.CarNumber
+                    CarNumber = x.CarNumber,
+                    csNum = x.csNum,
+                    plNum=x.plNum,
                 }).ToListAsync();
 
             if (String.IsNullOrEmpty(filters.sidx))
@@ -114,6 +116,15 @@ namespace JC.Core.Services.AppServices.XJData
                 else
                 {
                     queryList = queryList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                }
+            }
+
+            //检索下次安装时间
+            foreach (var car in queryList) {
+                var basicCar = _context.BasicInformation.Where(x => x.CarNum.Equals(car.CarNum)).FirstOrDefault();
+                if (basicCar != null)
+                {
+                    car.NextTimePayDate = basicCar.NextTimePayDate;
                 }
             }
 

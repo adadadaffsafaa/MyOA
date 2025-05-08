@@ -256,5 +256,23 @@ namespace JC.Core.Models.XJData
         /// </summary>
         public int IscarAbnormal { get; set; }
 
+        /// <summary>
+        /// 月疲劳驾驶次数
+        /// </summary>
+        [Display(Name = "月疲劳驾驶次数")]
+        public int plNum { get; set; }
+
+        /// <summary>
+        /// 月超速驾驶次数
+        /// </summary>
+        [Display(Name = "月超速驾驶次数")]
+        public int csNum { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间
+        /// </summary>
+        [Display(Name = "下次缴费时间")]
+        public DateTime? NextTimePayDate { get; set; }
+
     }
 }

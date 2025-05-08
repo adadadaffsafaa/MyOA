@@ -1,6 +1,7 @@
 ﻿using JC.Core.Data.Entity;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 
@@ -132,6 +133,24 @@ namespace JC.Core.Models.XJData
         /// </summary>
         [Display(Name = "维护日期")]
         public DateTime? MaintainDate { get; set; }
+
+        /// <summary>
+        /// 月疲劳驾驶次数
+        /// </summary>
+        [Display(Name = "月疲劳驾驶次数")]
+        public int plNum { get; set; }
+
+        /// <summary>
+        /// 月超速驾驶次数
+        /// </summary>
+        [Display(Name = "月超速驾驶次数")]
+        public int csNum { get; set; }
+
+        /// <summary>
+        /// 下次缴费时间
+        /// </summary>
+        [Display(Name = "下次缴费时间")]
+        public DateTime? NextTimePayDate { get; set; }
 
         //____________关联主表的字段___________________________
 

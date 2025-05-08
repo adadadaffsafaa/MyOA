@@ -188,5 +188,12 @@ namespace JC.Core.Interfaces.Sys
         /// <returns></returns>
         Task<string> GetIDMotorcadeInfoList(string id);
 
+        /// <summary>
+        /// 获取终端上月报警统计信息
+        /// </summary>
+        /// <param name="simId"></param>
+        /// <returns></returns>
+        Task<string> GetTerminalsAlarmTypeCount(string simId);
+
     }
 }
