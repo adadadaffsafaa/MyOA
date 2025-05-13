@@ -358,7 +358,7 @@
                 title: '车辆数据列表',
                 url: '@Url.Action("GetListWithPager_groupByData")/' + ID,
                 rowList: [10, 15, 30, 50, 100, 300, 500],
-                colNames: ['主键', '查看', '处理', '车牌号','自编号','车队名称', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
+                colNames: ['主键', '查看', '处理', '车牌号', '自编号', '车队名称', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '月疲劳驾驶次数', '月超速次数', '下次缴费时间', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
@@ -380,6 +380,16 @@
                         }
                     },
                     { name: 'abnormalDurationString', index: 'abnormalDuration', width: 150},
+                    { name: 'plNum', index: 'plNum', width: 70 },
+                    { name: 'csNum', index: 'csNum', width: 70 },
+                    {
+                        name: 'nextTimePayDate',
+                        index: 'nextTimePayDate',
+                        width: 100,
+                        formatter: "date",
+                        formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                        hidden: common.fieldVisible('NextTimePayDate')
+                    },
                     { name: 'followUp', index: 'followUp', width: 250 },
                     //{ name: 'qThreemaintain', index: 'qThreemaintain', width: 170 },
                     { name: 'remarks', index: 'remarks', width: 160 }
@@ -388,6 +398,9 @@
                     var ids = jQuery("#table_list").jqGrid('getDataIDs');
                     for (var i = 0; i < ids.length; i++) {
                         var id = ids[i];
+                        var rowData = jQuery("#table_list").jqGrid('getRowData', id); // 获取整行数据
+                        var carNum = rowData.carNum; // 直接获取车牌号
+                        var driverTel = rowData.driverTel; // 直接获取司机电话
                         var aaa = id.split("|");
                         var select = "";
                         var cancel = "";
@@ -398,7 +411,8 @@
 
                         //编辑
                //         if ('@ViewBag.Edit' == "True") {
-                            cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div>";
+                        cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div> " +
+                            "<div class=\"btnsms\" onclick=\"sendSMS('" + carNum + "', '" + driverTel + "')\"></div>";
                //         }
 
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
@@ -414,5 +428,22 @@
             $("#table_list").setGridHeight($(window).height() * 0.65);
 
         });
+
+        //发送短信
+        function sendSMS(carnum, driverTel) {
+            parent.layer.open({
+                title: "发送短信",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/SMSData/SendSMS?carnum=' + carnum + '&phone=' + driverTel],
+                area: ['80%', '60%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                }, end: function () {
+                    jQuery("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
     </script>
 }

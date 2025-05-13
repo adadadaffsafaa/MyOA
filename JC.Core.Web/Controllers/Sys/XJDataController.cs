@@ -966,6 +966,13 @@ namespace JC.Core.Web.Controllers
 
                 }
 
+                //检索下次缴费时间
+                var basicCar = _context.BasicInformation.Where(x => x.CarNum.Equals(item.CarNum)).FirstOrDefault();
+                if (basicCar != null)
+                {
+                    item.NextTimePayDate = basicCar.NextTimePayDate;
+                }
+
                 //优化界面只显示一条最新跟进_______________________
                 if (item.FollowUp != null && item.FollowUp != "")
                 {

@@ -119,7 +119,7 @@ namespace JC.Core.Services.AppServices.XJData
                 }
             }
 
-            //检索下次安装时间
+            //检索下次缴费时间
             foreach (var car in queryList) {
                 var basicCar = _context.BasicInformation.Where(x => x.CarNum.Equals(car.CarNum)).FirstOrDefault();
                 if (basicCar != null)
