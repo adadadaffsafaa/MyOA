@@ -1755,7 +1755,7 @@ namespace JC.Core.Services.AppServices.Prove
                     //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致（服务费）
                     //条件为结束时间跟金额都必须相等，跟销账一致（安装费）
                     var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
-                    var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
+                    var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
                     item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
                 }
 
