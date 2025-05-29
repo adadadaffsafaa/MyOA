@@ -355,6 +355,23 @@ function followStates() {
     });
 }
 
+//发送短信
+function sendSMS(dataId, carnum, driverTel) {
+    parent.layer.open({
+        title: "发送短信",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/SMSData/SendSMS?dataId=' + dataId + '&carnum=' + carnum + '&phone=' + driverTel],
+        area: ['80%', '60%'],
+        success: function (layero, index) {
+            layer.iframeAuto(index);
+        }, end: function () {
+            jQuery("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
 
     //客户类型默认是普通物流货运车
@@ -373,7 +390,7 @@ $(document).ready(function () {
         url: '/PrivateTruck/GetListWithPager',
         colNames: ['操作', '最后跟进时间', '客户全称', '车牌号', '车载号', '一站式购买记录', '所属业务员', '车主联系方式', '下次缴费时间', '续费结束时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '跟进状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
         colModel: [
-            { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
+            { name: 'All', index: 'All', width: 220, frozen: false, sortable: false },
             {
                 name: 'endFollowTime',
                 index: 'endFollowTime',
@@ -449,6 +466,8 @@ $(document).ready(function () {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
                 var rowData = $("#table_list").jqGrid('getRowData', id);
+                var carNum = rowData.carNum; // 直接获取车牌号
+                var driverTel = rowData.contactMode; // 直接获取司机电话
                 var all = "";
                 var history = "";
                 var followrecord = "";
@@ -478,6 +497,7 @@ $(document).ready(function () {
                 } else {
                     $("#table_list").setGridParam().hideCol("History");
                 }
+                all += "<a onclick=\"sendSMS('" + id[0] + "','" + carNum + "', '" + driverTel + "')\" style='color:#337ab7;margin-left:25px'> 发送短信</a>";
                 all += "</div>"
                 followrecord = "<div title=\'" + rowData["followRecord"] + "'>" + rowData["followRecordExt"] + "</div>";
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });

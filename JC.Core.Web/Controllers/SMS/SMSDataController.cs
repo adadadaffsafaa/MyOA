@@ -69,7 +69,9 @@ namespace JC.Core.Web.SMS.Controllers
         {
             SMSDataAddDto smsdto=new SMSDataAddDto();
             var hotline = await _typeService.GetTypeFormCode("phone", "Hotline");
+            var personPhone = await _typeService.GetTypeFormCode("personPhone", "Hotline"); //个人货车客服电话
             smsdto.hotline=hotline.TypeCode;
+            smsdto.personPhone = personPhone.TypeCode;
             SMSDataAddDto smsDataAddDto = new SMSDataAddDto();
             if (!string.IsNullOrEmpty(carnum))
             {

@@ -62,6 +62,12 @@ namespace JC.Core.Models.Enum
         违规行为超速疲劳报警短信提醒 = 5,
 
         /// <summary>
+        /// 个人车主车辆服务到期通知
+        /// </summary>
+        [Description("个人车主车辆服务到期通知")]
+        个人车主车辆服务到期通知 = 6,
+
+        /// <summary>
         /// 自定义短信
         /// </summary>
         [Description("自定义短信")]

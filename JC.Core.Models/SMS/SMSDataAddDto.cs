@@ -151,5 +151,16 @@ namespace JC.Core.Models.SMS
         [Display(Name = "发送回执ID")]
         public string BizId { get; set; }
 
+        /// <summary>
+        /// 个人货车客服电话
+        /// </summary>
+
+        public string personPhone {  get; set; }
+
+        /// <summary>
+        /// 发送来源数据Id
+        /// </summary>
+        public string DataId { get; set; }
+
     }
 }

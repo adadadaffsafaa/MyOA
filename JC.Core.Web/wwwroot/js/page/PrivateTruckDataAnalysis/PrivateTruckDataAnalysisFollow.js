@@ -78,3 +78,27 @@ $("#btnSave").click(function () {
         },
     });
 });
+
+$("#btnSMS").bind("click", function () {
+    var dataId = $("#Id").val();
+    var carnum = $("#CarNum").val();
+    var driverTel = $("#ContactMode").val();
+    sendSMS(dataId,carnum,driverTel);
+});
+
+//发送短信
+function sendSMS(dataId, carnum, driverTel) {
+    parent.layer.open({
+        title: "发送短信",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/SMSData/SendSMS?dataId=' + dataId + '&carnum=' + carnum + '&phone=' + driverTel],
+        area: ['80%', '60%'],
+        success: function (layero, index) {
+            layer.iframeAuto(index);
+        }, end: function () {
+            jQuery("#table_list").trigger("reloadGrid");
+        }
+    });
+}

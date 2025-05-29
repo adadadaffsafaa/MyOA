@@ -136,10 +136,11 @@ $(document).ready(function () {
         frozen: true,
         rowList: [10, 15, 20, 25, 30, 40, 50, 500],
         url: '/BasicInformation/GetPersonalCarDataList',
-        colNames: ['安装模式', '客户单位名称', '客户类型', '数据来源', '车牌号', '车载号', '安装费', '服务费', '安装业务员', '所属业务员', '下次缴费时间','使用状态'],
+        colNames: ['安装模式', '客户单位名称','车主联系方式', '客户类型', '数据来源', '车牌号', '车载号', '安装费', '服务费', '安装业务员', '所属业务员', '下次缴费时间','使用状态'],
         colModel: [
             { name: 'installationMode', index: 'installationMode', width: 80, hidden: common.fieldVisible('InstallationMode') },
-            { name: 'costomerUnit', index: 'costomerUnit', width: 200, hidden: common.fieldVisible('CostomerUnit') },
+            { name: 'costomerUnit', index: 'costomerUnit', width: 200, hidden: common.fieldVisible('CostomerUnit') }, 
+            { name: 'contactMode', index: 'contactMode', width: 140, hidden: common.fieldVisible('ContactMode') },
             { name: 'costomerType', index: 'costomerType', width: 150, hidden: common.fieldVisible('CostomerType') },
             {
                 name: 'installId', index: 'installId', width: 115,

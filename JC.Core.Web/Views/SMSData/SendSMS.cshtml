@@ -21,6 +21,7 @@
                 <input asp-for="TemplateCode" type="hidden" />
                 <input type="hidden" id="hdnCarNum" value="@Model.carnum" />
                 <input type="hidden" id="hdnHotline" value="@Model.hotline" />
+                <input type="hidden" id="hdnPersonPhone" value="@Model.personPhone" />
                 <div class="form-group">
                     <label class="col-sm-2 text_ri" asp-for="Scene"></label>
                     <div class="col-sm-8">
@@ -84,7 +85,8 @@
         // 从隐藏字段获取初始值
         var initialParams = {
             carnum: $("#hdnCarNum").val(),
-            hotline: $("#hdnHotline").val()
+            hotline: $("#hdnHotline").val(),
+            personPhone: $("#hdnPersonPhone").val()
         };
         // 修改表单提交事件
         $("form").submit(function (e) {
@@ -154,6 +156,7 @@
                                         case 'hotline': friendlyLabel = '联系电话'; break;
                                         case 'csnum': friendlyLabel = '超速报警条数'; break;
                                         case 'plnum': friendlyLabel = '疲劳报警条数'; break;
+                                        case 'month': friendlyLabel = '月份'; break;
                                         // 添加其他字段的映射
                                     }
 

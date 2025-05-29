@@ -227,6 +227,23 @@ function filterJson() {
     };
 }
 
+//发送短信
+function sendSMS(dataId,carnum, driverTel) {
+    parent.layer.open({
+        title: "发送短信",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/SMSData/SendSMS?dataId=' + dataId +'&carnum=' + carnum + '&phone=' + driverTel],
+        area: ['80%', '60%'],
+        success: function (layero, index) {
+            layer.iframeAuto(index);
+        }, end: function () {
+            jQuery("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
 
     month = $("#Month").val();
@@ -241,7 +258,7 @@ $(document).ready(function () {
         url: '/PrivateTruckDataAnalysis/GetAwaitFollowUpDetailsDate?Month=' + month + "&&FrontFewYear=" + frontFewYear + "&&IsOnNextTimePayDate=" + isOnNextTimePayDate,
         colNames: ['操作', '跟进状态', '最后跟进时间', '客户全称', '车牌号', '车载号', '一站式购买记录', '车主联系方式', '下次缴费时间', '续费结束时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '车辆状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
         colModel: [
-            { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
+            { name: 'All', index: 'All', width: 220, frozen: false, sortable: false },
             { name: 'followState', index: 'followState', width: 180, hidden: common.fieldVisible('FollowState') },
             {
                 name: 'endFollowTime',
@@ -317,6 +334,8 @@ $(document).ready(function () {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
                 var rowData = $("#table_list").jqGrid('getRowData', id);
+                var carNum = rowData.carNum; // 直接获取车牌号
+                var driverTel = rowData.contactMode; // 直接获取司机电话
                 var all = "";
                 var followrecord = "";
                 //更新行的值，rowid为行id。
@@ -324,6 +343,7 @@ $(document).ready(function () {
                 all += "<div style='text-align: center;'>"
                 all += "<a onclick=\"followModel('" + id[0] + "')\" style='color:#337ab7'>跟进</a>";
                 all += "<a onclick=\"historyModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'> 查看历史</a>";
+                all += "<a onclick=\"sendSMS('" + id[0] + "','" + carNum + "', '" + driverTel + "')\" style='color:#337ab7;margin-left:25px'> 发送短信</a>";
                 all += "</div>"
                 followrecord = "<div title=\'" + rowData["followRecord"] + "'>" + rowData["followRecordExt"] + "</div>";
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { All: all });
