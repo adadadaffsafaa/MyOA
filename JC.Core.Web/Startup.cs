@@ -549,6 +549,7 @@ namespace JC.Core.Web
             RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageCustomerDataAnalyseAsync(), "0 10 2 * * ?", TimeZoneInfo.Local); //每天的2点10都执行一次(定时存储客户管理数据)
             RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 30 2 * * ?", TimeZoneInfo.Local); //每天的2点30都执行一次(定时存储欠款数据)
             RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 50 2 * * ?", TimeZoneInfo.Local); //每天的2点50都执行一次(定时存储回款数据)
+            RecurringJob.AddOrUpdate<ISysService>(a => a.GetTerminalsAlarmTypeCountAsync(), "0 0 1 1 * ?", TimeZoneInfo.Local); //每月1日1点执行定时获取超速,疲劳驾驶
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJData(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatab(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatac(), "0 */30 * * * ?");

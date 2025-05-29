@@ -23,6 +23,8 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Data.Entity.CBLAPI;
 using JC.Core.Infrastructure.CBLApiModels;
 using JC.Core.Infrastructure.Extentions;
+using System.Text;
+using JC.Core.Data.Entity.XJData;
 
 namespace JC.Core.Services.AppServices.Sys
 {
@@ -1373,6 +1375,122 @@ namespace JC.Core.Services.AppServices.Sys
                 throw new System.Exception($"response :{responseContent}", ex);
             }
             return rs;
+        }
+
+        /// <summary>
+        /// 同步超速、疲劳驾驶报警
+        /// </summary>
+        /// <param name="simId"></param>
+        /// <returns></returns>
+        /// <exception cref="System.Exception"></exception>
+        public async Task GetTerminalsAlarmTypeCountAsync()
+        {
+            const int batchSize = 100; // 每批处理100辆车辆
+            var totalCars = await _context.CarAbnormal.CountAsync();
+            var processed = 0;
+            string token = await GetCBLTokenAsync().ConfigureAwait(true);
+
+            while (processed < totalCars)
+            {
+                // 分批查询车辆信息（使用AsNoTracking避免跟踪）
+                var cars = await _context.CarAbnormal
+                    .AsNoTracking()
+                    .OrderBy(c => c.Id)
+                    .Skip(processed)
+                    .Take(batchSize)
+                    .ToListAsync();
+
+                var updates = new List<(string Id, int CsNum, int PlNum)>();
+
+                foreach (var car in cars)
+                {
+                    try
+                    {
+                        // 调用API获取报警数据
+                        var (csNum, plNum) = await GetAlarmDataForCar(token, car.SimID);
+                        updates.Add((car.Id, csNum, plNum));
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error($"获取车辆 {car.SimID} 报警数据失败", ex);
+                        // 保留原始值作为默认
+                        updates.Add((car.Id, car.csNum, car.plNum));
+                    }
+                }
+
+                // 批量更新数据库（仅修改csNum和plNum字段）
+                foreach (var update in updates)
+                {
+                    var entity = new CarAbnormalEntity { Id = update.Id };
+                    _context.Attach(entity);
+                    entity.csNum = update.CsNum;
+                    entity.plNum = update.PlNum;
+                    _context.Entry(entity).Property(x => x.csNum).IsModified = true;
+                    _context.Entry(entity).Property(x => x.plNum).IsModified = true;
+                }
+
+                await _context.SaveChangesAsync();
+                processed += batchSize;
+            }
+        }
+
+        /// <summary>
+        /// 通过车百路API获取车辆报警
+        /// </summary>
+        /// <param name="token"></param>
+        /// <param name="simId"></param>
+        /// <returns></returns>
+        private async Task<(int csNum, int plNum)> GetAlarmDataForCar(string token, string simId)
+        {
+            if (string.IsNullOrEmpty(simId)) return (0, 0);
+
+            string apiUrl = $"{await GetApiUrlAsync().ConfigureAwait(true)}api/Terminals/GetTerminalsAlarmTypeCount?simId={simId}";
+
+            using var httpClient = new HttpClient();
+            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            var response = await httpClient.PostAsync(apiUrl,
+                new StringContent(JsonConvert.SerializeObject(new UserSubmit()),
+                Encoding.UTF8,
+                "application/json"));
+
+            response.EnsureSuccessStatusCode();
+
+            var rs = await response.Content.ReadAsStringAsync();
+            var alarmData = JsonConvert.DeserializeObject<AlarmResponse>(rs);
+
+            var csNum = 0;
+            var plNum = 0;
+
+            foreach (var alarm in alarmData?.response?.data ?? Enumerable.Empty<AlarmItem>())
+            {
+                switch (alarm.ALARM)
+                {
+                    case "2": csNum = alarm.Total; break;
+                    case "15": plNum = alarm.Total; break;
+                }
+            }
+
+            return (csNum, plNum);
+        }
+
+        /// <summary>
+        /// 报警响应数据结构
+        /// </summary>
+        public class AlarmResponse
+        {
+            public ResponseData response { get; set; }
+        }
+
+        public class ResponseData
+        {
+            public List<AlarmItem> data { get; set; }
+        }
+
+        public class AlarmItem
+        {
+            public string ALARM { get; set; }
+            public int Total { get; set; }
         }
 
     }

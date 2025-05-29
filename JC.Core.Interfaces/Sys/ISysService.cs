@@ -195,5 +195,11 @@ namespace JC.Core.Interfaces.Sys
         /// <returns></returns>
         Task<string> GetTerminalsAlarmTypeCount(string simId);
 
+        /// <summary>
+        /// 获取终端上月报警统计信息
+        /// </summary>
+        /// <returns></returns>
+        Task GetTerminalsAlarmTypeCountAsync();
+
     }
 }
