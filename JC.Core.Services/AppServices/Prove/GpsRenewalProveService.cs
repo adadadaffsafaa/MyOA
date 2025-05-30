@@ -2170,8 +2170,10 @@ namespace JC.Core.Services.AppServices.Prove
                 var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
                 item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
             }
-
-            queryList = queryList.Where(x => x.EntryState == filters.EntryState).ToList();
+            if (filters.EntryState.IsNotBlank() && filters.EntryState != "全部")
+            {
+                queryList = queryList.Where(x => x.EntryState == filters.EntryState).ToList();
+            }
           
             if (queryList.Count > 0)
             {
