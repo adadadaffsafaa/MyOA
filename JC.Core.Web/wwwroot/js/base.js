@@ -500,6 +500,45 @@ var common = {
             }
         });
     },
+    batchBasicInformationQuery: function () {
+        layer.open({
+            title: "批量查询",
+            type: 2,
+            area: ['30%', '65%'],
+            content: ['/BasicInformation/BatchQuery'],
+            btn: ['查询', '返回'],
+            yes: function (index) {
+                //当点击‘确定’按钮的时候，获取弹出层返回的值
+                var res = window["layui-layer-iframe" + index].callbackdata();
+                var field = res["Field"];
+                var separator = res["Separator"];
+                var checkstatus = res["CheckStatus"];
+                var content = res["Content"];
+                //去掉空格,换行，tab键，标点符号
+                content = content.replace(/[\s\.,\/#!$%\^&\*;:{}=\-_`~\[\]\\\|！@￥+?><"'|【】；’、。，《》？——！@=·~``……：”‘]/g, '');
+                var batchQueryId = common.GuidValue();
+                var json = {
+                    BatchQueryId: batchQueryId,
+                    Field: field,
+                    Separator: separator,
+                    CheckStatus: checkstatus,
+                    Content: content
+                };
+
+                XPage.Search(json);
+
+                //最后关闭弹出层
+                layer.close(index);
+
+                common.CallbackFunction("SetBatchQueryData", json);
+
+                common.CallbackFunction("BatchQueryCalculateSum", json);
+            },
+            cancel: function () {
+                //右上角关闭回调
+            }
+        });
+    },
     batchIndustryCustomerQuery: function () {
         layer.open({
             title: "批量查询",
@@ -602,6 +641,26 @@ var common = {
                 var obj = JSON.parse(dataresponse);
                 if (!common.isEmpty(obj.data) && obj.data !== "空值")
                     alert("未查询到的车牌号为：" + obj.data);
+            },
+            error: function (msg) {//ajax请求失败后触发的方法
+                alert(JSON.stringify(msg));
+            }
+        });
+    },
+    NotFoundTerminalId: function (batchQueryId) {
+        $.ajax({
+            type: "POST",
+            url: '/Home/GetCacheData',
+            async: true,
+            dataType: "json", //后台处理后返回的数据格式
+            data: {
+                key: batchQueryId
+            },
+            success: function (data) {//ajax请求成功后触发的方法
+                var dataresponse = JSON.stringify(data);
+                var obj = JSON.parse(dataresponse);
+                if (!common.isEmpty(obj.data) && obj.data !== "空值")
+                    alert("未查询到的车载号为：" + obj.data);
             },
             error: function (msg) {//ajax请求失败后触发的方法
                 alert(JSON.stringify(msg));

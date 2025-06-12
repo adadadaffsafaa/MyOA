@@ -1898,10 +1898,6 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
             }
-            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
-            }
             if (filters.MotorCade.IsNotBlank())
             {
                 query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
@@ -2001,6 +1997,13 @@ namespace JC.Core.Services.AppServices
                 if (isCache)
                   await CacheNoExistCarNum(filters, query);
             }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+
+                if (isCache)
+                    await CacheNoExistTerminalID(filters, query);
+            }
 
             return query;
         }
@@ -2024,6 +2027,26 @@ namespace JC.Core.Services.AppServices
                 AbsoluteExpiration = DateTime.Now.AddSeconds(120)
             };
             _dataCacheService.AddDataCache(filters.BatchQueryId, differenceCarNumArrayString, options);
+        }
+
+
+        /// <summary>
+        /// 缓存不存在的ID
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <param name="query"></param>
+        private async Task CacheNoExistTerminalID(BasicInformationFilters filters, IQueryable<BasicInformationEntity> query)
+        {
+            string[] queryTerminalIDArray = await query.Select(a => a.TerminalID.Trim()).ToArrayAsync();
+            string[] differenceTerminalIDArray = filters.TerminalIDArray.Except(queryTerminalIDArray).ToArray();//filters.TerminalIDArray中有queryTerminalIDArray中没有的
+            var differenceTerminalIDArrayString = differenceTerminalIDArray.Join(",");
+            if (string.IsNullOrEmpty(differenceTerminalIDArrayString))
+                differenceTerminalIDArrayString = "空值";
+            MemoryCacheEntryOptions options = new()
+            {
+                AbsoluteExpiration = DateTime.Now.AddSeconds(120)
+            };
+            _dataCacheService.AddDataCache(filters.BatchQueryId, differenceTerminalIDArrayString, options);
         }
 
         /// <summary>
@@ -2667,10 +2690,6 @@ namespace JC.Core.Services.AppServices
             {
                 query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
             }
-            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
-            }
             if (filters.MotorCade.IsNotBlank())
             {
                 query = query.Where(x => x.MotorCade != null && x.MotorCade.Contains(filters.MotorCade));
@@ -2765,6 +2784,13 @@ namespace JC.Core.Services.AppServices
 
                 if (isCache)
                     await CacheNoExistCarNum(filters, query);
+            }
+            if (null != filters.TerminalIDArray && !filters.TerminalIDArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                query = query.Where(x => x.TerminalID != null && filters.TerminalIDArray.Contains(x.TerminalID));
+
+                if (isCache)
+                    await CacheNoExistTerminalID(filters, query);
             }
             if (filters.UploadFilesIds.IsNotBlank())
             {

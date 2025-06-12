@@ -858,9 +858,15 @@ $(document).ready(function () {
                
             }
             var batchQueryId = $("#BatchQueryId").val();
+            var field = $("#Field").val();
             $("#BatchQueryId").val("");
-            if (!common.isEmpty(batchQueryId))
-                common.NotFoundCarNums(batchQueryId);
+            if (!common.isEmpty(batchQueryId)) {
+                if (field == "ID") {
+                    common.NotFoundTerminalId(batchQueryId);
+                } else {
+                    common.NotFoundCarNums(batchQueryId);
+                }
+            }
         },
     };
     JucheapGrid.Load(config);
