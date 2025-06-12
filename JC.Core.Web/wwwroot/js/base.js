@@ -640,7 +640,11 @@ var common = {
                 var dataresponse = JSON.stringify(data);
                 var obj = JSON.parse(dataresponse);
                 if (!common.isEmpty(obj.data) && obj.data !== "空值")
-                    alert("未查询到的车牌号为：" + obj.data);
+                    parent.layer.alert(
+                        "<div style='max-height:300px;overflow:auto;word-break:break-all;'>未查询到的车牌号为：<br><pre style='white-space:pre-wrap;'>" +
+                        obj.data + "</pre></div>",
+                        { area: ['600px', '400px'], title: "提示", shadeClose: true }
+                    );
             },
             error: function (msg) {//ajax请求失败后触发的方法
                 alert(JSON.stringify(msg));
@@ -660,10 +664,15 @@ var common = {
                 var dataresponse = JSON.stringify(data);
                 var obj = JSON.parse(dataresponse);
                 if (!common.isEmpty(obj.data) && obj.data !== "空值")
-                    alert("未查询到的车载号为：" + obj.data);
+                parent.layer.alert(
+                    "<div style='max-height:300px;overflow:auto;word-break:break-all;'>未查询到的车载号为：<br><pre style='white-space:pre-wrap;'>" +
+                    obj.data + "</pre></div>",
+                    { area: ['600px', '400px'], title: "提示", shadeClose: true }
+                    );
             },
             error: function (msg) {//ajax请求失败后触发的方法
-                alert(JSON.stringify(msg));
+                parent.layer.alert(JSON.stringify(msg));
+
             }
         });
     },
