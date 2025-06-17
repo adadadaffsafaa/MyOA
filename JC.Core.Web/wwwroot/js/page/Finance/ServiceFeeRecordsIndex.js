@@ -510,11 +510,11 @@ $(document).ready(function () {
         frozen: true,
         url: '/ServiceFeeRecords/GetListWithPager',
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间，
-        colNames: ['查看', '取消入账', '审核', '审核状态', '单位名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '市场费', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账','新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '备注','入账id'],
+        colNames: ['查看', '审核状态', '单位名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '市场费', '优惠金额', '优惠月数', '主键', '基础资料表Id', '是否可以取消入账','新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '隶属车队', '备注','入账id'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, frozen: true, sortable: false },
-            { name: 'CancelEntry', index: 'CancelEntry', width: 80, frozen: true, sortable: false },
-            { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },
+          /*  { name: 'CancelEntry', index: 'CancelEntry', width: 80, frozen: true, sortable: false },
+            { name: 'Check', index: 'Check', width: 80, frozen: true, sortable: false },*/
             { name: 'checkStatus', index: 'checkStatus', width: 80, frozen: true, sortable: false },
             { name: 'costomerUnit', index: 'costomerUnit', width: 180, frozen: true, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, frozen: true, hidden: common.fieldVisible('CarNum') },
@@ -589,15 +589,15 @@ $(document).ready(function () {
                 var checkStatus = allRowsInGrid[i].checkStatus;
                 var isCanCancelEntry = allRowsInGrid[i].isCanCancelEntry;
                 var select = "";
-                var check = "";
-                var cancelEntry = "";
+              /*  var check = "";
+                var cancelEntry = "";*/
                 var industryCustomerAccountId = allRowsInGrid[i].industryCustomerAccountId;
                 if (selectRight == "'True'") {
                     select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id + "')\"></div>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Select");
                 }
-                if (checkRight == "'True'") {
+               /* if (checkRight == "'True'") {
                     if (checkStatus == "未审核" || checkStatus == "")
                         check = "<div style='text-align: center;'><a onclick=\"check('" + id + "','审核')\" style='color:#ed5565;'>审核</a></div>";
                     else
@@ -608,11 +608,11 @@ $(document).ready(function () {
                 if (checkStatus != "已审核" && industryCustomerAccountId == "") {
                     if (isCanCancelEntry)
                         cancelEntry = "<div style='text-align: center;'><a onclick=\"cancelEntry('" + id + "')\" style='color:#337ab7;'>取消入账</a></div>";
-                }    
+                }    */
 
                 jQuery("#table_list").jqGrid('setRowData', id, { Select: select });
-                jQuery("#table_list").jqGrid('setRowData', id, { Check: check });
-                jQuery("#table_list").jqGrid('setRowData', id, { CancelEntry: cancelEntry });
+            /*    jQuery("#table_list").jqGrid('setRowData', id, { Check: check });
+                jQuery("#table_list").jqGrid('setRowData', id, { CancelEntry: cancelEntry });*/
                 //冻结列：setRowData（rowid,data, cssprop）
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
