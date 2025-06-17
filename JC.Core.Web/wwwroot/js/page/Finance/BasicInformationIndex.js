@@ -685,10 +685,10 @@ $(document).ready(function () {
         frozen: true,
         rowList: [10, 15, 20, 25, 30, 40, 50, 500],
         url: '/BasicInformation/GetListWithPager',
-        colNames: ['操作', '是否收费', '收费状态', '安装模式', '车类型', '客户单位名称', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '所属业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号','车架号', '隶属车队', '设备名称','部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
+        colNames: ['操作', '收费状态', '安装模式', '车类型', '客户单位名称', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '所属业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号','车架号', '隶属车队', '设备名称','部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
         colModel: [
             { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
-            { name: 'Charge', index: 'Charge', width: 80, frozen: false, sortable: false },
+           /* { name: 'Charge', index: 'Charge', width: 80, frozen: false, sortable: false },*/
             { name: 'chargeStatus', index: 'chargeStatus', width: 80, hidden: true, frozen: false, sortable: false },
             /*{ name: 'DataLog', index: 'DataLog', width: 70, frozen: true, sortable: false },*/
             { name: 'installationMode', index: 'installationMode', width: 80, frozen: false },
@@ -828,14 +828,14 @@ $(document).ready(function () {
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
-                if (chargeRight == "'True'") {
+                /*if (chargeRight == "'True'") {
                     if (chargeStatus == "不收费" || checkStatus == "" || checkStatus == undefined)
                         charge = "<div style='text-align: center;'><a onclick=\"charge('" + id + "')\" style='color:#ed5565;'>" + chargeStatus + "</a></div>";
                     else
                         charge = "<div style='text-align: center;'><a onclick=\"charge('" + id + "')\">" + chargeStatus + "</a></div>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Charge");
-                }
+                }*/
                 all +="<div style='text-align: center;'>"
                 if (selectRight == "'True'") {
                     all += "<a onclick=\"selectModel('" + id[0] + "')\" style='color:#337ab7'>查看</a>";
