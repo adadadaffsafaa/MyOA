@@ -226,7 +226,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/BasicInformation/GetListWithPager',
-        colNames: ['查看', '是否挂账', '入账','客户单位名称', '车牌号', '车载号', '安装日期', '安装业务员', '第一签约人', '主键', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号', '车架号', '隶属车队', '设备名称', '部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费'],
+        colNames: ['查看', '是否挂账','客户单位名称', '车牌号', '车载号', '安装日期', '安装业务员', '第一签约人', '主键', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号', '车架号', '隶属车队', '设备名称', '部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
             {
@@ -240,7 +240,7 @@ $(document).ready(function () {
                 },
                 hidden: common.fieldVisible('IsOnAccount')
             },
-            { name: 'Entry', index: 'Entry', width: 60, sortable: false, frozen: true },
+           /* { name: 'Entry', index: 'Entry', width: 60, sortable: false, frozen: true },*/
             { name: 'costomerUnit', index: 'costomerUnit', width: 260, frozen: true, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, frozen: true, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 150, hidden: common.fieldVisible('TerminalID') },
@@ -340,14 +340,14 @@ $(document).ready(function () {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
                 var select = "";
-                entry = "<div class=\"btnexit\" onclick=\"entryModel('" + id[0] + "')\"></div>";
+                /*entry = "<div class=\"btnexit\" onclick=\"entryModel('" + id[0] + "')\"></div>";*/
                 if (selectRight == "'True'") {
                     select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id[0] + "')\"></div>";
                 } else {
                     $("#table_list").setGridParam().hideCol("Select");
                 }
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Select: select });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Entry: entry });
+                /*jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Entry: entry });*/
                 //冻结列：setRowData（rowid,data, cssprop）
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
