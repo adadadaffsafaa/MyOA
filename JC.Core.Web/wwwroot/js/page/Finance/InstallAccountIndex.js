@@ -465,12 +465,12 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/InstallAccount/GetListWithPager',
-        colNames: ['查看', '编辑', '入账', '操作记录', '单位名称', '车牌号', '车类型', '主键', '基础资料表Id', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '是否删除', '添加时间', '回款状态值', '回款状态', '使用状态', '隶属车队', '自编号', '车载号', '设备名称', '所属业务员', '安装业务员', '第一签约人', '第一签约时间', '安装日期', '缴费方式', '市场费值', '市场费', '安装费', '服务费', '应收金额', '已收金额', '未收金额'],
+        colNames: ['查看', '单位名称', '车牌号', '车类型', '主键', '基础资料表Id', '新装表Id', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '是否删除', '添加时间', '回款状态值', '回款状态', '使用状态', '隶属车队', '自编号', '车载号', '设备名称', '所属业务员', '安装业务员', '第一签约人', '第一签约时间', '安装日期', '缴费方式', '市场费值', '市场费', '安装费', '服务费', '应收金额', '已收金额', '未收金额'],
         colModel: [
             { name: 'Select', index: 'Select', width: 80, sortable: false, frozen: false },
-            { name: 'Edit', index: 'Edit', width: 80, sortable: false, frozen: false },
+             /*{ name: 'Edit', index: 'Edit', width: 80, sortable: false, frozen: false },
             { name: 'Entry', index: 'Entry', width: 80, sortable: false, frozen: false },
-            { name: 'DataLog', index: 'DataLog', width: 100, sortable: false, frozen: false },
+            { name: 'DataLog', index: 'DataLog', width: 100, sortable: false, frozen: false },*/
             { name: 'costomerUnit', index: 'costomerUnit', width: 60, width: 150, frozen: false, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carNum', index: 'carNum', width: 120, frozen: false, hidden: common.fieldVisible('CarNum') },
             { name: 'carType', index: 'carType', width: 120, hidden: common.fieldVisible('CarType')  },
@@ -550,9 +550,9 @@ $(document).ready(function () {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
                 var select = "";
-                var edit = "";
+              /*  var edit = "";
                 var datalog = "";
-                var entry = "";
+                var entry = "";*/
                 var marketFeeBtn = "";
                 if (selectRight == "'True'") {
                     select = "<a style='color:#337ab7' onclick=\"selectModel('" + id[0] + "')\">查看</a>";
@@ -562,11 +562,11 @@ $(document).ready(function () {
                 //回款状态为“已回款”；编辑及入账功能不允许操作
                 var rowData = $("#table_list").jqGrid("getRowData", id);//根据上面的id获得本行的所有数据
                 var val = rowData["paymentState"]; //获得制定列的值 （paymentState 为colModel的name）
-                if (editRight == "'True'" && val != "部分回款" && val != "已回款") {
+/*                if (editRight == "'True'" && val != "部分回款" && val != "已回款") {
                     edit = "<a style='color:#337ab7' onclick=\"editModel('" + id[0] + "')\">编辑</a>";
-                }
+                }*/
 
-                if (dataLogRight == "'True'") {
+                /*if (dataLogRight == "'True'") {
                     datalog = "<a style='color:#337ab7' onclick=\"getDataLog('" + id[0] + "')\">操作记录</a>";
                 } else {
                     $("#table_list").setGridParam().hideCol("DataLog");
@@ -574,7 +574,7 @@ $(document).ready(function () {
 
                 if (entryRight == "'True'" && val != "已回款") {
                     entry = "<a style='color:#337ab7' onclick=\"entry('" + id[0] + "')\">入账</a>";
-                }
+                }*/
 
                 if (editMarketFee == "'True'") {
                     marketFeeBtn = "<a onclick=\"EditMarketFee('" + id[0] + "')\"><span>" + rowData["marketFee"] + "<span\></a>";
@@ -583,9 +583,9 @@ $(document).ready(function () {
                 }
 
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Select: select });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
+/*                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Edit: edit });
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { DataLog: datalog });
-                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Entry: entry });
+                jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { Entry: entry });*/
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { MarketFeeBtn: marketFeeBtn });
                 //冻结列：setRowData（rowid,data, cssprop）
                 //更新行的值，rowid为行id。
