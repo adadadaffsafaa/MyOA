@@ -40,6 +40,11 @@ namespace JC.Core.Models.Filters
         public string CostomerUnit { get; set; }
 
         /// <summary>
+        /// 是否查询欠款
+        /// </summary>
+        public bool IsSelectExpirat { get; set; }
+
+        /// <summary>
         /// 客户类型
         /// </summary>
         public string CostomerType { get; set; }

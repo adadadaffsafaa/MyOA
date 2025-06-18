@@ -324,5 +324,105 @@ namespace JC.Core.Web.Controllers.Customer
             if (null != belongingbusinessIdArrayFilters)
                 filters.BelongingBusinessIdArray = belongingbusinessIdArrayFilters.BelongingBusinessIdArray;
         }
+
+        /// <summary>
+        /// 查看基础资料页面
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="isSelectExpirat">是否查询欠款</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public IActionResult SelectBasicInformationPage(string customerUnit, bool isSelectExpirat)
+        {
+            CustomerArchivesDto customerArchivesDto = new();
+            customerArchivesDto.CustomerUnit = customerUnit;
+            customerArchivesDto.IsSelectExpirat = isSelectExpirat;
+
+            return View(customerArchivesDto);
+        }
+
+        /// <summary>
+        /// 查看安装费欠款页面
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public IActionResult SelectInstallExpirationCarDetailPage(string customerUnit)
+        {
+            CustomerArchivesDto customerArchivesDto = new();
+            customerArchivesDto.CustomerUnit = customerUnit;
+
+            return View(customerArchivesDto);
+        }
+
+        /// <summary>
+        /// 查询基础资料列表
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> SelectBasicInformationList(BasicInformationFilters filters)
+        {
+            var result = await _customerarchivesService.SelectBasicInformationList(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 导出基础资料excel
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> ImportBasicInformationExcel(BasicInformationFilters filters)
+        {
+            var result = await _customerarchivesService.ImportBasicInformationExcel(filters);
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+
+        }
+
+        /// <summary>
+        /// 查询新装未回款列表
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> SelectInstallExpirationCarDetailList(InstallAccountFilters filters)
+        {
+            var result = await _customerarchivesService.SelectInstallExpirationCarDetailList(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 导出新装未回款车辆明细excel
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> ImportInstallExpirationCarDetailExcel(InstallAccountFilters filters)
+        {
+            var result = await _customerarchivesService.ImportExcelInstallExpirationCarDetail(filters);
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+
+        }
     }
 }

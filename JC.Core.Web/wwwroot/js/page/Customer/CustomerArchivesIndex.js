@@ -382,6 +382,51 @@ function searchData() {
     document.getElementById("Select").click();
 }
 
+function showCarSumDetail(value) {
+    parent.layer.open({
+        title: "查看车辆资料",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/selectBasicInformationPage?customerUnit=' + value + "&&isSelectExpirat=" + false],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+function showServiceExpirationCarDetail(value) {
+    parent.layer.open({
+        title: "查看服务费欠款资料",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/selectBasicInformationPage?customerUnit=' + value + "&&isSelectExpirat=" + true],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+function showInstallExpirationCarDetail(value) {
+    parent.layer.open({
+        title: "查看服务费欠款资料",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/selectInstallExpirationCarDetailPage?customerUnit=' + value],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -390,11 +435,39 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['操作', '客户单位', '车辆数', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
+        colNames: ['操作', '客户单位', '车辆数', '总回款', '总欠款', '服务费欠款', '安装费欠款', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
-            { name: 'carSum', index: 'carSum', width: 100, hidden: common.fieldVisible('CarSum') },
+            {
+                name: 'carSum',
+                index: 'carSum',
+                width: 100,
+                hidden: common.fieldVisible('CarSum'),
+                formatter: function (cellvalue, options, rowObject) {
+                    return '<a href="javascript:void(0)" onclick="showCarSumDetail(\'' + rowObject.customerUnit + '\')" style="color: #1E9FFF;text-decoration:underline;">' + cellvalue + '</a>';
+                }
+            },
+            { name: 'allPaymentFee', index: 'allPaymentFee', width: 100, hidden: common.fieldVisible('AllPaymentFee') },
+            { name: 'allExpiratFee', index: 'allExpiratFee', width: 100, hidden: common.fieldVisible('AllExpiratFee') },
+            {
+                name: 'serviceExpirationFee',
+                index: 'serviceExpirationFee',
+                width: 100,
+                hidden: common.fieldVisible('ServiceExpirationFee'),
+                formatter: function (cellvalue, options, rowObject) {
+                    return '<a href="javascript:void(0)" onclick="showServiceExpirationCarDetail(\'' + rowObject.customerUnit + '\')" style="color: #1E9FFF;text-decoration:underline;">' + cellvalue + '</a>';
+                }
+            },
+            {
+                name: 'installExpirationFee',
+                index: 'installExpirationFee',
+                width: 100,
+                hidden: common.fieldVisible('InstallExpirationFee'),
+                formatter: function (cellvalue, options, rowObject) {
+                    return '<a href="javascript:void(0)" onclick="showInstallExpirationCarDetail(\'' + rowObject.customerUnit + '\')" style="color: #1E9FFF;text-decoration:underline;">' + cellvalue + '</a>';
+                }
+            },
             { name: 'isIntentionStr', index: 'isIntentionStr', width: 120, hidden: common.fieldVisible('IsIntentionStr') },
             { name: 'customerLevelStr', index: 'customerLevelStr', width: 120, hidden: common.fieldVisible('CustomerLevelStr') },
             { name: 'customerType', index: 'customerType', width: 120, hidden: common.fieldVisible('CustomerType') },

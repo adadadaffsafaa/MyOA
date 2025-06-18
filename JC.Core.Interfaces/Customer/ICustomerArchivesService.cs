@@ -75,5 +75,33 @@ namespace JC.Core.Interfaces
         /// <param name="CustomerUnit">客户单位</param>
         /// <returns></returns>
         Task<bool> VerifyCustomerUnitAsync(string CustomerUnit);
+
+        /// <summary>
+        /// 查询基础资料列表
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<BasicInformationDto>> SelectBasicInformationList(BasicInformationFilters filters);
+
+        /// <summary>
+        /// 导出基础资料excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        /// <returns></returns>
+        Task<string> ImportBasicInformationExcel(BasicInformationFilters filter);
+
+        /// <summary>
+        /// 查询新装未回款列表
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<InstallAccountDto>> SelectInstallExpirationCarDetailList(InstallAccountFilters filters);
+
+        /// <summary>
+        /// 导出新装未回款车辆明细excel
+        /// </summary>
+        /// <param name="filter">查询条件</param>
+        /// <returns></returns>
+        Task<string> ImportExcelInstallExpirationCarDetail(InstallAccountFilters filter);
     }
 }

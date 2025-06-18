@@ -224,6 +224,30 @@ namespace JC.Core.Models
         public string CarSum { get; set; }
 
         /// <summary>
+        /// 安装欠款
+        /// </summary>
+        [Display(Name = "安装欠款")]
+        public decimal? InstallExpirationFee { get; set; }
+
+        /// <summary>
+        /// 服务欠款
+        /// </summary>
+        [Display(Name = "服务欠款")]
+        public decimal? ServiceExpirationFee { get; set; }
+
+        /// <summary>
+        /// 总欠款
+        /// </summary>
+        [Display(Name = "总欠款")]
+        public decimal? AllExpiratFee { get; set; }
+
+        /// <summary>
+        /// 总回款
+        /// </summary>
+        [Display(Name = "总回款")]
+        public decimal? AllPaymentFee { get; set; }
+
+        /// <summary>
         /// 车辆数组字符串
         /// </summary>
         [Display(Name = "车辆数组字符串")]
@@ -234,6 +258,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "跟进时间")]
         public DateTime FollowUpDate;
+
+        /// <summary>
+        /// 是否查询欠款
+        /// </summary>
+        [Display(Name = "是否查询欠款")]
+        public bool IsSelectExpirat;
 
     }
 }

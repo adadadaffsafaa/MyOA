@@ -457,6 +457,22 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/SelectBasicInformationPage.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Customer/SelectBasicInformationPage.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/SelectInstallExpirationCarDetailPage.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Customer/SelectInstallExpirationCarDetailPage.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Finance/IndustryCustomerRecordedAuditIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Finance/IndustryCustomerRecordedAuditIndex.js"
