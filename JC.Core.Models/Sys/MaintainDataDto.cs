@@ -387,5 +387,9 @@ namespace JC.Core.Models
         [Display(Name = "车辆总数")]
         public string Count { get; set; }
 
+        /// <summary>
+        /// 第三方监控id
+        /// </summary>
+        public string ThirdPartyMonitorId { get; set; }
     }
 }

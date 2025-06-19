@@ -377,6 +377,75 @@ namespace JC.CoreServices.AppServices
         }
 
         /// <summary>
+        /// 第三方登陆校验
+        /// </summary>
+        /// <param name="dto">登录信息</param>
+        /// <returns></returns>
+        public async Task<UserLoginDto> ThirdPartyLoginVerifyAsync(LoginDto dto)
+        {
+            var reslt = new UserLoginDto();
+
+            if (dto.LoginName.IsBlank() || dto.Password.IsBlank())
+            {
+                reslt.Message = "请填写账号密码";
+                reslt.Result = LoginResult.WrongKeys;
+
+                return reslt;
+            }
+
+            if (!dto.Keys.Equals("ThirdPartyLogin0182876ec6994c1fb2e48b93999e82a2"))
+            {
+                reslt.Message = "登陆密钥错误";
+                reslt.Result = LoginResult.WrongKeys;
+
+                return reslt;
+            }
+
+            var logDbSet = _context.LoginLogs;
+            var loginName = dto.LoginName.Trim();
+            var entity = await _context.Users.FirstOrDefaultAsync(item => !item.IsDeleted && item.LoginName == loginName && item.IsDeleted == false && item.UserState == "在职");
+            var loginLog = new LoginLogEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                LoginName = dto.LoginName,
+                IP = dto.LoginIP,
+                CreateDateTime = DateTime.Now
+            };
+            if (entity == null)
+            {
+                reslt.Message = "账号不存在";
+                reslt.Result = LoginResult.AccountNotExists;
+                loginLog.UserId = string.Empty;
+            }
+            else
+            {
+                if (entity.Password == dto.Password.ToMd5())
+                {
+                    entity.OpenId = dto.OpenId;
+                    reslt.LoginSuccess = true;
+                    reslt.Message = "登陆成功";
+                    reslt.Result = LoginResult.Success;
+                    reslt.User = _mapper.Map<UserEntity, UserDto>(entity);
+                    if (!string.IsNullOrEmpty(entity.DepartmentId))
+                    {
+                        var department = await _context.Departments.FirstOrDefaultAsync(item => !item.IsDeleted && item.Id == entity.DepartmentId);
+                        reslt.User.DepartmentName = department.Name;
+                    }
+                }
+                else
+                {
+                    reslt.Message = "登陆密码错误";
+                    reslt.Result = LoginResult.WrongPassword;
+                }
+                loginLog.UserId = entity.Id;
+            }
+            loginLog.Message = reslt.Message;
+            logDbSet.Add(loginLog);
+            await _context.SaveChangesAsync();
+            return reslt;
+        }
+
+        /// <summary>
         /// 用户角色授权
         /// </summary>
         /// <param name="userId">用户ID</param>

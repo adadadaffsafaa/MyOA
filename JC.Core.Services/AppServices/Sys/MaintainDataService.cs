@@ -10,7 +10,6 @@ using JC.Core.Models;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters;
 using JC.Core.Infrastructure.Extentions;
-using JC.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using JC.Core.Data.Entity.XJData;
@@ -20,12 +19,11 @@ using JC.Core.Models.Filters.XJData;
 using JC.Core.Interfaces.Sys;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
-using Microsoft.AspNetCore.Mvc;
 using JC.Core.Models.logging;
 using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
-using System.Text.RegularExpressions;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.CoreServices.AppServices
 {
@@ -1132,7 +1130,8 @@ namespace JC.CoreServices.AppServices
                         AbnormalType = dto.AbnormalType,
                         Remarks = dto.Remarks,
                         RecorderTime = DateTime.Now.ToString(),
-                        IsMaintain = "未安排"
+                        IsMaintain = "未安排",
+                        DataSource = DataSourceType.PC,
                     };
                     maintainDataEntity.Init();
 
@@ -1143,6 +1142,123 @@ namespace JC.CoreServices.AppServices
                 statusDto.Success = await _context.SaveChangesAsync() > 0;
             }
             catch(Exception e)
+            {
+                statusDto.Success = false;
+                statusDto.Message = e.Message;
+            }
+            return statusDto;
+        }
+
+        /// <summary>
+        /// 第三方监控添加维护数据
+        /// </summary>
+        /// <param name="dto">添加维护数据模型</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ThirdPartyMonitorAdd(MaintainDataAddDto dto)
+        {
+            StatusDto statusDto = new();
+            try
+            {
+                var maintainData = await _context.MaintainData.FirstOrDefaultAsync(u => !u.IsDeleted && u.CarNum == dto.CarNum);
+                if(maintainData != null)
+                {
+                    statusDto.Success = false;
+                    statusDto.Message = "该车牌已存在维护单，添加失败";
+
+                    return statusDto;
+                }
+
+                var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(u => !u.IsDeleted && u.CarNum == dto.CarNum);
+                if (basicInformation == null)
+                {
+                    statusDto.Success = false;
+                    statusDto.Message = "该车牌不存在基础资料，添加失败";
+
+                    return statusDto;
+                }
+
+                MaintainDataEntity maintainDataEntity = new()
+                {
+                    Creator = "第三方监控平台",
+                    Recorder = "第三方监控平台",
+                    CarNum = dto.CarNum,
+                    CostomerName = dto.CostomerName,
+                    AbnormalType = dto.AbnormalType,
+                    Remarks = dto.Remarks,
+                    AbnormalTime = dto.AbnormalTime,
+                    RecorderTime = DateTime.Now.ToString(),
+                    IsMaintain = "未安排",
+                    DataSource = DataSourceType.ThirdPartyMonitor,
+                    ThirdPartyMonitorId = dto.ThirdPartyMonitorId
+                };
+                maintainDataEntity.Init();
+
+                await _context.MaintainData.AddAsync(maintainDataEntity);
+                statusDto.Success = await _context.SaveChangesAsync() > 0;
+            }
+            catch (Exception e)
+            {
+                statusDto.Success = false;
+                statusDto.Message = e.Message;
+            }
+            return statusDto;
+        }
+
+        public async Task<StatusDto> ThirdPartySelectMonitorById(MaintainDataFilters filters)
+        {
+            StatusDto statusDto = new();
+
+            // 合并处理ID列表
+            var idList = new List<string>();
+            if (!string.IsNullOrWhiteSpace(filters.ThirdPartyMonitorId))
+                idList.Add(filters.ThirdPartyMonitorId);
+
+            if (filters.ThirdPartyMonitorIdList?.Any() == true)
+                idList.AddRange(filters.ThirdPartyMonitorIdList);
+
+            // 去重并过滤空值
+            var validIds = idList.Where(id => !string.IsNullOrWhiteSpace(id))
+                                .Distinct()
+                                .ToList();
+
+            if (!validIds.Any())
+            {
+                statusDto.Success = false;
+                statusDto.Message = "请传入有效的ID";
+                return statusDto;
+            }
+
+            try
+            {
+                var queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && validIds.Contains(x.ThirdPartyMonitorId)).ToListAsync();
+                var queryHistoryMaintainDataList = await _context.HistoryMaintainData.Where(x => !x.IsDeleted && validIds.Contains(x.ThirdPartyMonitorId)).ToListAsync();
+
+                var maintainDict = queryMaintainDataList.ToDictionary(x => x.ThirdPartyMonitorId);
+                var historyDict = queryHistoryMaintainDataList.ToDictionary(x => x.ThirdPartyMonitorId);
+
+                var result = validIds.Select(id =>
+                {
+                    if (maintainDict.TryGetValue(id, out var current))
+                    {
+                        return _mapper.Map<MaintainDataDto>(current);
+                    }
+
+                    if (historyDict.TryGetValue(id, out var historical))
+                    {
+                        var dto = _mapper.Map<MaintainDataDto>(historical);
+                        dto.IsMaintain = "已安排";
+                        dto.IsOver = "已完成";
+                        return dto;
+                    }
+
+                    return null;
+                }).Where(dto => dto != null).ToList();
+
+
+                statusDto.Success = true;
+                statusDto.DataList = result;
+            }
+            catch (Exception e)
             {
                 statusDto.Success = false;
                 statusDto.Message = e.Message;
@@ -1703,6 +1819,9 @@ namespace JC.CoreServices.AppServices
                 ShareMess = maintainDataEntity.ShareMess,//维护心得
                 Recorder = maintainDataEntity.Recorder,//录单人
                 RecorderTime = maintainDataEntity.RecorderTime,//录单时间
+
+                DataSource = maintainDataEntity.DataSource,
+                ThirdPartyMonitorId = maintainDataEntity.ThirdPartyMonitorId
             };
             var historymaintaindataentity = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(historymaintaindataDto);
             historymaintaindataentity.Init();
@@ -2103,7 +2222,7 @@ namespace JC.CoreServices.AppServices
                     EntityName = item.EntityName,
                     Name = item.Name,
                     EntityKey = item.EntityKey,
-                    OperateType = (OperatingType)item.OperateType,
+                    OperateType = (JC.Core.Models.logging.OperatingType)item.OperateType,
                     CreateDateTime = item.CreateDateTime,
                     CreateDateTimeString = Convert.ToDateTime(item.CreateDateTime).ToString("yyyy-MM-dd HH:mm:ss")
                 }).PagingAsync(filters.page, filters.rows);
@@ -2133,6 +2252,5 @@ namespace JC.CoreServices.AppServices
                     DataType = item.DataType,
                 }).PagingAsync(filters.page, filters.rows);
         }
-
     }
 }

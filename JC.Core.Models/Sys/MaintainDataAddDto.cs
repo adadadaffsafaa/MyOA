@@ -361,5 +361,28 @@ namespace JC.Core.Models
         [Display(Name = "录单时间")]
         public string RecorderTime { get; set; }
 
+        /// <summary>
+        /// 第三方监控id
+        /// </summary>
+        [Display(Name = "第三方监控id")]
+        public string ThirdPartyMonitorId { get; set; }
+
+        /// <summary>
+        /// 登录账号
+        /// </summary>
+        [Display(Name = "登录账号")]
+        public string LoginName { get; set; }
+
+        /// <summary>
+        /// 登录密码
+        /// </summary>
+        [Display(Name = "登录密码")]
+        public string Password { get; set; }
+
+        /// <summary>
+        /// 密钥
+        /// </summary>
+        [Display(Name = "密钥")]
+        public string Keys { get; set; }
     }
 }

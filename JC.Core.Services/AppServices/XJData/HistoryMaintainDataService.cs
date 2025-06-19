@@ -18,6 +18,8 @@ using System.IO;
 using HanSa.Core.Infrastructure.Utilities;
 using System.Data;
 using Jcts.Core.Infrastructure.Utilities;
+using JC.Core.Models.Enum;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices.XJData
 {
@@ -392,6 +394,42 @@ namespace JC.Core.Services.AppServices.XJData
                 return true;
 
             }
+        }
+
+        public async Task<StatusDto> ThirdPartyGetHistoryMaintaindataList(HistoryMaintainDataFilters filters)
+        {
+            StatusDto statusDto = new();
+            try
+            {
+                var query = _context.HistoryMaintainData.Where(u => !u.IsDeleted && u.DataSource != DataSourceType.ThirdPartyMonitor);
+                if(filters.CreateDateStartTime != null)
+                {
+                    query = query.Where(x => x.CreateDateTime >= filters.CreateDateStartTime);
+                }
+                if (filters.CreateDateEndTime != null)
+                {
+                    query = query.Where(x => x.CreateDateTime <= filters.CreateDateEndTime);
+                }
+
+                var queryList = await query.ToListAsync();
+               
+                if(queryList.Count > 0)
+                {
+                    statusDto.Success = true;
+                    statusDto.DataList = queryList;
+                }
+                else
+                {
+                    statusDto.Success = true;
+                    statusDto.Message = "查询数据为空";
+                }
+            }
+            catch (Exception e)
+            {
+                statusDto.Success = false;
+                statusDto.Message = e.Message;
+            }
+            return statusDto;
         }
     }
 }

@@ -57,7 +57,15 @@ namespace JC.CoreInterfaces
         /// <returns></returns>
         Task<UserLoginDto> LoginAsync(LoginDto dto);
 
-            /// <summary>
+
+        /// <summary>
+        /// 第三方登陆校验
+        /// </summary>
+        /// <param name="dto">登录信息</param>
+        /// <returns></returns>
+        Task<UserLoginDto> ThirdPartyLoginVerifyAsync(LoginDto dto);
+
+        /// <summary>
         /// 批量删除
         /// </summary>
         /// <param name="ids">主键ID集合</param>

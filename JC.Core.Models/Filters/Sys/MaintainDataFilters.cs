@@ -1,6 +1,5 @@
-﻿
-using JC.Core.Models.Enum;
-using System;
+﻿using System;
+using System.Collections.Generic;
 
 namespace JC.Core.Models.Filters
 {
@@ -93,6 +92,30 @@ namespace JC.Core.Models.Filters
         /// </summary>
         public string ThisDriverTel { get; set; }
 
+        /// <summary>
+        /// 第三方监控id
+        /// </summary>
+        public string ThirdPartyMonitorId { get; set; }
+
+        /// <summary>
+        /// 第三方监控id集合
+        /// </summary>
+        public List<string> ThirdPartyMonitorIdList { get; set; }
+
+        /// <summary>
+        /// 登录账号
+        /// </summary>
+        public string LoginName { get; set; }
+
+        /// <summary>
+        /// 登录密码
+        /// </summary>
+        public string Password { get; set; }
+
+        /// <summary>
+        /// 密钥
+        /// </summary>
+        public string Keys { get; set; }
     }
 }
 

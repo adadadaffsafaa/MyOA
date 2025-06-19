@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace JC.Core.Infrastructure.Enums
+﻿namespace JC.Core.Infrastructure.Enums
 {
     /// <summary>
     /// 数据来源枚举
@@ -30,5 +24,10 @@ namespace JC.Core.Infrastructure.Enums
         /// 导入
         /// </summary>
         Import = 3,
+
+        /// <summary>
+        /// 第三方监控
+        /// </summary>
+        ThirdPartyMonitor = 4,
     }
 }

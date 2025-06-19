@@ -58,6 +58,20 @@ namespace JC.CoreInterfaces
         Task<StatusDto> BusinessAddAsync(MaintainDataAddDto dto);
 
         /// <summary>
+        /// 第三方监控添加维护数据
+        /// </summary>
+        /// <param name="dto">添加维护数据模型</param>
+        /// <returns></returns>
+        Task<StatusDto> ThirdPartyMonitorAdd(MaintainDataAddDto dto);
+
+        /// <summary>
+        /// 第三方监控添加维护数据
+        /// </summary>
+        /// <param name="dto">添加维护数据模型</param>
+        /// <returns></returns>
+        Task<StatusDto> ThirdPartySelectMonitorById(MaintainDataFilters filters);
+
+        /// <summary>
         /// 根据id查询模型处理
         /// </summary>
         /// <param name="id">主键</param>

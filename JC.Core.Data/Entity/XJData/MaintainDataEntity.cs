@@ -1,4 +1,5 @@
 ﻿using JC.Core.Data.Entity;
+using JC.Core.Infrastructure.Enums;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -335,5 +336,16 @@ namespace JC.Core.Data.Entity.XJData
         [Description("派单人")]
         public string DetailsName { get; set; }
 
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
+
+        /// <summary>
+        /// 第三方监控id
+        /// </summary>
+        [Description("第三方监控id")]
+        public string ThirdPartyMonitorId { get; set; }
     }
 }

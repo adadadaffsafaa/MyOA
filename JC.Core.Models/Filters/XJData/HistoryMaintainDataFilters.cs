@@ -62,5 +62,31 @@ namespace JC.Core.Models.Filters.XJData
         /// 异常类型
         /// </summary>
         public string AbnormalType { get; set; }
+
+
+        /// <summary>
+        /// 创建时间开始
+        /// </summary>
+        public DateTime? CreateDateStartTime { get; set; }
+
+        /// <summary>
+        /// 创建时间结束
+        /// </summary>
+        public DateTime? CreateDateEndTime { get; set; }
+
+        /// <summary>
+        /// 登录账号
+        /// </summary>
+        public string LoginName { get; set; }
+
+        /// <summary>
+        /// 登录密码
+        /// </summary>
+        public string Password { get; set; }
+
+        /// <summary>
+        /// 密钥
+        /// </summary>
+        public string Keys { get; set; }
     }
 }

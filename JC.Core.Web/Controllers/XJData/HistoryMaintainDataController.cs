@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using JC.Core.Interfaces.XJData;
@@ -10,7 +8,6 @@ using JC.Core.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using JC.Core.Infrastructure.Extentions;
 using Microsoft.AspNetCore.Authorization;
-using JC.Core.Models.Sys;
 using JC.Core.Web.Filters;
 using System.ComponentModel;
 using JC.CoreInterfaces;
@@ -152,7 +149,6 @@ namespace JC.Core.Web.XJData.Controllers
             var result = await _historymaintaindataService.SearchAsync(filters);
             return Json(result);
         }
-
 
         /// <summary>
         /// 查看

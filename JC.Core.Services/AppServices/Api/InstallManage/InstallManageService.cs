@@ -1707,7 +1707,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                         Remarks = apiInstallFormFilters.Remarks,
                         RecorderTime = DateTime.Now.ToString(),
                         AbnormalTime = DateTime.Now,
-                        IsMaintain = "未安排"
+                        IsMaintain = "未安排",
+                        DataSource = DataSourceType.DingTalk
                     };
                     maintainDataEntity.Init();
 

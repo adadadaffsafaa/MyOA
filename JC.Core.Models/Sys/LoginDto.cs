@@ -40,5 +40,7 @@ namespace JC.Core.Models
         public string Code { get; set; }
 
         public string OpenId { get; set; }
+
+        public string Keys { get; set; }
     }
 }

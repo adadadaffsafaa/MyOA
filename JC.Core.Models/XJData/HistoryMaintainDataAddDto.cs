@@ -1,7 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using JC.Core.Infrastructure.Enums;
+using System;
 using System.ComponentModel.DataAnnotations;
-using System.Text;
 
 namespace JC.Core.Models.XJData
 {
@@ -236,6 +235,18 @@ namespace JC.Core.Models.XJData
         /// </summary>
         [Display(Name = "维护心得")]
         public string ShareMess { get; set; }
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Display(Name = "数据来源")]
+        public DataSourceType DataSource { get; set; }
+
+        /// <summary>
+        /// 第三方监控id
+        /// </summary>
+        [Display(Name = "第三方监控id")]
+        public string ThirdPartyMonitorId { get; set; }
 
     }
 }

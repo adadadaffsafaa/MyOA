@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using JC.Core.Data.Entity.XJData;
+using JC.Core.Models.Enum;
 
 namespace JC.Core.Interfaces.XJData
 {
@@ -44,6 +46,13 @@ namespace JC.Core.Interfaces.XJData
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<HistoryMaintainDataDto>> SearchAsync(HistoryMaintainDataFilters filters);
+
+        /// <summary>
+        /// 第三方监控查询历史维护数据
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<StatusDto> ThirdPartyGetHistoryMaintaindataList(HistoryMaintainDataFilters filters);
 
         /// <summary>
         /// 导出excel

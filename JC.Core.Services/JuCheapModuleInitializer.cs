@@ -145,6 +145,7 @@ namespace JC.CoreServices
             config.CreateMap<HistoryXJDataDto, HistoryXJDataUpdateDto>().ReverseMap();
 
             //历史维护数据
+            config.CreateMap<HistoryMaintainDataEntity, MaintainDataDto>().ReverseMap();
             config.CreateMap<HistoryMaintainDataEntity, HistoryMaintainDataDto>().ReverseMap();
             config.CreateMap<HistoryMaintainDataEntity, HistoryMaintainDataAddDto>().ReverseMap();
             config.CreateMap<HistoryMaintainDataEntity, HistoryMaintainDataUpdateDto>().ReverseMap();

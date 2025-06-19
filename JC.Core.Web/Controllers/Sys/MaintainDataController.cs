@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Mvc;
 using JC.Core.Infrastructure.Extentions;
 using Microsoft.AspNetCore.Authorization;
 using System;
-using HanSa.Core.Models.Sys;
 using JC.Core.Infrastructure;
 using System.ComponentModel;
 using JC.Core.Data;
@@ -21,8 +20,6 @@ using JC.Core.Interfaces.Sys;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using JC.Core.Data.Entity.XJData;
-using JC.Core.Models.logging;
-using JC.Core.Models.Enum;
 //using Senparc.Weixin.MP.Sample.CommonService;
 
 namespace JC.Core.Web.Controllers

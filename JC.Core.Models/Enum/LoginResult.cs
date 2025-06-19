@@ -19,6 +19,11 @@ namespace JC.Core.Models.Enum
         /// <summary>
         /// 登陆成功
         /// </summary>
-        Success = 3
+        Success = 3,
+
+        /// <summary>
+        /// 登陆密钥错误
+        /// </summary>
+        WrongKeys = 4,
     }
 }
