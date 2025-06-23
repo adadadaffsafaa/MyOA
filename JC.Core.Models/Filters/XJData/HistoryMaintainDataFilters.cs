@@ -15,6 +15,11 @@ namespace JC.Core.Models.Filters.XJData
         public string carNum { get; set; }
 
         /// <summary>
+        /// 车牌号集合
+        /// </summary>
+        public List<string> carNumList { get; set; }
+
+        /// <summary>
         /// 车队名称
         /// </summary>
         public string motorCadeName { get; set; }

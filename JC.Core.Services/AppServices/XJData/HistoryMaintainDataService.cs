@@ -401,14 +401,18 @@ namespace JC.Core.Services.AppServices.XJData
             StatusDto statusDto = new();
             try
             {
-                var query = _context.HistoryMaintainData.Where(u => !u.IsDeleted && u.DataSource != DataSourceType.ThirdPartyMonitor);
-                if(filters.CreateDateStartTime != null)
+                var query = _context.HistoryMaintainData.Where(u => !u.IsDeleted);
+                if (filters.CreateDateStartTime != null)
                 {
                     query = query.Where(x => x.CreateDateTime >= filters.CreateDateStartTime);
                 }
                 if (filters.CreateDateEndTime != null)
                 {
                     query = query.Where(x => x.CreateDateTime <= filters.CreateDateEndTime);
+                }
+                if (filters.carNumList?.Any() == true)
+                {
+                    query = query.Where(x => filters.carNumList.Contains(x.CarNum));
                 }
 
                 var queryList = await query.ToListAsync();

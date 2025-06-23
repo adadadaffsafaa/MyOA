@@ -1248,6 +1248,7 @@ namespace JC.CoreServices.AppServices
                         var dto = _mapper.Map<MaintainDataDto>(historical);
                         dto.IsMaintain = "已安排";
                         dto.IsOver = "已完成";
+                        dto.ISNYStatement = "已结单";
                         return dto;
                     }
 
