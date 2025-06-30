@@ -135,5 +135,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "开始参与或结束统计时间")]
         public DateTime? IsParticipateStatsTime { get; set; }
+
+        /// <summary>
+        /// 钉钉用户id
+        /// </summary>
+        [Display(Name = "钉钉用户id")]
+        public string DUserId { get; set; }
     }
 }

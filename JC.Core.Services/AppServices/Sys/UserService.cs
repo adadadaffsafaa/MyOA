@@ -162,6 +162,7 @@ namespace JC.CoreServices.AppServices
                     entity.DimissionTime = entity.UserState == "在职" ? null : userUpdateDto.DimissionTime;
                     entity.BelongsKeyCustomersManger = userUpdateDto.BelongsKeyCustomersManger;
                     entity.BelongsKeyCustomersMangerId = userUpdateDto.BelongsKeyCustomersMangerId;
+                    entity.DUserId = userUpdateDto.DUserId;
                     entity.Updater = userUpdateDto.Updater;
                     entity.UpdateTime = userUpdateDto.UpdateTime;
                     if (userUpdateDto.Password.IsNotBlank())

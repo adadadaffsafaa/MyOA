@@ -90,6 +90,12 @@ namespace JC.Core.Models
         public string BelongsKeyCustomersMangerId { get; set; }
 
         /// <summary>
+        /// 钉钉用户id
+        /// </summary>
+        [Display(Name = "钉钉用户id")]
+        public string DUserId { get; set; }
+
+        /// <summary>
         /// 是否参与统计（否认：否）
         /// </summary>
         [Display(Name = "是否参与统计")]
