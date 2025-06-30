@@ -22,6 +22,11 @@ namespace JC.Core.Models.Filters.ExitWebTask
         public string UserId { get; set; }
 
         /// <summary>
+        /// 用户id集合
+        /// </summary>
+        public List<string> UserIdList { get; set; }
+
+        /// <summary>
         /// 用户姓名
         /// </summary>
         public string UserName { get; set; }

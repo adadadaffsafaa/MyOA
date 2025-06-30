@@ -166,6 +166,15 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <returns></returns>
         public async Task<PagedResult<ExitWebTaskDto>> AddDataAsync(ExitWebTaskFiters filters)
         {
+            List<string> userIdList = new();
+            userIdList.Add(filters.UserId);
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == filters.UserId);
+            if (user.BelongsKeyCustomersMangerId.IsNotBlank())
+            {
+                userIdList.Add(user.BelongsKeyCustomersMangerId);
+            }
+            filters.UserIdList = userIdList;
+
             var queryBasicInformationEntity = QueryFilterAddData(filters);
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
@@ -305,7 +314,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             //除了管理员外，其余人只能对自己的车辆数据下单(拥有查看个人车辆所有的角色时可以对所有个人跟退网车辆数据进行下单)
             if (filters.UserId.IsNotBlank() && !filters.IsSuperAdminFlag)
             {
-                query = query.Where(x => (filters.IsPrivateCarFlag && (x.CarType == "个人车辆" || x.UseState == "退网")) || x.BelongingBusinessId == filters.UserId);
+                query = query.Where(x => (filters.IsPrivateCarFlag && (x.CarType == "个人车辆" || x.UseState == "退网")) || filters.UserIdList.Contains(x.BelongingBusinessId));
             }
             if (filters.CostomerUnit.IsNotBlank())
             {

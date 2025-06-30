@@ -714,7 +714,15 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             //除了管理员外，其余人只能查看自己的车辆数据(拥有查看个人车辆所有的角色时可以查看所有个人跟退网车辆数据)
             if (apiFilters.UserId.IsNotBlank() && !apiFilters.IsSuperAdminFlag)
             {
-                query = query.Where(x => (apiFilters.IsPrivateCarFlag && (x.CarType == "个人车辆" || x.UseState == "退网")) || x.BelongingBusinessId == apiFilters.UserId);
+                List<string> userIdList = new();
+                userIdList.Add(apiFilters.UserId);
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == apiFilters.UserId);
+                if (user.BelongsKeyCustomersMangerId.IsNotBlank())
+                {
+                    userIdList.Add(user.BelongsKeyCustomersMangerId);
+                }
+
+                query = query.Where(x => (apiFilters.IsPrivateCarFlag && (x.CarType == "个人车辆" || x.UseState == "退网")) || userIdList.Contains(x.BelongingBusinessId));
             }
 
             //根据不同的任务返回不同类型的车辆
