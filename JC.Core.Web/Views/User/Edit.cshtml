@@ -185,6 +185,18 @@
                         </div>
                     </div>
                 </div>
+                <div class="form-group" id="BelongsKeyCustomersMangerDis">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label">@Html.LabelFor(m => m.BelongsKeyCustomersManger):</label>
+                        <div class="col-sm-8">
+                            <select id="BelongsUser" name="BelongsUser" style="width:300px" class="form-control">
+                                <option value="@Model.BelongsKeyCustomersManger" selected="selected">@Model.BelongsKeyCustomersManger</option>
+                            </select>
+                            <input id="BelongsKeyCustomersManger" name="BelongsKeyCustomersManger" type="hidden" value=BelongsUser>
+                            <input id="BelongsKeyCustomersMangerId" name="BelongsKeyCustomersMangerId" type="hidden" value=BelongsKeyCustomersMangerId>
+                        </div>
+                    </div>
+                </div>
                 <div class="form-group">
                     <label class="col-sm-3 control-label" asp-for="UserState"></label>
                     <div class="col-sm-8">
@@ -352,17 +364,18 @@
         });
         $(function () {
             var PostName = $("#PostName").val();
-            if (PostName == "技服专员" || PostName == "技服组长" || PostName == "技服"){
-                $("#XJAreaDis").hide();
+
+            $("#XJAreaDis").hide();
+            $("#JFAreaDis").hide();
+            $("#BelongsKeyCustomersMangerDis").hide();
+
+            if (PostName == "技服专员" || PostName == "技服组长") {
                 $("#JFAreaDis").show();
             }
-            else if (PostName == "协调专员") {
+            else if (PostName == "协调"){
                 $("#XJAreaDis").show();
-                $("#JFAreaDis").hide();
-            }
-            else {
-                $("#XJAreaDis").hide();
-                $("#JFAreaDis").hide();
+            }else if (PostName == "大客户经理助理") {
+                $("#BelongsKeyCustomersMangerDis").show();
             }
 
             $('#DepartmentId').select2({
@@ -408,17 +421,17 @@
             console.log(data);
             console.log(data.id);
 
+            $("#XJAreaDis").hide();
+            $("#JFAreaDis").hide();
+            $("#BelongsKeyCustomersMangerDis").hide();
+
             if (data.key == "技服专员" || data.key == "技服组长") {
-                $("#XJAreaDis").hide();
                 $("#JFAreaDis").show();
             }
-            else if (data.key == "协调专员") {
+            else if (data.key == "协调"){
                 $("#XJAreaDis").show();
-                $("#JFAreaDis").hide();
-            }
-            else {
-                $("#XJAreaDis").hide();
-                $("#JFAreaDis").hide();
+            }else if (data.key == "大客户经理助理") {
+                $("#BelongsKeyCustomersMangerDis").show();
             }
 
         }).on('onUnsetSelectValue', function () {
@@ -457,6 +470,26 @@
             console.log(data.id);
 
         }).on('onUnsetSelectValue', function () {
+        });
+
+        $('#BelongsUser').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_User',
+                dataType: 'json'
+            }
+        });
+
+        $("#BelongsUser").on("change", function (e) {
+            var belongsUser = $(this).val();
+            if (belongsUser != "" && belongsUser != null) {
+                $("#BelongsKeyCustomersManger").val($("#BelongsUser").select2("data")[0].text);
+                $("#BelongsKeyCustomersMangerId").val($("#BelongsUser").select2("data")[0].id);
+            } else {
+                $("#BelongsKeyCustomersManger").val("");
+                $("#BelongsKeyCustomersMangerId").val("");
+            }
         });
     </script>
 }

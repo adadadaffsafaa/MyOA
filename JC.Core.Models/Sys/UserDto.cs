@@ -104,5 +104,15 @@ namespace JC.Core.Models
         /// 是否参与统计字符串
         /// </summary>
         public string IsParticipateStatsStr { get; set; }
+
+        /// <summary>
+        /// 所属大客户经理Id
+        /// </summary>
+        public string BelongsKeyCustomersMangerId { get; set; }
+
+        /// <summary>
+        /// 所属大客户经理
+        /// </summary>
+        public string BelongsKeyCustomersManger { get; set; }
     }
 }

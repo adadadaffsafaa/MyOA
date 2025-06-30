@@ -119,6 +119,18 @@ namespace JC.Core.Models
         public bool IsParticipateStats { get; set; }
 
         /// <summary>
+        /// 所属大客户经理Id
+        /// </summary>
+        [Display(Name = "所属大客户经理Id")]
+        public string BelongsKeyCustomersMangerId { get; set; }
+
+        /// <summary>
+        /// 所属大客户经理
+        /// </summary>
+        [Display(Name = "所属大客户经理")]
+        public string BelongsKeyCustomersManger { get; set; }
+
+        /// <summary>
         /// 开始参与或结束统计时间
         /// </summary>
         [Display(Name = "开始参与或结束统计时间")]

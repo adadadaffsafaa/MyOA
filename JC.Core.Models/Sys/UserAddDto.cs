@@ -78,6 +78,18 @@ namespace JC.Core.Models
         public bool IsAuthorizer { get; set; }
 
         /// <summary>
+        /// 所属大客户经理
+        /// </summary>
+        [Display(Name = "所属大客户经理")]
+        public string BelongsKeyCustomersManger { get; set; }
+
+        /// <summary>
+        /// 所属大客户经理Id
+        /// </summary>
+        [Display(Name = "所属大客户经理Id")]
+        public string BelongsKeyCustomersMangerId { get; set; }
+
+        /// <summary>
         /// 是否参与统计（否认：否）
         /// </summary>
         [Display(Name = "是否参与统计")]

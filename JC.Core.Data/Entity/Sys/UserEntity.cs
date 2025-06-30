@@ -94,6 +94,16 @@ namespace JC.Core.Data.Entity
         public bool IsAuthorizer { get; set; }
 
         /// <summary>
+        /// 所属大客户经理Id
+        /// </summary>
+        public string BelongsKeyCustomersMangerId { get; set; }
+
+        /// <summary>
+        /// 所属大客户经理
+        /// </summary>
+        public string BelongsKeyCustomersManger { get; set; }
+
+        /// <summary>
         /// 钉钉上的用户Id
         /// </summary>
         public string DUserId { get; set; }
