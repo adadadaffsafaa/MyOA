@@ -178,7 +178,7 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<List<TreeDto>> Search_User(BaseFilter filters, string typegroupname)
         {
-            var query = _context.Users.Where(x => !x.IsDeleted)
+            var query = _context.Users.Where(x => !x.IsDeleted && x.UserState == "在职")
                 //.WhereIf(typegroupname.IsNotBlank(), x => x.RealName == typegroupname);
                 .WhereIf(typegroupname.IsNotBlank(), x => x.RealName.Contains(typegroupname));
             return await query.Select(x => new TreeDto
@@ -197,7 +197,7 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<List<TreeDto>> Search_UserExt(BaseFilter filters, bool flag, string[] businessIdArray, string typegroupname)
         {
-            var query = _context.Users.Where(x => !x.IsDeleted)
+            var query = _context.Users.Where(x => !x.IsDeleted && x.UserState == "在职")
                 //.WhereIf(typegroupname.IsNotBlank(), x => x.RealName == typegroupname);
                 .WhereIf(typegroupname.IsNotBlank(), x => x.RealName.Contains(typegroupname));
 
