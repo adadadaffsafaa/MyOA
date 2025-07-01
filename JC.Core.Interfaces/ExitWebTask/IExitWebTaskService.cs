@@ -105,7 +105,7 @@ namespace JC.Core.Interfaces.ExitWebTask
         /// <param name="ownersContact">车主联系方式</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact, string userName);
+        Task<bool> AddRecoverUseConfirmAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact, string userName);
 
         /// <summary>
         /// 存储变更车牌任务数据

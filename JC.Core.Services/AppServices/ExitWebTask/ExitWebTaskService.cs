@@ -697,23 +697,30 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <param name="ownersContact">车主联系方式</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddRecoverUseConfirmAsync(string[] ids, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact, string userName)
+        public async Task<bool> AddRecoverUseConfirmAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact, string userName)
         {
-            var query = await _context.BasicInformation.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
-
             List<ExitWebTaskEntity> exitWebTaskEntityList = new();
 
-            var batchPlaceOrderId = Guid.NewGuid().ToString("N");
-
-            foreach (var item in query)
+            if (exitWebTaskDtoList.Count > 0)
             {
-                var exitWebTaskEntity = GetExitWebTaskEntity(item, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, null, changeCarType, userName, "恢复使用");
-                exitWebTaskEntity.Owners = owners;
-                exitWebTaskEntity.OwnersContact = ownersContact;
-                exitWebTaskEntityList.Add(exitWebTaskEntity);
-            }
+                var idArray = exitWebTaskDtoList.Select(x => x.Id).ToArray();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+                var batchPlaceOrderId = Guid.NewGuid().ToString("N");
 
-            await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
+                foreach (var item in exitWebTaskDtoList)
+                {
+                    var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.Id);
+                    if (queryBasicInformation != null)
+                    {
+                        var exitWebTaskEntity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, item.ChangeCarNum, changeCarType, userName, "恢复使用");
+                        exitWebTaskEntity.Owners = owners;
+                        exitWebTaskEntity.OwnersContact = ownersContact;
+                        exitWebTaskEntityList.Add(exitWebTaskEntity);
+                    }
+                }
+            }
+            if (exitWebTaskEntityList.Count > 0)
+                await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
 
             return await _context.SaveChangesAsync() > 0;
         }
@@ -1601,7 +1608,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         if (customerArchives != null && customerArchives.IsIntention)
                         {
                             var queryCustomerArchivesChangeContent = queryCustomerArchivesChangeContentList.FirstOrDefault(x => x.CustomerArchivesId == customerArchives.Id);
-                            var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.ChangeCostomerUnit == customerArchives.CustomerUnit || x.ChangeCostomerUnit == customerArchives.CustomerUnit);
+                            var queryExitWebTask = queryExitWebTaskList.FirstOrDefault(x => x.CostomerUnit == customerArchives.CustomerUnit || x.ChangeCostomerUnit == customerArchives.CustomerUnit);
                             var createDateTime = queryExitWebTask.CreateDateTime;
                             var creator = queryExitWebTask.Creator;
 

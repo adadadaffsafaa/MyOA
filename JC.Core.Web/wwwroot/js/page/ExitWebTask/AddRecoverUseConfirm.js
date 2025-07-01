@@ -132,6 +132,8 @@ function btnSure() {
         return false;
     }
 
+    addChangeCarNumDataList = JSON.parse(localStorage.getItem("addRecoverUseDataList"));
+
     $('#loading').show();
     layer.msg("正在下单...");
 
@@ -139,7 +141,7 @@ function btnSure() {
         type: 'POST',
         traditional: true,
         url: '/ExitWebTask/AddRecoverUseTask',	//这是后端接口的url
-        data: { idArrayString: idArrayString, remarks: remarks, changeBelongingBusiness: changeBelongingBusiness, changeBelongingBusinessId: changeBelongingBusinessId, changeCostomerUnit: changeCostomerUnit, changeCarType: changeCarType, owners: owners, ownersContact: ownersContact },
+        data: { allArray: JSON.stringify(addChangeCarNumDataList), remarks: remarks, changeBelongingBusiness: changeBelongingBusiness, changeBelongingBusinessId: changeBelongingBusinessId, changeCostomerUnit: changeCostomerUnit, changeCarType: changeCarType, owners: owners, ownersContact: ownersContact },
         success: function (data) {
             $('#loading').hide();
             if (data) {
@@ -151,4 +153,93 @@ function btnSure() {
             }
         },
     });
+}
+
+var idArrayString = $("#IdArrayString").val();
+
+var addRecoverUseDataList = [];
+$.ajax({
+    type: 'POST',
+    url: "/ExitWebTask/GetBasicInformationDataList",	//这是后端接口的url
+    dataType: 'json',
+    traditional: true,
+    data: { idArrayString: idArrayString },
+    async: false,
+    success: function (res) {
+        res.forEach(element => {
+            let obj = Object.create(null);
+            obj.Id = element.id;
+            obj.CarNum = element.carNum;
+            obj.TerminalID = element.terminalID;
+            obj.ChangeCarNum = element.changeCarNum;
+
+            addRecoverUseDataList.push(obj);
+        });
+    },
+});
+localStorage.setItem("addRecoverUseDataList", JSON.stringify(addRecoverUseDataList))
+
+//调用生成表单的方法，参数为车辆信息数组
+var str = GetStr(addRecoverUseDataList);
+//将创建好的内容放入tbody标签内
+$("#J_TbData").html(str);
+
+//编辑变更后的车牌号
+function editKey(number, id) {
+    var nowKey = $("#" + number).text();
+    addRecoverUseDataList = JSON.parse(localStorage.getItem("addRecoverUseDataList"));
+    addRecoverUseDataList.forEach(function (item) {
+        if (id != "") {
+            if (item.Id != null && item.Id == id) {
+                item.ChangeCarNum = nowKey;
+            }
+        }
+    })
+    //将旧的本地数组清除
+    localStorage.removeItem("addRecoverUseDataList");
+    //重新将数组存储到本地
+    localStorage.setItem("addRecoverUseDataList", JSON.stringify(addRecoverUseDataList));
+    //调用生成表单的方法，参数为车辆信息数组
+    var str = GetStr(addRecoverUseDataList);
+    //将创建好的内容放入tbody标签内
+    $("#J_TbData").html(str);
+};
+
+//返回动态生成的表单 arrayIndustryCarMessage:车辆信息数组
+function GetStr(arrayIndustryCarMessage) {
+    //动态生成表单
+    var str = ""
+    var sum = 1;
+    var number = 0;
+    arrayIndustryCarMessage.forEach(function (a) {
+        str += "<tr >";
+        str += " <td style=' width: 40px; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '><input name='ic'  type='checkbox' style='margin-left:14px' value='" + a.Id + " '></td>";
+        str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5'>" + sum + "</td>";
+        for (var key in a) {
+            //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
+            a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
+            if (key == "CarNum" || key == "TerminalID") {
+                str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
+                number++;
+            } else if (key == "ChangeCarNum") {
+                str += "<td id='" + number + "' style='height: 35px; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5;' contentEditable='true' onblur=editKey('" + number + "','" + a.Id + "')";
+
+                // 如果内容为空，则添加 placeholder 属性
+                if (!a[key]) {
+                    str += " data-placeholder='点击此处进行编辑'";
+                }
+
+                str += ">";
+
+                // 显示内容或者空内容的处理
+                str += a[key] || "";
+
+                str += "</td>";
+            }
+        }
+        str += "</tr>";
+        sum += 1;
+    })
+
+    return str;
 }
