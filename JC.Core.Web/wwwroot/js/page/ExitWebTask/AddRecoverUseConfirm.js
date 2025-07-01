@@ -98,9 +98,7 @@ function btnCancel() {
 
 //下单操作
 function btnSure() {
-    var idArrayString = $("#IdArrayString").val();
     var remarks = $("#Remarks").val();
-    var isExistSold = $('#IsExistSold').val();
     var isChangeBelongingBusiness = $('#IsChangeBelongingBusiness').val();
     var changeBelongingBusiness = $('#ChangeBelongingBusinessExt').val();
     var changeBelongingBusinessId = $('#ChangeBelongingBusinessId').val();
@@ -108,19 +106,9 @@ function btnSure() {
     var changeCostomerUnit = $('#ChangeCostomerUnit').val();
     var isChangeCarType = $('#IsChangeCarType').val();
     var changeCarType = $('#ChangeCarType').val();
-    var owners = $('#Owners').val();
-    var ownersContact = $('#OwnersContact').val();
 
     if (isChangeBelongingBusiness == "true" && common.isEmpty(changeBelongingBusiness)) {
         layer.msg("变更后的所属业务员不能为空");
-        return false;
-    }
-    if (isExistSold == "True" && common.isEmpty(owners)) {
-        layer.msg("车主不能为空");
-        return false;
-    }
-    if (isExistSold == "True" && common.isEmpty(ownersContact)) {
-        layer.msg("车主联系方式不能为空");
         return false;
     }
     if (isChangeCostomerUnit == "true" && common.isEmpty(changeCostomerUnit)) {
@@ -132,7 +120,22 @@ function btnSure() {
         return false;
     }
 
-    addChangeCarNumDataList = JSON.parse(localStorage.getItem("addRecoverUseDataList"));
+    //要保证变更后的车牌号不能为空，所以在这里叫上校验
+    var isNullOwners = false;
+    var isNullCarNum = "";
+    addRecoverUseDataList = JSON.parse(localStorage.getItem("addRecoverUseDataList"));
+    for (const item of addRecoverUseDataList) {
+        if (item.UseState == "转卖" && (item.OwnersContact == "" || item.Owners == "")) {
+            isNullOwners = true;
+            isNullCarNum = item.CarNum;
+            break;
+        }
+    }
+
+    if (isNullOwners) {
+        layer.msg(isNullCarNum + "转卖车辆车主信息不能为空，请注意检查");
+        return false;
+    }
 
     $('#loading').show();
     layer.msg("正在下单...");
@@ -141,7 +144,7 @@ function btnSure() {
         type: 'POST',
         traditional: true,
         url: '/ExitWebTask/AddRecoverUseTask',	//这是后端接口的url
-        data: { allArray: JSON.stringify(addChangeCarNumDataList), remarks: remarks, changeBelongingBusiness: changeBelongingBusiness, changeBelongingBusinessId: changeBelongingBusinessId, changeCostomerUnit: changeCostomerUnit, changeCarType: changeCarType, owners: owners, ownersContact: ownersContact },
+        data: { allArray: JSON.stringify(addRecoverUseDataList), remarks: remarks, changeBelongingBusiness: changeBelongingBusiness, changeBelongingBusinessId: changeBelongingBusinessId, changeCostomerUnit: changeCostomerUnit, changeCarType: changeCarType },
         success: function (data) {
             $('#loading').hide();
             if (data) {
@@ -170,8 +173,11 @@ $.ajax({
             let obj = Object.create(null);
             obj.Id = element.id;
             obj.CarNum = element.carNum;
+            obj.UseState = element.useState;
             obj.TerminalID = element.terminalID;
             obj.ChangeCarNum = element.changeCarNum;
+            obj.Owners = element.owners;
+            obj.OwnersContact = element.ownersContact;
 
             addRecoverUseDataList.push(obj);
         });
@@ -185,13 +191,17 @@ var str = GetStr(addRecoverUseDataList);
 $("#J_TbData").html(str);
 
 //编辑变更后的车牌号
-function editKey(number, id) {
+function editKey(number, id, key) {
     var nowKey = $("#" + number).text();
     addRecoverUseDataList = JSON.parse(localStorage.getItem("addRecoverUseDataList"));
     addRecoverUseDataList.forEach(function (item) {
-        if (id != "") {
-            if (item.Id != null && item.Id == id) {
+        if (id != "" && item.Id != null && item.Id == id) {
+            if (key == "ChangeCarNum") {
                 item.ChangeCarNum = nowKey;
+            } else if (key == "Owners") {
+                item.Owners = nowKey;
+            } else if (key == "OwnersContact") {
+                item.OwnersContact = nowKey;
             }
         }
     })
@@ -218,11 +228,11 @@ function GetStr(arrayIndustryCarMessage) {
         for (var key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "CarNum" || key == "TerminalID") {
+            if (key == "CarNum" || key == "UseState" || key == "TerminalID") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
                 number++;
-            } else if (key == "ChangeCarNum") {
-                str += "<td id='" + number + "' style='height: 35px; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5;' contentEditable='true' onblur=editKey('" + number + "','" + a.Id + "')";
+            } else if (key == "ChangeCarNum" || key == "Owners" || key == "OwnersContact") {
+                str += "<td id='" + number + "' style='height: 35px; text-align: center; border-left: 1px solid #e5e5e5; border-top: 1px solid #e5e5e5;' contentEditable='true' onblur=editKey('" + number + "','" + a.Id + "','" + key + "')";
 
                 // 如果内容为空，则添加 placeholder 属性
                 if (!a[key]) {
@@ -235,6 +245,7 @@ function GetStr(arrayIndustryCarMessage) {
                 str += a[key] || "";
 
                 str += "</td>";
+                number++;
             }
         }
         str += "</tr>";

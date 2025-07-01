@@ -506,7 +506,6 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     break;
 
                 case "恢复使用":
-                    errorList.AddRange(CheckConditionIsCarNumSold(selectTaskType, basicInformationList));
                     errorList.AddRange(CheckCondition(selectTaskType, "不是退网或者暂停或者转卖", x => x.UseState != "退网" && x.UseState != "暂停" && x.UseState != "转卖", basicInformationList));
                     break;
 
@@ -578,8 +577,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 Id = x.Id,
                 CarNum = x.CarNum,
+                UseState = x.UseState,
                 TerminalID = x.TerminalID,
                 ChangeCarNum = "",
+                Owners = "",
+                OwnersContact = "",
             }).ToList();
 
             return queryList;
@@ -687,17 +689,15 @@ namespace JC.Core.Services.AppServices.ExitWebTask
         /// <summary>
         /// 存储恢复使用任务数据
         /// </summary>
-        /// <param name="ids">id数组</param>
+        /// <param name="exitWebTaskDtoList">变更的车辆数据</param>
         /// <param name="remarks">备注</param>
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarType">变更后的车类型</param>
-        /// <param name="owners">车主</param>
-        /// <param name="ownersContact">车主联系方式</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> AddRecoverUseConfirmAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact, string userName)
+        public async Task<bool> AddRecoverUseConfirmAsync(List<ExitWebTaskDto> exitWebTaskDtoList, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string userName)
         {
             List<ExitWebTaskEntity> exitWebTaskEntityList = new();
 
@@ -713,8 +713,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     if (queryBasicInformation != null)
                     {
                         var exitWebTaskEntity = GetExitWebTaskEntity(queryBasicInformation, batchPlaceOrderId, remarks, changeBelongingBusiness, changeBelongingBusinessId, changeCostomerUnit, item.ChangeCarNum, changeCarType, userName, "恢复使用");
-                        exitWebTaskEntity.Owners = owners;
-                        exitWebTaskEntity.OwnersContact = ownersContact;
+                        exitWebTaskEntity.Owners = item.Owners;
+                        exitWebTaskEntity.OwnersContact = item.OwnersContact;
                         exitWebTaskEntityList.Add(exitWebTaskEntity);
                     }
                 }

@@ -368,24 +368,22 @@ namespace JC.Core.Web.Controllers.ExitWebTask
         /// <summary>
         /// 存储恢复使用任务数据
         /// </summary>
-        /// <param name="idArrayString">id数组字符串</param>
+        /// <param name="allArray">变更的车辆数据</param>
         /// <param name="remarks">备注</param>
         /// <param name="changeBelongingBusiness">变更后的所属业务员</param>
         /// <param name="changeBelongingBusinessId">变更后的所属业务员id</param>
         /// <param name="changeCostomerUnit">变更后的客户名称</param>
         /// <param name="changeCarType">变更后的车辆类型</param>
-        /// <param name="owners">车主</param>
-        /// <param name="ownersContact">车主联系方式</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("退网任务下单-存储恢复使用任务数据")]
-        public async Task<IActionResult> AddRecoverUseTask(string allArray, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType, string owners, string ownersContact)
+        public async Task<IActionResult> AddRecoverUseTask(string allArray, string remarks, string changeBelongingBusiness, string changeBelongingBusinessId, string changeCostomerUnit, string changeCarType)
         {
             var userName = User.Identity.GetLoginUserName();
 
             var exitWebTaskDtoList = JsonConvert.DeserializeObject<List<ExitWebTaskDto>>(allArray);
 
-            var result = await _exitWebTaskService.AddRecoverUseConfirmAsync(exitWebTaskDtoList, remarks, changeBelongingBusiness,changeBelongingBusinessId, changeCostomerUnit, changeCarType, owners, ownersContact, userName).ConfigureAwait(false);
+            var result = await _exitWebTaskService.AddRecoverUseConfirmAsync(exitWebTaskDtoList, remarks, changeBelongingBusiness,changeBelongingBusinessId, changeCostomerUnit, changeCarType, userName).ConfigureAwait(false);
 
             return Json(result);
         }
