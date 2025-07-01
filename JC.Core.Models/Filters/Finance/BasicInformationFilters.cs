@@ -178,5 +178,10 @@ namespace JC.Core.Models.Filters
         /// 是否拥有查看个人车辆所有角色
         /// </summary>
         public bool IsPrivateCarFlag { get; set; }
+
+        /// <summary>
+        /// 欠款情况
+        /// </summary>
+        public string DebtSituation { get; set; }
     }
 }

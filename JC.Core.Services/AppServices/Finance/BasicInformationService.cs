@@ -850,30 +850,84 @@ namespace JC.Core.Services.AppServices
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
-            if (String.IsNullOrEmpty(filters.sidx))
+            List<BasicInformationDto> querySelectList = new(); //返回的集合
+            int records = new(); //数据总数
+
+            if (filters.DebtSituation.IsBlank() || filters.DebtSituation == "全部")
             {
-                querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
-            }
-            else
-            {
-                if (filters.sord.Equals("asc"))
+                if (String.IsNullOrEmpty(filters.sidx))
                 {
-                    querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                    querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
                 }
                 else
                 {
-                    querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                    if (filters.sord.Equals("asc"))
+                    {
+                        querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                    }
+                    else
+                    {
+                        querySelect = QueryableExtensions.ApplySorting(querySelect, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                    }
                 }
-            }
 
-            var queryList =await querySelect.Skip(skip).Take(filters.rows).ToListAsync();
+                var queryList = await querySelect.Skip(skip).Take(filters.rows).ToListAsync();
+
+                querySelectList = queryList;
+                records = querySelect.Count();
+            }
+            else
+            {
+                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+
+                var queryList = await querySelect.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").ToListAsync();
+                // 获取基础信息的ID数组
+                var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
+
+                // 获取不挂账且未回款的安装账户列表
+                var queryInstallAccountList = await _context.InstallAccount
+                    .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                    .ToListAsync();
+
+                // 使用字典来加快查找速度
+                var installAccountDict = queryInstallAccountList
+                    .GroupBy(x => x.BasicInformationId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+
+                List<BasicInformationDto> selectList = new();
+                foreach (var item in queryList)
+                {
+                    if (!installAccountDict.ContainsKey(item.Id))
+                    {
+                        selectList.Add(item);
+                    }
+                }
+
+                if (String.IsNullOrEmpty(filters.sidx))
+                {
+                    selectList = selectList.OrderByDescending(x => x.CreateDateTime).ToList();
+                }
+                else
+                {
+                    if (filters.sord.Equals("asc"))
+                    {
+                        selectList = selectList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
+                    }
+                    else
+                    {
+                        selectList = selectList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
+                    }
+                }
+                querySelectList = selectList.Skip(skip).Take(filters.rows).ToList();
+                records = selectList.Count;
+            }
 
             return new PagedResult<BasicInformationDto>
             {
-                rows = queryList,
-                records = querySelect.Count(),
+                rows = querySelectList,
+                records = records,
                 page = filters.page,
-                pagesize = filters.rows
+                pagesize = filters.rows,
             };
         }
 
@@ -1346,7 +1400,39 @@ namespace JC.Core.Services.AppServices
             {
                 IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
 
-                var queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
+                List<BasicInformationEntity> queryData = new();
+
+                if (filters.DebtSituation.IsNotBlank() && filters.DebtSituation != "全部")
+                {
+
+                    var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
+
+                    var queryList = await query.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").ToListAsync();
+                    // 获取基础信息的ID数组
+                    var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
+
+                    // 获取不挂账且未回款的安装账户列表
+                    var queryInstallAccountList = await _context.InstallAccount
+                        .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                        .ToListAsync();
+
+                    // 使用字典来加快查找速度
+                    var installAccountDict = queryInstallAccountList
+                        .GroupBy(x => x.BasicInformationId)
+                        .ToDictionary(g => g.Key, g => g.ToList());
+
+                    foreach (var item in queryList)
+                    {
+                        if (!installAccountDict.ContainsKey(item.Id))
+                        {
+                            queryData.Add(item);
+                        }
+                    }
+                }
+                else
+                {
+                    queryData = await query.OrderByDescending(x => x.CreateDateTime).ToListAsync();
+                }
 
                 if (queryData.Count > 0)
                 {

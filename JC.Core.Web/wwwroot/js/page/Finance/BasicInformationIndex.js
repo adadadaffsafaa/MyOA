@@ -284,6 +284,7 @@ function Exprot() { //导出
     filters.TerminalID = $("#TerminalID").val();
     filters.CheckStatus = $("#CheckStatus").val();
     filters.CarType = $("#CarTypeName").val();
+    filters.DebtSituation = $("#DebtSituation").val();
 
     filters.Field = $("#Field").val();
     filters.Separator = $("#Separator").val();
@@ -660,6 +661,7 @@ function getJsonData(uploadFilesIds) {
         TerminalID: $("#TerminalID").val(),
         InstallationMode: $("#InstallationModeName").val(),
         CarType: $("#CarTypeName").val(),
+        DebtSituation: $("#DebtSituation").val(),
         UploadFilesIds: uploadFilesIds,
         BatchQueryId: "",
         Field: "",
