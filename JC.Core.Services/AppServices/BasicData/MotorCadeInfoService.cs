@@ -68,9 +68,9 @@ namespace JC.CoreServices.AppServices
             entity.MotorCadeArea = dto.MotorCadeArea;
             entity.CarNum = dto.CarNum;
             entity.Remarks = dto.Remarks;
-            if (entity.IsXJ.IsBlank() && entity.IsXJ != dto.IsXJ)
+            if (dto.IsXJ.IsBlank() || dto.IsXJ == null || dto.IsXJ == "")
             {
-                entity.Remarks += "\n" + DateTime.Now + dto.UserName + "->" + dto.OperateMethodName + "是否巡检为空";
+                entity.Remarks += "\n" + DateTime.Now + dto.UserName + "->" + dto.OperateMethodName + "是否巡检为空旧值：" + entity.IsXJ + "新值：" + dto.IsXJ;
             }
             entity.IsXJ = dto.IsXJ;
             return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
