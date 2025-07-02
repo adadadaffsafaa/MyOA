@@ -344,6 +344,11 @@ namespace JC.Core.Data
         public DbSet<UserEntity> Users { get; set; }
 
         /// <summary>
+        /// 用户离职资料变更
+        /// </summary>
+        public DbSet<UserDimissionDataAlterEntity> UserDimissionDataAlter { get; set; }
+
+        /// <summary>
         /// 角色
         /// </summary>
         public DbSet<RoleEntity> Roles { get; set; }

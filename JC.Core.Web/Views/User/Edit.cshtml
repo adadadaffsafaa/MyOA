@@ -358,10 +358,31 @@
                 layer.msg("是否参与统计数据发生修改，请填写开始或结束统计时间");
                 return false;
             }
-            else {
-                var index = parent.layer.getFrameIndex(window.name);
-                parent.layer.close(index);
-            }
+
+            // 显示loading
+            $('#loading').show();
+
+            // 用AJAX提交表单
+            $.ajax({
+                url: '@Url.Action("Edit", "User")',
+                type: 'POST',
+                data: $('form').serialize(),
+                success: function (res) {
+                    $('#loading').hide();
+                    if (res) {
+                        parent.layer.msg('保存成功！');
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    } else {
+                        layer.msg(res.message || "保存失败");
+                    }
+                },
+                error: function () {
+                    $('#loading').hide();
+                    layer.msg("请求失败，请重试");
+                }
+            });
+            return false;
           
         });
 

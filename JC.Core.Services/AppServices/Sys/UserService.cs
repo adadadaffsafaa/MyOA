@@ -18,6 +18,7 @@ using JC.Core.Interfaces;
 using JC.Core.Data.Entity.DingTalkConfiguration;
 using log4net;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Data.Entity.Sys;
 
 namespace JC.CoreServices.AppServices
 {
@@ -149,14 +150,107 @@ namespace JC.CoreServices.AppServices
                     if (entity.UserState != userUpdateDto.UserState)
                     {
                         entity.UserState = userUpdateDto.UserState;
+                        string userId = entity.Id;
+                        string updater = userUpdateDto.Updater;
+
                         if (entity.UserState == "离职")
                         {
                             UpdateUserChangeContentEndTimeAsync(entity.Id, userUpdateDto.DimissionTime, true); //由在职转为离职 =》将最后一条用户变更记录数据的结束时间变更为“离职时间”
+
+                            const string companyUserId = "b1f9ec7e9a574147bd003a28e3a01115";
+                            const string companyUserName = "公司";
+                                
+                            List<UserDimissionDataAlterEntity> userDimissionDataAlterEntitieList = new();
+
+                            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.FirstSigner == entity.RealName).ToListAsync();
+                            userDimissionUpdateBasicInformation(userDimissionDataAlterEntitieList, basicInformationList, updater, companyUserId, companyUserName, userId);
+
+                            var installAccountsList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.FirstSigner == entity.RealName).ToListAsync();
+                            userDimissionUpdateInstallAccount(userDimissionDataAlterEntitieList, installAccountsList, updater, companyUserId, companyUserName, userId);
+
+                            var customerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && x.FirstSigner == entity.RealName).ToListAsync();
+                            var customerArchivesChangeContentEntitieList = userDimissionUpdateCustomerArchives(userDimissionDataAlterEntitieList, customerArchivesList, updater, companyUserId, companyUserName, userId);
+
+                            _context.BasicInformation.UpdateRange(basicInformationList);
+                            _context.InstallAccount.UpdateRange(installAccountsList);
+                            _context.CustomerArchives.UpdateRange(customerArchivesList);
+                            _context.CustomerArchivesChangeContent.AddRange(customerArchivesChangeContentEntitieList);
+                            _context.UserDimissionDataAlter.AddRange(userDimissionDataAlterEntitieList);
                         }
                         else if (entity.UserState == "在职")
                         {
                             var userChangeContent = FillUserChangeContent(entity, userUpdateDto, DateTime.Now); //状态由否改为是=》新增一条用户变更记录数据
                             uccAddList.Add(userChangeContent);
+
+                            var userDimissionDataAlterEntitieList = await _context.UserDimissionDataAlter.Where(x => !x.IsDeleted && x.UserId == entity.Id).ToListAsync();
+                            var customerArchivesIdArray = userDimissionDataAlterEntitieList.Where(x => x.Type == 0).Select(x => x.RelevancyTableId).ToArray();
+                            var basicInformationIdArray = userDimissionDataAlterEntitieList.Where(x => x.Type == 1).Select(x => x.RelevancyTableId).ToArray();
+                            var installAccountsIdArray = userDimissionDataAlterEntitieList.Where(x => x.Type == 2).Select(x => x.RelevancyTableId).ToArray();
+
+                            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToDictionaryAsync(x => x.Id);
+                            var installAccountsList = await _context.InstallAccount.Where(x => !x.IsDeleted && installAccountsIdArray.Contains(x.Id)).ToDictionaryAsync(x => x.Id);
+                            var customerArchivesList = await _context.CustomerArchives.Where(x => !x.IsDeleted && customerArchivesIdArray.Contains(x.Id)).ToDictionaryAsync(x => x.Id);
+
+                            List<CustomerArchivesEntity> updateCustomerArchivesList = new();
+                            List<BasicInformationEntity> updateBasicInformationList = new();
+                            List<InstallAccountEntity> updateInstallAccountsList = new();
+                            List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntitieList = new();
+
+                            foreach (var item in userDimissionDataAlterEntitieList)
+                            {
+                                item.IsDeleted = true;
+                                item.Updater = updater;
+                                item.UpdateTime = DateTime.Now;
+
+                                switch (item.Type)
+                                {
+                                    case 0: // 客户档案
+                                        if (customerArchivesList.TryGetValue(item.RelevancyTableId, out var customer))
+                                        {
+                                            CustomerArchivesChangeContentEntity customerArchivesChangeContentEntitie = new();
+                                            customerArchivesChangeContentEntitie.Id = Guid.NewGuid().ToString("N");
+                                            customerArchivesChangeContentEntitie.Creator = updater;
+                                            customerArchivesChangeContentEntitie.CreateDateTime = DateTime.Now;
+                                            customerArchivesChangeContentEntitie.CustomerArchivesId = item.Id;
+                                            var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + updater + "操作用户在职，第一签约人由 “" + customer.FirstSigner + "” 变更为 “" + item.AlterBeforeUserName + "”" + Environment.NewLine;
+                                            customerArchivesChangeContentEntitie.ModifiedContent = modifiedContent;
+                                            customerArchivesChangeContentEntitieList.Add(customerArchivesChangeContentEntitie);
+
+                                            customer.FirstSigner = item.AlterBeforeUserName;
+                                            customer.FirstSignerId = item.AlterBeforeUserId;
+                                            updateCustomerArchivesList.Add(customer);
+                                        }
+                                        break;
+
+                                    case 1: // 基本信息
+                                        if (basicInformationList.TryGetValue(item.RelevancyTableId, out var basic))
+                                        {
+                                            var str = " 【" + DateTime.Now + "|" + updater + "操作用户在职|原第一签约人：" + basic.FirstSigner + "|新第一签约人：" + item.AlterBeforeUserName + "】" + "\n";
+                                            basic.ModifiedContents = str + basic.ModifiedContents;
+                                            basic.FirstSigner = item.AlterBeforeUserName;
+                                            basic.FirstSignerId = item.AlterBeforeUserId;
+                                            updateBasicInformationList.Add(basic);
+                                        }
+                                        break;
+
+                                    case 2: // 安装账号
+                                        if (installAccountsList.TryGetValue(item.RelevancyTableId, out var install))
+                                        {
+                                            var str = updater + DateTime.Now + "操作用户在职，第一签约人由 “" + install.FirstSigner + "” 变更为 “" + item.AlterBeforeUserName + "\n";
+                                            install.Remarks = str + install.Remarks;
+                                            install.FirstSigner = item.AlterBeforeUserName;
+                                            install.FirstSignerId = item.AlterBeforeUserId;
+                                            updateInstallAccountsList.Add(install);
+                                        }
+                                        break;
+                                }
+                            }
+
+                            _context.CustomerArchivesChangeContent.AddRange(customerArchivesChangeContentEntitieList);
+                            _context.UserDimissionDataAlter.UpdateRange(userDimissionDataAlterEntitieList);
+                            _context.BasicInformation.UpdateRange(updateBasicInformationList);
+                            _context.InstallAccount.UpdateRange(updateInstallAccountsList);
+                            _context.CustomerArchives.UpdateRange(updateCustomerArchivesList);
                         }
                     }
                     entity.DimissionTime = entity.UserState == "在职" ? null : userUpdateDto.DimissionTime;
@@ -184,6 +278,105 @@ namespace JC.CoreServices.AppServices
             }
 
             return flag;
+        }
+
+        //用户离职更新基础资料
+        private void userDimissionUpdateBasicInformation(List<UserDimissionDataAlterEntity> userDimissionDataAlterEntitieList, 
+                                                         List<BasicInformationEntity> basicInformationList, 
+                                                         string updater, 
+                                                         string companyUserId,
+                                                         string companyUserName, 
+                                                         string userId)
+        {
+            foreach (var item in basicInformationList)
+            {
+                UserDimissionDataAlterEntity userDimissionDataAlterEntity = new();
+                userDimissionDataAlterEntity.Type = 1;
+                userDimissionDataAlterEntity.UserId = userId;
+                userDimissionDataAlterEntity.RelevancyTableId = item.Id;
+                userDimissionDataAlterEntity.AlterBeforeUserId = item.FirstSignerId;
+                userDimissionDataAlterEntity.AlterBeforeUserName = item.FirstSigner;
+                userDimissionDataAlterEntity.AlterAfterUserId = companyUserId;
+                userDimissionDataAlterEntity.AlterAfterUserName = companyUserName;
+                userDimissionDataAlterEntity.Creator = updater;
+                userDimissionDataAlterEntity.Init();
+                userDimissionDataAlterEntitieList.Add(userDimissionDataAlterEntity);
+
+                var str = " 【" + DateTime.Now + "|" + updater + "操作用户离职|原第一签约人：" + item.FirstSigner + "|新第一签约人：" + companyUserName + "】" + "\n";
+                item.ModifiedContents = str + item.ModifiedContents;
+                item.FirstSigner = companyUserName;
+                item.FirstSignerId = companyUserId;
+            }
+        }
+
+        //用户离职更新新装挂账
+        private void userDimissionUpdateInstallAccount(List<UserDimissionDataAlterEntity> userDimissionDataAlterEntitieList,
+                                                       List<InstallAccountEntity> installAccountsList, 
+                                                       string updater, 
+                                                       string companyUserId, 
+                                                       string companyUserName, 
+                                                       string userId)
+        {
+
+            foreach (var item in installAccountsList)
+            {
+                UserDimissionDataAlterEntity userDimissionDataAlterEntity = new();
+                userDimissionDataAlterEntity.Type = 2;
+                userDimissionDataAlterEntity.UserId = userId;
+                userDimissionDataAlterEntity.RelevancyTableId = item.Id;
+                userDimissionDataAlterEntity.AlterBeforeUserId = item.FirstSignerId;
+                userDimissionDataAlterEntity.AlterBeforeUserName = item.FirstSigner;
+                userDimissionDataAlterEntity.AlterAfterUserId = companyUserId;
+                userDimissionDataAlterEntity.AlterAfterUserName = companyUserName;
+                userDimissionDataAlterEntity.Creator = updater;
+                userDimissionDataAlterEntity.Init();
+                userDimissionDataAlterEntitieList.Add(userDimissionDataAlterEntity);
+
+                var str = updater + DateTime.Now + "操作用户离职，第一签约人由 “" + item.FirstSigner + "” 变更为 “" + companyUserName + "\n";
+                item.Remarks = str + item.Remarks;
+                item.FirstSigner = companyUserName;
+                item.FirstSignerId = companyUserId;
+            }
+        }
+
+        //用户离职更新客户档案
+        private List<CustomerArchivesChangeContentEntity> userDimissionUpdateCustomerArchives(List<UserDimissionDataAlterEntity> userDimissionDataAlterEntitieList,
+                                                                                                          List<CustomerArchivesEntity> customerArchivesList,
+                                                                                                          string updater, 
+                                                                                                          string companyUserId, 
+                                                                                                          string companyUserName, 
+                                                                                                          string userId)
+        {
+
+            List<CustomerArchivesChangeContentEntity> customerArchivesChangeContentEntitieList = new();
+            foreach (var item in customerArchivesList)
+            {
+                UserDimissionDataAlterEntity userDimissionDataAlterEntity = new();
+                userDimissionDataAlterEntity.Type = 0;
+                userDimissionDataAlterEntity.UserId = userId;
+                userDimissionDataAlterEntity.RelevancyTableId = item.Id;
+                userDimissionDataAlterEntity.AlterBeforeUserId = item.FirstSignerId;
+                userDimissionDataAlterEntity.AlterBeforeUserName = item.FirstSigner;
+                userDimissionDataAlterEntity.AlterAfterUserId = companyUserId;
+                userDimissionDataAlterEntity.AlterAfterUserName = companyUserName;
+                userDimissionDataAlterEntity.Creator = updater;
+                userDimissionDataAlterEntity.Init();
+                userDimissionDataAlterEntitieList.Add(userDimissionDataAlterEntity);
+
+                CustomerArchivesChangeContentEntity customerArchivesChangeContentEntitie = new();
+                customerArchivesChangeContentEntitie.Id = Guid.NewGuid().ToString("N");
+                customerArchivesChangeContentEntitie.Creator = updater;
+                customerArchivesChangeContentEntitie.CreateDateTime = DateTime.Now;
+                customerArchivesChangeContentEntitie.CustomerArchivesId = item.Id;
+                var modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + updater + "操作用户离职，第一签约人由 “" + item.FirstSigner + "” 变更为 “" + companyUserName + "”" + Environment.NewLine;
+                customerArchivesChangeContentEntitie.ModifiedContent = modifiedContent;
+                customerArchivesChangeContentEntitieList.Add(customerArchivesChangeContentEntitie);
+
+                item.FirstSigner = companyUserName;
+                item.FirstSignerId = companyUserId;
+            }
+
+            return customerArchivesChangeContentEntitieList;
         }
 
         /// <summary>
