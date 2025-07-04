@@ -577,6 +577,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 Id = x.Id,
                 CarNum = x.CarNum,
+                CarType = x.CarType,
                 UseState = x.UseState,
                 TerminalID = x.TerminalID,
                 ChangeCarNum = "",

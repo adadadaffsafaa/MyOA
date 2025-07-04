@@ -121,19 +121,21 @@ function btnSure() {
     }
 
     //要保证变更后的车牌号不能为空，所以在这里叫上校验
-    var isNullOwners = false;
-    var isNullCarNum = "";
+    //个人车辆或者要变更为个人车的转卖车辆都要填写客户信息
     addRecoverUseDataList = JSON.parse(localStorage.getItem("addRecoverUseDataList"));
-    for (const item of addRecoverUseDataList) {
-        if (item.UseState == "转卖" && (item.OwnersContact == "" || item.Owners == "")) {
-            isNullOwners = true;
-            isNullCarNum = item.CarNum;
-            break;
-        }
-    }
+    const missingOwnerCar = addRecoverUseDataList.find(item => {
 
-    if (isNullOwners) {
-        layer.msg(isNullCarNum + "转卖车辆车主信息不能为空，请注意检查");
+        const isResell = item.UseState === "转卖";
+        const isOwnerInfoMissing = !item.Owners || !item.OwnersContact;
+
+        const isPersonalCar = item.CarType === "个人车辆" && (isChangeCarType === "false" || changeCarType === "个人车辆");
+        const isIndustryToPersonal = item.CarType === "行业车" && isChangeCarType === "true" && changeCarType === "个人车辆";
+
+        return isResell && isOwnerInfoMissing && (isPersonalCar || isIndustryToPersonal);
+    });
+
+    if (missingOwnerCar) {
+        layer.msg(`${missingOwnerCar.CarNum}转卖车辆车主信息不能为空，请注意检查`);
         return false;
     }
 
@@ -173,6 +175,7 @@ $.ajax({
             let obj = Object.create(null);
             obj.Id = element.id;
             obj.CarNum = element.carNum;
+            obj.CarType = element.carType;
             obj.UseState = element.useState;
             obj.TerminalID = element.terminalID;
             obj.ChangeCarNum = element.changeCarNum;
@@ -228,7 +231,7 @@ function GetStr(arrayIndustryCarMessage) {
         for (var key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "CarNum" || key == "UseState" || key == "TerminalID") {
+            if (key == "CarNum" || key == "UseState" || key == "CarType" || key == "TerminalID") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
                 number++;
             } else if (key == "ChangeCarNum" || key == "Owners" || key == "OwnersContact") {
