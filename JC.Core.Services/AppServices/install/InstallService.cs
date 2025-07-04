@@ -2266,7 +2266,7 @@ namespace JC.Core.Services.AppServices.Install
                         else
                             await AddFinanceOtherTasks(username, installdata, data);
                     }
-                    else if (dto.IsAddBasicInformationStr == "更新并挂账" || dto.IsAddBasicInformationStr == "更新不挂帐")
+                    else if (dto.IsAddBasicInformationStr == "更新并挂账" || dto.IsAddBasicInformationStr == "更新不挂帐" || dto.IsAddBasicInformationStr == "更新不挂帐不更新缴费时间")
                     {
                         var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum && x.TerminalID == dto.EquipmentID && x.UseState != "退网");
                         if (queryBasicInformation != null)
@@ -2277,7 +2277,11 @@ namespace JC.Core.Services.AppServices.Install
                                 installTime = installdata.PlannedInstallationTime;
                             }
                             queryBasicInformation.InstallDate = installTime;
-                            queryBasicInformation.NextTimePayDate = installTime;
+
+                            if (dto.IsAddBasicInformationStr != "更新不挂帐不更新缴费时间")
+                            {
+                                queryBasicInformation.NextTimePayDate = installTime;
+                            }
 
                             queryBasicInformation.Business = installdata.Bussiness; //下单业务员姓名
                             var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.RealName == queryBasicInformation.Business);

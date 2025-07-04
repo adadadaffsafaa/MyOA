@@ -766,6 +766,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                                        Id = q.Id,
                                        CarNum = q.CarNum + "(" + q.TerminalID + q.UseState + ")", //拼接车载号跟状态是为了方便业务员识别入账的车辆
                                        TerminalID = q.TerminalID,
+                                       CarType = q.CarType,
                                        CostomerUnit = q.CostomerUnit,
                                        UseState = q.UseState,
                                    }).Skip(skip).Take(15).ToListAsync();

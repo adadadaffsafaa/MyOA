@@ -819,10 +819,10 @@
                         Examine(jsYNComplete, onThePlatform, yNTechnologyScene);
                     } else {
                         layer.open({
-                            content: "<p style='color: red;'>基础资料已经存在该车辆或者ID小于12位，选择对车辆数据操作到基础资料</p><p style='color: red;'>以下的操作除了取消审核外都会进行审核安装单</p><p style='color: red;'>1.添加：正常流程流转到基础资料跟新装挂账</p><p style='color: red;'>2.不添加：不流转到基础资料跟新装挂账</p><p style='color: red;'>3.更新并挂账：更新基础资料指定字段并重新挂账</p><p style='color: red;'>4.更新不挂帐：更新基础资料指定字段但不重新挂账</p>",
+                            content: "<p style='color: red;'>基础资料已经存在该车辆或者ID小于12位，选择对车辆数据操作到基础资料</p><p style='color: red;'>以下的操作除了取消审核外都会进行审核安装单</p><p style='color: red;'>1.添加：正常流程流转到基础资料跟新装挂账</p><p style='color: red;'>2.不添加：不流转到基础资料跟新装挂账</p><p style='color: red;'>3.更新并挂账：更新基础资料指定字段并重新挂账</p><p style='color: red;'>4.更新不挂帐：更新基础资料指定字段但不重新挂账</p><p style='color: red;'>5.更新不挂帐不更新缴费时间：更新除了下次缴费时候的基础资料指定字段但不重新挂账</p>",
                             title: ['添加操作', 'font-size:11px;background:#62A1DD'],
-                            area: ['600px', '300px'],
-                            btn: ['添加', '不添加', '更新并挂账', '更新不挂帐', '取消审核'],
+                            area: ['900px', '400px'],
+                            btn: ['添加', '不添加', '更新并挂账', '更新不挂帐', '更新不挂帐不更新基础资料', '取消审核'],
                             yes: function (index, layero) {
                                 $("#IsAddBasicInformationStr").val("添加");
                                 Empower("添加", jsYNComplete, onThePlatform, yNTechnologyScene);
@@ -842,8 +842,13 @@
                                 $("#IsAddBasicInformationStr").val("更新不挂帐");
                                 Empower("更新不挂帐", jsYNComplete, onThePlatform, yNTechnologyScene);
                                 return false;
-                            },
+                            }, 
                             btn5: function (index, layero) {
+                                $("#IsAddBasicInformationStr").val("更新不挂帐不更新缴费时间");
+                                Empower("更新不挂帐不更新基础资料", jsYNComplete, onThePlatform, yNTechnologyScene);
+                                return false;
+                            },
+                            btn6: function (index, layero) {
                             }
                         });
                     }
