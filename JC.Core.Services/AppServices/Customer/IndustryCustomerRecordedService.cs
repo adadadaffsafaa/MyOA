@@ -198,6 +198,184 @@ namespace JC.Core.Services.AppServices.Customer
             };
         }
 
+        public async Task<string> ExportExcel(IndustryCustomerRecordedFilters filters)
+        {
+            if (filters == null)
+                return "查询条件为空";
+
+            //查询行业客户信息数据
+            var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(item => !item.IsDeleted);
+
+            //当所属业务员id数组不为空时，过滤出该业务员成员组的数据
+            if (filters.BelongingBusinessIdArray != null && !filters.BelongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                //拥有查看个人车辆所有的角色时放出所有个人车辆的数据
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(item => (filters.IsPrivateCarFlag && item.CarType == "个人车辆") || (filters.BelongingBusinessIdArray.Contains(item.BelongingBusinessId) || filters.BelongingBusinessIdArray.Contains(item.EntryBusinessId)));
+            }
+
+            //对行业客户信息数据进行过滤
+            if (filters.CostomerUnit.IsNotBlank())
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.CostomerUnit));
+            }
+            //对个人客户信息数据进行过滤
+            if (filters.PersonalCostomerUnit.IsNotBlank())
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CostomerUnit.Contains(filters.PersonalCostomerUnit));
+            }
+            //对入账方式进行过滤
+            if (filters.EntryType.IsNotBlank())
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryType == filters.EntryType);
+            }
+            if (filters.EntryAuditState.IsNotBlank() && filters.EntryAuditState != "全部")
+            {
+                queryIndustryCustomerMessage = filters.EntryAuditState switch
+                {
+                    "明细未审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核"),
+                    "已审核" => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "已审核" && x.DetailAuditState == "已审核"),
+                    _ => queryIndustryCustomerMessage.Where(x => x.EntryAuditState == filters.EntryAuditState)
+                };
+            }
+            else if (filters.EntryAuditState != "全部")
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryAuditState == "未入账");
+            }
+            if (filters.EntryBusinessId.IsNotBlank())
+            {
+                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryBusinessId);
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryBusiness == users.RealName || x.Creator == users.RealName);
+            }
+            if (filters.StartEntryTime != null)
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value >= filters.StartEntryTime);
+            }
+            if (filters.EndEntryTime != null)
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value <= filters.EndEntryTime);
+            }
+            //对数据来源进行过滤
+            if (filters.DataSourceStr.IsNotBlank() && filters.DataSourceStr != "全部")
+            {
+                DataSourceType dataSource;
+                if (filters.DataSourceStr == "PC")
+                {
+                    dataSource = DataSourceType.PC;
+                }
+                else
+                {
+                    dataSource = DataSourceType.DingTalk;
+                }
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.DataSource == dataSource);
+            }
+            if (filters.CarNum != null)
+            {
+                queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+
+            var queryList = await queryIndustryCustomerMessage.OrderBy(x => x.IndustryCustomerAccountId).OrderBy(x=>x.EntryTime).ToListAsync();
+
+            try
+            {
+                if (queryList.Count > 0)
+                {
+
+                    DataTable dt = new();
+                    dt.Columns.Add("账单id(相同id为同一个入账单)", typeof(string));
+                    dt.Columns.Add("入账状态", typeof(string));
+                    dt.Columns.Add("数据来源", typeof(string));
+                    dt.Columns.Add("客户名称", typeof(string));
+                    dt.Columns.Add("客户类型", typeof(string));
+                    dt.Columns.Add("车牌号", typeof(string));
+                    dt.Columns.Add("车载号", typeof(string));
+                    dt.Columns.Add("车类型", typeof(string));
+                    dt.Columns.Add("费用类型", typeof(string));
+                    dt.Columns.Add("安装费", typeof(string));
+                    dt.Columns.Add("服务费", typeof(string));
+                    dt.Columns.Add("服务起始时间", typeof(string));
+                    dt.Columns.Add("服务截至时间", typeof(string));
+                    dt.Columns.Add("月份", typeof(string));
+                    dt.Columns.Add("优惠金额", typeof(string));
+                    dt.Columns.Add("优惠月数", typeof(string));
+                    dt.Columns.Add("创建人", typeof(string));
+                    dt.Columns.Add("备注", typeof(string));
+                    dt.Columns.Add("账单总金额", typeof(string));
+                    dt.Columns.Add("入账金额", typeof(string));
+                    dt.Columns.Add("入账人", typeof(string));
+                    dt.Columns.Add("入账时间", typeof(string));
+                    dt.Columns.Add("入账方式", typeof(string));
+                    dt.Columns.Add("实际收款人", typeof(string));
+                    dt.Columns.Add("入账备注", typeof(string));
+
+                    foreach (IndustryCustomerMessageEntity ve in queryList)
+                    {
+                        DataRow row = dt.NewRow();
+                        row["账单id(相同id为同一个入账单)"] = ve.IndustryCustomerAccountId;
+                        row["入账状态"] = ve.EntryAuditState;
+                        row["数据来源"] = ve.DataSource == DataSourceType.PC ? "PC" : "钉钉";
+                        row["客户名称"] = ve.CostomerUnit;
+                        row["客户类型"] = ve.CostomerType;
+                        row["车牌号"] = ve.CarNum;
+                        row["车载号"] = ve.TerminalID;
+                        row["车类型"] = ve.CarType;
+                        row["费用类型"] = ve.FeeType;
+                        row["安装费"] = ve.InstallFee;
+                        row["服务费"] = ve.ServiceFee;
+                        row["服务起始时间"] = ve.ServiceBeginTime == null ? "" : Convert.ToDateTime(ve.ServiceBeginTime).ToString("yyyy-MM-dd");
+                        row["服务截至时间"] = ve.ServiceEndTime == null ? "" : Convert.ToDateTime(ve.ServiceEndTime).ToString("yyyy-MM-dd");
+                        row["月份"] = ve.Month;
+                        row["优惠金额"] = ve.PreferentialAmount;
+                        row["优惠月数"] = ve.PreferentialMonths;
+                        row["创建人"] = ve.Creator;
+                        row["备注"] = ve.Remarks;
+                        row["账单总金额"] = ve.ReceivablesMoney;
+                        row["入账金额"] = ve.EntryMoney;
+                        row["入账人"] = ve.EntryBusiness;
+                        row["入账时间"] = ve.EntryTime == null ? "" : Convert.ToDateTime(ve.EntryTime).ToString("yyyy-MM-dd");
+                        row["入账方式"] = ve.EntryType;
+                        row["实际收款人"] = ve.RealityCollectionPeople;
+                        row["入账备注"] = ve.EntryRemarks;
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "车辆入账单";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+
+                    if (flag)
+                    {
+                        return "导出成功" + getpath;
+                    }
+                    else
+                    {
+                        return "导出失败";
+                    }
+
+                }
+                else
+                {
+                    return "要导的数据为空";
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("UploadFiles Exception: " + ex.Message);
+                return "导出失败" + ex.ToString();
+            }
+        }
+
 
         /// <summary>
         /// 行业客户入账查看付款申请

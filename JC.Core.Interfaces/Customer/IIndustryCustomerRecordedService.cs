@@ -22,6 +22,13 @@ namespace JC.Core.Interfaces.Customer
         Task<PagedResult<IndustryCustomerMessageDto>> SearchAsync(IndustryCustomerRecordedFilters filters);
 
         /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        Task<string> ExportExcel(IndustryCustomerRecordedFilters filters);
+
+        /// <summary>
         /// 行业客户入账查看付款申请
         /// </summary>
         /// <param name="id">id</param>

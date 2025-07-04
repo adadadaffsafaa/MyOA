@@ -80,6 +80,34 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> ExportExcel(IndustryCustomerRecordedFilters filters)
+        {
+            //获取到所属业务员组id
+            BelongingBusinessIdArrayFilters belongingbusinessIdArrayFilters = await InitFilters().ConfigureAwait(false);
+            string userId = User.Identity.GetLoginUserId();
+            bool isPrivateCarFlag = await _roleService.IsPossessRoleNameAsync(userId, "查看个人车辆所有").ConfigureAwait(false);
+            filters.IsPrivateCarFlag = isPrivateCarFlag;
+
+            var result = await _industryCustomerRecordedService.ExportExcel(filters);
+
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
         /// 查看付款申请
         /// </summary>
         /// <param name="id">id</param>
