@@ -46,7 +46,47 @@ namespace JC.Core.Web.Controllers.TechnicalServiceCommission
         [Description("技服提成-搜索页面")]
         public async Task<IActionResult> GetListWithPager(TechnicalServiceCommissionFilters filters)
         {
+            filters.IsComputeCommission = 1;
             var result = await _technicalServiceCommissionService.SearchAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 不计算提成列表页
+        /// </summary>
+        /// <returns></returns>
+        [Description("技服提成-不计算提成列表页")]
+        public IActionResult NotIsComputeCommissionIndex()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// 不计算提成搜索页面
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("技服提成-不计算提成搜索页面")]
+        public async Task<IActionResult> GetNotIsComputeCommissionListWithPager(TechnicalServiceCommissionFilters filters)
+        {
+            filters.IsComputeCommission = 0;
+            var result = await _technicalServiceCommissionService.SearchAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 恢复提成
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-处理GPS续费证明货运数据")]
+        public async Task<IActionResult> RecoverCommissionData(TechnicalServiceCommissionFilters filters)
+        {
+            var result = await _technicalServiceCommissionService.RenewalCommissionDataAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -88,7 +128,31 @@ namespace JC.Core.Web.Controllers.TechnicalServiceCommission
         [Description("技服提成-导出")]
         public async Task<IActionResult> ExportExcel(TechnicalServiceCommissionFilters filters)
         {
+            filters.IsComputeCommission = 1;
+            var result = await _technicalServiceCommissionService.ExportExcel(filters);
 
+            if (result.Contains("导出成功"))
+            {
+                var usl = result.Replace("导出成功", "");
+                // 返回成功响应，包括打印文件的URL
+                return Json(new { success = true, fileUrl = usl });
+            }
+            else
+            {
+                return Json(new { success = false, message = result });
+            }
+        }
+
+        /// <summary>
+        /// 不计算提成导出excel
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("技服提成-导出")]
+        public async Task<IActionResult> NotIsComputeCommissionExportExcel(TechnicalServiceCommissionFilters filters)
+        {
+            filters.IsComputeCommission = 0;
             var result = await _technicalServiceCommissionService.ExportExcel(filters);
 
             if (result.Contains("导出成功"))

@@ -73,5 +73,10 @@ namespace JC.Core.Models.Filters.TechnicalServiceCommission
         /// 用户数组
         /// </summary>
         public string[] UserNameArray { get; set; }
+
+        /// <summary>
+        /// 是否计算提成
+        /// </summary>
+        public int IsComputeCommission { get; set; }
     }
 }

@@ -19,6 +19,13 @@ namespace JC.Core.Interfaces.TechnicalServiceCommission
         Task<PagedResult<TechnicalServiceCommissionDto>> SearchAsync(TechnicalServiceCommissionFilters filters);
 
         /// <summary>
+        /// 恢复提成
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        Task<bool> RenewalCommissionDataAsync(TechnicalServiceCommissionFilters filters);
+
+        /// <summary>
         /// 查看数据
         /// </summary>
         /// <param name="id">id</param>

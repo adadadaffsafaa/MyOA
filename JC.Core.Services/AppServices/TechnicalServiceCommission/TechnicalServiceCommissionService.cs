@@ -98,6 +98,38 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         }
 
         /// <summary>
+        /// 恢复提成
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        public async Task<bool> RenewalCommissionDataAsync(TechnicalServiceCommissionFilters filters)
+        {
+            if (filters.Id.IsNotBlank() && filters.CommissionType.IsNotBlank())
+            {
+                try
+                {
+                    if (filters.CommissionType == "安装")
+                    {
+                        var query = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.Id);
+                        query.IsComputeCommission = 1;
+                    }
+                    else if (filters.CommissionType == "维护")
+                    {
+                        var query = await _context.HistoryMaintainData.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.Id);
+                        query.IsComputeCommission = 1;
+                    }
+
+                    return await _context.SaveChangesAsync() > 0;
+                }catch(Exception e)
+                {
+                    return false;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// 技服提成查看数据
         /// </summary>
         /// <param name="id">ck</param>
@@ -492,7 +524,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         {
             var query = from i in _context.Install
                         join c in _context.CKSIMInfo on i.Id equals c.InstallID
-                        where !i.IsDeleted && !c.IsDeleted && c.XTYNExamine == "已审核" && i.YNTechnologyScene && c.IsComputeCommission == 1
+                        where !i.IsDeleted && !c.IsDeleted && c.XTYNExamine == "已审核" && i.YNTechnologyScene && c.IsComputeCommission == filters.IsComputeCommission
                         select new TechnicalServiceCommissionDto
                         {
                             Id = c.Id,
@@ -567,7 +599,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// <returns></returns>
         public async  Task<List<HistoryMaintainDataEntity>> QueryHistoryMaintainData(TechnicalServiceCommissionFilters filters)
         {
-            var query = _context.HistoryMaintainData.Where(item => !item.IsDeleted && item.IsComputeCommission == 1 && !string.IsNullOrEmpty(item.RecorderTime));
+            var query = _context.HistoryMaintainData.Where(item => !item.IsDeleted && item.IsComputeCommission == filters.IsComputeCommission && !string.IsNullOrEmpty(item.RecorderTime));
 
             if (filters.Costomerunit.IsNotBlank())
             {

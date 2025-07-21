@@ -1,0 +1,154 @@
+﻿@{
+    ViewBag.Title = "不计算提成列表页首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info">查询</button>
+                <button id="btnInpor" type="button" class="btn btn-info" onclick="Exprot()"><i class="fa fa-upload"></i> 导出</button>
+                <span align="right">
+                    <span class="a" id="aSearch">&nbsp;总金额&nbsp;:&nbsp; <font id="TotalMoney" color="red" size="5" face="宋体"> 0 </font> 元 </span>
+                </span>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户单位名称
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="Costomerunit" name="Costomerunit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车架号
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="FrameNumber" name="FrameNumber" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">提成类型</td>
+                        <td>
+                            <select style="width: 160px;" id="CommissionType" name="CommissionType" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="安装">安装</option>
+                                <option value="维护">维护</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            安装/维护时间
+                        </td>
+                        <td>
+                            <input id="StartInstallersOrMaintainSelectDate" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndInstallersOrMaintainSelectDate" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td align="right">
+                            审核人
+                        </td>
+                        <td>
+                            <select id="ShCoordinateId" style="width: 160px " name="ShCoordinateId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            安装人
+                        </td>
+                        <td>
+                            <select id="OversightPeopleId" style="width: 160px " name="OversightPeopleId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/TechnicalServiceCommission/NotIsComputeCommissionIndex.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TechnicalServiceCommission/NotIsComputeCommissionIndex.min.js" asp-append-version="true"></script>
+    </environment>
+}

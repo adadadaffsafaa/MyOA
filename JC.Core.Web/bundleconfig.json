@@ -681,6 +681,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/TechnicalServiceCommission/NotIsComputeCommissionIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/TechnicalServiceCommission/NotIsComputeCommissionIndex.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/TechnicalServiceCommission/Select.min.js",
     "inputFiles": [
       "wwwroot/js/page/TechnicalServiceCommission/Select.js"
