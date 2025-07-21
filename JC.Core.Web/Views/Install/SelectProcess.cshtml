@@ -311,6 +311,15 @@
                              </select>
                          </div>
                     </div>
+                    <div class="ibox-content" id="Div_NotComputeCommissionReason" hidden>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">不计入提成原因：<span class="red">*</span></label>
+                            <div class="col-sm-8">
+                                @Html.TextBoxFor(m => m.NotComputeCommissionReason, new { @class = "form-control", style = "background-color: #FFFFFF", placeholder = "" })
+                                @Html.ValidationMessageFor(m => m.NotComputeCommissionReason)
+                            </div>
+                        </div>
+                    </div>
                     <div class="form-group">
                         <label class="col-sm-2 control-label">车牌：<span class="red">*</span></label>
                         <div class="col-sm-3">
@@ -817,6 +826,13 @@
                 return false;
             }
 
+            var isComputeCommission = $("#IsComputeCommission").val()
+            var notComputeCommissionReason = $("#NotComputeCommissionReason").val();
+            if(isComputeCommission == 0 && common.isEmpty(notComputeCommissionReason)){
+                layer.msg("未计入提成原因不能为空！");
+                return false;
+            }
+
             $.ajax({
                 url: "/Install/IsRepeatBasicInformation?carNum=" + carNum + "&equipmentID=" + equipmentID,    //请求的url地址
                 dataType: "json",   //返回格式为json
@@ -1017,7 +1033,18 @@
             });
         });
 
-
+        
+        //是否计入提成
+        $("#IsComputeCommission").change(function () {
+            var post = "";
+            post = $('#IsComputeCommission').val(); console.log(post)
+            if (post == 0) {
+                $("#Div_NotComputeCommissionReason").show();
+            }
+            else {
+                $("#Div_NotComputeCommissionReason").hide();
+            }
+        });
 
         //计划安装日期
         $('#PlannedInstallationTime').datetimepicker({

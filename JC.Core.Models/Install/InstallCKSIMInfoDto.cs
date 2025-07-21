@@ -773,6 +773,12 @@ namespace JC.Core.Models
 		[Display(Name = "是否计算提成")]
 		public int IsComputeCommission { get; set; }
 
+		/// <summary>
+		/// 不计算提成原因
+		/// </summary>
+		[Display(Name = "不计算提成原因")]
+		public string NotComputeCommissionReason { get; set; }
+
 		public string BasicInformationId { get; set; } = Guid.NewGuid().ToString("N");//基础资料Id
 
 		public string InstallAccountId { get; set; } = Guid.NewGuid().ToString("N");//新装入账Id

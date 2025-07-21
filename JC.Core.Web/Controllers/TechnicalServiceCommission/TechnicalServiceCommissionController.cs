@@ -86,7 +86,8 @@ namespace JC.Core.Web.Controllers.TechnicalServiceCommission
         [Description("GPS续费证明-处理GPS续费证明货运数据")]
         public async Task<IActionResult> RecoverCommissionData(TechnicalServiceCommissionFilters filters)
         {
-            var result = await _technicalServiceCommissionService.RenewalCommissionDataAsync(filters).ConfigureAwait(false);
+            var userName = User.Identity.GetLoginUserName();
+            var result = await _technicalServiceCommissionService.RenewalCommissionDataAsync(filters, userName).ConfigureAwait(false);
 
             return Json(result);
         }

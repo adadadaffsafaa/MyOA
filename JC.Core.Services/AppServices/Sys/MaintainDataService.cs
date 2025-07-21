@@ -1588,6 +1588,7 @@ namespace JC.CoreServices.AppServices
                 if (dto.ISNYStatement == "是")
                 {
                     Entity_MaintainData.IsComputeCommission = dto.IsComputeCommission;
+                    Entity_MaintainData.NotComputeCommissionReason = dto.NotComputeCommissionReason;
                     var historymaintaindata = GetHistoryMaintainDataEntity(Entity_MaintainData, Convert.ToDateTime(dto.MaintainDate), dto.ProcessMess);
                     await _context.HistoryMaintainData.AddAsync(historymaintaindata);
                 }
@@ -1824,7 +1825,8 @@ namespace JC.CoreServices.AppServices
 
                 DataSource = maintainDataEntity.DataSource,
                 ThirdPartyMonitorId = maintainDataEntity.ThirdPartyMonitorId,
-                IsComputeCommission = maintainDataEntity.IsComputeCommission
+                IsComputeCommission = maintainDataEntity.IsComputeCommission,
+                NotComputeCommissionReason = maintainDataEntity.NotComputeCommissionReason
             };
             var historymaintaindataentity = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(historymaintaindataDto);
             historymaintaindataentity.Init();
@@ -2102,6 +2104,7 @@ namespace JC.CoreServices.AppServices
                             if (dto.ISNYStatement == "是")
                             {
                                 item.IsComputeCommission = dto.IsComputeCommission;
+                                item.NotComputeCommissionReason = dto.NotComputeCommissionReason;
                                 var historymaintaindata = GetHistoryMaintainDataEntity(item, Convert.ToDateTime(item.MaintainDate), item.ProcessMess);
                                 await _context.HistoryMaintainData.AddAsync(historymaintaindata);
                             }

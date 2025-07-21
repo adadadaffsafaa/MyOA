@@ -246,5 +246,23 @@ namespace JC.Core.Data.Entity.XJData
         /// </summary>
         [Description("是否计算提成")]
         public int IsComputeCommission { get; set; }
+
+        /// <summary>
+        /// 不计算提成原因
+        /// </summary>
+        [Description("不计算提成原因")]
+        public string NotComputeCommissionReason { get; set; }
+
+        /// <summary>
+        /// 恢复提成人
+        /// </summary>
+        [Description("恢复提成人")]
+        public string RecoverCommissionPerson { get; set; }
+
+        /// <summary>
+        /// 恢复提成时间
+        /// </summary>
+        [Description("恢复提成时间")]
+        public DateTime? RecoverCommissionTime { get; set; }
     }
 }

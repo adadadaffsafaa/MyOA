@@ -2219,6 +2219,7 @@ namespace JC.Core.Services.AppServices.Install
                     data.CollectionOrNot = dto.CollectionOrNot;
                     data.AmountCollected = dto.AmountCollected;
                     data.IsComputeCommission = dto.IsComputeCommission;
+                    data.NotComputeCommissionReason = dto.NotComputeCommissionReason;
                     var installdata = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == data.InstallID);
                     if (installdata != null)
                         dto.Costomerunit = installdata.Costomerunit;

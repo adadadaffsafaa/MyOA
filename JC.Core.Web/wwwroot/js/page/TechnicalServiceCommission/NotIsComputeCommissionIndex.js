@@ -185,7 +185,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/TechnicalServiceCommission/GetNotIsComputeCommissionListWithPager',
-        colNames: ['操作', "总金额", "安装或者维护id", '客户单位名称', '车牌号', '车架号', '安装/维护时间', '提成类型', '审核人', '负责人', '金额占有比例', '金额合计'],
+        colNames: ['操作', "总金额", "安装或者维护id", '客户单位名称', '车牌号', '车架号', '安装/维护时间', '提成类型', '审核人', '负责人', '金额占有比例', '金额合计', '不计算提成原因'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'totalMoney', index: 'totalMoney', width: 180, hidden: common.fieldVisible('TotalMoney'), hidden: true },
@@ -206,6 +206,7 @@ $(document).ready(function () {
             { name: 'oversightPeople', index: 'oversightPeople', width: 120, hidden: common.fieldVisible('OversightPeople') },
             { name: 'moneyRatio', index: 'moneyRatio', width: 120, hidden: common.fieldVisible('MoneyRatio') },
             { name: 'amount', index: 'amount', width: 120, hidden: common.fieldVisible('Amount') },
+            { name: 'notComputeCommissionReason', index: 'notComputeCommissionReason', width: 300, hidden: common.fieldVisible('NotComputeCommissionReason') },
         ], gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');

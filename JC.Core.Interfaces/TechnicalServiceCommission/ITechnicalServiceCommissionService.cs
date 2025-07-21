@@ -22,8 +22,9 @@ namespace JC.Core.Interfaces.TechnicalServiceCommission
         /// 恢复提成
         /// </summary>
         /// <param name="filters">查询过滤</param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        Task<bool> RenewalCommissionDataAsync(TechnicalServiceCommissionFilters filters);
+        Task<bool> RenewalCommissionDataAsync(TechnicalServiceCommissionFilters filters, string userName);
 
         /// <summary>
         /// 查看数据

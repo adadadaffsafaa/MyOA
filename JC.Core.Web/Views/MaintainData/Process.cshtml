@@ -669,6 +669,16 @@
                     </div>
                 </div>
 
+                <div class="ibox-content" id="Div_NotComputeCommissionReason" hidden>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">不计入提成原因：<span class="red">*</span></label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.NotComputeCommissionReason, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.NotComputeCommissionReason)
+                        </div>
+                    </div>
+                </div>
+
                 <div class="ibox-content" id="listb" hidden>
                     <div class="form-group">
                         @*<label class="col-sm-2 control-label">提成分配：</label>
@@ -1036,6 +1046,13 @@
             var AbnormalType = $("#AbnormalType").val();//异常类型
             var area = $("#Area").val();
 
+            var isComputeCommission = $("#IsComputeCommission").val()
+            var notComputeCommissionReason = $("#NotComputeCommissionReason").val();
+            if(isComputeCommission == 0 && common.isEmpty(notComputeCommissionReason)){
+                    layer.msg("未计入提成原因不能为空！");
+                    return false;
+            }
+
             if (common.isEmpty(thisDriverTel)) {
                 layer.msg("请选择联系电话");
                 $("#thisDriverTel").focus();
@@ -1057,10 +1074,10 @@
                     $('#loading').show();
                     $("#TJ-box").button("loading");
                 }
-            } else {
+            }else {
                 $('#loading').show();
                 $("#TJ-box").button("loading");
-            }
+            } 
         });
 
         //技服是否完成
@@ -1089,6 +1106,7 @@
                 $("#DIV_CommunicateExperience").hide();
                 $("#DIV_ISNYStatement").hide();
                 $("#Div_IsComputeCommission").hide();
+                $("#Div_NotComputeCommissionReason").hide();
             }
         });
 
@@ -1101,6 +1119,18 @@
             }
             else {
                 $("#Div_IsComputeCommission").hide();
+            }
+        });
+
+        //是否计入提成
+        $("#IsComputeCommission").change(function () {
+            var post = "";
+            post = $('#IsComputeCommission').val(); console.log(post)
+            if (post == 0) {
+                $("#Div_NotComputeCommissionReason").show();
+            }
+            else {
+                $("#Div_NotComputeCommissionReason").hide();
             }
         });
 

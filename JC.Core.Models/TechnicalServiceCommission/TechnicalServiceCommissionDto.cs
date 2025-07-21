@@ -175,5 +175,11 @@ namespace JC.Core.Models.TechnicalServiceCommission
         /// </summary>
         [Display(Name ="存储配件数量")]
         public string StorageAccessoriesNumber { get; set; }
+
+        /// <summary>
+        /// 不计算提成原因
+        /// </summary>
+        [Display(Name = "不计算提成原因")]
+        public string NotComputeCommissionReason { get; set; }
     }
 }

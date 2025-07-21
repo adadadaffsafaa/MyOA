@@ -101,8 +101,9 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// 恢复提成
         /// </summary>
         /// <param name="filters">查询过滤</param>
+        /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<bool> RenewalCommissionDataAsync(TechnicalServiceCommissionFilters filters)
+        public async Task<bool> RenewalCommissionDataAsync(TechnicalServiceCommissionFilters filters, string userName)
         {
             if (filters.Id.IsNotBlank() && filters.CommissionType.IsNotBlank())
             {
@@ -112,11 +113,15 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                     {
                         var query = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.Id);
                         query.IsComputeCommission = 1;
+                        query.RecoverCommissionPerson = userName;
+                        query.RecoverCommissionTime = DateTime.Now;
                     }
                     else if (filters.CommissionType == "维护")
                     {
                         var query = await _context.HistoryMaintainData.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.Id);
                         query.IsComputeCommission = 1;
+                        query.RecoverCommissionPerson = userName;
+                        query.RecoverCommissionTime = DateTime.Now;
                     }
 
                     return await _context.SaveChangesAsync() > 0;
@@ -307,6 +312,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                     CameraAccessoriesNumber = item.CameraAccessoriesNumber,
                     StorageAccessories = item.StorageAccessories,
                     StorageAccessoriesNumber = item.StorageAccessoriesNumber,
+                    NotComputeCommissionReason = item.NotComputeCommissionReason,
                 };
                 var queryEquipmentList = GetEquipmentList(cKSIMInfoEntity);
 
@@ -431,6 +437,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                             technicalServiceCommissionDto.OversightPeople = oversightPeople;
                             technicalServiceCommissionDto.MoneyRatio = Math.Round(moneyRatio, 2) ;
                             technicalServiceCommissionDto.Amount = Math.Round(amount, 2);
+                            technicalServiceCommissionDto.NotComputeCommissionReason = item.NotComputeCommissionReason;
 
                             technicalServiceCommissionDtoList.Add(technicalServiceCommissionDto);
                         }
