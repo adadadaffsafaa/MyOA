@@ -353,5 +353,11 @@ namespace JC.Core.Models
         [Display(Name = "录单时间")]
         public string RecorderTime { get; set; }
 
+        /// <summary>
+        /// 是否计算提成
+        /// </summary>
+        [Display(Name = "是否计算提成")]
+        public int IsComputeCommission { get; set; }
+
     }
 }

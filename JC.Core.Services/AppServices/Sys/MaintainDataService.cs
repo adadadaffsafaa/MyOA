@@ -1587,6 +1587,7 @@ namespace JC.CoreServices.AppServices
                 //判断是否结单后的操作
                 if (dto.ISNYStatement == "是")
                 {
+                    Entity_MaintainData.IsComputeCommission = dto.IsComputeCommission;
                     var historymaintaindata = GetHistoryMaintainDataEntity(Entity_MaintainData, Convert.ToDateTime(dto.MaintainDate), dto.ProcessMess);
                     await _context.HistoryMaintainData.AddAsync(historymaintaindata);
                 }
@@ -1822,7 +1823,8 @@ namespace JC.CoreServices.AppServices
                 RecorderTime = maintainDataEntity.RecorderTime,//录单时间
 
                 DataSource = maintainDataEntity.DataSource,
-                ThirdPartyMonitorId = maintainDataEntity.ThirdPartyMonitorId
+                ThirdPartyMonitorId = maintainDataEntity.ThirdPartyMonitorId,
+                IsComputeCommission = maintainDataEntity.IsComputeCommission
             };
             var historymaintaindataentity = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(historymaintaindataDto);
             historymaintaindataentity.Init();
@@ -2099,6 +2101,7 @@ namespace JC.CoreServices.AppServices
                             //判断是否结单后的操作
                             if (dto.ISNYStatement == "是")
                             {
+                                item.IsComputeCommission = dto.IsComputeCommission;
                                 var historymaintaindata = GetHistoryMaintainDataEntity(item, Convert.ToDateTime(item.MaintainDate), item.ProcessMess);
                                 await _context.HistoryMaintainData.AddAsync(historymaintaindata);
                             }

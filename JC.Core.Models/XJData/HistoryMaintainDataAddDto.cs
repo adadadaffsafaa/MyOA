@@ -248,5 +248,11 @@ namespace JC.Core.Models.XJData
         [Display(Name = "第三方监控id")]
         public string ThirdPartyMonitorId { get; set; }
 
+        /// <summary>
+        /// 是否计算提成
+        /// </summary>
+        [Display(Name = "是否计算提成")]
+        public int IsComputeCommission { get; set; }
+
     }
 }

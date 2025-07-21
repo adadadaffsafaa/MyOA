@@ -567,7 +567,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// <returns></returns>
         public async  Task<List<HistoryMaintainDataEntity>> QueryHistoryMaintainData(TechnicalServiceCommissionFilters filters)
         {
-            var query = _context.HistoryMaintainData.Where(item => !item.IsDeleted && !string.IsNullOrEmpty(item.RecorderTime));
+            var query = _context.HistoryMaintainData.Where(item => !item.IsDeleted && item.IsComputeCommission == 1 && !string.IsNullOrEmpty(item.RecorderTime));
 
             if (filters.Costomerunit.IsNotBlank())
             {

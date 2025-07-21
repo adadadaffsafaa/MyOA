@@ -105,6 +105,18 @@
                         </select>
                     </div>
                 </div>
+                <div class="ibox-content" id="Div_IsComputeCommission" hidden>
+                    <span><font style="color: #f00; margin-left: 100px ">提示：看车后一小时结单如未结单不计算提成，由协调判断！！</font></span>
+                    <div class="form-group">
+                         <label class="col-sm-2 control-label">是否计入技服提成：</label>
+                         <div class="col-sm-3">
+                             <select id="IsComputeCommission" name="IsComputeCommission" class="form-control" style = "background-color: #FFFFFF" >
+                                 <option value=1 selected>计入</option>
+                                 <option value=0>不计入</option>
+                             </select>
+                         </div>
+                    </div>
+                </div>
                 <div class="form-group">
                     <label class="col-sm-2 control-label">采取心得：</label>
                     <div class="col-sm-3">
@@ -175,6 +187,18 @@
             //加载遮盖层
             $('#loading').hide();
             
+        });
+
+        //是否结单
+        $("#ISNYStatement").change(function () {
+            var post = "";
+            post = $('#ISNYStatement').val(); console.log(post)
+            if (post == "是") {
+                $("#Div_IsComputeCommission").show();
+            }
+            else {
+                $("#Div_IsComputeCommission").hide();
+            }
         });
 
     </script>
