@@ -492,7 +492,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         {
             var query = from i in _context.Install
                         join c in _context.CKSIMInfo on i.Id equals c.InstallID
-                        where !i.IsDeleted && !c.IsDeleted && c.XTYNExamine == "已审核" && i.YNTechnologyScene
+                        where !i.IsDeleted && !c.IsDeleted && c.XTYNExamine == "已审核" && i.YNTechnologyScene && c.IsComputeCommission == 1
                         select new TechnicalServiceCommissionDto
                         {
                             Id = c.Id,

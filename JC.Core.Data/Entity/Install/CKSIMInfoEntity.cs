@@ -460,6 +460,12 @@ namespace JC.Core.Data.Entity.XJData
         [Description("数据来源")]
         public DataSourceType DataSource { get; set; }
 
+        /// <summary>
+        /// 是否计算提成
+        /// </summary>
+        [Description("是否计算提成")]
+        public int IsComputeCommission { get; set; }
+
         ////_________________表关联________________
         ///// <summary>
         ///// 安装表关联ID：主

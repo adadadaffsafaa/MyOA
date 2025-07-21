@@ -2218,6 +2218,7 @@ namespace JC.Core.Services.AppServices.Install
                     data.CertificateNo = dto.CertificateNo;
                     data.CollectionOrNot = dto.CollectionOrNot;
                     data.AmountCollected = dto.AmountCollected;
+                    data.IsComputeCommission = dto.IsComputeCommission;
                     var installdata = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == data.InstallID);
                     if (installdata != null)
                         dto.Costomerunit = installdata.Costomerunit;
