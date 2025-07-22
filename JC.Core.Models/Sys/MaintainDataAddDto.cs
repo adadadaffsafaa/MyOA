@@ -384,5 +384,11 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "密钥")]
         public string Keys { get; set; }
+
+        /// <summary>
+        /// 技服短信通知电话
+        /// </summary>
+        [Display(Name = "技服短信通知电话")]
+        public string TechnicalServiceSmsNoticeTelephone { get; set; }
     }
 }

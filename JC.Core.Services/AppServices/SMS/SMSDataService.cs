@@ -229,6 +229,7 @@ namespace JC.Core.Services.AppServices.SMS
             queries["SignName"] = smsDto.Sign;
             queries["TemplateCode"] = smsDto.TemplateCode;
             queries["TemplateParam"] = smsDto.TemplateParam;
+            //var b = JsonConvert.SerializeObject(new { carnum = "琼A111" });
 
             AlibabaCloud.TeaUtil.Models.RuntimeOptions runtime = new AlibabaCloud.TeaUtil.Models.RuntimeOptions();
             AlibabaCloud.OpenApiClient.Models.OpenApiRequest request = new AlibabaCloud.OpenApiClient.Models.OpenApiRequest

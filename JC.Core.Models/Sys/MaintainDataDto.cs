@@ -391,5 +391,10 @@ namespace JC.Core.Models
         /// 第三方监控id
         /// </summary>
         public string ThirdPartyMonitorId { get; set; }
+
+        /// <summary>
+        /// 技服短信通知电话
+        /// </summary>
+        public string TechnicalServiceSmsNoticeTelephone { get; set; }
     }
 }

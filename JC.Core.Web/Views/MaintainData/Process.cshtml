@@ -194,6 +194,12 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <input id="TechnicalServiceSmsNoticeTelephone" name="TechnicalServiceSmsNoticeTelephone" asp-for="TechnicalServiceSmsNoticeTelephone" class="form-control" placeholder="技服短信通知电话" />
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="col-sm-2 control-label">业务负责人：</label>
                     <div class="col-sm-3">
                         @Html.TextBoxFor(m => m.Bussiness, new { @class = "form-control", placeholder = "自动填充,或手输补充" })
@@ -666,6 +672,14 @@
                                  <option value=0>不计入</option>
                              </select>
                          </div>
+
+                         <label class="col-sm-2 control-label">是否发送短信：</label>
+                         <div class="col-sm-3">
+                             <select id="CoordinateIsSmsNotice" name="CoordinateIsSmsNotice" class="form-control" style = "background-color: #FFFFFF" >
+                                 <option value=0 selected>否</option>
+                                 <option value=1>是</option>
+                             </select>
+                         </div>
                     </div>
                 </div>
 
@@ -677,6 +691,15 @@
                             @Html.ValidationMessageFor(m => m.NotComputeCommissionReason)
                         </div>
                     </div>
+                </div>
+            
+                <div class="ibox-content" id="Div_CoordinateSmsNoticeTelephone" hidden>
+                    <div class="form-group">
+                    <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
+                    <div class="col-sm-3">
+                        <input id="CoordinateSmsNoticeTelephone" name="CoordinateSmsNoticeTelephone" asp-for="CoordinateSmsNoticeTelephone" class="form-control" placeholder="协调短信通知电话" />
+                    </div>
+                </div>
                 </div>
 
                 <div class="ibox-content" id="listb" hidden>
@@ -1053,6 +1076,20 @@
                     return false;
             }
 
+            var coordinateIsSmsNotice = $("#CoordinateIsSmsNotice").val()
+            var CoordinateSmsNoticeTelephone = $("#CoordinateSmsNoticeTelephone").val();
+            if(coordinateIsSmsNotice == 1 && common.isEmpty(CoordinateSmsNoticeTelephone)){
+                    layer.msg("协调短信通知电话不能为空！");
+                    return false;
+            }
+
+            var technicalServiceSmsNoticeTelephone = $("#TechnicalServiceSmsNoticeTelephone").val();//技服短信通知电话
+            if (common.isEmpty(technicalServiceSmsNoticeTelephone)) {
+                layer.msg("请填写技服短信通知电话")
+                $("#TechnicalServiceSmsNoticeTelephone").focus();
+                return false;
+            }
+
             if (common.isEmpty(thisDriverTel)) {
                 layer.msg("请选择联系电话");
                 $("#thisDriverTel").focus();
@@ -1107,6 +1144,7 @@
                 $("#DIV_ISNYStatement").hide();
                 $("#Div_IsComputeCommission").hide();
                 $("#Div_NotComputeCommissionReason").hide();
+                $("#Div_CoordinateSmsNoticeTelephone").hide();
             }
         });
 
@@ -1131,6 +1169,18 @@
             }
             else {
                 $("#Div_NotComputeCommissionReason").hide();
+            }
+        });
+
+        //是否发送短信
+        $("#CoordinateIsSmsNotice").change(function () {
+            var post = "";
+            post = $('#CoordinateIsSmsNotice').val(); console.log(post)
+            if (post == 1) {
+                $("#Div_CoordinateSmsNoticeTelephone").show();
+            }
+            else {
+                $("#Div_CoordinateSmsNoticeTelephone").hide();
             }
         });
 

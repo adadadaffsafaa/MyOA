@@ -359,5 +359,23 @@ namespace JC.Core.Data.Entity.XJData
         /// </summary>
         [Description("不计算提成原因")]
         public string NotComputeCommissionReason { get; set; }
+
+        /// <summary>
+        /// 技服短信通知电话
+        /// </summary>
+        [Description("技服短信通知电话")]
+        public string TechnicalServiceSmsNoticeTelephone { get; set; }
+
+        /// <summary>
+        /// 协调是否短信通知
+        /// </summary>
+        [Description("协调是否短信通知")]
+        public int CoordinateIsSmsNotice { get; set; }
+
+        /// <summary>
+        /// 协调短信通知电话
+        /// </summary>
+        [Description("协调短信通知电话")]
+        public string CoordinateSmsNoticeTelephone { get; set; }
     }
 }

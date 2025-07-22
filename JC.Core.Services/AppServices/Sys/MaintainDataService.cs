@@ -433,6 +433,7 @@ namespace JC.CoreServices.AppServices
                 entity.Bussiness = dto.Bussiness;//负责人
                 entity.thisDriverTel = dto.thisDriverTel;//本次联系电话
                 entity.ThisContact = dto.ThisContact;//本次联系人
+                entity.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;//本次联系人
 
                 //自动填充
                 if (entity_XJUser.CostomerName.IsNotBlank())
@@ -1589,6 +1590,8 @@ namespace JC.CoreServices.AppServices
                 {
                     Entity_MaintainData.IsComputeCommission = dto.IsComputeCommission;
                     Entity_MaintainData.NotComputeCommissionReason = dto.NotComputeCommissionReason;
+                    Entity_MaintainData.CoordinateIsSmsNotice = dto.CoordinateIsSmsNotice;
+                    Entity_MaintainData.CoordinateSmsNoticeTelephone = dto.CoordinateSmsNoticeTelephone;
                     var historymaintaindata = GetHistoryMaintainDataEntity(Entity_MaintainData, Convert.ToDateTime(dto.MaintainDate), dto.ProcessMess);
                     await _context.HistoryMaintainData.AddAsync(historymaintaindata);
                 }
@@ -1700,6 +1703,7 @@ namespace JC.CoreServices.AppServices
 
             Entity_MaintainData.CommunicateExperience = dto.CommunicateExperience;
             Entity_MaintainData.GPSAddress = dto.GPSAddress;
+            Entity_MaintainData.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
         }
 
         /// <summary>
@@ -1826,7 +1830,10 @@ namespace JC.CoreServices.AppServices
                 DataSource = maintainDataEntity.DataSource,
                 ThirdPartyMonitorId = maintainDataEntity.ThirdPartyMonitorId,
                 IsComputeCommission = maintainDataEntity.IsComputeCommission,
-                NotComputeCommissionReason = maintainDataEntity.NotComputeCommissionReason
+                NotComputeCommissionReason = maintainDataEntity.NotComputeCommissionReason,
+                TechnicalServiceSmsNoticeTelephone = maintainDataEntity.TechnicalServiceSmsNoticeTelephone,
+                CoordinateIsSmsNotice = maintainDataEntity.CoordinateIsSmsNotice,
+                CoordinateSmsNoticeTelephone = maintainDataEntity.CoordinateSmsNoticeTelephone
             };
             var historymaintaindataentity = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(historymaintaindataDto);
             historymaintaindataentity.Init();
