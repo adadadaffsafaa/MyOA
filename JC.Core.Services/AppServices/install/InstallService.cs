@@ -1770,6 +1770,8 @@ namespace JC.Core.Services.AppServices.Install
                 {
                     entity.Coordinate = username;
                     entity.JdDistributeLeafletsTime = DateTime.Now;
+                    entity.CoordinateIsSmsNotice = dto.CoordinateIsSmsNotice;
+                    entity.CoordinateSmsNoticeTelephone = dto.CoordinateSmsNoticeTelephone;
                     await CompleteAddDateToBasicInformation(entity, dto.Id, username);
                 }
 

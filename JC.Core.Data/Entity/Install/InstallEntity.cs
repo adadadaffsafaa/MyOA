@@ -613,6 +613,19 @@ namespace JC.Core.Data.Entity.XJData
         [Description("数据来源")]
         public DataSourceType DataSource { get; set; }
 
+
+        /// <summary>
+        /// 协调是否短信通知
+        /// </summary>
+        [Description("协调是否短信通知")]
+        public int CoordinateIsSmsNotice { get; set; }
+
+        /// <summary>
+        /// 协调短信通知电话
+        /// </summary>
+        [Description("协调短信通知电话")]
+        public string CoordinateSmsNoticeTelephone { get; set; }
+
         ////_________________表关联________________
         ///// <summary>
         ///// 安装表关联ID：从

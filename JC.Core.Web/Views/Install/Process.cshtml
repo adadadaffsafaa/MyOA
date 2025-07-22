@@ -120,6 +120,26 @@
                     </div>
                 </div>
 
+                <div class="ibox-content" id="Div_CoordinateIsSmsNotice" hidden>
+                    <div class="form-group">
+                         <label class="col-sm-2 control-label">是否发送短信：</label>
+                         <div class="col-sm-3">
+                             <select id="CoordinateIsSmsNotice" name="CoordinateIsSmsNotice" class="form-control" style = "background-color: #FFFFFF" >
+                                 <option value=0 selected>否</option>
+                                 <option value=1>是</option>
+                             </select>
+                         </div>
+                    </div>
+                </div>
+                <div class="ibox-content" id="Div_CoordinateSmsNoticeTelephone" hidden>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
+                        <div class="col-sm-3">
+                            <input id="CoordinateSmsNoticeTelephone" name="CoordinateSmsNoticeTelephone" asp-for="CoordinateSmsNoticeTelephone" class="form-control" style = "background-color: #FFFFFF" placeholder="协调短信通知电话" />
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-group">
 
                     <label class="col-sm-2 control-label">客户付款情况：<span class="red">*</span></label>
@@ -734,15 +754,30 @@
                 layer.msg("存在【" + carnuma + "】未审核，不能结单！");
               
                 $("#Iscomplete").val("否");
-
-            } 
-
-
-
+                $("#Div_CoordinateIsSmsNotice").hide();
+            }else{
+                var post = $('#Iscomplete').val();
+                if (post == "是") {
+                    $("#Div_CoordinateIsSmsNotice").show();
+                }
+                else {
+                    $("#Div_CoordinateIsSmsNotice").hide();
+                }
+            }
         };
 
 
-
+        //是否发送短信
+        $("#CoordinateIsSmsNotice").change(function () {
+            var post = "";
+            post = $('#CoordinateIsSmsNotice').val(); console.log(post)
+            if (post == 1) {
+                $("#Div_CoordinateSmsNoticeTelephone").show();
+            }
+            else {
+                $("#Div_CoordinateSmsNoticeTelephone").hide();
+            }
+        });
 
 
 
@@ -991,6 +1026,22 @@
                 function () {
                     //layer.msg("...");
                 });
+        });
+
+        $("#TJ-box").click(function () {
+            var troubleMess = $("#troubleMess").val();//故障描述
+            var post = $("#IsMaintain").val();
+            var thisDriverTel = $("#thisDriverTel").val();
+            var AbnormalType = $("#AbnormalType").val();//异常类型
+            var area = $("#Area").val();
+
+            var iscomplete = $("#Iscomplete").val()
+            var coordinateIsSmsNotice = $("#CoordinateIsSmsNotice").val();
+            var coordinateSmsNoticeTelephone = $("#CoordinateSmsNoticeTelephone").val();
+            if(iscomplete == "是" && coordinateIsSmsNotice == 1 && common.isEmpty(coordinateSmsNoticeTelephone)){
+                    layer.msg("协调短信通知电话不能为空！");
+                    return false;
+            }
         });
 
     </script>

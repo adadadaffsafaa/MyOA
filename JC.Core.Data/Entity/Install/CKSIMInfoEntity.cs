@@ -484,6 +484,12 @@ namespace JC.Core.Data.Entity.XJData
         [Description("恢复提成时间")]
         public DateTime? RecoverCommissionTime { get; set; }
 
+        /// <summary>
+        /// 技服短信通知电话
+        /// </summary>
+        [Description("技服短信通知电话")]
+        public string TechnicalServiceSmsNoticeTelephone { get; set; }
+
         ////_________________表关联________________
         ///// <summary>
         ///// 安装表关联ID：主

@@ -495,5 +495,11 @@ namespace JC.Core.Models.CKSIMInfo
         [Display(Name = "车辆平台备注")]
         public string CKPTRemarks { get; set; }
 
+        /// <summary>
+        /// 技服短信通知电话
+        /// </summary>
+        [Display(Name = "技服短信通知电话")]
+        public string TechnicalServiceSmsNoticeTelephone { get; set; }
+
     }
 }

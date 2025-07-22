@@ -259,6 +259,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                     entity.VehicleUserPhone = dto.VehicleUserPhone;
                     entity.XTDistributeLeafletsTime = DateTime.Now;
                     entity.JFSFWCAZ = "未完成";
+                    entity.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
                     if (entity.XMPerson != null)
                         entity.PdCoordinate = dto.PdCoordinate;
                     if (entity.XMPerson != null)
@@ -308,6 +309,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 entity.XTDistributeLeafletsTime = DateTime.Now;
                 entity.PdCoordinate = dto.PdCoordinate;
                 entity.JFSFWCAZ = "未完成";
+                entity.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
                 if (entity.XMPerson != null)
                 {
                     entity.XTYNDistributeLeaflets = "是";

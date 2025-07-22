@@ -497,12 +497,26 @@ namespace JC.Core.Web.Controllers
             //var dto = await _cksiminfoService.FindAsyncAll(id);
             //var model = _mapper.Map<CKSIMInfoDto, CKSIMInfoUpdateDto>(dto);
 
-
+            var data = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
             var model = new CKSIMInfoUpdateDto();
             var userid = User.Identity.GetLoginUserId();
             ViewBag.UserID = userid;
             ViewBag.EditID = id;
             model.Id = id;
+            string technicalServiceSmsNoticeTelephone = "";
+            if(data != null )
+            {
+                if (data.TechnicalServiceSmsNoticeTelephone.IsNotBlank())
+                {
+                    technicalServiceSmsNoticeTelephone = data.TechnicalServiceSmsNoticeTelephone;
+                }
+                else
+                {
+                    var install = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == data.InstallID);
+                    technicalServiceSmsNoticeTelephone = install?.VehicleOwnerTel;
+                }
+                model.TechnicalServiceSmsNoticeTelephone = technicalServiceSmsNoticeTelephone;
+            }
             return View(model);
         }
 

@@ -556,5 +556,16 @@ namespace JC.Core.Models.Install
         [Display(Name = "安装费")]
         public decimal? InstallFee { get; set; }
 
+        /// <summary>
+        /// 协调是否短信通知
+        /// </summary>
+        [Display(Name = "协调是否短信通知")]
+        public int CoordinateIsSmsNotice { get; set; }
+
+        /// <summary>
+        /// 协调短信通知电话
+        /// </summary>
+        [Display(Name = "协调短信通知电话")]
+        public string CoordinateSmsNoticeTelephone { get; set; }
     }
 }
