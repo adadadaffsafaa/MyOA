@@ -132,12 +132,22 @@
                     </div>
                 </div>
                 <div class="ibox-content" id="Div_CoordinateSmsNoticeTelephone" hidden>
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
-                        <div class="col-sm-3">
-                            <input id="CoordinateSmsNoticeTelephone" name="CoordinateSmsNoticeTelephone" asp-for="CoordinateSmsNoticeTelephone" class="form-control" style = "background-color: #FFFFFF" placeholder="协调短信通知电话" />
-                        </div>
-                    </div>
+                     <div class="form-group">
+                       <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
+                       <div class="col-sm-3" id="phone-coordinate-container">
+                           <input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" style = "background-color: #FFFFFF" placeholder="协调短信通知电话" />
+                       </div>
+                       <div class="col-sm-1">
+                           <button type="button" class="btn btn-success" id="add-coordinate-phone-btn">添加</button>
+                       </div>
+                   </div>
+                   <div class="form-group" hidden>
+                       <label class="col-sm-2 control-label">协调短信通知电话：</label>
+                       <div class="col-sm-8">
+                           @Html.TextBoxFor(m => m.CoordinateSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
+                           @Html.ValidationMessageFor(m => m.CoordinateSmsNoticeTelephone)
+                       </div>
+                   </div>
                 </div>
 
                 <div class="form-group">
@@ -389,6 +399,21 @@
                 $("#label_CollectingAmount").hide();
                 $("#CollectingAmount").hide();
             }
+
+            // 添加新电话输入框
+            $('#add-coordinate-phone-btn').click(function () {
+                var input = $('<div class="input-group" style="margin-top:5px;">' +
+                    '<input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" style = "background-color: #FFFFFF" placeholder="协调短信通知电话" />' +
+                    '<span class="input-group-btn">' +
+                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                    '</span></div>');
+                $('#phone-coordinate-container').append(input);
+            });
+
+            // 删除电话输入框
+            $('#phone-coordinate-container').on('click', '.remove-phone-btn', function () {
+                $(this).closest('.input-group').remove();
+            });
         });
 
         $("#CustomerPayment").change(function () {
@@ -1028,6 +1053,10 @@
                 });
         });
 
+        function isValidPhone(phone) {
+            return /^1[3-9]\d{9}$/.test(phone);
+        }
+
         $("#TJ-box").click(function () {
             var troubleMess = $("#troubleMess").val();//故障描述
             var post = $("#IsMaintain").val();
@@ -1038,9 +1067,31 @@
             var iscomplete = $("#Iscomplete").val()
             var coordinateIsSmsNotice = $("#CoordinateIsSmsNotice").val();
             var coordinateSmsNoticeTelephone = $("#CoordinateSmsNoticeTelephone").val();
-            if(iscomplete == "是" && coordinateIsSmsNotice == 1 && common.isEmpty(coordinateSmsNoticeTelephone)){
-                    layer.msg("协调短信通知电话不能为空！");
+            if(iscomplete == "是" && coordinateIsSmsNotice == 1){
+                var coordinateValid = true;
+                var coordinateErrorMsg = '';
+                var coordinatePhones = [];
+
+                $('#phone-coordinate-container input[name="CoordinateSmsNoticeTelephoneList"]').each(function (i) {
+                    var val = $(this).val().trim();
+                    if (val === '') {
+                        coordinateErrorMsg = '请填写所有协调短信通知电话';
+                        coordinateValid = false;
+                        return false; // break
+                    }
+                    if (!isValidPhone(val)) {
+                        coordinateErrorMsg = '第' + (i + 1) + '条技服短信通知手机号'+ val + '格式不正确: ';
+                        coordinateValid = false;
+                        return false; // break
+                    }
+                    coordinatePhones.push(val);
+                });
+
+                if (!coordinateValid) {
+                    layer.msg(coordinateErrorMsg);
                     return false;
+                }
+                $("#CoordinateSmsNoticeTelephone").val(coordinatePhones.join(','));
             }
         });
 
