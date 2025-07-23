@@ -242,6 +242,25 @@
                     </div>
                 </div>
 
+                <div class="ibox-content" id="Div_TechnicalServiceSmsNoticeTelephone" hidden>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
+                        <div class="col-sm-3" id="phone-container">
+                            <input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />
+                        </div>
+                        <div class="col-sm-1">
+                            <button type="button" class="btn btn-success" id="add-phone-btn">添加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" hidden>
+                    <label class="col-sm-2 control-label">技服短信通知电话：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.TechnicalServiceSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.TechnicalServiceSmsNoticeTelephone)
+                    </div>
+                </div>
+
                 <div id="loading">
                     <img src="~/img/loading.gif">
                 </div>
@@ -310,6 +329,20 @@
                 $("#lista").hide();
             }
 
+            // 添加新电话输入框
+            $('#add-phone-btn').click(function () {
+                var input = $('<div class="input-group" style="margin-top:5px;">' +
+                    '<input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />' +
+                    '<span class="input-group-btn">' +
+                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                    '</span></div>');
+                $('#phone-container').append(input);
+            });
+
+            // 删除电话输入框
+            $('#phone-container').on('click', '.remove-phone-btn', function () {
+                $(this).closest('.input-group').remove();
+            });
         });
 
         $("#IsMaintain").change(function () {
@@ -319,19 +352,26 @@
                 $("#label_MaintainDate").hide();
                 $("#MaintainDate").hide();
                 $("#lista").hide();
+                $("#Div_TechnicalServiceSmsNoticeTelephone").hide();
             }
             if (post == "已安排") {
                 $("#label_MaintainDate").show();
                 $("#MaintainDate").show();
                 $("#lista").show();
+                $("#Div_TechnicalServiceSmsNoticeTelephone").show();
             }
             if (common.isEmpty(post)) {
                 $("#label_MaintainDate").hide();
                 $("#MaintainDate").hide();
                 $("#lista").hide();
+                $("#Div_TechnicalServiceSmsNoticeTelephone").hide();
             }
         });
 
+        
+        function isValidPhone(phone) {
+            return /^1[3-9]\d{9}$/.test(phone);
+        }
 
         //loding
         $("#TJ-box").click(function () {
@@ -345,6 +385,31 @@
                 $("#thisDriverTel").focus();
                 return false;
             } else if (post == "已安排") {
+                var valid = true;
+                var errorMsg = '';
+                var phones = [];
+
+                $('#phone-container input[name="TechnicalServiceSmsNoticeTelephoneList"]').each(function (i) {
+                    var val = $(this).val().trim();
+                    if (val === '') {
+                        errorMsg = '请填写所有技服短信通知电话';
+                        valid = false;
+                        return false; // break
+                    }
+                    if (!isValidPhone(val)) {
+                        errorMsg = '第' + (i + 1) + '条技服短信通知手机号' + val + '格式不正确: ';
+                        valid = false;
+                        return false; // break
+                    }
+                    phones.push(val);
+                });
+
+                if (!valid) {
+                    layer.msg(errorMsg);
+                    return false;
+                }
+                $("#TechnicalServiceSmsNoticeTelephone").val(phones.join(','));
+
                 if (common.isEmpty(maintainDate)) {
                     layer.msg("维护日期不能为空！");
                     $("#MaintainDate").focus();

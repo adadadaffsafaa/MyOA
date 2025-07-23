@@ -386,9 +386,33 @@ namespace JC.Core.Models
         public string Keys { get; set; }
 
         /// <summary>
+        /// 是否计算提成
+        /// </summary>
+        [Display(Name = "是否计算提成")]
+        public int IsComputeCommission { get; set; }
+
+        /// <summary>
+        /// 不计算提成原因
+        /// </summary>
+        [Display(Name = "不计算提成原因")]
+        public string NotComputeCommissionReason { get; set; }
+
+        /// <summary>
         /// 技服短信通知电话
         /// </summary>
         [Display(Name = "技服短信通知电话")]
         public string TechnicalServiceSmsNoticeTelephone { get; set; }
+
+        /// <summary>
+        /// 协调是否短信通知
+        /// </summary>
+        [Display(Name = "协调是否短信通知")]
+        public int CoordinateIsSmsNotice { get; set; }
+
+        /// <summary>
+        /// 协调短信通知电话
+        /// </summary>
+        [Display(Name = "协调短信通知电话")]
+        public string CoordinateSmsNoticeTelephone { get; set; }
     }
 }

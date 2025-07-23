@@ -140,12 +140,6 @@
                         <input id="thisDriverTel" name="thisDriverTel" asp-for="thisDriverTel" class="form-control" placeholder="自动填充,或手输补充" />
                     </div>
                 </div>
-                 <div class="form-group">
-                    <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
-                    <div class="col-sm-3">
-                        <input id="TechnicalServiceSmsNoticeTelephone" name="TechnicalServiceSmsNoticeTelephone" asp-for="TechnicalServiceSmsNoticeTelephone" class="form-control" placeholder="技服短信通知电话" />
-                    </div>
-                </div>
                 <div class="form-group">
                     <label class="col-sm-2 control-label">业务负责人：</label>
                     <div class="col-sm-3">
@@ -407,6 +401,22 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
+                        <div class="col-sm-3" id="phone-container">
+                            <input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />
+                        </div>
+                        <div class="col-sm-1">
+                            <button type="button" class="btn btn-success" id="add-phone-btn">添加</button>
+                        </div>
+                    </div>
+                    <div class="form-group" hidden>
+                        <label class="col-sm-2 control-label">技服短信通知电话：</label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.TechnicalServiceSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.TechnicalServiceSmsNoticeTelephone)
+                        </div>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="col-sm-2 control-label">跟进情况：</label>
@@ -478,7 +488,55 @@
                             <option value="否">否</option>
                         </select>
                     </div>
-                    <font style="color:#f00"><b>结单，则将数据存入“历史维护中心”，不结单，则将此维护数据“技术是否完成状态”变更为未完成，且微信提醒对应技服人员！</b></font>
+                    <font style="color:#f00"><b>结单，则将数据存入"历史维护中心"，不结单，则将此维护数据"技术是否完成状态"变更为未完成，且微信提醒对应技服人员！</b></font>
+                </div>
+                <div class="ibox-content" id="Div_IsComputeCommission" hidden>
+                    <span><font style="color: #f00; margin-left: 100px ">提示：看车后一小时结单如未结单不计算提成，由协调判断！！</font></span>
+                    <div class="form-group">
+                         <label class="col-sm-2 control-label">是否计入技服提成：</label>
+                         <div class="col-sm-3">
+                             <select id="IsComputeCommission" name="IsComputeCommission" class="form-control" style = "background-color: #FFFFFF" >
+                                 <option value=1 selected>计入</option>
+                                 <option value=0>不计入</option>
+                             </select>
+                         </div>
+
+                         <label class="col-sm-2 control-label">是否发送短信：</label>
+                         <div class="col-sm-3">
+                             <select id="CoordinateIsSmsNotice" name="CoordinateIsSmsNotice" class="form-control" style = "background-color: #FFFFFF" >
+                                 <option value=0 selected>否</option>
+                                 <option value=1>是</option>
+                             </select>
+                         </div>
+                    </div>
+                </div>
+
+                <div class="ibox-content" id="Div_NotComputeCommissionReason" hidden>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">不计入提成原因：<span class="red">*</span></label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.NotComputeCommissionReason, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.NotComputeCommissionReason)
+                        </div>
+                    </div>
+                </div>
+                <div class="ibox-content" id="Div_CoordinateSmsNoticeTelephone" hidden>
+                   <div class="form-group">
+                       <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
+                       <div class="col-sm-3" id="phone-coordinate-container">
+                           <input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" />
+                       </div>
+                       <div class="col-sm-1">
+                           <button type="button" class="btn btn-success" id="add-coordinate-phone-btn">添加</button>
+                       </div>
+                   </div>
+                   <div class="form-group" hidden>
+                       <label class="col-sm-2 control-label">协调短信通知电话：</label>
+                       <div class="col-sm-8">
+                           @Html.TextBoxFor(m => m.CoordinateSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
+                           @Html.ValidationMessageFor(m => m.CoordinateSmsNoticeTelephone)
+                       </div>
+                   </div>
                 </div>
                 <div class="ibox-content" id="listb" hidden>
                     <div class="form-group">
@@ -505,7 +563,7 @@
                                 }
                             </select>
                         </div>
-                        <font style="color:#f00"><b>若采取心得，则将维护心得及故障描述、分享人等存入“技术心得”</b></font>
+                        <font style="color:#f00"><b>若采取心得，则将维护心得及故障描述、分享人等存入"技术心得"</b></font>
                     </div>
                 </div>
                 <div class="ibox-content" id="listc" hidden>
@@ -715,7 +773,35 @@
             //初始化给默认当前时间
             $("#AbnormalTime").val(ddr);
 
+            // 添加新电话输入框
+            $('#add-phone-btn').click(function () {
+                var input = $('<div class="input-group" style="margin-top:5px;">' +
+                    '<input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />' +
+                    '<span class="input-group-btn">' +
+                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                    '</span></div>');
+                $('#phone-container').append(input);
+            });
 
+            // 删除电话输入框
+            $('#phone-container').on('click', '.remove-phone-btn', function () {
+                $(this).closest('.input-group').remove();
+            });
+
+            // 添加新电话输入框
+            $('#add-coordinate-phone-btn').click(function () {
+                var input = $('<div class="input-group" style="margin-top:5px;">' +
+                    '<input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" />' +
+                    '<span class="input-group-btn">' +
+                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                    '</span></div>');
+                $('#phone-coordinate-container').append(input);
+            });
+
+            // 删除电话输入框
+            $('#phone-coordinate-container').on('click', '.remove-phone-btn', function () {
+                $(this).closest('.input-group').remove();
+            });
         });
 
         // 是否人为破坏
@@ -748,14 +834,19 @@
                 $("#label_MaintainDate").show();
 
                 $("#lista").show();
+                $("#Div_TechnicalServiceSmsNoticeTelephoneList").show();
             }
             else {
                 $("#label_MaintainDate").hide();
 
                 $("#lista").hide();
+                $("#TechnicalServiceSmsNoticeTelephone").val("");
             }
         });
 
+        function isValidPhone(phone) {
+            return /^1[3-9]\d{9}$/.test(phone);
+        }
 
         //提交校验
         $("#TJ-box").click(function () {
@@ -766,17 +857,48 @@
             var thisDriverTel = $("#thisDriverTel").val();//联系人电话
             var AbnormalType = $("#AbnormalType").val();//异常类型
             var IsMaintain = $("#IsMaintain").val();//是否安排维护
-            var technicalServiceSmsNoticeTelephone = $("#TechnicalServiceSmsNoticeTelephone").val();//技服短信通知电话
+
+            var isComputeCommission = $("#IsComputeCommission").val()
+            var notComputeCommissionReason = $("#NotComputeCommissionReason").val();
+            if(isComputeCommission == 0 && common.isEmpty(notComputeCommissionReason)){
+                    layer.msg("未计入提成原因不能为空！");
+                    return false;
+            }
+
+            var coordinateIsSmsNotice = $("#CoordinateIsSmsNotice").val()
+            var CoordinateSmsNoticeTelephone = $("#CoordinateSmsNoticeTelephone").val();
+            if(coordinateIsSmsNotice == 1){
+                var coordinateValid = true;
+                var coordinateErrorMsg = '';
+                var coordinatePhones = [];
+
+                $('#phone-coordinate-container input[name="CoordinateSmsNoticeTelephoneList"]').each(function (i) {
+                    var val = $(this).val().trim();
+                    if (val === '') {
+                        coordinateErrorMsg = '请填写所有协调短信通知电话';
+                        coordinateValid = false;
+                        return false; // break
+                    }
+                    if (!isValidPhone(val)) {
+                        coordinateErrorMsg = '第' + (i + 1) + '条技服短信通知手机号'+ val + '格式不正确: ';
+                        coordinateValid = false;
+                        return false; // break
+                    }
+                    coordinatePhones.push(val);
+                });
+
+                if (!coordinateValid) {
+                    layer.msg(coordinateErrorMsg);
+                    return false;
+                }
+                $("#CoordinateSmsNoticeTelephone").val(coordinatePhones.join(','));
+            }
+
             if ($("#CarNum").val() == "" || $("#CarNum").val() == null) {
                 layer.msg("请填写车牌")
                 $("#CarNum").focus();
                 return false;
             } 
-            else if (common.isEmpty(technicalServiceSmsNoticeTelephone)) {
-                layer.msg("请填写技服短信通知电话")
-                $("#TechnicalServiceSmsNoticeTelephone").focus();
-                return false;
-            }
             else if (CostomerName == "" || CostomerName == null) {
                 layer.msg("请填客户名称")
                 $("#CostomerName").focus();
@@ -808,6 +930,32 @@
                 return false;
             }
             else if (IsMaintain == "已安排") {
+        
+                var valid = true;
+                var errorMsg = '';
+                var phones = [];
+
+                $('#phone-container input[name="TechnicalServiceSmsNoticeTelephoneList"]').each(function (i) {
+                    var val = $(this).val().trim();
+                    if (val === '') {
+                        errorMsg = '请填写所有技服短信通知电话';
+                        valid = false;
+                        return false; // break
+                    }
+                    if (!isValidPhone(val)) {
+                        errorMsg = '第' + (i + 1) + '条技服短信通知手机号' + val + '格式不正确: ';
+                        valid = false;
+                        return false; // break
+                    }
+                    phones.push(val);
+                });
+
+                if (!valid) {
+                    layer.msg(errorMsg);
+                    return false;
+                }
+                $("#TechnicalServiceSmsNoticeTelephone").val(phones.join(','));
+
                 var area = $("#Area").val();
                 if (common.isEmpty(area)) {
                     layer.msg("区域不能为空");
@@ -940,6 +1088,45 @@
                 $("#DIV_ProcessMess").hide();
                 $("#DIV_ShareMess").hide();
                 $("#DIV_ISNYStatement").hide();
+                $("#Div_IsComputeCommission").hide();
+                $("#Div_NotComputeCommissionReason").hide();
+                $("#Div_CoordinateSmsNoticeTelephone").hide();
+            }
+        });
+
+         //是否结单
+        $("#ISNYStatement").change(function () {
+            var post = "";
+            post = $('#ISNYStatement').val(); console.log(post)
+            if (post == "是") {
+                $("#Div_IsComputeCommission").show();
+            }
+            else {
+                $("#Div_IsComputeCommission").hide();
+            }
+        });
+
+        //是否计入提成
+        $("#IsComputeCommission").change(function () {
+            var post = "";
+            post = $('#IsComputeCommission').val(); console.log(post)
+            if (post == 0) {
+                $("#Div_NotComputeCommissionReason").show();
+            }
+            else {
+                $("#Div_NotComputeCommissionReason").hide();
+            }
+        });
+
+        //是否发送短信
+        $("#CoordinateIsSmsNotice").change(function () {
+            var post = "";
+            post = $('#CoordinateIsSmsNotice').val(); console.log(post)
+            if (post == 1) {
+                $("#Div_CoordinateSmsNoticeTelephone").show();
+            }
+            else {
+                $("#Div_CoordinateSmsNoticeTelephone").hide();
             }
         });
 
@@ -1332,7 +1519,5 @@
             tomorrow.setTime(tomorrow.getTime() + 24 * 60 * 60 * 1000);
             var tomorrowStr = tomorrow.getFullYear() + "-" + (tomorrow.getMonth() + 1) + "-" + tomorrow.getDate();
             $("#MaintainDate").val(tomorrowStr);
-
-
     </script>
 }

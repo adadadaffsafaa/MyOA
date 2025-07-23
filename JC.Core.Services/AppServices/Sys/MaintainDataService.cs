@@ -575,8 +575,14 @@ namespace JC.CoreServices.AppServices
                             ThisContact = dto.ThisContact,//联系人
                             Recorder = dto.Recorder,//录单人
                             RecorderTime = dto.RecorderTime,//录单时间
-                            //MaintainData_ID = Entity_MaintainData.Id//MaintainDataID
-                        };
+
+                            TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone,
+                            IsComputeCommission = dto.IsComputeCommission,
+                            NotComputeCommissionReason = dto.NotComputeCommissionReason,
+                            CoordinateIsSmsNotice = dto.CoordinateIsSmsNotice,
+                            CoordinateSmsNoticeTelephone = dto.CoordinateSmsNoticeTelephone
+                        //MaintainData_ID = Entity_MaintainData.Id//MaintainDataID
+                    };
                         var entity_HistoryMaintainDataDto = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(HistoryMaintainDataAdd);
                         entity_HistoryMaintainDataDto.Init();
                         _context.HistoryMaintainData.Add(entity_HistoryMaintainDataDto);
@@ -799,6 +805,12 @@ namespace JC.CoreServices.AppServices
                                 Recorder = dto.Recorder,//录单人
                                 RecorderTime = dto.RecorderTime,//录单时间
                                 //MaintainData_ID = Entity_MaintainData.Id//MaintainDataID
+
+                                TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone,
+                                IsComputeCommission = dto.IsComputeCommission,
+                                NotComputeCommissionReason = dto.NotComputeCommissionReason,
+                                CoordinateIsSmsNotice = dto.CoordinateIsSmsNotice,
+                                CoordinateSmsNoticeTelephone = dto.CoordinateSmsNoticeTelephone
                             };
                             var entity_HistoryMaintainDataDto = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(HistoryMaintainDataAdd);
                             entity_HistoryMaintainDataDto.Init();
@@ -1000,6 +1012,12 @@ namespace JC.CoreServices.AppServices
                                 Recorder = dto.Recorder,//录单人
                                 RecorderTime = dto.RecorderTime,//录单时间
                                 //MaintainData_ID = Entity_MaintainData.Id//MaintainDataID
+
+                                TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone,
+                                IsComputeCommission = dto.IsComputeCommission,
+                                NotComputeCommissionReason = dto.NotComputeCommissionReason,
+                                CoordinateIsSmsNotice = dto.CoordinateIsSmsNotice,
+                                CoordinateSmsNoticeTelephone = dto.CoordinateSmsNoticeTelephone
                             };
                             var entity_HistoryMaintainDataDto = _mapper.Map<HistoryMaintainDataAddDto, HistoryMaintainDataEntity>(HistoryMaintainDataAdd);
                             entity_HistoryMaintainDataDto.Init();
@@ -1507,6 +1525,7 @@ namespace JC.CoreServices.AppServices
             //是否安排维护
             if (dto.IsMaintain == "已安排")
             {
+                Entity_MaintainData.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
                 Entity_MaintainData.MaintainMatter = dto.MaintainMatter;//维护注意事项
                 Entity_MaintainData.Area = dto.Area;//维护区域
                 Entity_MaintainData.Maintainlevel = dto.Maintainlevel;//维护级别
@@ -2033,6 +2052,8 @@ namespace JC.CoreServices.AppServices
                             var oilabnormalentity = _context.OilAbnormal.FirstOrDefault(x => !x.IsDeleted && x.Id == item.CarAbnormal_ID);
                             if (dto.IsMaintain == "已安排")
                             {
+                                item.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
+
                                 if (null != oilabnormalentity)
                                 {
                                     oilabnormalentity.MaintainCarefulMatter = dto.MaintainMatter;//维护注意事项
