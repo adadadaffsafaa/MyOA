@@ -831,6 +831,11 @@ namespace JC.Core.Data
         /// 实体类--短信模板
         /// </summary>
         public DbSet<SmsTemplateEntity> SmsTemplate { get; set; }
+
+        /// <summary>
+        /// 实体类--联系电话实体
+        /// </summary>
+        public DbSet<CustomerarCarNumTelephoneEntity> CustomerarCarNumTelephone { get; set; }
         #endregion
     }
 }

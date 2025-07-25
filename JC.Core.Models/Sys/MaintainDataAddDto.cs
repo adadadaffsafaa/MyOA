@@ -404,6 +404,12 @@ namespace JC.Core.Models
         public string TechnicalServiceSmsNoticeTelephone { get; set; }
 
         /// <summary>
+        /// 技服短信通知电话
+        /// </summary>
+        [Display(Name = "技服短信通知电话")]
+        public string[] TechnicalServiceSmsNoticeTelephoneList { get; set; }
+
+        /// <summary>
         /// 协调是否短信通知
         /// </summary>
         [Display(Name = "协调是否短信通知")]

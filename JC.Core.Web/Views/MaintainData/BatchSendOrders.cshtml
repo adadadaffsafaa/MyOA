@@ -31,6 +31,7 @@
     <link href="~/css/layer/layui.css" />
     <link href="~/layui/css/modules/code.css" />
     <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+   
 }
 
 <style>
@@ -58,10 +59,6 @@
             margin-top: -50px;
             margin-left: -50px;
         }
-
-    .layui-form-checkbox i {
-        height: 30px;
-    }
 </style>
 
 <div class="wra-content">
@@ -70,6 +67,7 @@
             @using (Html.BeginForm("UpdateBatchSendOrders", "MaintainData", FormMethod.Post, new { @class = "form-horizontal", id = "FromUpdateMaintainData", onsubmit = "return checkData()" }))
             {
                 @Html.HiddenFor(m => m.Id)
+                @Html.HiddenFor(m => m.CostomerName)
                 <div class="form-group">
                     <label class="col-sm-2 control-label">所选车辆：</label>
                     <div class="col-sm-8">
@@ -242,28 +240,37 @@
                     </div>
                 </div>
 
-                <div class="ibox-content" id="Div_TechnicalServiceSmsNoticeTelephone" hidden>
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
-                        <div class="col-sm-3" id="phone-container">
-                            <input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />
-                        </div>
-                        <div class="col-sm-1">
-                            <button type="button" class="btn btn-success" id="add-phone-btn">添加</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group" hidden>
-                    <label class="col-sm-2 control-label">技服短信通知电话：</label>
-                    <div class="col-sm-8">
-                        @Html.TextBoxFor(m => m.TechnicalServiceSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.TechnicalServiceSmsNoticeTelephone)
-                    </div>
-                </div>
+                 <div class="form-group">
+                     <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
+                     <div class="col-sm-3" id="phone-container">
+                         <div class="input-group">
+                             <input type="text" id="TechnicalServiceSmsNoticeTelephoneList" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" autocomplete="off" />
+                             <div class="input-group-btn">
+                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                     <span class="caret"></span>
+                                 </button>
+                                 <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                             </div>
+                         </div>
+                     </div>
+                     <div class="col-sm-1">
+                         <button type="button" class="btn btn-success" id="add-phone-btn">添加</button>
+                     </div>
+                 </div>
+                 <div class="form-group" hidden>
+                     <label class="col-sm-2 control-label">技服短信通知电话：</label>
+                     <div class="col-sm-8">
+                         @Html.TextBoxFor(m => m.TechnicalServiceSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
+                         @Html.ValidationMessageFor(m => m.TechnicalServiceSmsNoticeTelephone)
+                     </div>
+                 </div>
 
                 <div id="loading">
                     <img src="~/img/loading.gif">
                 </div>
+
+                <!-- 增加底部空白，避免下拉被遮挡 -->
+                <div style="height: 180px;"></div>
 
                 <div class="box_btm">
                     <button class="btn btn-info " id="TJ-box" type="submit"><i class="fa fa-floppy-o"></i> 保 存</button>
@@ -329,14 +336,44 @@
                 $("#lista").hide();
             }
 
-            // 添加新电话输入框
+             // 封装bsSuggest绑定函数
+           function bindBsSuggestToPhoneInput(selector) {
+               var costomerName = $("#CostomerName").val();
+               $(selector).bsSuggest({
+                   allowNoKeyword: true,
+                   multiWord: true,
+                   showHeader: true,
+                   effectiveFieldsAlias: { typeName: "客户名称" },
+                   effectiveFields: ["typeName"],
+                   getDataMethod: "url",
+                   url: "/CustomerarCarNumTelephone/GetTypeListWithTypeCode?type=1&data=" + encodeURIComponent(costomerName) + "&typeGroupName=",
+                   idField: "typeCode",
+                   keyField: "typeName"
+               });
+           }
+
+            // 初始化主输入框
+            bindBsSuggestToPhoneInput("#TechnicalServiceSmsNoticeTelephoneList");
+
+            // 添加新电话输入框（下拉选择填写框）
             $('#add-phone-btn').click(function () {
-                var input = $('<div class="input-group" style="margin-top:5px;">' +
-                    '<input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />' +
-                    '<span class="input-group-btn">' +
-                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
-                    '</span></div>');
+                var uniqueId = 'TechnicalServiceSmsNoticeTelephoneList_' + Date.now();
+                var input = $(
+                    '<div class="input-group" style="margin-top:5px;">' +
+                        '<input type="text" id="' + uniqueId + '" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" autocomplete="off" />' +
+                        '<div class="input-group-btn">' +
+                            '<button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">' +
+                                '<span class="caret"></span>' +
+                            '</button>' +
+                            '<ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>' +
+                        '</div>' +
+                        '<span class="input-group-btn">' +
+                            '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                        '</span>' +
+                    '</div>'
+                );
                 $('#phone-container').append(input);
+                bindBsSuggestToPhoneInput('#' + uniqueId);
             });
 
             // 删除电话输入框

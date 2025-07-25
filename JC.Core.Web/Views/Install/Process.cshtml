@@ -83,6 +83,7 @@
                 @Html.HiddenFor(m => m.Id)
 
                 <input id="id" asp-for="Id" hidden="hidden" />
+                <input id="costomerunit" asp-for="Costomerunit" hidden="hidden" />
                 <div class="form-group">
 
                     <label class="col-sm-2 control-label">下单业务员：<span class="red">*</span></label>
@@ -132,10 +133,18 @@
                     </div>
                 </div>
                 <div class="ibox-content" id="Div_CoordinateSmsNoticeTelephone" hidden>
-                     <div class="form-group">
+                   <div class="form-group">
                        <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
                        <div class="col-sm-3" id="phone-coordinate-container">
-                           <input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" style = "background-color: #FFFFFF" placeholder="协调短信通知电话" />
+                           <div class="input-group">
+                               <input type="text" id="CoordinateSmsNoticeTelephoneList" name="CoordinateSmsNoticeTelephoneList" style = "background-color: #FFFFFF" class="form-control" placeholder="协调短信通知电话" autocomplete="off" />
+                               <div class="input-group-btn">
+                                   <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                       <span class="caret"></span>
+                                   </button>
+                                   <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                               </div>
+                           </div>
                        </div>
                        <div class="col-sm-1">
                            <button type="button" class="btn btn-success" id="add-coordinate-phone-btn">添加</button>
@@ -375,10 +384,15 @@
         <script src="~/js/jqgrid-list.js"></script>
         <script src="~/js/json2.js"></script>
         <script src="~/js/base.js"></script>
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
     </environment>
     <environment names="Staging,Production">
         <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
     </environment>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
     <script>
         //搜索栏隐藏/显示事件
         $(function () {
@@ -400,17 +414,47 @@
                 $("#CollectingAmount").hide();
             }
 
-            // 添加新电话输入框
+            // 封装bsSuggest绑定函数（协调）
+            function bindBsSuggestToCoordinatePhoneInput(selector) {
+                var costomerunit = $("#Costomerunit").val();
+                $(selector).bsSuggest({
+                    allowNoKeyword: true,
+                    multiWord: true,
+                    showHeader: true,
+                    effectiveFieldsAlias: { typeName: "客户名称" },
+                    effectiveFields: ["typeName"],
+                    getDataMethod: "url",
+                    url: "/CustomerarCarNumTelephone/GetTypeListWithTypeCode?type=1&data=" + encodeURIComponent(costomerunit) + "&typeGroupName=",
+                    idField: "typeCode",
+                    keyField: "typeName"
+                });
+            }
+
+            // 初始化主输入框
+            bindBsSuggestToCoordinatePhoneInput("#CoordinateSmsNoticeTelephoneList");
+
+            // 添加新协调电话输入框（下拉选择填写框）
             $('#add-coordinate-phone-btn').click(function () {
-                var input = $('<div class="input-group" style="margin-top:5px;">' +
-                    '<input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" style = "background-color: #FFFFFF" placeholder="协调短信通知电话" />' +
-                    '<span class="input-group-btn">' +
-                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
-                    '</span></div>');
+                var uniqueId = 'CoordinateSmsNoticeTelephoneList_' + Date.now();
+                var input = $(
+                    '<div class="input-group" style="margin-top:5px;">' +
+                        '<input type="text" id="' + uniqueId + '" name="CoordinateSmsNoticeTelephoneList" class="form-control" style = "background-color: #FFFFFF"  placeholder="协调短信通知电话" autocomplete="off" />' +
+                        '<div class="input-group-btn">' +
+                            '<button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">' +
+                                '<span class="caret"></span>' +
+                            '</button>' +
+                            '<ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>' +
+                        '</div>' +
+                        '<span class="input-group-btn">' +
+                            '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                        '</span>' +
+                    '</div>'
+                );
                 $('#phone-coordinate-container').append(input);
+                bindBsSuggestToCoordinatePhoneInput('#' + uniqueId);
             });
 
-            // 删除电话输入框
+            // 删除协调电话输入框
             $('#phone-coordinate-container').on('click', '.remove-phone-btn', function () {
                 $(this).closest('.input-group').remove();
             });

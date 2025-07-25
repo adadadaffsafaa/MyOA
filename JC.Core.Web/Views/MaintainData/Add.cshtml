@@ -404,7 +404,15 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
                         <div class="col-sm-3" id="phone-container">
-                            <input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />
+                            <div class="input-group">
+                                <input type="text" id="TechnicalServiceSmsNoticeTelephoneList" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" autocomplete="off" />
+                                <div class="input-group-btn">
+                                    <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                        <span class="caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-sm-1">
                             <button type="button" class="btn btn-success" id="add-phone-btn">添加</button>
@@ -524,7 +532,15 @@
                    <div class="form-group">
                        <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
                        <div class="col-sm-3" id="phone-coordinate-container">
-                           <input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" />
+                           <div class="input-group">
+                               <input type="text" id="CoordinateSmsNoticeTelephoneList" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" autocomplete="off" />
+                               <div class="input-group-btn">
+                                   <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                       <span class="caret"></span>
+                                   </button>
+                                   <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                               </div>
+                           </div>
                        </div>
                        <div class="col-sm-1">
                            <button type="button" class="btn btn-success" id="add-coordinate-phone-btn">添加</button>
@@ -773,14 +789,44 @@
             //初始化给默认当前时间
             $("#AbnormalTime").val(ddr);
 
-            // 添加新电话输入框
+            // 封装bsSuggest绑定函数
+           function bindBsSuggestToPhoneInput(selector) {
+               var costomerName = $("#CostomerName").val();
+               $(selector).bsSuggest({
+                   allowNoKeyword: true,
+                   multiWord: true,
+                   showHeader: true,
+                   effectiveFieldsAlias: { typeName: "客户名称" },
+                   effectiveFields: ["typeName"],
+                   getDataMethod: "url",
+                   url: "/CustomerarCarNumTelephone/GetTypeListWithTypeCode?type=1&data=" + encodeURIComponent(costomerName) + "&typeGroupName=",
+                   idField: "typeCode",
+                   keyField: "typeName"
+               });
+           }
+
+            // 初始化主输入框
+            bindBsSuggestToPhoneInput("#TechnicalServiceSmsNoticeTelephoneList");
+
+            // 添加新电话输入框（下拉选择填写框）
             $('#add-phone-btn').click(function () {
-                var input = $('<div class="input-group" style="margin-top:5px;">' +
-                    '<input type="text" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" />' +
-                    '<span class="input-group-btn">' +
-                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
-                    '</span></div>');
+                var uniqueId = 'TechnicalServiceSmsNoticeTelephoneList_' + Date.now();
+                var input = $(
+                    '<div class="input-group" style="margin-top:5px;">' +
+                        '<input type="text" id="' + uniqueId + '" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" autocomplete="off" />' +
+                        '<div class="input-group-btn">' +
+                            '<button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">' +
+                                '<span class="caret"></span>' +
+                            '</button>' +
+                            '<ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>' +
+                        '</div>' +
+                        '<span class="input-group-btn">' +
+                            '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                        '</span>' +
+                    '</div>'
+                );
                 $('#phone-container').append(input);
+                bindBsSuggestToPhoneInput('#' + uniqueId);
             });
 
             // 删除电话输入框
@@ -788,20 +834,74 @@
                 $(this).closest('.input-group').remove();
             });
 
-            // 添加新电话输入框
+           
+
+            // 封装bsSuggest绑定函数（协调）
+            function bindBsSuggestToCoordinatePhoneInput(selector) {
+                var costomerName = $("#CostomerName").val();
+                $(selector).bsSuggest({
+                    allowNoKeyword: true,
+                    multiWord: true,
+                    showHeader: true,
+                    effectiveFieldsAlias: { typeName: "客户名称" },
+                    effectiveFields: ["typeName"],
+                    getDataMethod: "url",
+                    url: "/CustomerarCarNumTelephone/GetTypeListWithTypeCode?type=1&data=" + encodeURIComponent(costomerName) + "&typeGroupName=",
+                    idField: "typeCode",
+                    keyField: "typeName"
+                });
+            }
+
+            // 初始化主输入框
+            bindBsSuggestToCoordinatePhoneInput("#CoordinateSmsNoticeTelephoneList");
+
+            // 添加新协调电话输入框（下拉选择填写框）
             $('#add-coordinate-phone-btn').click(function () {
-                var input = $('<div class="input-group" style="margin-top:5px;">' +
-                    '<input type="text" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" />' +
-                    '<span class="input-group-btn">' +
-                    '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
-                    '</span></div>');
+                var uniqueId = 'CoordinateSmsNoticeTelephoneList_' + Date.now();
+                var input = $(
+                    '<div class="input-group" style="margin-top:5px;">' +
+                        '<input type="text" id="' + uniqueId + '" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" autocomplete="off" />' +
+                        '<div class="input-group-btn">' +
+                            '<button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">' +
+                                '<span class="caret"></span>' +
+                            '</button>' +
+                            '<ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>' +
+                        '</div>' +
+                        '<span class="input-group-btn">' +
+                            '<button class="btn btn-danger remove-phone-btn" type="button">删除</button>' +
+                        '</span>' +
+                    '</div>'
+                );
                 $('#phone-coordinate-container').append(input);
+                bindBsSuggestToCoordinatePhoneInput('#' + uniqueId);
             });
 
-            // 删除电话输入框
+            // 删除协调电话输入框
             $('#phone-coordinate-container').on('click', '.remove-phone-btn', function () {
                 $(this).closest('.input-group').remove();
             });
+
+            // 监控 CostomerName 值变化
+            var lastCostomerName = $("#CostomerName").val();
+            setInterval(function () {
+                var currentCostomerName = $("#CostomerName").val();
+                if (currentCostomerName !== lastCostomerName) {
+                    lastCostomerName = currentCostomerName;
+                    // 清空所有技服电话输入框并重新绑定下拉
+                    $('#phone-container input[name="TechnicalServiceSmsNoticeTelephoneList"]').val('');
+                    $('#phone-container input[name="TechnicalServiceSmsNoticeTelephoneList"]').each(function () {
+                        $(this).bsSuggest('destroy');
+                        bindBsSuggestToPhoneInput('#' + $(this).attr('id'));
+                    });
+                    // 清空所有协调电话输入框并重新绑定下拉
+                    $('#phone-coordinate-container input[name="CoordinateSmsNoticeTelephoneList"]').val('');
+                    $('#phone-coordinate-container input[name="CoordinateSmsNoticeTelephoneList"]').each(function () {
+                        $(this).bsSuggest('destroy');
+                        bindBsSuggestToCoordinatePhoneInput('#' + $(this).attr('id'));
+                    });
+                }
+            }, 300);
+
         });
 
         // 是否人为破坏

@@ -454,7 +454,8 @@ namespace JC.Core.Web
             //短信模板
             services.AddScoped<ISmsTemplateService, SmsTemplateService>();
 
-
+            //短信模板
+            services.AddScoped<ICustomerarCarNumTelephoneService, CustomerarCarNumTelephoneService>();
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {

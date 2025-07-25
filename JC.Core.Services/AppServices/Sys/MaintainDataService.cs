@@ -24,6 +24,7 @@ using System.Data;
 using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using JC.Core.Infrastructure.Enums;
+using JC.Core.Data.Entity.Customer;
 
 namespace JC.CoreServices.AppServices
 {
@@ -433,7 +434,6 @@ namespace JC.CoreServices.AppServices
                 entity.Bussiness = dto.Bussiness;//负责人
                 entity.thisDriverTel = dto.thisDriverTel;//本次联系电话
                 entity.ThisContact = dto.ThisContact;//本次联系人
-                entity.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;//本次联系人
 
                 //自动填充
                 if (entity_XJUser.CostomerName.IsNotBlank())
@@ -487,6 +487,34 @@ namespace JC.CoreServices.AppServices
                 //是否安排维护
                 if (dto.IsMaintain == "已安排")
                 {
+                    entity.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;//技服短信通知电话
+                    if (dto.TechnicalServiceSmsNoticeTelephone.IsNotBlank())
+                    {
+                        var telephoneList = dto.TechnicalServiceSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                        var existingTelephones = await _context.CustomerarCarNumTelephone
+                            .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                            .Select(x => x.Telephone)
+                            .ToListAsync();
+
+                        var newTelephoneEntities = telephoneList
+                            .Where(t => !existingTelephones.Contains(t))
+                            .Select(t => new CustomerarCarNumTelephoneEntity
+                            {
+                                Id = Guid.NewGuid().ToString("N"),
+                                CreateDateTime = DateTime.Now,
+                                Type = 1,
+                                Data = dto.CostomerName,
+                                Telephone = t
+                            })
+                            .ToList();
+
+                        if (newTelephoneEntities.Count > 0)
+                        {
+                            _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                        }
+                    }
+
                     entity.MaintainMatter = dto.MaintainMatter;//维护注意事项
                     entity.Area = dto.Area;//维护区域
                     entity.Maintainlevel = dto.Maintainlevel;//维护级别
@@ -532,6 +560,33 @@ namespace JC.CoreServices.AppServices
                     //判断是否结单后的操作
                     if (dto.ISNYStatement == "是")
                     {
+                        if (dto.CoordinateIsSmsNotice == 1 && dto.CoordinateSmsNoticeTelephone.IsNotBlank())
+                        {
+                            var telephoneList = dto.CoordinateSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                            var existingTelephones = await _context.CustomerarCarNumTelephone
+                                .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                                .Select(x => x.Telephone)
+                                .ToListAsync();
+
+                            var newTelephoneEntities = telephoneList
+                                .Where(t => !existingTelephones.Contains(t))
+                                .Select(t => new CustomerarCarNumTelephoneEntity
+                                {
+                                    Id = Guid.NewGuid().ToString("N"),
+                                    CreateDateTime = DateTime.Now,
+                                    Type = 1,
+                                    Data = dto.CostomerName,
+                                    Telephone = t
+                                })
+                                .ToList();
+
+                            if (newTelephoneEntities.Count > 0)
+                            {
+                                _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                            }
+                        }
+
                         //客户是否签名
                         var KHAutograph = "";
                         if (entity.KHAutograph != null || entity.KHAutograph != "")
@@ -719,6 +774,33 @@ namespace JC.CoreServices.AppServices
                     //是否安排维护
                     if (dto.IsMaintain == "已安排")
                     {
+                        if (dto.TechnicalServiceSmsNoticeTelephone.IsNotBlank())
+                        {
+                            var telephoneList = dto.TechnicalServiceSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                            var existingTelephones = await _context.CustomerarCarNumTelephone
+                                .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                                .Select(x => x.Telephone)
+                                .ToListAsync();
+
+                            var newTelephoneEntities = telephoneList
+                                .Where(t => !existingTelephones.Contains(t))
+                                .Select(t => new CustomerarCarNumTelephoneEntity
+                                {
+                                    Id = Guid.NewGuid().ToString("N"),
+                                    CreateDateTime = DateTime.Now,
+                                    Type = 1,
+                                    Data = dto.CostomerName,
+                                    Telephone = t
+                                })
+                                .ToList();
+
+                            if (newTelephoneEntities.Count > 0)
+                            {
+                                _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                            }
+                        }
+
                         entity.MaintainMatter = dto.MaintainMatter;//维护注意事项
                         entity.Area = dto.Area;//维护区域
                         entity.Maintainlevel = dto.Maintainlevel;//维护级别
@@ -764,6 +846,33 @@ namespace JC.CoreServices.AppServices
                         //判断是否结单后的操作
                         if (dto.ISNYStatement == "是")
                         {
+                            if (dto.CoordinateIsSmsNotice == 1 && dto.CoordinateSmsNoticeTelephone.IsNotBlank())
+                            {
+                                var telephoneList = dto.CoordinateSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                                var existingTelephones = await _context.CustomerarCarNumTelephone
+                                    .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                                    .Select(x => x.Telephone)
+                                    .ToListAsync();
+
+                                var newTelephoneEntities = telephoneList
+                                    .Where(t => !existingTelephones.Contains(t))
+                                    .Select(t => new CustomerarCarNumTelephoneEntity
+                                    {
+                                        Id = Guid.NewGuid().ToString("N"),
+                                        CreateDateTime = DateTime.Now,
+                                        Type = 1,
+                                        Data = dto.CostomerName,
+                                        Telephone = t
+                                    })
+                                    .ToList();
+
+                                if (newTelephoneEntities.Count > 0)
+                                {
+                                    _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                                }
+                            }
+
                             //客户是否签名
                             var KHAutograph = "";
                             if (entity.KHAutograph != null || entity.KHAutograph != "")
@@ -923,6 +1032,33 @@ namespace JC.CoreServices.AppServices
                     //是否安排维护
                     if (dto.IsMaintain == "已安排")
                     {
+                        if (dto.TechnicalServiceSmsNoticeTelephone.IsNotBlank())
+                        {
+                            var telephoneList = dto.TechnicalServiceSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                            var existingTelephones = await _context.CustomerarCarNumTelephone
+                                .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                                .Select(x => x.Telephone)
+                                .ToListAsync();
+
+                            var newTelephoneEntities = telephoneList
+                                .Where(t => !existingTelephones.Contains(t))
+                                .Select(t => new CustomerarCarNumTelephoneEntity
+                                {
+                                    Id = Guid.NewGuid().ToString("N"),
+                                    CreateDateTime = DateTime.Now,
+                                    Type = 1,
+                                    Data = dto.CostomerName,
+                                    Telephone = t
+                                })
+                                .ToList();
+
+                            if (newTelephoneEntities.Count > 0)
+                            {
+                                _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                            }
+                        }
+
                         entity.MaintainMatter = dto.MaintainMatter;//维护注意事项
                         entity.Area = dto.Area;//维护区域
                         entity.Maintainlevel = dto.Maintainlevel;//维护级别
@@ -968,6 +1104,33 @@ namespace JC.CoreServices.AppServices
                         //判断是否结单后的操作
                         if (dto.ISNYStatement == "是")
                         {
+                            if (dto.CoordinateIsSmsNotice == 1 && dto.CoordinateSmsNoticeTelephone.IsNotBlank())
+                            {
+                                var telephoneList = dto.CoordinateSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                                var existingTelephones = await _context.CustomerarCarNumTelephone
+                                    .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                                    .Select(x => x.Telephone)
+                                    .ToListAsync();
+
+                                var newTelephoneEntities = telephoneList
+                                    .Where(t => !existingTelephones.Contains(t))
+                                    .Select(t => new CustomerarCarNumTelephoneEntity
+                                    {
+                                        Id = Guid.NewGuid().ToString("N"),
+                                        CreateDateTime = DateTime.Now,
+                                        Type = 1,
+                                        Data = dto.CostomerName,
+                                        Telephone = t
+                                    })
+                                    .ToList();
+
+                                if (newTelephoneEntities.Count > 0)
+                                {
+                                    _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                                }
+                            }
+
                             //客户是否签名
                             var KHAutograph = "";
                             if (entity.KHAutograph != null || entity.KHAutograph != "")
@@ -1526,6 +1689,32 @@ namespace JC.CoreServices.AppServices
             if (dto.IsMaintain == "已安排")
             {
                 Entity_MaintainData.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
+                if (dto.TechnicalServiceSmsNoticeTelephone.IsNotBlank())
+                {
+                    var telephoneList = dto.TechnicalServiceSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                    var existingTelephones = await _context.CustomerarCarNumTelephone
+                        .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                        .Select(x => x.Telephone)
+                        .ToListAsync();
+
+                    var newTelephoneEntities = telephoneList
+                        .Where(t => !existingTelephones.Contains(t))
+                        .Select(t => new CustomerarCarNumTelephoneEntity
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            CreateDateTime = DateTime.Now,
+                            Type = 1,
+                            Data = dto.CostomerName,
+                            Telephone = t
+                        })
+                        .ToList();
+
+                    if (newTelephoneEntities.Count > 0)
+                    {
+                        _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                    }
+                }
                 Entity_MaintainData.MaintainMatter = dto.MaintainMatter;//维护注意事项
                 Entity_MaintainData.Area = dto.Area;//维护区域
                 Entity_MaintainData.Maintainlevel = dto.Maintainlevel;//维护级别
@@ -1611,6 +1800,32 @@ namespace JC.CoreServices.AppServices
                     Entity_MaintainData.NotComputeCommissionReason = dto.NotComputeCommissionReason;
                     Entity_MaintainData.CoordinateIsSmsNotice = dto.CoordinateIsSmsNotice;
                     Entity_MaintainData.CoordinateSmsNoticeTelephone = dto.CoordinateSmsNoticeTelephone;
+                    if (dto.CoordinateIsSmsNotice == 1 && dto.CoordinateSmsNoticeTelephone.IsNotBlank())
+                    {
+                        var telephoneList = dto.CoordinateSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                        var existingTelephones = await _context.CustomerarCarNumTelephone
+                            .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                            .Select(x => x.Telephone)
+                            .ToListAsync();
+
+                        var newTelephoneEntities = telephoneList
+                            .Where(t => !existingTelephones.Contains(t))
+                            .Select(t => new CustomerarCarNumTelephoneEntity
+                            {
+                                Id = Guid.NewGuid().ToString("N"),
+                                CreateDateTime = DateTime.Now,
+                                Type = 1,
+                                Data = dto.CostomerName,
+                                Telephone = t
+                            })
+                            .ToList();
+
+                        if (newTelephoneEntities.Count > 0)
+                        {
+                            _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                        }
+                    }
                     var historymaintaindata = GetHistoryMaintainDataEntity(Entity_MaintainData, Convert.ToDateTime(dto.MaintainDate), dto.ProcessMess);
                     await _context.HistoryMaintainData.AddAsync(historymaintaindata);
                 }
@@ -2002,13 +2217,15 @@ namespace JC.CoreServices.AppServices
             MaintainDataUpdateDto dto = new MaintainDataUpdateDto();
             if (ids != null)
             {
-                var carnums = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).Select(x => x.CarNum).ToListAsync();
-
+                var maintainDataList = await _context.MaintainData.Where(u => idsArrary.Contains(u.Id) && !u.IsDeleted).ToListAsync();
+                var carnums = maintainDataList.Select(x => x.CarNum).ToList();
                 if (carnums != null)
                 {
                     dto.CarNum = carnums.Join(",");
 
                 }
+
+                dto.CostomerName = maintainDataList.Select(x => x.CostomerName).FirstOrDefault();
             }
 
             return dto;
@@ -2032,6 +2249,36 @@ namespace JC.CoreServices.AppServices
                 {
                     using (var transaction = _context.Database.BeginTransaction())
                     {
+                        if (dto.IsMaintain == "已安排")
+                        {
+                            if (dto.TechnicalServiceSmsNoticeTelephone.IsNotBlank())
+                            {
+                                var telephoneList = dto.TechnicalServiceSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                                var existingTelephones = await _context.CustomerarCarNumTelephone
+                                    .Where(x => x.Data == dto.CostomerName && telephoneList.Contains(x.Telephone))
+                                    .Select(x => x.Telephone)
+                                    .ToListAsync();
+
+                                var newTelephoneEntities = telephoneList
+                                    .Where(t => !existingTelephones.Contains(t))
+                                    .Select(t => new CustomerarCarNumTelephoneEntity
+                                    {
+                                        Id = Guid.NewGuid().ToString("N"),
+                                        CreateDateTime = DateTime.Now,
+                                        Type = 1,
+                                        Data = dto.CostomerName,
+                                        Telephone = t
+                                    })
+                                    .ToList();
+
+                                if (newTelephoneEntities.Count > 0)
+                                {
+                                    _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                                }
+                            }
+                        }
+
                         foreach (var item in entity)
                         {
                             item.IsMaintain = dto.IsMaintain;

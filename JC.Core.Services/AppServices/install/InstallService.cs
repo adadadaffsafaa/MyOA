@@ -24,6 +24,7 @@ using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using System.Text.RegularExpressions;
 using JC.Core.Infrastructure.Enums;
+using JC.Core.Data.Entity.Customer;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -1768,6 +1769,32 @@ namespace JC.Core.Services.AppServices.Install
                 //【是否结单业务】：结单将数据添加到【财务管理-基础资料】
                 if (dto.Iscomplete == "是")
                 {
+                    if (dto.CoordinateSmsNoticeTelephone.IsNotBlank())
+                    {
+                        var telephoneList = dto.CoordinateSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+
+                        var existingTelephones = await _context.CustomerarCarNumTelephone
+                            .Where(x => x.Data == dto.Costomerunit && telephoneList.Contains(x.Telephone))
+                            .Select(x => x.Telephone)
+                            .ToListAsync();
+
+                        var newTelephoneEntities = telephoneList
+                            .Where(t => !existingTelephones.Contains(t))
+                            .Select(t => new CustomerarCarNumTelephoneEntity
+                            {
+                                Id = Guid.NewGuid().ToString("N"),
+                                CreateDateTime = DateTime.Now,
+                                Type = 1,
+                                Data = dto.Costomerunit,
+                                Telephone = t
+                            })
+                            .ToList();
+
+                        if (newTelephoneEntities.Count > 0)
+                        {
+                            _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                        }
+                    }
                     entity.Coordinate = username;
                     entity.JdDistributeLeafletsTime = DateTime.Now;
                     entity.CoordinateIsSmsNotice = dto.CoordinateIsSmsNotice;
