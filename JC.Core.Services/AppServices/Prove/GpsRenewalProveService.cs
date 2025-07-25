@@ -414,7 +414,10 @@ namespace JC.Core.Services.AppServices.Prove
             var basicInformationIdArray = gpsRenewalProveAddDataList.Select(x => x.Id).ToArray();
             var queryGpsRenewalProveList =await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
             var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
-            
+
+            var installPaymentList =await _context.InstallPayment.Where(x => !x.IsDeleted && x.CheckStatus == "已审核" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
+            var serviceFeeRecordsList =await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && x.CheckStatus == "已审核" && basicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
+
             List<GpsRenewalProveEntity> entityList = new();
 
             var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");
@@ -452,21 +455,32 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.DataSource = DataSourceType.PC;
                 entity.IsWrittenOff = true; //默认需要销账
 
-                //存在服务期内并且不是当天开的的证明，重新开的证明不需要挂账
-                var gpsRenewalProve = queryGpsRenewalProveList
-                                         .FirstOrDefault(x => x.BasicInformationId == item.Id && x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
-                if(gpsRenewalProve != null)
-                {
-                    entity.PaymentState = "已回款";
-                    entity.IsWrittenOff = false;
-                }
-
                 //行业车并且不是代办跟渠道的车辆不需要挂账
                 var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == entity.BasicInformationId);
                 if (queryBasicInformation != null && queryBasicInformation.CarType == "行业车" && queryBasicInformation.CostomerType != "代办客户" && queryBasicInformation.CostomerType != "渠道客户")
                 {
                     entity.PaymentState = "已回款";
                     entity.IsWrittenOff = false;
+                }
+                else
+                {
+
+                    //存在服务期内并且不是当天开的的证明，重新开的证明不需要挂账
+                    var gpsRenewalProve = queryGpsRenewalProveList
+                                             .FirstOrDefault(x => x.BasicInformationId == item.Id && x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
+
+                    var installPayment = installPaymentList
+                                            .FirstOrDefault(x => x.BasicInformationId == item.Id && x.NextTimePayDate == entity.ServeValidLastDate && x.EntryAmount == entity.Money);
+
+                    var serviceFeeRecords = serviceFeeRecordsList
+                                            .FirstOrDefault(x => x.BasicInformationId == item.Id && x.ThisTimePayDate == entity.ServeValidStartDate && x.NextTimePayDate == entity.ServeValidLastDate && x.EntryAmount == entity.Money);
+
+
+                    if (gpsRenewalProve != null || installPayment != null || serviceFeeRecords != null)
+                    {
+                        entity.PaymentState = "已回款";
+                        entity.IsWrittenOff = false;
+                    }
                 }
 
                 entityList.Add(entity);
