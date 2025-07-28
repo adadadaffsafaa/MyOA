@@ -961,7 +961,7 @@ namespace JC.Core.Web.Controllers.Api
                 SMSDataAddDto sMSDataAdd = new();
                 sMSDataAdd.Phone = item;
                 sMSDataAdd.Sign = "佳创天狮";
-                sMSDataAdd.TemplateCode = "SMS_491460316";
+                sMSDataAdd.TemplateCode = "SMS_491405397";
                 sMSDataAdd.Content = content;
                 sMSDataAdd.TemplateParamJson = templateParam;
                 sMSDataAdd.Creator = entity_User.RealName;

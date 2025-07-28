@@ -1814,13 +1814,13 @@ namespace JC.Core.Services.AppServices.Install
                         foreach (var item in telephoneList)
                         {
                             
-                            var templateParam = JsonConvert.SerializeObject(new { costomername = dto.CostomerName, carnum = carnum });
+                            var templateParam = JsonConvert.SerializeObject(new { costomername = entity.Costomerunit, carnum = carnum });
                             var content = "尊敬的" + entity.Costomerunit + "，您的" + carnum + "已完成安装，祝您生活愉快，谢谢！";
 
                             SMSDataAddDto sMSDataAdd = new();
                             sMSDataAdd.Phone = item;
                             sMSDataAdd.Sign = "佳创天狮";
-                            sMSDataAdd.TemplateCode = "SMS_491365318";
+                            sMSDataAdd.TemplateCode = "SMS_491380437";
                             sMSDataAdd.Content = content;
                             sMSDataAdd.TemplateParamJson = templateParam;
                             sMSDataAdd.Creator = username;
