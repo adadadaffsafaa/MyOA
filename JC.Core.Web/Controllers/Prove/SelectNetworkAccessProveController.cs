@@ -129,6 +129,20 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 编辑智能视频证明
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明设备信息-编辑智能视频证明")]
+        public async Task<IActionResult> EditIntelligentNetworkAccessProve(NetworkAccessProveFiters filters)
+        {
+            var result = await _selectNetworkAccessProveService.GetIntelligentVideoNetworkAccessProve(filters.Id).ConfigureAwait(false);
+
+            return View(result);
+        }
+
+        /// <summary>
         /// 编辑GPS入网证明数据
         /// </summary>
         /// <param name="dataStr">更新的数据</param>
@@ -143,6 +157,24 @@ namespace JC.Core.Web.Controllers.Prove
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _selectNetworkAccessProveService.EditGPSNetworkAccessProveDataAsync(data, id, userName).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 编辑智能视频入网证明数据
+        /// </summary>
+        /// <param name="dataStr">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-编辑智能视频入网证明数据")]
+        public async Task<IActionResult> EditIntelligentNetworkAccessProveData(string dataStr, string id)
+        {
+            var data = JsonConvert.DeserializeObject<NetworkAccessProveDto>(dataStr);
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _selectNetworkAccessProveService.EditIntelligentNetworkAccessProveDataAsync(data, id, userName).ConfigureAwait(false);
             return Json(result);
         }
 

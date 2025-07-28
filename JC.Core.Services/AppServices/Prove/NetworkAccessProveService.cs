@@ -198,6 +198,42 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 存储智能空白档数据
+        /// </summary>
+        /// <param name="data">要存储的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> StorageBlankIntelligentDataAsync(NetworkAccessProveDto data, string userName)
+        {
+            var batchPlaceAnOrderId = Guid.NewGuid().ToString("N");
+
+            List<IntelligentVideoNetworkAccessProveEntity> list = new();
+
+            var math = Convert.ToInt64(data.ProveNumber);
+            for (var i = 0; i < data.ProveNum; i++)
+            {
+                IntelligentVideoNetworkAccessProveEntity entity = new();
+                entity.Init();
+                entity.Creator = userName;
+                entity.BelongingBusiness = data.BelongingBusiness;
+                entity.BelongingBusinessId = data.BelongingBusinessId;
+                entity.ProveNumber = (math + i).ToString();
+                entity.PrintedTime = data.PrintedTime;
+                entity.Printed = data.Printed;
+                entity.Remarks = data.Remarks;
+                entity.HandleState = "无需处理";
+                entity.ProveType = "空白单";
+                entity.BatchPlaceAnOrderId = batchPlaceAnOrderId;
+
+                list.Add(entity);
+            }
+
+            await _context.IntelligentVideoNetworkAccessProve.AddRangeAsync(list);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 编辑GPS空白档数据
         /// </summary>
         /// <param name="id">主键</param>

@@ -1,0 +1,162 @@
+﻿@model JC.Core.Models.Prove.NetworkAccessProveDto
+@{
+    ViewBag.Title = "智能空白档下单";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    @Html.HiddenFor(m => m.BelongingBusinessId)
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.BelongingBusinessExt)
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">初始证明编号<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ProveNumber, new { @class = "form-control", placeholder = "初始证明编号" })
+                        @Html.ValidationMessageFor(m => m.ProveNumber)
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">证明数量<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.ProveNum, new { @class = "form-control", placeholder = "只填数字" })
+                        @Html.ValidationMessageFor(m => m.ProveNum)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">开出时间<span class="red">*</span>:</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.PrintedTime, new { @class = "form-control", placeholder = "入网时间" })
+                        @Html.ValidationMessageFor(m => m.PrintedTime)
+                    </div>
+                </div>
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">开出人 :</label>
+                    <div class="col-sm-4">
+                        <select id="Printed" name="Printed" class="form-control">
+                        </select>
+                    </div>
+                    @Html.HiddenFor(m => m.PrintedExt)
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">备注 :</label>
+                    <div class="col-sm-10">
+                        @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注", rows = "3" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        var printedExt = $("#PrintedExt").val();
+        var option = new Option(printedExt, true);
+        $("#Printed").append(option);
+        $("#Printed").trigger('change');
+
+        $('#PrintedTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        $('#Printed').select2({
+            placeholder: "请选择开出人",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_User',
+                dataType: 'json'
+            }
+        });
+
+        $("#Printed").on("change", function (e) {
+            var printedId = $(this).val();
+            if (!common.isEmpty(printedId)) {
+                $("#PrintedExt").val($("#Printed").select2("data")[0].text);
+            }
+            else {
+                $("#PrintedExt").val("");
+            }
+        });
+
+        $('#BelongingBusiness').select2({
+            placeholder: "请选择所属业务员",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_User',
+                dataType: 'json'
+            }
+        });
+
+        $("#BelongingBusiness").on("change", function (e) {
+            var belongingBusinessId = $(this).val();
+            if (!common.isEmpty(belongingBusinessId)) {
+                $("#BelongingBusinessId").val(belongingBusinessId);
+                $("#BelongingBusinessExt").val($("#BelongingBusiness").select2("data")[0].text);
+            }
+            else {
+                $("#BelongingBusinessId").val("");
+                $("#BelongingBusinessExt").val("");
+            }
+        });
+
+        var callbackdata = function () {
+            var data = {
+                BelongingBusiness: $('#BelongingBusinessExt').val(),
+                BelongingBusinessId: $('#BelongingBusinessId').val(),
+                ProveNumber: $('#ProveNumber').val(),
+                ProveNum: $('#ProveNum').val(),
+                PrintedTime: $('#PrintedTime').val(),
+                Printed: $('#PrintedExt').val(),
+                Remarks: $('#Remarks').val(),
+            };
+            return data;
+        }
+    </script>
+}

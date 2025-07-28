@@ -67,6 +67,15 @@ namespace JC.Core.Interfaces.Prove
         Task<bool> EditGPSNetworkAccessProveDataAsync(NetworkAccessProveDto data, string id, string userName);
 
         /// <summary>
+        /// 编辑智能入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> EditIntelligentNetworkAccessProveDataAsync(NetworkAccessProveDto data, string id, string userName);
+
+        /// <summary>
         /// 证明编号作废下单
         /// </summary>
         /// <param name="field">类型</param>

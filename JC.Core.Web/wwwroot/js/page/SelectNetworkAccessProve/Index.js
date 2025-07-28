@@ -126,6 +126,55 @@ function editModel(id) {
     });
 }
 
+
+//编辑操作方法
+function intelligentEditModel(id) {
+    layer.open({
+        title: "补充GPS入网证明信息",
+        type: 2,
+        area: ['90%', '90%'],
+        content: ['/SelectNetworkAccessProve/EditIntelligentNetworkAccessProve?id=' + id],
+        btn: ['保存', '返回'],
+        yes: function (index) {
+            //当点击‘确定’按钮的时候，获取弹出层返回的值
+            const res = window["layui-layer-iframe" + index].callbackdata();
+            let obj = Object.create(null);
+            obj.CarNum = res["CarNum"];
+            obj.NetworkAccessDate = res["NetworkAccessDate"];
+            obj.BelongingBusinessId = res["BelongingBusinessId"];
+            obj.BelongingBusiness = res["BelongingBusiness"];
+            obj.FrameNumber = res["FrameNumber"];
+            obj.EquipmentName = res["EquipmentName"];
+            obj.CarOwner = res["CarOwner"];
+            obj.Contacts = res["Contacts"];
+            obj.ContactPhone = res["ContactPhone"];
+            obj.MonitoringDeviceModel = res["MonitoringDeviceModel"];
+            obj.Manufacturer = res["Manufacturer"];
+            obj.AnnouncementBatch = res["AnnouncementBatch"];
+            obj.CameraNum = res["CameraNum"];
+            obj.Remarks = res["Remarks"];
+
+            $.ajax({
+                type: 'POST',
+                url: '/SelectNetworkAccessProve/EditIntelligentNetworkAccessProveData',	//这是后端接口的url
+                data: { dataStr: JSON.stringify(obj), id: id },
+                dataType: 'json',
+                success: function (res) {
+                    if (res) {
+                        layer.msg("编辑完成");
+                        //最后关闭弹出层
+                        layer.close(index);
+                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg("编辑失败");
+                        return false;
+                    }
+                }
+            });
+        }
+    });
+}
+
 //证明编号作废操作方法
 $("#ProveNumberScrap").click(function (e) {
     if (proveNumberScrapOrderRight == "'True'") {
@@ -361,7 +410,11 @@ $(document).ready(function () {
                 }
 
                 if (editRight == "'True'" && (proveType == "不完整信息单" || proveType == "空白单")) {
-                    auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px'>补充信息</a>";
+                    if (networkAccessProveType == "GPS入网证明") {
+                        auditAction += "<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px'>补充信息</a>";
+                    } else if (networkAccessProveType == "智能视频入网证明") {
+                        auditAction += "<a onclick=\"intelligentEditModel('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px'>补充信息</a>";
+                    }
                 }
 
                 if (scrapRight == "'True'" && proveType != "作废单") {

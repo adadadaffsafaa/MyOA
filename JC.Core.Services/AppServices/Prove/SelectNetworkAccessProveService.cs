@@ -356,16 +356,20 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.Contacts = query.Contacts;
                 dto.ContactPhone = query.ContactPhone;
                 dto.CarNum = query.CarNum;
+                dto.CarNumExt = query.CarNum;
                 dto.TerminalID = query.TerminalID;
                 dto.FrameNumber = query.FrameNumber;
                 dto.EquipmentName = query.EquipmentName;
                 dto.MonitoringDeviceModel = query.MonitoringDeviceModel;
+                dto.MonitoringDeviceModelExt = query.MonitoringDeviceModel;
                 dto.Manufacturer = query.Manufacturer;
                 dto.AnnouncementBatch = query.AnnouncementBatch;
                 dto.NetworkAccessDate = query.NetworkAccessDate;
                 dto.CameraNum = query.CameraNum;
                 dto.HandleState = query.HandleState;
                 dto.BelongingBusiness = query.BelongingBusiness;
+                dto.BelongingBusinessExt = query.BelongingBusiness;
+                dto.BelongingBusinessId = query.BelongingBusinessId;
                 dto.ProveNumber = query.ProveNumber;
                 dto.Remarks = query.Remarks;
             }
@@ -407,6 +411,42 @@ namespace JC.Core.Services.AppServices.Prove
                 query.AnnouncementBatch = data.AnnouncementBatch;
                 query.HandledBy = data.HandledBy;
                 query.HandledByPhone = data.HandledByPhone;
+                query.Remarks = data.Remarks;
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 编辑智能视频入网证明数据
+        /// </summary>
+        /// <param name="data">更新的数据</param>
+        /// <param name="id">主键id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        public async Task<bool> EditIntelligentNetworkAccessProveDataAsync(NetworkAccessProveDto data, string id, string userName)
+        {
+            var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            if (query != null && data != null)
+            {
+                query.Updater = userName;
+                query.UpdateTime = DateTime.Now;
+                query.CarNum = data.CarNum;
+                query.NetworkAccessDate = data.NetworkAccessDate;
+                query.BelongingBusiness = data.BelongingBusiness;
+                query.BelongingBusinessId = data.BelongingBusinessId;
+                query.FrameNumber = data.FrameNumber;
+                query.EquipmentName = data.EquipmentName;
+                query.CarOwner = data.CarOwner;
+                query.Contacts = data.Contacts;
+                query.ContactPhone = data.ContactPhone;
+                query.MonitoringDeviceModel = data.MonitoringDeviceModel;
+                query.Manufacturer = data.Manufacturer;
+                query.AnnouncementBatch = data.AnnouncementBatch;
+                query.CameraNum = data.CameraNum;
                 query.Remarks = data.Remarks;
 
                 return await _context.SaveChangesAsync() > 0;

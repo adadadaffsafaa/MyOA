@@ -30,6 +30,14 @@ namespace JC.Core.Interfaces.Prove
         Task<bool> StorageBlankGPSDataAsync(NetworkAccessProveDto data, string userName);
 
         /// <summary>
+        /// 存储智能空白档数据
+        /// </summary>
+        /// <param name="data">要存储的数据</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<bool> StorageBlankIntelligentDataAsync(NetworkAccessProveDto data, string userName);
+
+        /// <summary>
         /// 编辑GPS空白档数据
         /// </summary>
         /// <param name="id">主键id</param>

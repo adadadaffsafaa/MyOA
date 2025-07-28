@@ -98,6 +98,19 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 入网证明-智能空白档下单
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-智能空白档下单")]
+        public IActionResult BlankIntelligentAdd()
+        {
+            NetworkAccessProveDto dto = new();
+            dto.PrintedExt = User.Identity.GetLoginUserName();
+            return View(dto);
+        }
+
+        /// <summary>
         /// 存储GPS空白档数据
         /// </summary>
         /// <param name="dataStr">更新的数据</param>
@@ -111,6 +124,24 @@ namespace JC.Core.Web.Controllers.Prove
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _networkAccessProveService.StorageBlankGPSDataAsync(data, userName).ConfigureAwait(false);
+            return Json(result);
+        }
+
+
+        /// <summary>
+        /// 存储智能空白档数据
+        /// </summary>
+        /// <param name="dataStr">更新的数据</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("入网证明-存储GPS空白档数据")]
+        public async Task<IActionResult> StorageBlankIntelligentData(string dataStr)
+        {
+            var data = JsonConvert.DeserializeObject<NetworkAccessProveDto>(dataStr);
+
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _networkAccessProveService.StorageBlankIntelligentDataAsync(data, userName).ConfigureAwait(false);
             return Json(result);
         }
 
