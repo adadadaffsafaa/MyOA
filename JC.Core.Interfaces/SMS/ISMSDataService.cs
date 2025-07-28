@@ -51,5 +51,12 @@ namespace JC.Core.Interfaces.SMS
         /// <param name="dto"></param>
         /// <returns></returns>
         Task<string> SendSMSAsync(SMSDataAddDto smsDto);
+
+        /// <summary>
+        /// 系统自动发送短信
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        Task<string> AutomaticSendSMSAsync(SMSDataAddDto smsDto);
     }
 }

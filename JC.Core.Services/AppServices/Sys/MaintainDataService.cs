@@ -25,6 +25,8 @@ using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Data.Entity.Customer;
+using JC.Core.Models.SMS;
+using JC.Core.Interfaces.SMS;
 
 namespace JC.CoreServices.AppServices
 {
@@ -36,6 +38,8 @@ namespace JC.CoreServices.AppServices
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private readonly ISysService _sysService;
+        private readonly ISMSDataService _smsDataService;
+        private readonly ITypeService _typeService;
 
         /// <summary>
         /// ctor
@@ -44,11 +48,13 @@ namespace JC.CoreServices.AppServices
         /// <param name="mapper"></param>
         /// <param name="pathCodeService"></param>
         public MaintainDataService(MySQLContext context,
-            IMapper mapper, ISysService sysService)
+            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService)
         {
             _mapper = mapper;
             _context = context;
             _sysService = sysService;
+            _typeService = typeService;
+            _smsDataService = smsDataService;
         }
 
         /// <summary>
@@ -585,6 +591,21 @@ namespace JC.CoreServices.AppServices
                             {
                                 _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
                             }
+
+                            foreach(var item in telephoneList)
+                            {
+                                var templateParam = JsonConvert.SerializeObject(new { costomername = dto.CostomerName, carnum = dto.CarNum, abnormaltype = dto.AbnormalType, currenttime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") });
+                                var content = "尊敬的" + dto.CostomerName + "，您的" + dto.CarNum + "关于" + dto.AbnormalType + "的维护，于" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "已检查维修正常，祝您生活愉快，谢谢！";
+                                SMSDataAddDto sMSDataAdd = new();
+                                sMSDataAdd.Phone = item;
+                                sMSDataAdd.Sign = "佳创天狮";
+                                sMSDataAdd.TemplateCode = "SMS_491460316";
+                                sMSDataAdd.Content = content;
+                                sMSDataAdd.TemplateParamJson = templateParam;
+                                sMSDataAdd.Creator = dto.Creator;
+
+                                await _smsDataService.AutomaticSendSMSAsync(sMSDataAdd);
+                            }
                         }
 
                         //客户是否签名
@@ -871,6 +892,21 @@ namespace JC.CoreServices.AppServices
                                 {
                                     _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
                                 }
+
+                                foreach (var item in telephoneList)
+                                {
+                                    var templateParam = JsonConvert.SerializeObject(new { costomername = dto.CostomerName, carnum = dto.CarNum, abnormaltype = dto.AbnormalType, currenttime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") });
+                                    var content = "尊敬的" + dto.CostomerName + "，您的" + dto.CarNum + "关于" + dto.AbnormalType + "的维护，于" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "已检查维修正常，祝您生活愉快，谢谢！";
+                                    SMSDataAddDto sMSDataAdd = new();
+                                    sMSDataAdd.Phone = item;
+                                    sMSDataAdd.Sign = "佳创天狮";
+                                    sMSDataAdd.TemplateCode = "SMS_491460316";
+                                    sMSDataAdd.Content = content;
+                                    sMSDataAdd.TemplateParamJson = templateParam;
+                                    sMSDataAdd.Creator = dto.Creator;
+
+                                    await _smsDataService.AutomaticSendSMSAsync(sMSDataAdd);
+                                }
                             }
 
                             //客户是否签名
@@ -1128,6 +1164,21 @@ namespace JC.CoreServices.AppServices
                                 if (newTelephoneEntities.Count > 0)
                                 {
                                     _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                                }
+
+                                foreach (var item in telephoneList)
+                                {
+                                    var templateParam = JsonConvert.SerializeObject(new { costomername = dto.CostomerName, carnum = dto.CarNum, abnormaltype = dto.AbnormalType, currenttime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") });
+                                    var content = "尊敬的" + dto.CostomerName + "，您的" + dto.CarNum + "关于" + dto.AbnormalType + "的维护，于" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "已检查维修正常，祝您生活愉快，谢谢！";
+                                    SMSDataAddDto sMSDataAdd = new();
+                                    sMSDataAdd.Phone = item;
+                                    sMSDataAdd.Sign = "佳创天狮";
+                                    sMSDataAdd.TemplateCode = "SMS_491460316";
+                                    sMSDataAdd.Content = content;
+                                    sMSDataAdd.TemplateParamJson = templateParam;
+                                    sMSDataAdd.Creator = dto.Creator;
+
+                                    await _smsDataService.AutomaticSendSMSAsync(sMSDataAdd);
                                 }
                             }
 
@@ -1824,6 +1875,21 @@ namespace JC.CoreServices.AppServices
                         if (newTelephoneEntities.Count > 0)
                         {
                             _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                        }
+
+                        foreach (var item in telephoneList)
+                        {
+                            var templateParam = JsonConvert.SerializeObject(new { costomername = Entity_MaintainData.CostomerName, carnum = Entity_MaintainData.CarNum, abnormaltype = Entity_MaintainData.AbnormalType, currenttime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") });
+                            var content = "尊敬的" + Entity_MaintainData.CostomerName + "，您的" + Entity_MaintainData.CarNum + "关于" + Entity_MaintainData.AbnormalType + "的维护，于" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "已检查维修正常，祝您生活愉快，谢谢！";
+                            SMSDataAddDto sMSDataAdd = new();
+                            sMSDataAdd.Phone = item;
+                            sMSDataAdd.Sign = "佳创天狮";
+                            sMSDataAdd.TemplateCode = "SMS_491460316";
+                            sMSDataAdd.Content = content;
+                            sMSDataAdd.TemplateParamJson = templateParam;
+                            sMSDataAdd.Creator = entity_User.RealName;
+
+                            await _smsDataService.AutomaticSendSMSAsync(sMSDataAdd);
                         }
                     }
                     var historymaintaindata = GetHistoryMaintainDataEntity(Entity_MaintainData, Convert.ToDateTime(dto.MaintainDate), dto.ProcessMess);

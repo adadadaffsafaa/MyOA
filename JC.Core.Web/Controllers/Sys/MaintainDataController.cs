@@ -278,6 +278,7 @@ namespace JC.Core.Web.Controllers
 
             var userid = User.Identity.GetLoginUserId();
             dto.UserID = userid;
+            dto.Creator = User.Identity.GetLoginUserName(); ;
             if (ModelState.IsValid)
             {
                 var result = await _maintaindataService.AddAsync(dto);

@@ -107,6 +107,12 @@ namespace JC.Core.Models.SMS
 
 
         /// <summary>
+        /// 模板Josn参数
+        /// </summary>
+        [Display(Name = "模板Josn参数")]
+        public string TemplateParamJson { get; set; }
+
+        /// <summary>
         /// 短信签名
         /// </summary>
         [Display(Name = "短信签名")]

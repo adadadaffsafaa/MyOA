@@ -316,13 +316,6 @@
                 return false;
             }
 
-          var technicalServiceSmsNoticeTelephone = $("#TechnicalServiceSmsNoticeTelephone").val();//技服短信通知电话
-            if (common.isEmpty(technicalServiceSmsNoticeTelephone)) {
-                layer.msg("请填写技服短信通知电话")
-                $("#TechnicalServiceSmsNoticeTelephone").focus();
-                return false;
-            }
-
             //提交表单
             $.ajax({
                 url: '/Install/DistributeLeaflets',    //请求的url地址

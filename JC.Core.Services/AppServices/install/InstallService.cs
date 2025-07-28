@@ -25,6 +25,9 @@ using Jcts.Core.Infrastructure.Utilities;
 using System.Text.RegularExpressions;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Data.Entity.Customer;
+using Newtonsoft.Json;
+using JC.Core.Models.SMS;
+using JC.Core.Interfaces.SMS;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -33,16 +36,18 @@ namespace JC.Core.Services.AppServices.Install
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        private readonly ISMSDataService _smsDataService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public InstallService(MySQLContext context, IMapper mapper)
+        public InstallService(MySQLContext context, IMapper mapper, ISMSDataService smsDataService)
         {
             _mapper = mapper;
             _context = context;
+            _smsDataService = smsDataService;
         }
 
         /// <summary>
@@ -1769,7 +1774,7 @@ namespace JC.Core.Services.AppServices.Install
                 //【是否结单业务】：结单将数据添加到【财务管理-基础资料】
                 if (dto.Iscomplete == "是")
                 {
-                    if (dto.CoordinateSmsNoticeTelephone.IsNotBlank())
+                    if (dto.CoordinateIsSmsNotice == 1 && dto.CoordinateSmsNoticeTelephone.IsNotBlank())
                     {
                         var telephoneList = dto.CoordinateSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
 
@@ -1793,6 +1798,34 @@ namespace JC.Core.Services.AppServices.Install
                         if (newTelephoneEntities.Count > 0)
                         {
                             _context.CustomerarCarNumTelephone.AddRange(newTelephoneEntities);
+                        }
+
+                        var cKSIMInfoList = await _context.CKSIMInfo.Where(x => !x.IsDeleted && x.InstallID == dto.Id).ToListAsync();
+                        var carnum = "";
+                        if (cKSIMInfoList.Count > 4)
+                        {
+                            carnum = cKSIMInfoList.Count + "辆车";
+                        }
+                        else
+                        {
+                            carnum = cKSIMInfoList.Select(x => x.CarNum).ToList().Join(",");
+                        }
+
+                        foreach (var item in telephoneList)
+                        {
+                            
+                            var templateParam = JsonConvert.SerializeObject(new { costomername = dto.CostomerName, carnum = carnum });
+                            var content = "尊敬的" + entity.Costomerunit + "，您的" + carnum + "已完成安装，祝您生活愉快，谢谢！";
+
+                            SMSDataAddDto sMSDataAdd = new();
+                            sMSDataAdd.Phone = item;
+                            sMSDataAdd.Sign = "佳创天狮";
+                            sMSDataAdd.TemplateCode = "SMS_491365318";
+                            sMSDataAdd.Content = content;
+                            sMSDataAdd.TemplateParamJson = templateParam;
+                            sMSDataAdd.Creator = username;
+
+                            await _smsDataService.AutomaticSendSMSAsync(sMSDataAdd);
                         }
                     }
                     entity.Coordinate = username;

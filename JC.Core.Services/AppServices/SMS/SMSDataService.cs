@@ -19,6 +19,8 @@ using NPOI.XWPF.UserModel;
 using JC.Core.Models.Enum;
 using Nest;
 using JC.CoreInterfaces;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Http.Headers;
 
 namespace JC.Core.Services.AppServices.SMS
 {
@@ -229,7 +231,6 @@ namespace JC.Core.Services.AppServices.SMS
             queries["SignName"] = smsDto.Sign;
             queries["TemplateCode"] = smsDto.TemplateCode;
             queries["TemplateParam"] = smsDto.TemplateParam;
-            //var b = JsonConvert.SerializeObject(new { carnum = "琼A111" });
 
             AlibabaCloud.TeaUtil.Models.RuntimeOptions runtime = new AlibabaCloud.TeaUtil.Models.RuntimeOptions();
             AlibabaCloud.OpenApiClient.Models.OpenApiRequest request = new AlibabaCloud.OpenApiClient.Models.OpenApiRequest
@@ -239,6 +240,120 @@ namespace JC.Core.Services.AppServices.SMS
 
             object resp = client.CallApi(params_, request, runtime);
             return AlibabaCloud.TeaUtil.Common.ToJSONString(resp);
+        }
+
+        /// <summary>
+        /// 系统自动发送短信
+        /// </summary>
+        /// <param name="smsDto"></param>
+        /// <returns></returns>
+        public async Task<string> AutomaticSendSMSAsync(SMSDataAddDto smsDto)
+        {
+            var accessKeyId = await _typeService.GetTypeFormCode("AccessKeyId", "ALISMS");
+
+            var accessKeySecret = await _typeService.GetTypeFormCode("AccessKeySecret", "ALISMS");
+
+            AlibabaCloud.OpenApiClient.Models.Config config = new AlibabaCloud.OpenApiClient.Models.Config
+            {
+                AccessKeyId = accessKeyId.TypeCode,
+                AccessKeySecret = accessKeySecret.TypeCode
+            };
+            config.Endpoint = "dysmsapi.aliyuncs.com";
+            AlibabaCloud.OpenApiClient.Client client = new AlibabaCloud.OpenApiClient.Client(config);
+
+            AlibabaCloud.OpenApiClient.Models.Params params_ = new AlibabaCloud.OpenApiClient.Models.Params
+            {
+                // 接口名称
+                Action = "SendSms",
+                // 接口版本
+                Version = "2017-05-25",
+                // 接口协议
+                Protocol = "HTTPS",
+                // 接口 HTTP 方法
+                Method = "POST",
+                AuthType = "AK",
+                Style = "RPC",
+                // 接口 PATH
+                Pathname = "/",
+                // 接口请求体内容格式
+                ReqBodyType = "json",
+                // 接口响应体内容格式
+                BodyType = "json",
+            };
+
+            // query params
+            Dictionary<string, object> queries = new Dictionary<string, object>() { };
+            queries["PhoneNumbers"] = smsDto.Phone;
+            queries["SignName"] = smsDto.Sign;
+            queries["TemplateCode"] = smsDto.TemplateCode;
+            queries["TemplateParam"] = smsDto.TemplateParamJson;
+
+            AlibabaCloud.TeaUtil.Models.RuntimeOptions runtime = new AlibabaCloud.TeaUtil.Models.RuntimeOptions();
+            AlibabaCloud.OpenApiClient.Models.OpenApiRequest request = new AlibabaCloud.OpenApiClient.Models.OpenApiRequest
+            {
+                Query = AlibabaCloud.OpenApiUtil.Client.Query(queries),
+            };
+
+            object resp = client.CallApi(params_, request, runtime);
+            var sendSms = AlibabaCloud.TeaUtil.Common.ToJSONString(resp);
+
+            // 反序列化JSON响应
+            SmsApiResponseDto smsResponse = JsonConvert.DeserializeObject<SmsApiResponseDto>(sendSms);
+            SMSDataAddDto sMSDataAddDto = new();
+            sMSDataAddDto.Creator = smsDto.Creator;
+            sMSDataAddDto.Content = smsDto.Content;
+            sMSDataAddDto.Phone = smsDto.Phone;
+            if (smsResponse.Body.Message.Equals("OK"))
+            {
+                sMSDataAddDto.Status = SMSStatus.发送成功;
+            }
+            else
+            {
+                sMSDataAddDto.Status = SMSStatus.发送失败;
+            }
+
+            sMSDataAddDto.UpdateTime = DateTime.Now;
+            sMSDataAddDto.ErrorMsg = smsResponse.Body.Message;
+            sMSDataAddDto.BizId = smsResponse.Body.BizId;
+
+            var entity = _mapper.Map<SMSDataAddDto, SMSDataEntity>(sMSDataAddDto);
+            entity.Init();
+            _context.SMSData.Add(entity);
+
+            return sendSms;
+        }
+
+        // 定义响应模型类
+        public class SmsApiResponseDto
+        {
+            [JsonProperty("body")]
+            public ResponseBodyDto Body { get; set; }
+
+            [JsonProperty("headers")]
+            public ResponseHeadersDto Headers { get; set; }
+
+            [JsonProperty("statusCode")]
+            public int StatusCode { get; set; }
+        }
+
+        public class ResponseBodyDto
+        {
+            [JsonProperty("Message")]
+            public string Message { get; set; }
+
+            [JsonProperty("RequestId")]
+            public string RequestId { get; set; }
+
+            [JsonProperty("Code")]
+            public string Code { get; set; }
+
+            [JsonProperty("BizId")]
+            public string BizId { get; set; }
+        }
+
+        public class ResponseHeadersDto
+        {
+            // 根据实际需要定义headers字段
         }
     }
 }

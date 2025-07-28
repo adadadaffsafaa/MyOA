@@ -65,12 +65,12 @@ namespace JC.Core.Web.SMS.Controllers
         /// </summary>
         /// <returns></returns>
         [Description("短模模块-发送短信")]
-        public async Task<IActionResult> SendSMS(string carnum,string phone)
+        public async Task<IActionResult> SendSMS(string carnum, string phone)
         {
-            SMSDataAddDto smsdto=new SMSDataAddDto();
+            SMSDataAddDto smsdto = new SMSDataAddDto();
             var hotline = await _typeService.GetTypeFormCode("phone", "Hotline");
             var personPhone = await _typeService.GetTypeFormCode("personPhone", "Hotline"); //个人货车客服电话
-            smsdto.hotline=hotline.TypeCode;
+            smsdto.hotline = hotline.TypeCode;
             smsdto.personPhone = personPhone.TypeCode;
             SMSDataAddDto smsDataAddDto = new SMSDataAddDto();
             if (!string.IsNullOrEmpty(carnum))
@@ -135,7 +135,7 @@ namespace JC.Core.Web.SMS.Controllers
                 dto.TemplateParam = JsonConvert.SerializeObject(paramDict);
 
                 //5.发送短信
-                var sendSms= await _smsdataService.SendSMSAsync(dto);
+                var sendSms = await _smsdataService.SendSMSAsync(dto);
 
                 // 反序列化JSON响应
                 SmsApiResponse smsResponse = JsonConvert.DeserializeObject<SmsApiResponse>(sendSms);
@@ -153,14 +153,14 @@ namespace JC.Core.Web.SMS.Controllers
                 var templateParams = JsonConvert.DeserializeObject<Dictionary<string, string>>(dto.TemplateParam);
 
                 // 动态替换短信内容
-                string finalContent = ReplaceTemplatePlaceholders(dto.Content,templateParams);
+                string finalContent = ReplaceTemplatePlaceholders(dto.Content, templateParams);
 
                 // 更新最终内容到DTO
                 dto.Content = finalContent;
 
 
                 dto.UpdateTime = DateTime.Now;
-                dto.ErrorMsg= smsResponse.Body.Message;
+                dto.ErrorMsg = smsResponse.Body.Message;
                 dto.BizId = smsResponse.Body.BizId;
                 var result = await _smsdataService.AddAsync(dto);
                 if (result.IsNotBlank())
@@ -282,7 +282,7 @@ namespace JC.Core.Web.SMS.Controllers
         /// <param name="ids"></param>
         /// <returns></returns>
         [Description("测试实体-删除操作")]
-        public async Task<IActionResult> Delete([FromBody]List<string> ids)
+        public async Task<IActionResult> Delete([FromBody] List<string> ids)
         {
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
@@ -318,7 +318,6 @@ namespace JC.Core.Web.SMS.Controllers
             }
             return template;
         }
-
     }
 
 
