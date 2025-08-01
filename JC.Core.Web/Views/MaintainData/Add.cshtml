@@ -402,7 +402,7 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">技服短信通知电话：<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">技服短信通知电话：</label>
                         <div class="col-sm-3" id="phone-container">
                             <div class="input-group">
                                 <input type="text" id="TechnicalServiceSmsNoticeTelephoneList" name="TechnicalServiceSmsNoticeTelephoneList" class="form-control" placeholder="技服短信通知电话" autocomplete="off" />
@@ -1037,17 +1037,14 @@
 
                 $('#phone-container input[name="TechnicalServiceSmsNoticeTelephoneList"]').each(function (i) {
                     var val = $(this).val().trim();
-                    if (val === '') {
-                        errorMsg = '请填写所有技服短信通知电话';
-                        valid = false;
-                        return false; // break
+                    if (!common.isEmpty(val)) {
+                        if (!isValidPhone(val)) {
+                            errorMsg = '第' + (i + 1) + '条技服短信通知手机号' + val + '格式不正确: ';
+                            valid = false;
+                            return false; // break
+                        }
+                        phones.push(val);
                     }
-                    if (!isValidPhone(val)) {
-                        errorMsg = '第' + (i + 1) + '条技服短信通知手机号' + val + '格式不正确: ';
-                        valid = false;
-                        return false; // break
-                    }
-                    phones.push(val);
                 });
 
                 if (!valid) {
