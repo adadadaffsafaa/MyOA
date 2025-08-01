@@ -407,9 +407,9 @@ $("#BatchPlaceAnOrder").click(function (e) {
                 isFinite = false;
                 return false; // 提前结束循环
             }
-            if (item.ServeValidStartDate > item.ServeValidLastDate ) {
+            if (item.ServeValidStartDate >= item.ServeValidLastDate ) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，服务有效期开始时间大于服务有效期结束时间");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，服务有效期开始时间不能大于等于服务有效期结束时间");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
