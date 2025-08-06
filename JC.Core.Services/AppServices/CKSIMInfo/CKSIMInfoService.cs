@@ -44,6 +44,9 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
         /// <returns></returns>
         public async Task<string> AddAsync(CKSIMInfoAddDto cksiminfo)
         {
+            cksiminfo.CarNum = cksiminfo.CarNum?.Trim();
+            cksiminfo.EquipmentID = cksiminfo.EquipmentID?.Trim();
+
             var entity = _mapper.Map<CKSIMInfoAddDto, CKSIMInfoEntity>(cksiminfo);
             entity.Init();
             entity.JSYNComplete = "未结单";
@@ -132,8 +135,8 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             var entity = _context.CKSIMInfo.FirstOrDefault(u => u.Id == dto.Id);
 
             entity.InstallID = dto.InstallID;
-            entity.CarNum = dto.CarNum;
-            entity.EquipmentID = dto.EquipmentID;
+            entity.CarNum = dto.CarNum?.Trim();
+            entity.EquipmentID = dto.EquipmentID?.Trim();
             entity.SimNumber = dto.SimNumber;
             entity.ContractNo = dto.ContractNo;
             entity.CertificateNo = dto.CertificateNo;

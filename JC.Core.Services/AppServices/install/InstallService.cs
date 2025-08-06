@@ -345,6 +345,12 @@ namespace JC.Core.Services.AppServices.Install
             //向仓库sim卡表添加车
             if (postData != "[]")
             {
+                foreach (var item in motorCadeInfos)
+                {
+                    item.CarNum = item.CarNum?.Trim();
+                    item.EquipmentID = item.EquipmentID?.Trim();
+                }
+
                 //获取该笔安装单中存在基础资料的车辆数据以及新装挂账的数据
                 var cKSIMInfoEntityListCarNumArray = motorCadeInfos.Select(x => x.CarNum).ToArray();
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && cKSIMInfoEntityListCarNumArray.Contains(x.CarNum) && x.UseState != "退网").ToListAsync();
@@ -2254,6 +2260,9 @@ namespace JC.Core.Services.AppServices.Install
         /// <returns></returns>
         public async Task<bool> ExamineAsync(InstallCKSIMInfoDto dto, string username)
         {
+            dto.CarNum = dto.CarNum?.Trim();
+            dto.EquipmentID = dto.EquipmentID?.Trim();
+
             var boolFlag = false;
             var data = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
             using (var transaction = _context.Database.BeginTransaction())
@@ -3365,6 +3374,9 @@ namespace JC.Core.Services.AppServices.Install
             int count = 0;
             using (var transaction = _context.Database.BeginTransaction())
             {
+                dto.CarNum = dto.CarNum?.Trim();
+                dto.EquipmentID = dto.EquipmentID?.Trim();
+
                 var entity = await _context.CKSIMInfo.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
                 if (null != entity)
                 {
@@ -3628,6 +3640,9 @@ namespace JC.Core.Services.AppServices.Install
             {
                 return true;
             }
+
+            carNum = carNum?.Trim();
+            equipmentID = equipmentID?.Trim();
 
             var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum.Equals(carNum) && x.TerminalID.Equals(equipmentID));
             if (null != entity)
