@@ -2044,7 +2044,7 @@ namespace JC.Core.Services.AppServices.Install
             DateTime? installTime = CKSIMInfo.installTime;
 
             // 如果安装时间为空且不需要技服现场安装，将协调审核时间赋予安装时间，协调审核时间为空时将计划安装时间赋给安装时间（针对新增跟编辑操作符合三个特定条件的数据）
-            if (CKSIMInfo.installTime == null && entity.YNTechnologyScene == false && CKSIMInfo.ShCompleteTime != null)
+            if (CKSIMInfo.installTime == null && entity.YNTechnologyScene == true && CKSIMInfo.ShCompleteTime != null)
             {
                 installTime = Convert.ToDateTime(Convert.ToDateTime(CKSIMInfo.ShCompleteTime).ToString("yyyy-MM-dd"));
             }
