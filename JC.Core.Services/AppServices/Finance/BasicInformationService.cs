@@ -2770,10 +2770,12 @@ namespace JC.Core.Services.AppServices
             }
             if (filters.CarNum.IsNotBlank())
             {
+                filters.CarNum = filters.CarNum.Trim();
                 query = query.Where(x => x.CarNum != null && x.CarNum.Contains(filters.CarNum));
             }
             if (filters.TerminalID.IsNotBlank())
             {
+                filters.TerminalID = filters.TerminalID.Trim();
                 query = query.Where(x => x.TerminalID != null && x.TerminalID.Contains(filters.TerminalID));
             }
             if (filters.MotorCade.IsNotBlank())
@@ -2782,6 +2784,7 @@ namespace JC.Core.Services.AppServices
             }
             if (filters.CostomerUnit.IsNotBlank())
             {
+                filters.CostomerUnit = filters.CostomerUnit.Trim();
                 query = query.Where(x => x.CostomerUnit != null && x.CostomerUnit.Contains(filters.CostomerUnit));
             }
             if (filters.CostomerType.IsNotBlank())
