@@ -41,7 +41,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         /// 个人货车数据分析首页列表
         /// </summary>
         /// <returns></returns>
-        public async Task<List<PrivateTruckDataAnalysisDto>> SearchAsync()
+        public async Task<List<PrivateTruckDataAnalysisDto>> SearchAsync(PrivateTruckDataAnalysisFilters filters)
         {
             List<PrivateTruckDataAnalysisDto> privateTruckDataAnalysisDtoList = new();
 
@@ -73,35 +73,17 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             //查询出基础资料的数据（用于统计待跟进数量）
             var queryBasicInformationAwaitFollowUpList = queryBasicInformationList.Where(x => x.UseState != "退网").ToList();
 
-            //查询出基础资料的数据（用于统计退网，报废，暂停，转卖的数量）
-            var queryBasicInformationUseStateList = queryBasicInformationList.Where(x =>x.UseStateUpdateDate != null && x.UseStateUpdateDate >= thisYearFirstDate && x.UseStateUpdateDate <= thisYearLastDate).ToList();
-
             //查询出个人货车跟进记录表的数据（用于统计已跟进的数量）
-            var queryPrivateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x=>x.CreateDateTime >= thisYearFirstDate && x.CreateDateTime <= thisYearLastDate).ToListAsync();
+            var queryPrivateTruckChangeContent =  _context.PrivateTruckChangeContent.Where(x=>x.CreateDateTime >= thisYearFirstDate && x.CreateDateTime <= thisYearLastDate);
+            if(filters.FollowUserId.IsNotBlank() && filters.FollowUserId != "null")
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == filters.FollowUserId);
+                var name = user.RealName;
+                queryPrivateTruckChangeContent = queryPrivateTruckChangeContent.Where(x => name.Equals(x.Creator));
+            }
+            var queryPrivateTruckChangeContentList = await queryPrivateTruckChangeContent.ToListAsync();
 
-            //查询出入账记录表的数据（用于统计个人货车续费的数量）
-            var queryRecordEntryFoundationList = await _context.RecordEntryFoundation.Where(x=>x.CarType == "个人车辆" && x.CostType == "服务费" && x.EntryDate >= thisYearFirstDate && x.EntryDate <= thisYearLastDate).ToListAsync();
-
-            //查询出一站式保险的数据（用于统计保险的数量）
-            var queryOneStopInSuranceList = await _context.OneStopInSurance.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
-
-            //查询出一站式过户的数据（用于统计过户的数量）
-            var queryOneStopTransferList = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
-
-            //查询出一站式年审的数据（用于统计年审的数量）
-            var queryOneStopAnnualAuditList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
-
-            //查询出一站式年检的数据（用于统计年检的数量）
-            var queryOneStopAnnualDetectionList = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
-
-            //查询出一站式从业资格证的数据（用于统计从业资格证的数量）
-            var queryOneStopQualificationList = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
-
-            //查询出一站式工商营业执照的数据（用于统计工商营业执照的数量）
-            var queryOneStopBusinessLicenseList = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.RecordedState == "已审核" && x.PurchaseDate >= thisYearFirstDate && x.PurchaseDate <= thisYearLastDate).ToListAsync();
-
-
-            //查询12个月份的数据
+            //查询13个月份的数据
             for (var i = 1; i < 13; i++)
             {
                 PrivateTruckDataAnalysisDto privateTruckDataAnalysisDto = new();
@@ -110,18 +92,9 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 var lastDate = GetCurMonthLastDay(dateTimeStringArray[0], i.ToString());
 
                 privateTruckDataAnalysisDto.Month = i;
-                privateTruckDataAnalysisDto.ExitWebCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "退网", firstDate, lastDate);
-                privateTruckDataAnalysisDto.ScrapCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "报废", firstDate, lastDate);
-                privateTruckDataAnalysisDto.SuspendedCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "暂停", firstDate, lastDate);
-                privateTruckDataAnalysisDto.ResaleCount = GetBasicInformationTypeCountMethod(queryBasicInformationUseStateList, "转卖", firstDate, lastDate);
-                privateTruckDataAnalysisDto.InSuranceCount = GetOneStopInSuranceCountMethod(queryOneStopInSuranceList, firstDate, lastDate);
-                privateTruckDataAnalysisDto.TransferCount = GetOneStopTransferCountMethod(queryOneStopTransferList, firstDate, lastDate);
-                privateTruckDataAnalysisDto.AnnualAuditCount = GetOneStopAnnualAuditCountMethod(queryOneStopAnnualAuditList, firstDate, lastDate);
-                privateTruckDataAnalysisDto.AnnualDetectionCount = GetOneStopAnnualDetectionCountMethod(queryOneStopAnnualDetectionList, firstDate, lastDate);
-                privateTruckDataAnalysisDto.QualificationCount = GetOneStopQualificationCountMethod(queryOneStopQualificationList, firstDate, lastDate);
-                privateTruckDataAnalysisDto.BusinessLicenseCount = GetOneStopBusinessLicenseCountMethod(queryOneStopBusinessLicenseList, firstDate, lastDate);
-                privateTruckDataAnalysisDto.AlreadyFollowUpCount = GetPrivateTruckChangeContentCount(queryPrivateTruckChangeContentList, firstDate, lastDate);
-                privateTruckDataAnalysisDto.RenewalCount = GetRecordEntryFoundationCountMethod(queryRecordEntryFoundationList, firstDate, lastDate);
+                privateTruckDataAnalysisDto.AlreadyFollowUpCount = GetPrivateTruckChangeContentCount(queryPrivateTruckChangeContentList, null, firstDate, lastDate);
+                privateTruckDataAnalysisDto.PhoneFollowCount = GetPrivateTruckChangeContentCount(queryPrivateTruckChangeContentList, "电话", firstDate, lastDate);
+                privateTruckDataAnalysisDto.WeChatFollowCount = GetPrivateTruckChangeContentCount(queryPrivateTruckChangeContentList, "微信", firstDate, lastDate);
 
                 //计算待跟进的数量（下次跟进时间在指定月份的+下次缴费时间在指定月份的（最近四年））
                 privateTruckDataAnalysisDto.AwaitFollowUpCount = queryBasicInformationAwaitFollowUpList.Where(x => x.NextFollowTime >= firstDate && x.NextFollowTime <= lastDate).Count();
@@ -135,6 +108,7 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
 
                 privateTruckDataAnalysisDtoList.Add(privateTruckDataAnalysisDto);
             }
+
             return privateTruckDataAnalysisDtoList;
         }
 
@@ -181,9 +155,14 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         /// <param name="firstDate">开始时间</param>
         /// <param name="lastDate">结束时间</param>
         /// <returns></returns>
-        private static int GetPrivateTruckChangeContentCount(List<PrivateTruckChangeContentEntity> privateTruckChangeContentList, DateTime firstDate, DateTime lastDate)
+        private static int GetPrivateTruckChangeContentCount(List<PrivateTruckChangeContentEntity> privateTruckChangeContentList, string followUpType, DateTime firstDate, DateTime lastDate)
         {
             var query = privateTruckChangeContentList.Where(x => x.CreateDateTime >= firstDate && x.CreateDateTime <= lastDate).ToList();
+
+            if (followUpType.IsNotBlank())
+            {
+                query = query.Where(x => x.FollowUpType == followUpType).ToList();
+            }
 
             query = query.GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).ToList();
 
@@ -326,7 +305,71 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         public static DateTime GetCurMonthLastDay(string year, string mon)
         {
             DateTime AssemblDate = Convert.ToDateTime(year + "-" + mon + "-" + "01");  // 组装当前指定月份
-            return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddDays(-1);  // 返回指定当前月份的最后一天
+            return AssemblDate.AddDays(1 - AssemblDate.Day).AddMonths(1).AddSeconds(-1);  // 返回指定当前月份的最后一天
+        }
+
+        /// <summary>
+        /// 获取个人跟进指定类型数量
+        /// </summary>
+        /// <param name="timeType"></param>
+        /// <param name="type"></param>
+        /// <param name="dateStart"></param>
+        /// <param name="dateEnd"></param>
+        /// <returns></returns>
+        public async Task<int> GetPrivateFollowTypeCount(string type, DateTime? dateStart, DateTime? dateEnd, string followUserId)
+        {
+            dateEnd = dateEnd?.AddDays(1).AddSeconds(-1);
+            var query = _context.PrivateTruckChangeContent.Where(x => x.CreateDateTime >= dateStart && x.CreateDateTime <= dateEnd && x.FollowUpType == type);
+            if (followUserId.IsNotBlank() && followUserId != "null")
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == followUserId);
+                var name = user.RealName;
+                query = query.Where(x => name.Equals(x.Creator));
+            }
+
+            var queryList = await query.ToListAsync();
+
+            var queryCount = queryList.GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).Count();
+
+            return queryCount;
+        }
+
+        /// <summary>
+        /// 获取个人跟进指定类型数量
+        /// </summary>
+        /// <returns></returns>
+        public async Task<PrivateTruckDataAnalysisDto> GetPrivateFollowHistoryCountAsync(string followUserId)
+        {
+            var toDay = DateTime.Today;
+            var toDayDateStart = toDay;
+            var toDayDateEnd = toDay.AddDays(1).AddSeconds(-1);
+
+            var yesterDay = DateTime.Today.AddDays(-1);
+            var yesterDayDateStart = yesterDay;
+            var yesterDayDateEnd = yesterDay.AddDays(1).AddSeconds(-1);
+
+
+            var query = _context.PrivateTruckChangeContent.Where(x => x.CreateDateTime >= yesterDayDateStart && x.CreateDateTime <= toDayDateEnd);
+
+            if (followUserId.IsNotBlank() && followUserId != "null")
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == followUserId);
+                var name = user.RealName;
+                query = query.Where(x => name.Equals(x.Creator));
+            }
+
+            var queryList = await query.ToListAsync();
+
+            PrivateTruckDataAnalysisDto dto = new();
+            dto.ToDayPhoneFollowCount = queryList.Where(x => x.CreateDateTime >= toDayDateStart && x.CreateDateTime <= toDayDateEnd && x.FollowUpType == "电话").GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).Count();
+            
+            dto.ToDayWeChatFollowCount = queryList.Where(x => x.CreateDateTime >= toDayDateStart && x.CreateDateTime <= toDayDateEnd && x.FollowUpType == "微信").GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).Count();
+            
+            dto.YesterDayPhoneFollowCount = queryList.Where(x => x.CreateDateTime >= yesterDayDateStart && x.CreateDateTime <= yesterDayDateEnd && x.FollowUpType == "电话").GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).Count();
+            
+            dto.YesterDayWeChatFollowCount = queryList.Where(x => x.CreateDateTime >= yesterDayDateStart && x.CreateDateTime <= yesterDayDateEnd && x.FollowUpType == "微信").GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).Count();
+
+            return dto;
         }
 
         /// <summary>
@@ -662,6 +705,107 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
         }
 
         /// <summary>
+        /// 返回已跟进明细数据
+        /// </summary>
+        /// <param name="filters">过滤参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<PrivateTruckFollowDto>> GetAlreadyFollowUpDetailsDateAsync(PrivateTruckDataAnalysisFilters filters)
+        {
+            var firstDay = GetCurMonthFirstDay(DateTime.Now.Year.ToString(), filters.Month.ToString());
+            var lastDay = GetCurMonthLastDay(DateTime.Now.Year.ToString(), filters.Month.ToString());
+            if (filters.TimeType.IsNotBlank())
+            {
+                if (filters.TimeType == "今天")
+                {
+                    var toDay = DateTime.Today;
+                    firstDay = toDay;
+                    lastDay = toDay.AddDays(1).AddSeconds(-1);
+                }
+                else if (filters.TimeType == "昨天")
+                {
+
+                    var yesterDay = DateTime.Today.AddDays(-1);
+                    firstDay = yesterDay;
+                    lastDay = yesterDay.AddDays(1).AddSeconds(-1);
+                }
+            }
+
+            var query = _context.PrivateTruckChangeContent.Where(x=>x.Id != "0");
+            if (filters.CreateDateTimeStart != null)
+            {
+                query = query.Where(x => x.CreateDateTime >= filters.CreateDateTimeStart);
+            }
+            else
+            {
+                query = query.Where(x => x.CreateDateTime >= firstDay);
+            }
+
+            if (filters.CreateDateTimeEnd != null)
+            {
+                var timeEnd = filters.CreateDateTimeEnd?.AddDays(1).AddSeconds(-1);
+                query = query.Where(x => x.CreateDateTime <= timeEnd);
+            }
+            else
+            {
+                query = query.Where(x => x.CreateDateTime <= lastDay);
+            }
+
+
+            if (filters.FollowUpType.IsNotBlank() && filters.FollowUpType != "全部")
+            {
+                query = query.Where(x => x.FollowUpType == filters.FollowUpType);
+            }
+
+            if (filters.OldFollowUpType.IsNotBlank())
+            {
+                query = query.Where(x => x.FollowUpType == filters.OldFollowUpType);
+            }
+
+            if (filters.FollowUserId.IsNotBlank() && filters.FollowUserId != "null")
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == filters.FollowUserId);
+                var name = user.RealName;
+                query = query.Where(x => x.Creator == name);
+            }
+
+            var queryList =await (from q in query
+                             select new PrivateTruckFollowDto()
+                             {
+                                 Id = q.Id,
+                                 BasicInformationId = q.BasicInformationId,
+                                 Creator = q.Creator,
+                                 CreateDateTime = q.CreateDateTime,
+                                 ModifiedContent = q.ModifiedContent,
+                                 FollowUpType = q.FollowUpType,
+                             }).OrderByDescending(x=>x.CreateDateTime).ToListAsync();
+            queryList = queryList.GroupBy(x => x.BasicInformationId).Select(x => x.FirstOrDefault()).ToList();
+
+            var selectList = queryList.Skip((filters.page - 1) * filters.rows).Take(filters.rows).ToList();
+
+            var idList = selectList.Select(x => x.BasicInformationId).ToList();
+            var basicInformationList = await _context.BasicInformation.Where(x => idList.Contains(x.Id)).ToListAsync();
+
+            foreach (var item in selectList)
+            {
+                var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                if(basicInformation != null)
+                {
+                    item.CarNum = basicInformation.CarNum;
+                    item.TerminalID = basicInformation.TerminalID;
+                    item.CostomerUnit = basicInformation.CostomerUnit;
+                }
+            }
+
+            return new PagedResult<PrivateTruckFollowDto>
+            {
+                rows = selectList,
+                records = queryList.Count,
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
         /// 查询过滤
         /// </summary>
         /// <param name="filters">过滤类</param>
@@ -822,16 +966,22 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
+                if (dto.UserName.IsBlank())
+                {
+                    return false;
+                }
+
                 if (dto.FollowCondition != null)
                 {
                     string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.UserName + " " + dto.FollowCondition + Environment.NewLine;
                     PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
                     {
                         Id = Guid.NewGuid().ToString("N"),
-                        Creator = dto.Updater,
+                        Creator = dto.UserName,
                         CreateDateTime = dto.UpdateTime,
                         BasicInformationId = dto.Id,
-                        ModifiedContent = modifiedContent
+                        ModifiedContent = modifiedContent,
+                        FollowUpType = dto.FollowUpType
                     };
                     _context.PrivateTruckChangeContent.Add(privatetruckchangecontentEntity);
                 }
@@ -841,12 +991,12 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                 {
                     if (dto.ContactMode.IsNotBlank() && basicInformation.ContactMode != dto.ContactMode)
                     {
-                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + basicInformation.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + basicInformation.ModifiedContents;
+                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.UserName + "|原联系方式：" + basicInformation.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + basicInformation.ModifiedContents;
                         basicInformation.ContactMode = dto.ContactMode;
                     }
                     basicInformation.NextFollowTime = dto.NextFollowTime;
                     basicInformation.LicenseExpirationTime = dto.LicenseExpirationTime;
-                    basicInformation.Updater = dto.Updater;
+                    basicInformation.Updater = dto.UserName;
                     basicInformation.UpdateTime = dto.UpdateTime;
                     basicInformation.EndFollowTime = dto.UpdateTime;
 
@@ -902,6 +1052,11 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
 
             using (var transaction = _context.Database.BeginTransaction())
             {
+                if (dto.UserName.IsBlank())
+                {
+                    return false;
+                }
+
                 if (dto.FollowCondition != null)
                 {
                     string modifiedContent = dto.UpdateTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.UserName + " " + dto.FollowCondition + Environment.NewLine;
@@ -912,9 +1067,10 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                         {
                             Id = Guid.NewGuid().ToString("N"),
                             BasicInformationId = item,
-                            Creator = dto.Updater,
+                            Creator = dto.UserName,
                             CreateDateTime = dto.UpdateTime,
-                            ModifiedContent = modifiedContent
+                            ModifiedContent = modifiedContent,
+                            FollowUpType = dto.FollowUpType
                         };
                         privateTruckChangeContentEntityList.Add(privatetruckchangecontentEntity);
                     }
@@ -927,12 +1083,12 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
                     foreach (var item in queryBasicInformationList)
                     {
                         item.NextFollowTime = dto.NextFollowTime;
-                        item.Updater = dto.Updater;
+                        item.Updater = dto.UserName;
                         item.UpdateTime = dto.UpdateTime;
                         item.EndFollowTime = dto.UpdateTime;
                         if (dto.ContactMode.IsNotBlank() && item.ContactMode != dto.ContactMode)
                         {
-                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + item.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + item.ModifiedContents;
+                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.UserName + "|原联系方式：" + item.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + item.ModifiedContents;
                             item.ContactMode = dto.ContactMode;
                         }
                     }

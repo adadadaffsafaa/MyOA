@@ -43,13 +43,43 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车数据分析控制器-搜索页面")]
-        public async Task<IActionResult> GetListWithPager()
+        public async Task<IActionResult> GetListWithPager(PrivateTruckDataAnalysisFilters filters)
         {
 
-            var result = await _privateTruckDataAnalysisService.SearchAsync().ConfigureAwait(false);
+            var result = await _privateTruckDataAnalysisService.SearchAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
+
+        /// <summary>
+        /// 获取个人跟进指定类型数量"
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("个人货车数据分析控制器-获取个人跟进指定类型数量")]
+        public async Task<IActionResult> GetPrivateFollowTypeCount(PrivateTruckDataAnalysisFilters filters)
+        {
+
+            var result = await _privateTruckDataAnalysisService.GetPrivateFollowTypeCount(filters.Type, filters.DateStart, filters.DateEnd, filters.FollowUserId).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取个人跟进历史数量"
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("个人货车数据分析控制器-获取个人跟进历史数量")]
+        public async Task<IActionResult> GetPrivateFollowHistoryCount(PrivateTruckDataAnalysisFilters filters)
+        {
+
+            var result = await _privateTruckDataAnalysisService.GetPrivateFollowHistoryCountAsync(filters.FollowUserId).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
 
         /// <summary>
         /// 获取基础资料指定类型数量"
@@ -234,6 +264,27 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         }
 
         /// <summary>
+        /// 已跟进明细页面
+        /// </summary>
+        /// <param name="month">月份</param>
+        /// <param name="followUpType">跟进类型</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("个人货车数据分析控制器-已跟进明细页面")]
+        public IActionResult AlreadyFollowUpPage(int month, string followUpType, string timeType, DateTime? dateEnd, DateTime? dateStart, string followUserId)
+        {
+            PrivateTruckDataAnalysisDto privateTruckDataAnalysisDto = new();
+            privateTruckDataAnalysisDto.Month = month;
+            privateTruckDataAnalysisDto.OldFollowUpType = followUpType;
+            privateTruckDataAnalysisDto.TimeType = timeType;
+            privateTruckDataAnalysisDto.DateStart = dateEnd;
+            privateTruckDataAnalysisDto.DateEnd = dateStart;
+            privateTruckDataAnalysisDto.FollowUserId = followUserId;
+
+            return View(privateTruckDataAnalysisDto);
+        }
+
+        /// <summary>
         /// 返回待跟进明细数据
         /// </summary>
         /// <param name="month">月份</param>
@@ -243,6 +294,21 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         public async Task<IActionResult> GetAwaitFollowUpDetailsDate(PrivateTruckDataAnalysisFilters filters)
         {
             var result = await _privateTruckDataAnalysisService.GetAwaitFollowUpDetailsDateAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+
+        }
+
+        /// <summary>
+        /// 返回已跟进明细数据
+        /// </summary>
+        /// <param name="month">月份</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("个人货车数据分析控制器-返回待跟进明细数据")]
+        public async Task<IActionResult> GetAlreadyFollowUpDetailsDate(PrivateTruckDataAnalysisFilters filters)
+        {
+            var result = await _privateTruckDataAnalysisService.GetAlreadyFollowUpDetailsDateAsync(filters).ConfigureAwait(false);
 
             return Json(result);
 

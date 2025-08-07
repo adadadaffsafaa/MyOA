@@ -447,15 +447,21 @@ namespace JC.Core.Services.AppServices
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
             {
+                if (dto.UserName.IsBlank())
+                {
+                    return false;
+                }
+
                 if (dto.FollowCondition != null)
                 {
                     string modifiedContent = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.UserName + " " + dto.FollowCondition + Environment.NewLine;
                     PrivateTruckChangeContentEntity privatetruckchangecontentEntity = new()
                     {
                         Id = Guid.NewGuid().ToString("N"),
-                        Creator = dto.Updater,
+                        Creator = dto.UserName,
                         CreateDateTime = DateTime.Now,
                         BasicInformationId = dto.Id,
+                        FollowUpType = dto.FollowUpType,
                         ModifiedContent = modifiedContent
                     };
                     _context.PrivateTruckChangeContent.Add(privatetruckchangecontentEntity);
@@ -466,12 +472,12 @@ namespace JC.Core.Services.AppServices
                 {
                     if (dto.ContactMode.IsNotBlank() && basicInformation.ContactMode != dto.ContactMode)
                     {
-                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + basicInformation.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + basicInformation.ModifiedContents;
+                        basicInformation.ModifiedContents = " 【" + DateTime.Now + "|" + dto.UserName + "|原联系方式：" + basicInformation.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + basicInformation.ModifiedContents;
                         basicInformation.ContactMode = dto.ContactMode;
                     }
                     basicInformation.NextFollowTime = dto.NextFollowTime;
                     basicInformation.LicenseExpirationTime = dto.LicenseExpirationTime;
-                    basicInformation.Updater = dto.Updater;
+                    basicInformation.Updater = dto.UserName;
                     basicInformation.UpdateTime = DateTime.Now;
                     basicInformation.EndFollowTime = DateTime.Now;
 
@@ -498,6 +504,11 @@ namespace JC.Core.Services.AppServices
 
             using (var transaction = _context.Database.BeginTransaction())
             {
+                if (dto.UserName.IsBlank())
+                {
+                    return false;
+                }
+
                 if (dto.FollowCondition != null)
                 {
                     string modifiedContent = currentTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + dto.UserName + " " + dto.FollowCondition + Environment.NewLine;
@@ -508,7 +519,8 @@ namespace JC.Core.Services.AppServices
                         {
                             Id = Guid.NewGuid().ToString("N"),
                             BasicInformationId = item,
-                            Creator = dto.Updater,
+                            Creator = dto.UserName,
+                            FollowUpType = dto.FollowUpType,
                             CreateDateTime = currentTime,
                             ModifiedContent = modifiedContent
                         };
@@ -523,12 +535,12 @@ namespace JC.Core.Services.AppServices
                     foreach (var item in queryBasicInformationList)
                     {
                         item.NextFollowTime = dto.NextFollowTime;
-                        item.Updater = dto.Updater;
+                        item.Updater = dto.UserName;
                         item.UpdateTime = currentTime;
                         item.EndFollowTime = currentTime;
                         if (dto.ContactMode.IsNotBlank() && item.ContactMode != dto.ContactMode)
                         {
-                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.Updater + "|原联系方式：" + item.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + item.ModifiedContents;
+                            item.ModifiedContents = " 【" + DateTime.Now + "|" + dto.UserName + "|原联系方式：" + item.ContactMode + "|新联系方式：" + dto.ContactMode + "】" + "\n" + item.ModifiedContents;
                             item.ContactMode = dto.ContactMode;
                         }
                     }

@@ -1,8 +1,4 @@
-﻿$(document).ready(function () {
-    moveCompanyShowOrHide();
-});
-
-$('#NextFollowTime').datetimepicker({
+﻿$('#NextFollowTime').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
     weekStart: 1,

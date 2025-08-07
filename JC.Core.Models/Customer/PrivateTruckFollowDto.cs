@@ -24,6 +24,12 @@ namespace JC.Core.Models
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public string CostomerUnit { get; set; }
+
+        /// <summary>
         /// 批量跟进车牌号
         /// </summary>
         [Display(Name = "跟进车牌号")]
@@ -149,6 +155,36 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "本次跟进情况")]
         public String FollowCondition { get; set; }
+
+        /// <summary>
+        /// 跟进类型
+        /// </summary>
+        [Display(Name = "跟进类型")]
+        public String FollowUpType { get; set; }
+
+        /// <summary>
+        /// 跟进人
+        /// </summary>
+        [Display(Name = "跟进人")]
+        public String Creator { get; set; }
+
+        /// <summary>
+        /// 跟进时间
+        /// </summary>
+        [Display(Name = "跟进时间")]
+        public DateTime CreateDateTime { get; set; }
+
+        /// <summary>
+        /// 跟进内容
+        /// </summary>
+        [Display(Name = "跟进内容")]
+        public String ModifiedContent { get; set; }
+
+        /// <summary>
+        /// 基础资料id
+        /// </summary>
+        [Display(Name = "基础资料id")]
+        public String BasicInformationId { get; set; }
 
         /// <summary>
         /// 转入公司

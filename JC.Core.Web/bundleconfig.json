@@ -653,6 +653,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/PrivateTruckDataAnalysis/AlreadyFollowUpPage.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/PrivateTruckDataAnalysis/AlreadyFollowUpPage.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/PrivateTruckDataAnalysis/AwaitFollowUpStatsPage.min.js",
     "inputFiles": [
       "wwwroot/js/page/PrivateTruckDataAnalysis/AwaitFollowUpStatsPage.js"

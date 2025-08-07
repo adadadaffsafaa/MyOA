@@ -30,13 +30,13 @@
 
         }
         .blank20{height:10px; display:block;clear:both}
-            .data .leftw {
-                width: 49.5%;
-                float: left;
-            }
+        .data .leftw {
+            width: 33.4%;
+            float: left;
+        }
 
-        .data .rightw {
-            width: 49.5%;
+        .data .rightw1 {
+            width: 33.3%;
             float: right;
         }
 
@@ -67,8 +67,8 @@
         }
 
         .data .num1 li {
-            width: 19%;
-            margin: 0.5%;
+            width: 20%;
+            margin: 1%;
             float: left;
             background-color: #f5f9fb;
             border-radius: 3px;
@@ -205,6 +205,12 @@
                             <td>
                                 <input id="DateEnd" type="text" style="width:120px" class="input form-control" />
                             </td>
+                            <td align="right">
+                                跟进业务员
+                            </td>
+                            <td>
+                                <select id="FollowUserId" style="width:200px" name="FollowUserId" class="form-control" placeholder=""></select>
+                            </td>
                             <td>
                                 <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                             </td>
@@ -226,65 +232,53 @@
                 <div class="data">
                     <div class="leftw">
                         <div class="box-module margin0">
-                            <div class="box-title">个人货车跟进</div>
+                            <div class="box-title">总跟进</div>
                             <div class="box-content padding15">
                                 <ul class="num1">
-                                    <li>
-                                        <div class="black fs13">退网</div>
-                                        <font id="ExitWebTotal" class="red3 fs21"> 0 </font>
+                                    <li id="onTotalPhoneFollow">
+                                        <div class="black fs13">电话</div>
+                                        <font id="totalPhoneFollow" class="red3 fs21"> 0 </font>
                                     </li>
-                                    <li>
-                                        <div class="black fs13">报废</div>
-                                        <font id="ScrapTotal"  class="huang fs21"> 0 </font>
+                                    <li id="onTotalWeChatFollow">
+                                        <div class="black fs13">微信</div>
+                                        <font id="totalWeChatFollow"  class="huang fs21"> 0 </font>
                                     </li>
-                                    <li>
-                                        <div class="black fs13">转卖</div>
-                                        <font id="ResaleTotal"  class="huang fs21"> 0 </font>
-                                    </li>
-                                    <li>
-                                        <div class="black fs13">暂停</div>
-                                        <font id="SuspendedTotal" class="huang fs21"> 0 </font>
-                                    </li>
-                                    <li>
-                                        <div class="black fs13">续费</div>
-                                        <font id="RenewalTotal" class="green fs21"> 0 </font>
-                                    </li>
-
                                 </ul>
                                 <div class="clean blank20"></div>
                             </div>
                         </div>
                     </div>
-                    <div class="rightw">
+                    <div class="rightw1">
                         <div class="box-module margin0">
-                            <div class="box-title">一站式服务</div>
+                            <div class="box-title">昨天已跟进</div>
                             <div class="box-content padding15">
-                                <ul class="num2">
-                                    <li>
-                                        <div class="black fs13">保险</div>
-                                        <font id="InSuranceTotal" class="blue fs21"> 0 </font>
+                                <ul class="num1">
+                                    <li id="onYesterDayPhoneFollow">
+                                        <div class="black fs13">电话</div>
+                                        <font id="yesterDayPhoneFollow" class="red3 fs21"> 0 </font>
                                     </li>
-                                    <li>
-                                        <div class="black fs13">过户</div>
-                                        <font id="TransferTotal" class="blue fs21"> 0 </font>
+                                    <li id="onYesterDayWeChatFollow">
+                                        <div class="black fs13">微信</div>
+                                        <font id="yesterDayWeChatFollow" class="huang fs21"> 0 </font>
                                     </li>
-                                    <li>
-                                        <div class="black fs13">年审</div>
-                                        <font id="AnnualAuditTotal" class="blue fs21"> 0 </font>
+                                </ul>
+                                <div class="clean blank20"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rightw1">
+                        <div class="box-module margin0">
+                            <div class="box-title">今天已跟进</div>
+                            <div class="box-content padding15">
+                                <ul class="num1">
+                                    <li id="onToDayPhoneFollow">
+                                        <div class="black fs13">电话</div>
+                                        <font id="toDayPhoneFollow" class="red3 fs21"> 0 </font>
                                     </li>
-                                    <li>
-                                        <div class="black fs13">年检</div>
-                                        <font id="AnnualDetectionTotal" class="blue fs21"> 0 </font>
+                                    <li id="onToDayWeChatFollow">
+                                        <div class="black fs13">微信</div>
+                                        <font id="toDayWeChatFollow" class="huang fs21"> 0 </font>
                                     </li>
-                                    <li>
-                                        <div class="black fs13">从业资格证</div>
-                                        <font id="QualificationTotal" class="blue fs21"> 0 </font>
-                                    </li>
-                                    <li>
-                                        <div class="black fs13">工商营业执照</div>
-                                        <font id="BusinessLicenseTotal" class="blue fs21"> 0 </font>
-                                    </li>
-
                                 </ul>
                                 <div class="clean blank20"></div>
                             </div>

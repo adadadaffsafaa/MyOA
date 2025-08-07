@@ -28,17 +28,14 @@
                     </div>
                 </div>
             </div>
-            <div class="row"style="margin-left: 10px; margin-top: 30px">
+            <div class="row" style="margin-left: 10px; margin-top: 30px">
                 <div class="form-group">
                     <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContactMode)</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.ContactMode, new { @class = "form-control", placeholder = "车主联系方式" })
                         @Html.ValidationMessageFor(m => m.ContactMode)
                     </div>
-                </div>
-            </div>
-            <div class="row" style="margin-left: 10px; margin-top: 30px">
-                <div class="form-group">
+
                     <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NextFollowTime)</label>
                     <div class="col-sm-4">
                         <input id="NextFollowTime" name="NextFollowTime" class="form-control" value="@Model.NextFollowTimeStr" />
@@ -54,7 +51,18 @@
                     </div>
                 </div>
             </div>
-             <div class="row" style="margin-left: 10px; margin-top: 30px">
+            <div class="row" style="margin-left: 10px; margin-top: 30px">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">跟进类型：<span class="red">*</span></label>
+                    <div class="col-sm-4">
+                        <select id="FollowUpType" name="FollowUpType" class="form-control">
+                            <option value="电话" selected>电话</option>
+                            <option value="微信">微信</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-left: 10px; margin-top: 30px">
                 <div class="form-group">
                     <label class="col-sm-2 control-label">便捷下单</label>
                     <div class="col-sm-4">

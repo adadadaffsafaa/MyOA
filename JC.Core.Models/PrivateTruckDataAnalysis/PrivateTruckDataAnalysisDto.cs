@@ -19,6 +19,30 @@ namespace JC.Core.Models.PrivateTruckDataAnalysis
         public int Month { get; set; }
 
         /// <summary>
+        /// 年月份
+        /// </summary>
+        [Display(Name = "年月份")]
+        public string YearMonth { get; set; }
+
+        /// <summary>
+        /// 时间类型
+        /// </summary>
+        [Display(Name = "时间类型")]
+        public string TimeType { get; set; }
+
+        /// <summary>
+        /// 跟进类型
+        /// </summary>
+        [Display(Name = "跟进类型")]
+        public string FollowUpType { get; set; }
+
+        /// <summary>
+        /// 跟进类型
+        /// </summary>
+        [Display(Name = "跟进类型")]
+        public string OldFollowUpType { get; set; }
+
+        /// <summary>
         /// 前几年
         /// </summary>
         [Display(Name = "前几年")]
@@ -47,6 +71,42 @@ namespace JC.Core.Models.PrivateTruckDataAnalysis
         /// </summary>
         [Display(Name = "已跟进数量")]
         public int AlreadyFollowUpCount { get; set; }
+
+        /// <summary>
+        /// 电话已跟进数量
+        /// </summary>
+        [Display(Name = "电话已跟进数量")]
+        public int PhoneFollowCount { get; set; }
+
+        /// <summary>
+        /// 微信已跟进数量
+        /// </summary>
+        [Display(Name = "微信已跟进数量")]
+        public int WeChatFollowCount { get; set; }
+
+        /// <summary>
+        /// 昨天电话已跟进数量
+        /// </summary>
+        [Display(Name = "昨天电话已跟进数量")]
+        public int YesterDayPhoneFollowCount { get; set; }
+
+        /// <summary>
+        /// 昨天微信已跟进数量
+        /// </summary>
+        [Display(Name = "昨天微信已跟进数量")]
+        public int YesterDayWeChatFollowCount { get; set; }
+
+        /// <summary>
+        /// 今天电话已跟进数量
+        /// </summary>
+        [Display(Name = "今天电话已跟进数量")]
+        public int ToDayPhoneFollowCount { get; set; }
+
+        /// <summary>
+        /// 今天微信已跟进数量
+        /// </summary>
+        [Display(Name = "今天微信已跟进数量")]
+        public int ToDayWeChatFollowCount { get; set; }
 
         /// <summary>
         /// 退网数量
@@ -113,5 +173,20 @@ namespace JC.Core.Models.PrivateTruckDataAnalysis
         /// </summary>
         [Display(Name = "工商营业执照数量")]
         public int BusinessLicenseCount { get; set; }
+
+        /// <summary>
+        /// 跟进时间（开始）
+        /// </summary>
+        public DateTime? DateStart { get; set; }
+
+        /// <summary>
+        /// 跟进时间（截止）
+        /// </summary>
+        public DateTime? DateEnd { get; set; }
+
+        /// <summary>
+        /// 跟进用户id
+        /// </summary>
+        public string FollowUserId { get; set; }
     }
 }

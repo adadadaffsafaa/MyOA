@@ -112,6 +112,18 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">跟进类型：<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="FollowUpType" name="FollowUpType" class="form-control">
+                                <option value="电话" selected>电话</option>
+                                <option value="微信">微信</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">跟进情况状态</label>
                         <div class="col-sm-6">
                             <button class="btn btn-info" type="button" id="alreadyPaid">已缴费</button>
@@ -121,6 +133,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FollowCondition)<span class="red">*</span></label>

@@ -38,5 +38,11 @@ namespace JC.Core.Data.Entity
         /// </summary>
         [Description("变更内容")]
         public string ModifiedContent { get; set; }
+
+        /// <summary>
+        /// 跟进类型
+        /// </summary>
+        [Description("跟进类型")]
+        public string FollowUpType { get; set; }
     }
 }

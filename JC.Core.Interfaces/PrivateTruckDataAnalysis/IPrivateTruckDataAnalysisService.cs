@@ -17,7 +17,22 @@ namespace JC.Core.Interfaces.PrivateTruckDataAnalysis
         /// 个人货车数据分析首页列表
         /// </summary>
         /// <returns></returns>
-        Task<List<PrivateTruckDataAnalysisDto>> SearchAsync();
+        Task<List<PrivateTruckDataAnalysisDto>> SearchAsync(PrivateTruckDataAnalysisFilters filters);
+
+        /// <summary>
+        /// 获取个人跟进指定类型数量
+        /// </summary>
+        /// <param name="type">类型</param>
+        /// <param name="dateStart">开始时间</param>
+        /// <param name="dateEnd">结束时间</param>
+        /// <returns></returns>
+        Task<int> GetPrivateFollowTypeCount(string type, DateTime? dateStart, DateTime? dateEnd, string followUserId);
+
+        /// <summary>
+        /// 获取个人跟进历史数量
+        /// </summary>
+        /// <returns></returns>
+        Task<PrivateTruckDataAnalysisDto> GetPrivateFollowHistoryCountAsync(string followUserId);
 
         /// <summary>
         /// 获取基础基础指定类型的数量
@@ -105,6 +120,13 @@ namespace JC.Core.Interfaces.PrivateTruckDataAnalysis
         /// <param name="filters">过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<BasicInformationDto>> GetAwaitFollowUpDetailsDateAsync(PrivateTruckDataAnalysisFilters filters);
+
+        /// <summary>
+        /// 返回已跟进明细数据
+        /// </summary>
+        /// <param name="filters">过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<PrivateTruckFollowDto>> GetAlreadyFollowUpDetailsDateAsync(PrivateTruckDataAnalysisFilters filters);
 
         /// <summary>
         /// 根据主键查询模型

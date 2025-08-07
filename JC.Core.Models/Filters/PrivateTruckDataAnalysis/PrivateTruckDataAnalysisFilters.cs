@@ -9,9 +9,29 @@ namespace JC.Core.Models.Filters.PrivateTruckDataAnalysis
     public class PrivateTruckDataAnalysisFilters : BaseFilter
     {
         /// <summary>
+        /// 时间类型
+        /// </summary>
+        public string TimeType { get; set; }
+
+        /// <summary>
+        /// 跟进类型
+        /// </summary>
+        public string FollowUpType { get; set; }
+
+        /// <summary>
+        /// 跟进类型
+        /// </summary>
+        public string OldFollowUpType { get; set; }
+
+        /// <summary>
         /// 类型
         /// </summary>
         public string Type { get; set; }
+
+        /// <summary>
+        /// 跟进业务员id
+        /// </summary>
+        public string? FollowUserId { get; set; }
 
         /// <summary>
         /// 开始时间
@@ -102,6 +122,16 @@ namespace JC.Core.Models.Filters.PrivateTruckDataAnalysis
         /// 下次跟进时间（截止）
         /// </summary>
         public DateTime? NextFollowTimeEnd { get; set; }
+
+        /// <summary>
+        /// 跟进时间（开始）
+        /// </summary>
+        public DateTime? CreateDateTimeStart { get; set; }
+
+        /// <summary>
+        /// 跟进时间（截止）
+        /// </summary>
+        public DateTime? CreateDateTimeEnd { get; set; }
 
         /// <summary>
         /// 行驶证到期时间（开始）
