@@ -63,6 +63,15 @@ $('#EntryBusinessId').select2({
     }
 });
 
+$('#RealityCollectionPeopleId').select2({
+    placeholder: "",
+    allowClear: true,
+    ajax: {
+        url: '/TypeGroup/GetTypes_User',
+        dataType: 'json'
+    }
+});
+
 $('#EntryType').select2({
     placeholder: "",
     allowClear: true,
@@ -150,6 +159,7 @@ function filterJson() {
         CarNum: $("#CarNum").val(),
         EntryAuditState: $("#EntryAuditState").val(),
         EntryBusinessId: $("#EntryBusinessId").val(),
+        RealityCollectionPeopleId: $("#RealityCollectionPeopleId").val(),
         StartEntryTime: $("#StartEntryTime").val(),
         EndEntryTime: $("#EndEntryTime").val(),
         DataSourceStr: $("#DataSourceStr").val(),

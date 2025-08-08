@@ -99,6 +99,11 @@ namespace JC.Core.Services.AppServices.Customer
                     var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.EntryBusinessId);
                     queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryBusiness == users.RealName || x.Creator == users.RealName);
                 }
+                if (filters.RealityCollectionPeopleId.IsNotBlank())
+                {
+                    var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.RealityCollectionPeopleId);
+                    queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.RealityCollectionPeople == users.RealName);
+                }
                 if (filters.StartEntryTime != null)
                 {
                     queryIndustryCustomerMessage = queryIndustryCustomerMessage.Where(x => x.EntryTime.Value >= filters.StartEntryTime);
