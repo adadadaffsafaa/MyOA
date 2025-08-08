@@ -1177,9 +1177,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
             PrivateTruckChangeContentEntity entity = new();
             entity.Id = Guid.NewGuid().ToString("N");
             entity.CreateDateTime = createDateTime;
-            entity.Creator = user.LoginName;
+            entity.Creator = user?.RealName;
             entity.BasicInformationId = apiFilters.BasicinformationId;
-            string modifiedContent = createDateTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + user.RealName + " " + apiFilters.ModifiedContent + Environment.NewLine;
+            entity.FollowUpType = apiFilters.FollowUpType;
+            string modifiedContent = createDateTime.ToString("yyyy-MM-dd HH:mm:ss") + " " + user?.RealName + " " + apiFilters.ModifiedContent + Environment.NewLine;
             entity.ModifiedContent = modifiedContent;
             await _context.PrivateTruckChangeContent.AddAsync(entity);
 
