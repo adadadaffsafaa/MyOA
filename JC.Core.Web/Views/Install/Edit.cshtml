@@ -12,6 +12,7 @@
     <link href="~/css/grid.min.css" rel="stylesheet">
     <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
     <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
 }
 
 
@@ -590,6 +591,7 @@
     <script src="~/js/plugins/datetimepicker/bootstrap-datetimepicker.min.js"></script>
     <script src="~/js/plugins/datetimepicker/locales/bootstrap-datetimepicker.zh-CN.js"></script>
     <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+    <script src="~/js/plugins/select2/js/select2.js"></script>
     <script type="text/javascript">
         $(function () {
             //加载遮盖层
@@ -764,6 +766,12 @@
                                     }
                                 }
                             }
+                            // 初始化为可搜索下拉
+                            $("#Equipment" + i).select2({
+                                placeholder: "",
+                                allowClear: true,
+                                width: '100%'
+                            });
                         }
                     },
                 });
@@ -830,6 +838,12 @@
                                     }
                                 }
                             }
+                        // 初始化为可搜索下拉
+                        $("#RegularAccessories" + i).select2({
+                            placeholder: "",
+                            allowClear: true,
+                            width: '100%'
+                        });
                         }
                     },
 
@@ -897,6 +911,12 @@
                                     }
                                 }
                             }
+                        // 初始化为可搜索下拉
+                        $("#CameraAccessories" + i).select2({
+                            placeholder: "",
+                            allowClear: true,
+                            width: '100%'
+                        });
                         }
                     },
 
@@ -964,6 +984,12 @@
                                     }
                                 }
                             }
+                        // 初始化为可搜索下拉
+                        $("#StorageAccessories" + i).select2({
+                            placeholder: "",
+                            allowClear: true,
+                            width: '100%'
+                        });
                         }
                     },
 
@@ -1087,7 +1113,7 @@
 
                                 "<label class='col-sm-2 control-label'>数量：</label>" +
                                 "<div class='col-sm-3'>" +
-                                "<input class='form-control' id='EquipmentNumber" + numSB + "' name='EquipmentNumber_' type='number' value='0' onchange='checkSB()'/>" +
+                                "<input class='form-control' id='EquipmentNumber" + numSB + "' name='EquipmentNumber_' type='number' value='1' onchange='checkSB()'/>" +
                                 "</div>" +
                                 "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_SB($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
                                 "</div>");
@@ -1112,6 +1138,12 @@
 
                                         }
                                     }
+                                    // 初始化为可搜索下拉
+                                    $("#Equipment" + numSB).select2({
+                                        placeholder: "",
+                                        allowClear: true,
+                                        width: '100%'
+                                    });
                                     numSB += 1;
                                     equipmentCount++;
 
@@ -1162,7 +1194,7 @@
 
                 "<label class='col-sm-2 control-label'>数量：</label>" +
                 "<div class='col-sm-3'>" +
-                "<input class='form-control' id='RegularAccessoriesNumber" + numCGPJ + "' name='RegularAccessoriesNumber_' type='number' value='0' onchange='checkPJ()'/>" +
+                "<input class='form-control' id='RegularAccessoriesNumber" + numCGPJ + "' name='RegularAccessoriesNumber_' type='number' value='1' onchange='checkPJ()'/>" +
                 "</div>" +
                 "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
                 "</div>");
@@ -1188,6 +1220,12 @@
 
                         }
                     }
+                    // 初始化为可搜索下拉
+                    $("#RegularAccessories" + numCGPJ).select2({
+                        placeholder: "",
+                        allowClear: true,
+                        width: '100%'
+                    });
                     numCGPJ += 1;
 
                 },
@@ -1218,7 +1256,7 @@
 
                 "<label class='col-sm-2 control-label'>数量：</label>" +
                 "<div class='col-sm-3'>" +
-                "<input class='form-control' id='CameraAccessoriesNumber" + numSXTPJ + "' name='CameraAccessoriesNumber_' type='number' onchange='checkSXTPJ()'/>" +
+                "<input class='form-control' id='CameraAccessoriesNumber" + numSXTPJ + "' name='CameraAccessoriesNumber_' type='number' value='1' onchange='checkSXTPJ()'/>" +
                 "</div>" +
                 "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_SXTPJ($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
                 "</div>");
@@ -1243,6 +1281,12 @@
 
                         }
                     }
+                    // 初始化为可搜索下拉
+                    $("#CameraAccessories" + numSXTPJ).select2({
+                        placeholder: "",
+                        allowClear: true,
+                        width: '100%'
+                    });
                     numSXTPJ += 1;
                 },
 
@@ -1269,7 +1313,7 @@
 
                 "<label class='col-sm-2 control-label'>数量：</label>" +
                 "<div class='col-sm-3'>" +
-                "<input class='form-control' id='StorageAccessoriesNumber" + numCCPJ + "' name='StorageAccessoriesNumber_' type='number' onchange='checkCCPJ()'/>" +
+                "<input class='form-control' id='StorageAccessoriesNumber" + numCCPJ + "' name='StorageAccessoriesNumber_' type='number' value='1' onchange='checkCCPJ()'/>" +
                 "</div>" +
                 "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_CCPJ($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
                 "</div>");
@@ -1294,6 +1338,12 @@
 
                         }
                     }
+                    // 初始化为可搜索下拉
+                    $("#StorageAccessories" + numCCPJ).select2({
+                        placeholder: "",
+                        allowClear: true,
+                        width: '100%'
+                    });
                     numCCPJ += 1;
                 },
 
@@ -1304,6 +1354,65 @@
         function del_CCPJ(obj) {
             console.log("删除存储配件");
             obj.parents(".repCCPJ").remove();
+        }
+
+        //设备名称校验
+        function checkSB() {
+            //alert("设备名称校验...");
+            //校验设备
+            var stateNum = [];
+            $("input[name='EquipmentNumber_']").each(function () {
+                stateNum.push($(this).val());
+            })
+            //判断数组是否存在空字符串
+            if (stateNum.indexOf("") != -1) {
+                layer.msg("设备【数量】不可为空值！");
+            }
+        }
+
+        //常规配件校验
+        function checkPJ() {
+            //校验常规配件
+            //alert("常规配件校验");
+            var stateNum = [];
+            $("input[name='RegularAccessoriesNumber_']").each(function () {
+                stateNum.push($(this).val());
+            })
+            //判断数组是否存在空字符串
+            if (stateNum.indexOf("") != -1) {
+                layer.msg("常规配件【数量】不可为空值！");
+            }
+        }
+
+        //摄像头配件校验
+        function checkSXTPJ() {
+            //摄像头配件
+            //alert("摄像头配件校验");
+            var stateNum_SXTPJ = [];
+            $("input[name='CameraAccessoriesNumber_']").each(function () {
+                stateNum_SXTPJ.push($(this).val());
+            })
+
+            //判断数组是否存在空字符串
+            if (stateNum_SXTPJ.indexOf("") != -1) {
+                layer.msg("摄像头配件【数量】不可为空值！");
+            }
+        }
+
+        //存储配件校验
+        function checkCCPJ() {
+            //存储配件
+            //alert("存储配件校验");
+            var stateNum_CCPJ = [];
+            //获得所有name为StorageAccessoriesNumber_的input标签为数组
+            $("input[name='StorageAccessoriesNumber_']").each(function () {
+                stateNum_CCPJ.push($(this).val());
+            })
+            //判断数组是否存在空字符串
+            if (stateNum_CCPJ.indexOf("") != -1)
+            {
+                layer.msg("存储配件【数量】不可为空值！");
+            }
         }
 
         //返回事件
