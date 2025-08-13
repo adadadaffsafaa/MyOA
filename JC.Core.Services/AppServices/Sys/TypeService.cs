@@ -204,6 +204,10 @@ namespace JC.CoreServices.AppServices
             var dbSet = _context.Type;
             var query = dbSet.Where(item => !item.IsDeleted);
             var view = query.Where(u => u.TypeGroupId .Contains(TypeGroupid));
+            if (filters.keywords.IsNotBlank())
+            {
+                view = view.Where(x => x.TypeName.Contains(filters.keywords));
+            }
             return await view.OrderByDescending(x => x.CreateDateTime)
                 .Select(x => new TypeDto
                 {
