@@ -370,6 +370,7 @@ $(document).ready(function () {
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
         frozen: true,
+        rowList: [10, 15, 50, 100, 200, 500],
         url: '/GpsRenewalProve/GpsRenewalProveSelectDataList',
         colNames: ['操作', '是否作废', '入账状态', '回款状态', '证明编号', '车牌号', '车载号', '金额', '业主/车主', '下次缴费时间', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员', '下单时间', '打印处理状态', '货运处理状态', '电子档生成状态', '备注', '已回款金额', '未回款金额', '已作废证明数量', '证明数量'],
         colModel: [

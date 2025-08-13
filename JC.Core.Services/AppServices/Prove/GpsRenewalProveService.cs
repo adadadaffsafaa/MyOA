@@ -2174,6 +2174,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
             var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id) ).ToListAsync();
 
             foreach (var item in queryList)
             {
@@ -2183,6 +2184,9 @@ namespace JC.Core.Services.AppServices.Prove
                 var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
                 var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
                 item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
+
+                var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId );
+                item.NextTimePayDate = queryBasicInformation?.NextTimePayDate;
             }
             if (filters.EntryState.IsNotBlank() && filters.EntryState != "全部")
             {
@@ -2196,6 +2200,7 @@ namespace JC.Core.Services.AppServices.Prove
                 dt.Columns.Add("证明编号", typeof(string));
                 dt.Columns.Add("车牌号", typeof(string));
                 dt.Columns.Add("车载号", typeof(string));
+                dt.Columns.Add("基础资料下次缴费时间", typeof(string));
                 dt.Columns.Add("服务有限开始时间", typeof(string));
                 dt.Columns.Add("服务有限期结束时间", typeof(string));
                 dt.Columns.Add("金额", typeof(string));
@@ -2211,6 +2216,7 @@ namespace JC.Core.Services.AppServices.Prove
                     row["证明编号"] = item.ProveNumber;
                     row["车牌号"] = item.CarNum;
                     row["车载号"] = item.TerminalID;
+                    row["基础资料下次缴费时间"] = item.NextTimePayDate?.ToString("yyyy-MM-dd");
                     row["服务有限开始时间"] = item.ServeValidStartDate?.ToString("yyyy-MM-dd");
                     row["服务有限期结束时间"] = item.ServeValidLastDate?.ToString("yyyy-MM-dd");
                     row["金额"] = item.Money;
