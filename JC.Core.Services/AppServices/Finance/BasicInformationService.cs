@@ -264,6 +264,19 @@ namespace JC.Core.Services.AppServices
                             installAccountEntity.CarNum_query = entity.CarNum_query;
                             installAccountEntity.NotReceivedAmount = entity.InstallFee - (installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount);
                             installAccountEntity.ReceivableAmount = entity.InstallFee;
+
+                            if (installAccountEntity.NotReceivedAmount <= 0)
+                            {
+                                installAccountEntity.PaymentState = "已回款";
+                            } 
+                            else if (installAccountEntity.NotReceivedAmount < installAccountEntity.ReceivableAmount)
+                            {
+                                installAccountEntity.PaymentState = "部分回款";
+                            }
+                            else
+                            {
+                                installAccountEntity.PaymentState = "未回款";
+                            }
                         }
                     }
                 } 
@@ -665,6 +678,19 @@ namespace JC.Core.Services.AppServices
                             installAccountEntity.InstallFee = dto.InstallFee;
                             installAccountEntity.NotReceivedAmount = dto.InstallFee - (installAccountEntity.ReceivedAmount == null ? 0 : installAccountEntity.ReceivedAmount);
                             installAccountEntity.ReceivableAmount = dto.InstallFee;
+
+                            if (installAccountEntity.NotReceivedAmount <= 0)
+                            {
+                                installAccountEntity.PaymentState = "已回款";
+                            }
+                            else if (installAccountEntity.NotReceivedAmount < installAccountEntity.ReceivableAmount)
+                            {
+                                installAccountEntity.PaymentState = "部分回款";
+                            }
+                            else
+                            {
+                                installAccountEntity.PaymentState = "未回款";
+                            }
                         }
                         item.InstallFee = dto.InstallFee;
                         remarks += "安装费：由" + oldInstallFee + "变更为" + item.InstallFee + "；";
