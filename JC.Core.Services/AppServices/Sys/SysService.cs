@@ -363,6 +363,36 @@ namespace JC.Core.Services.AppServices.Sys
         }
 
         /// <summary>
+        /// 根据用户id以及车队集批量获取终端信息
+        /// </summary>
+        /// <param name="motorCadeLId"></param>
+        /// <returns></returns>
+        public async Task<string> GetTerminalsForMotorListByUserId(string userId, IEnumerable<string> motorCadeLId)
+        {
+            string token = await GetCBLTokenAsync().ConfigureAwait(true);
+            string rs = "";
+            string apiUrl = await GetApiUrlAsync().ConfigureAwait(true) + "api/Terminals/GetTerminalsForMotorListByUserId";
+            UserSubmit userSubmit = new UserSubmit
+            {
+                page = 1,
+                pageSize = 100000,
+                filterRules = JsonConvert.SerializeObject(motorCadeLId),
+                keyValue = userId
+            };
+            try
+            {
+                rs = await SendPostRequestAsync(apiUrl, token, userSubmit).ConfigureAwait(false);
+            }
+            catch (WebException ex)
+            {
+                log.Error("取车百路API:" + ex.ToString());
+                string responseContent = new StreamReader(ex.Response.GetResponseStream()).ReadToEnd();
+                throw new System.Exception($"response :{responseContent}", ex);
+            }
+            return rs;
+        }
+
+        /// <summary>
         /// 批量获取终端信息
         /// </summary>
         /// <param name="terminalsId"></param>

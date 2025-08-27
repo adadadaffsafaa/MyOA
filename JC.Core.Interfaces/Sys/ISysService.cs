@@ -102,6 +102,13 @@ namespace JC.Core.Interfaces.Sys
         Task<string> GetDataByTerminalsForMotor(string userId, string motorCadeId);
 
         /// <summary>
+        /// 根据用户id以及车队集批量获取终端信息
+        /// </summary>
+        /// <param name="motorCadeLId"></param>
+        /// <returns></returns>
+        Task<string> GetTerminalsForMotorListByUserId(string userId, IEnumerable<string> motorCadeLId);
+
+        /// <summary>
         /// 根据simId获取终端信息
         /// </summary>
         /// <param name="simId"></param>
