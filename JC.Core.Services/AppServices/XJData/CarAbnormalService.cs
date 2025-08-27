@@ -119,9 +119,11 @@ namespace JC.Core.Services.AppServices.XJData
                 }
             }
 
+            var carNumList = queryList.Select(x => x.CarNum).ToList();
+            var basicInformationList = await _context.BasicInformation.Where(x => carNumList.Contains(x.CarNum)).ToListAsync();
             //检索下次缴费时间
             foreach (var car in queryList) {
-                var basicCar = _context.BasicInformation.Where(x => x.CarNum.Equals(car.CarNum)).FirstOrDefault();
+                var basicCar = basicInformationList.FirstOrDefault(x => x.CarNum.Equals(car.CarNum));
                 if (basicCar != null)
                 {
                     car.NextTimePayDate = basicCar.NextTimePayDate;

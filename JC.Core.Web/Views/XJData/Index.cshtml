@@ -521,31 +521,34 @@
                         //请求成功时处理
                         console.log("是否成功：" + req);
                         $('#loading').hide();
+                        if(req.success){
+                            //获得账号下所有车俩
+                            $.ajax({
+                                url: "/XJData/GetCostomerName_GroupBy?id=" + ID,    //请求的url地址
+                                dataType: "json",   //返回格式为json
+                                async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                                //data: { "id": "value" },    //参数值
+                                type: "GET",   //请求方式
+                                success: function (req) {
+                                    //请求成功时处理
+                                    console.log("返回的数据：" + req);
 
-                        //获得账号下所有车俩
-                        $.ajax({
-                            url: "/XJData/GetCostomerName_GroupBy?id=" + ID,    //请求的url地址
-                            dataType: "json",   //返回格式为json
-                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
-                            //data: { "id": "value" },    //参数值
-                            type: "GET",   //请求方式
-                            success: function (req) {
-                                //请求成功时处理
-                                console.log("返回的数据：" + req);
-
-                                parent.layer.open({
-                                    title: req + "【所有车辆】",
-                                    offset: 'auto',
-                                    skin: 'demo-class',
-                                    type: 2,
-                                    content: ['/XJData/Index_XJDataGroupBy?id=' + ID],
-                                    area: ['90%', '95%'],
-                                    end: function () {
-                                        jQuery("#table_list").trigger("reloadGrid");
-                                    }
-                                });
-                            },
-                        });
+                                    parent.layer.open({
+                                        title: req + "【所有车辆】",
+                                        offset: 'auto',
+                                        skin: 'demo-class',
+                                        type: 2,
+                                        content: ['/XJData/Index_XJDataGroupBy?id=' + ID],
+                                        area: ['90%', '95%'],
+                                        end: function () {
+                                            jQuery("#table_list").trigger("reloadGrid");
+                                        }
+                                    });
+                                },
+                            });
+                        }else{
+                            alert("查询巡检数据异常！！" + req.message);
+                        }
                     },
                 });
                 
