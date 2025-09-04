@@ -470,10 +470,10 @@ namespace JC.Core.Services.AppServices.Prove
                                              .FirstOrDefault(x => x.BasicInformationId == item.Id && x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= item.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= item.ServeValidLastDate);
 
                     var installPayment = installPaymentList
-                                            .FirstOrDefault(x => x.BasicInformationId == item.Id && x.NextTimePayDate == entity.ServeValidLastDate && x.EntryAmount == entity.Money);
+                                            .FirstOrDefault(x => x.BasicInformationId == item.Id && x.NextTimePayDate == entity.ServeValidLastDate);
 
                     var serviceFeeRecords = serviceFeeRecordsList
-                                            .FirstOrDefault(x => x.BasicInformationId == item.Id && x.ThisTimePayDate == entity.ServeValidStartDate && x.NextTimePayDate == entity.ServeValidLastDate && x.EntryAmount == entity.Money);
+                                            .FirstOrDefault(x => x.BasicInformationId == item.Id && x.ThisTimePayDate == entity.ServeValidStartDate && x.NextTimePayDate == entity.ServeValidLastDate);
 
 
                     if (gpsRenewalProve != null || installPayment != null || serviceFeeRecords != null)

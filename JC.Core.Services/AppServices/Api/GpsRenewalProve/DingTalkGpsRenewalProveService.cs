@@ -286,8 +286,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     //存在服务期内的证明，重新开的证明不需要挂账
                     var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && dto.Id == x.BasicInformationId).ToListAsync();
                     var gpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.CreateDateTime.Date != entity.CreateDateTime.Date && x.ServeValidStartDate?.AddDays(-3) <= dto.ServeValidStartDate && x.ServeValidLastDate?.AddDays(3) >= dto.ServeValidLastDate);
-                    var installPayment = await _context.InstallPayment.FirstOrDefaultAsync(x => !x.IsDeleted && x.CheckStatus == "已审核" && x.BasicInformationId == dto.Id && x.NextTimePayDate == entity.ServeValidLastDate && x.EntryAmount == entity.Money);
-                    var serviceFeeRecords = await _context.ServiceFeeRecords.FirstOrDefaultAsync(x => !x.IsDeleted && x.CheckStatus == "已审核" && x.BasicInformationId == dto.Id && x.ThisTimePayDate == entity.ServeValidStartDate && x.NextTimePayDate == entity.ServeValidLastDate && x.EntryAmount == entity.Money);
+                    var installPayment = await _context.InstallPayment.FirstOrDefaultAsync(x => !x.IsDeleted && x.CheckStatus == "已审核" && x.BasicInformationId == dto.Id && x.NextTimePayDate == entity.ServeValidLastDate );
+                    var serviceFeeRecords = await _context.ServiceFeeRecords.FirstOrDefaultAsync(x => !x.IsDeleted && x.CheckStatus == "已审核" && x.BasicInformationId == dto.Id && x.ThisTimePayDate == entity.ServeValidStartDate && x.NextTimePayDate == entity.ServeValidLastDate);
                    
                     if (gpsRenewalProve != null && installPayment!= null && serviceFeeRecords != null)
                     {
