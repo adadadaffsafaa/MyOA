@@ -59,6 +59,7 @@
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info">查询</button>
                 <button id="btnAdd" type="button" class="btn btn-info">下单</button>
+                <button id="export" type="button" class="btn btn-info"><img src="~/images/tianjia.png">&nbsp;导出</button>
                 <span align="right">
                     <span class="a" id="aSearch">&nbsp;已处理任务&nbsp;:&nbsp; <font id="AllHandleStateCount" color="red" size="5" face="宋体"> 0 </font> ,</span>
                     <span class="a" id="aSearch">&nbsp;待处理任务&nbsp;:&nbsp; <font id="AllAwaitHandleStateCount" color="red" size="5" face="宋体"> 0 </font> , </span>
@@ -147,6 +148,7 @@
                             <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
                             <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
                             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+                            <input id="ImportExcelRight" name="ImportExcelRight" hidden="hidden" value="'@ViewBag.ImportExcelRight'" />
                         </td>
                     </tr>
                 </table>
@@ -155,6 +157,9 @@
             <div class="jqGrid_wrapper">
                 <table id="table_list"></table>
                 <div id="pager_list"></div>
+            </div>
+             <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
             </div>
         </div>
     </div>

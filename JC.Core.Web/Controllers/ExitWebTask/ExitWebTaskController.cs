@@ -41,6 +41,9 @@ namespace JC.Core.Web.Controllers.ExitWebTask
             var selectRight = _userService.HasRightAsync(userid, "/ExitWebTask/Select").Result;
             var addRight = _userService.HasRightAsync(userid, "/ExitWebTask/Add").Result;
             var deleteRight = _userService.HasRightAsync(userid, "/ExitWebTask/Delete").Result;
+            var importExcelRight = _userService.HasRightAsync(userid, "/ExitWebTask//ImportExcelRight").Result;
+
+            @ViewBag.ImportExcelRight = importExcelRight;
             @ViewBag.SelectRight = selectRight;
             @ViewBag.AddRight = addRight;
             @ViewBag.DeleteRight = deleteRight;

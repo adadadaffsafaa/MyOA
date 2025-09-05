@@ -948,7 +948,9 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     queryExitWebTaskList = queryExitWebTaskList.Where(x => batchPlaceOrderIdList.Contains(x.BatchPlaceOrderId)).ToList();
                 }
 
-                var exitWebTaskEntityList = queryExitWebTaskList.OrderByDescending(x => x.CreateDateTime).ToList();
+                var exitWebTaskEntityList = queryExitWebTaskList.OrderByDescending(x => x.CreateDateTime).OrderBy(x=>x.BatchPlaceOrderId).ToList();
+                var basicInformationIdList = exitWebTaskEntityList.Select(x => x.BasicInformationId).ToList();
+                var basicInformationList = await _context.BasicInformation.Where(x => basicInformationIdList.Contains(x.Id)).ToListAsync();
 
                 if (exitWebTaskEntityList.Count > 0)
                 {
@@ -968,8 +970,12 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     dt.Columns.Add("变更后的所属业务员", typeof(string));
                     dt.Columns.Add("下单人", typeof(string));
                     dt.Columns.Add("下单时间", typeof(string));
+                    dt.Columns.Add("下次缴费时间", typeof(string));
+                    dt.Columns.Add("使用状态", typeof(string));
                     foreach (var ve in exitWebTaskEntityList)
                     {
+                        var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == ve.BasicInformationId);
+
                         //添加Excel值
                         DataRow row = dt.NewRow();
                         row["处理状态"] = ve.HandleState;
@@ -986,6 +992,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                         row["变更后的所属业务员"] = ve.ChangeBelongingBusiness;
                         row["下单人"] = ve.Creator;
                         row["下单时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd");
+                        row["下次缴费时间"] = basicInformation.NextTimePayDate?.ToString("yyyy-MM-dd");
+                        row["使用状态"] = basicInformation.UseState;
                         dt.Rows.Add(row);
                     }
                     var fileName = "变更任务";
@@ -2327,5 +2335,6 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             return typeDtoList;
         }
+
     }
 }

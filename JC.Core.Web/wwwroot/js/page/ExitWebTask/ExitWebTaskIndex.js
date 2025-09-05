@@ -173,6 +173,63 @@ function filterJson() {
     };
 }
 
+//导出操作方法
+$("#export").click(function (e) {
+    var importExcelRight = $("#ImportExcelRight").val();
+    if (importExcelRight == "'True'") {
+        $('#loading').show();
+        layer.msg("正在导出...")
+        var filters = new Object();
+        filters.carNum = $("#CarNum").val();
+        filters.terminalID = $("#TerminalID").val();
+        filters.costomerUnit = $("#CostomerUnit").val();
+        filters.costomerType = $("#CostomerTypeName").val();
+        filters.endCreateDateTime = $("#EndCreateDateTime").val();
+        filters.startCreateDateTime = $("#StartCreateDateTime").val();
+        filters.handleState = $("#HandleState").val();
+        filters.taskType = $("#TaskTypeName").val();
+        filters.belongingBusinessId = $("#BelongingBusinessId").val();
+        filters.creatorId = $("#CreatorId").val();
+
+        $.ajax({
+            url: '/ExitWebTask/ImportExcel',
+            data: filters,
+            success: function (result) {
+                $('#loading').hide();
+                if (result.success) {
+                    // 新文件名
+                    const newFileName = '变更任务';
+
+                    // 发起fetch请求获取文件
+                    fetch(result.fileUrl)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            // 创建一个下载链接
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = newFileName;
+
+                            // 模拟点击下载链接
+                            a.click();
+
+                            // 释放URL对象
+                            window.URL.revokeObjectURL(url);
+                        })
+                        .catch(error => {
+                            console.error('下载文件时出错:', error);
+                        });
+                } else {
+                    layer.msg(result.message);
+                }
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    } else {
+        layer.msg("没有权限");
+    }
+});
+
 function setExitWebTaskCount() {
     var carNum = $("#CarNum").val();
     var terminalID = $("#TerminalID").val();
