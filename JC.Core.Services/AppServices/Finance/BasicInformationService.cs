@@ -967,7 +967,7 @@ namespace JC.Core.Services.AppServices
             IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var queryList = await query.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").Select(x => new { x.ServiceFee,x.Id }).ToListAsync();
+            var queryList = await query.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").Select(x => new { x.ServiceFee,x.Id,x.NextTimePayDate }).ToListAsync();
             // 获取基础信息的ID数组
             var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
 
@@ -987,9 +987,23 @@ namespace JC.Core.Services.AppServices
             // 计算服务费
             foreach (var item in queryList)
             {
-                if (!installAccountDict.ContainsKey(item.Id))
+                if (!installAccountDict.ContainsKey(item.Id) && item.ServiceFee.HasValue)
                 {
-                    serviceFee += item.ServiceFee ?? 0m;
+                    if (item.NextTimePayDate.HasValue)
+                    {
+                        var nextPayDate = item.NextTimePayDate.Value;
+
+                        // 计算相差的整年数
+                        int years = ((currentDate.Year - nextPayDate.Year) * 12
+                                    + (currentDate.Month - nextPayDate.Month)) / 12;
+
+                        years = years <= 0 ? 1 : years;
+                        serviceFee += item.ServiceFee.Value * years;
+                    }
+                    else
+                    {
+                        serviceFee += item.ServiceFee.Value;
+                    }
                 }
             }
 

@@ -105,7 +105,25 @@ namespace JC.Core.Services.AppServices
                 var installExpirationFee = queryInstallAccountList.Where(x => x.CostomerUnit == item.CustomerUnit).Sum(x => x.NotReceivedAmount);
                 item.InstallExpirationFee = installExpirationFee;
 
-                var serviceExpirationFee = basicInformationServuceFeeList.Where(x => x.CostomerUnit == item.CustomerUnit).Sum(x => x.ServiceFee);
+                // 获取当前日期（只保留年月日）
+
+                var serviceExpirationFee = basicInformationServuceFeeList
+                    .Where(x => x.CostomerUnit == item.CustomerUnit)
+                    .Sum(x =>
+                    {
+                        if (!x.ServiceFee.HasValue) return 0m;
+                        if (!x.NextTimePayDate.HasValue)
+                        {
+                            return x.ServiceFee.Value;
+                        }
+
+                        var nextPayDate = x.NextTimePayDate.Value;
+                        int years = ((dateTime.Year - nextPayDate.Year) * 12
+                                    + (dateTime.Month - nextPayDate.Month)) / 12;
+
+                        years = years <= 0 ? 1 : years; 
+                        return x.ServiceFee.Value * years;
+                    });
                 item.ServiceExpirationFee = serviceExpirationFee;
                 item.AllExpiratFee = installExpirationFee + serviceExpirationFee;
 
