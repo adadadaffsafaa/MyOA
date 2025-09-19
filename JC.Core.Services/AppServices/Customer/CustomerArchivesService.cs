@@ -118,8 +118,7 @@ namespace JC.Core.Services.AppServices
                         }
 
                         var nextPayDate = x.NextTimePayDate.Value;
-                        int years = ((dateTime.Year - nextPayDate.Year) * 12
-                                    + (dateTime.Month - nextPayDate.Month)) / 12;
+                        int years = dateTime.Year - nextPayDate.Year;
 
                         years = years <= 0 ? 1 : years; 
                         return x.ServiceFee.Value * years;

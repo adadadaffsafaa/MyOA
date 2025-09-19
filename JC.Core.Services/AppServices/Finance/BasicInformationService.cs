@@ -993,11 +993,10 @@ namespace JC.Core.Services.AppServices
                     {
                         var nextPayDate = item.NextTimePayDate.Value;
 
-                        // 计算相差的整年数
-                        int years = ((currentDate.Year - nextPayDate.Year) * 12
-                                    + (currentDate.Month - nextPayDate.Month)) / 12;
+                        int years = currentDate.Year - nextPayDate.Year;
 
                         years = years <= 0 ? 1 : years;
+
                         serviceFee += item.ServiceFee.Value * years;
                     }
                     else

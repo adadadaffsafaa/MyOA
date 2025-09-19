@@ -135,6 +135,12 @@ namespace JC.Core.Models
 		public decimal? ServiceFeeDecimal { get; set; }
 
 		/// <summary>
+		/// 服务费累计欠款
+		/// </summary>
+		[Display(Name = "服务费累计欠款")]
+		public string AccumulatedServiceFee { get; set; }
+
+		/// <summary>
 		/// 服务费单位
 		/// </summary>
 		[Display(Name = "服务费单位")]
@@ -169,6 +175,12 @@ namespace JC.Core.Models
 		/// </summary>
 		[Display(Name = "下次缴费时间")]
 		public string NextTimePayDate { get; set; }
+
+		/// <summary>
+		/// 下次缴费时间
+		/// </summary>
+		[Display(Name = "下次缴费时间")]
+		public DateTime? NextTimePayDateTime { get; set; }
 
 		/// <summary>
 		/// 车主联系方式
