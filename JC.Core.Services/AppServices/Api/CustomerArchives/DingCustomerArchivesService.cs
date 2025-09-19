@@ -1,4 +1,5 @@
 ﻿using JC.Core.Data;
+using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.CustomerArchives;
@@ -79,11 +80,15 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                             .Where(item => !installAccountDict.ContainsKey(item.Id))
                             .ToList();
                 }
-                dto.ServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "行业车").Count().ToString();
-                dto.PrivateServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "个人车辆").Count().ToString();
-                var serviceExpirationFee = basicInformationList.Where(x => x.CarType == "行业车").Sum(x => x.ServiceFee);
+
+                var industryServiceExpirationList = basicInformationList.Where(x => x.CarType == "行业车").ToList();
+                var privateServiceExpirationList = basicInformationList.Where(x => x.CarType == "个人车辆").ToList();
+
+                dto.ServiceExpirationCarNumBer = industryServiceExpirationList.Count().ToString();
+                dto.PrivateServiceExpirationCarNumBer = privateServiceExpirationList.Count().ToString();
+                var serviceExpirationFee = CalcServiceFee(industryServiceExpirationList, dateTime);
                 dto.ServiceExpirationFee = serviceExpirationFee.ToString();
-                var privateServiceExpirationFee = basicInformationList.Where(x => x.CarType == "个人车辆").Sum(x => x.ServiceFee);
+                var privateServiceExpirationFee = CalcServiceFee(privateServiceExpirationList, dateTime);
                 dto.PrivateServiceExpirationFee = privateServiceExpirationFee.ToString();
 
                 dto.AllExpiratFee = (installExpirationFee + serviceExpirationFee + privateInstallExpirationFee + privateServiceExpirationFee).ToString();
@@ -96,6 +101,20 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
             }
 
             return dto;
+        }
+
+        private decimal CalcServiceFee(IEnumerable<BasicInformationEntity> list, DateTime currentDate)
+        {
+            return list.Sum(x =>
+            {
+                if (!x.ServiceFee.HasValue) return 0m;
+                if (!x.NextTimePayDate.HasValue) return x.ServiceFee.Value;
+
+                var years = currentDate.Year - x.NextTimePayDate.Value.Year;
+                years = years <= 0 ? 1 : years;
+
+                return x.ServiceFee.Value * years;
+            });
         }
 
         public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesAllCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
@@ -250,7 +269,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 {
                     CarNum = b.CarNum,
                     NextTimePayDateStr = b.NextTimePayDate?.ToString("yyyy-MM-dd"),
-                    Money = b.InstallFee.ToString(),
+                    Money = b.ServiceFee.ToString(),
                     UseState = b.UseState,
                 }).ToList();
             }
