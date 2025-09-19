@@ -278,7 +278,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         {
                             Id = b.Id,
                             NextTimePayDate = b.NextTimePayDate,
-                            ServiceFee = b.ServiceFee
+                            ServiceFee = b.ServiceFee,
+                            CostomerUnit = b.CostomerUnit
                         };
 
             var basicInformationList = await query.ToListAsync();
@@ -886,7 +887,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
                             Id = b.Id,
                             NextTimePayDate = b.NextTimePayDate,
                             ServiceFee = b.ServiceFee,
-                            BelongingBusinessId = b.BelongingBusinessId
+                            BelongingBusinessId = b.BelongingBusinessId,
+                            CostomerUnit = b.CostomerUnit
                         };
             var queryBasicInformationList = await query.ToListAsync();
 
