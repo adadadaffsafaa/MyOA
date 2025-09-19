@@ -262,32 +262,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
             var threeMonthsAgo = date.AddMonths(-3);
             var halfYearAgo = date.AddMonths(-6);
 
-            // 一次性查出所有满足条件的记录
-            var basicInformationList = await _context.BasicInformation
-                                       .Where(x => !x.IsDeleted 
-                                                   && x.ServiceFee > 0 
-                                                   && x.UseState == "在网"
-                                                   && x.BelongingBusinessId != null 
-                                                   && belongingBusinessIdArray.Contains(x.BelongingBusinessId) 
-                                                   && x.NextTimePayDate < date
-                                       ).ToListAsync();
+            var query = from b in _context.BasicInformation
+                        join a in _context.InstallAccount
+                             .Where(x => !x.IsDeleted && x.PaymentState != "已回款")
+                             on b.Id equals a.BasicInformationId into gj
+                        from a in gj.DefaultIfEmpty()
+                        where !b.IsDeleted
+                              && b.ServiceFee > 0
+                              && b.UseState == "在网"
+                              && b.BelongingBusinessId != null
+                              && belongingBusinessIdArray.Contains(b.BelongingBusinessId)
+                              && b.NextTimePayDate < date
+                              && a == null   
+                        select new BasicInformationEntity
+                        {
+                            Id = b.Id,
+                            NextTimePayDate = b.NextTimePayDate,
+                            ServiceFee = b.ServiceFee
+                        };
 
-            // 获取基础信息的ID数组
-            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
-
-            // 获取不挂账且未回款的安装账户列表
-            var queryInstallAccountList = await _context.InstallAccount
-                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
-                .ToListAsync();
-
-            // 使用字典来加快查找速度
-            var installAccountDict = queryInstallAccountList
-                .GroupBy(x => x.BasicInformationId)
-                .ToDictionary(g => g.Key, g => g.ToList());
-
-            basicInformationList = basicInformationList
-                        .Where(item => !installAccountDict.ContainsKey(item.Id))
-                        .ToList();
+            var basicInformationList = await query.ToListAsync();
 
             var thisMonthList = basicInformationList.Where(x => x.NextTimePayDate >= firstDayOfMonth && x.NextTimePayDate <= lastDayOfMonth).ToList();
             var moreThanThreeToHalfYearList = basicInformationList.Where(x => x.NextTimePayDate >= halfYearAgo && x.NextTimePayDate < threeMonthsAgo).ToList();
@@ -875,27 +869,26 @@ namespace JC.Core.Services.AppServices.Api.Cost
         {
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var basicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.NextTimePayDate < currentDate).ToListAsync();
-
-            // 获取基础信息的ID数组
-            var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
-
-            // 获取不挂账且未回款的安装账户列表
-            var queryInstallAccountList = await _context.InstallAccount
-                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
-                .ToListAsync();
-
-            // 使用字典来加快查找速度
-            var installAccountDict = queryInstallAccountList
-                .GroupBy(x => x.BasicInformationId)
-                .ToDictionary(g => g.Key, g => g.ToList());
-
-            if (basicInformationList.Count > 0)
-            {
-                basicInformationList = basicInformationList
-                        .Where(item => !installAccountDict.ContainsKey(item.Id))
-                        .ToList();
-            }
+            var query = from b in _context.BasicInformation
+                        join a in _context.InstallAccount
+                             .Where(x => !x.IsDeleted && x.PaymentState != "已回款")
+                             on b.Id equals a.BasicInformationId into gj
+                        from a in gj.DefaultIfEmpty()
+                        where !b.IsDeleted
+                              && b.ServiceFee > 0
+                              && b.UseState == "在网"
+                              && b.BelongingBusinessId != null
+                              && belongingBusinessIdArray.Contains(b.BelongingBusinessId)
+                              && b.NextTimePayDate < currentDate
+                              && a == null
+                        select new BasicInformationEntity
+                        {
+                            Id = b.Id,
+                            NextTimePayDate = b.NextTimePayDate,
+                            ServiceFee = b.ServiceFee,
+                            BelongingBusinessId = b.BelongingBusinessId
+                        };
+            var queryBasicInformationList = await query.ToListAsync();
 
             var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
 
@@ -913,9 +906,10 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             foreach (var belongingBusinessId in belongingBusinessIdArray)
             {
-                var costomerUnitCount = basicInformationList.Where(x => x.BelongingBusinessId == belongingBusinessId).ToList().GroupBy(x => x.CostomerUnit).Select(x => x.First()).Count().ToString();
+                var basicInformationList = queryBasicInformationList.Where(x => x.BelongingBusinessId == belongingBusinessId).ToList();
+                var costomerUnitCount = basicInformationList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).Count().ToString();
                 var installCount = installAccountList.Where(x => x.BelongingBusinessId == belongingBusinessId).Count().ToString();
-                var serviceFeeAmount = basicInformationList.Where(x => x.BelongingBusinessId == belongingBusinessId).Sum(x => x.ServiceFee).ToString();
+                var serviceFeeAmount = CalcServiceFee(basicInformationList, currentDate).ToString();
                 var installFeeAmount = installAccountList.Where(x => x.BelongingBusinessId == belongingBusinessId).Sum(x => x.NotReceivedAmount).ToString();
                 var belongingBusiness = usersList.FirstOrDefault(x => x.Id == belongingBusinessId)?.RealName;
 
