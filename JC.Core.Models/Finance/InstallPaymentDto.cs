@@ -132,6 +132,12 @@ namespace JC.Core.Models
         public decimal? InstallFee { get; set; }
 
         /// <summary>
+        /// 新装挂账安装费
+        /// </summary>
+        [Display(Name = "新装挂账安装费")]
+        public decimal? InstallAccountFee { get; set; }
+
+        /// <summary>
         /// 下次缴费时间
         /// </summary>
         [Display(Name = "下次缴费时间")]
@@ -238,5 +244,12 @@ namespace JC.Core.Models
         /// </summary>
         [Display(Name = "是否删除")]
         public Boolean IsDeleted { get; set; }
+
+
+        /// <summary>
+        /// 金额异常车辆数
+        /// </summary>
+        [Display(Name = "金额异常车辆数")]
+        public String AmountAbnormalCarSum { get; set; }
     }
 }

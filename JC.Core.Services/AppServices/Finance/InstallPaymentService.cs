@@ -1335,8 +1335,17 @@ namespace JC.Core.Services.AppServices
             #region 使用回款表后，需要走的逻辑
             //IQueryable<CollectionEntity> query = QueryCollectionFilterData(filters);
             #endregion
+            var queryList = await query.ToListAsync();
+            if (!queryList.Any())
+                return new PagedResult<InstallPaymentDto>(filters.page, 0);
 
-            var querySelect = query.Select(x => new InstallPaymentDto
+            // 查询 InstallAccount，字典化避免重复查找
+            var installAccountIds = queryList.Select(x => x.InstallAccountId).Distinct().ToList();
+            var installAccountDict = await _context.InstallAccount
+                .Where(x => installAccountIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, x => x.InstallFee);
+
+            var querySelect = queryList.Select(x => new InstallPaymentDto
             {
                 InstallAccountId = x.InstallAccountId,
                 BasicInformationId = x.BasicInformationId,
@@ -1359,6 +1368,7 @@ namespace JC.Core.Services.AppServices
                 FirstSigningTime = x.FirstSigningTime,
                 InstallDate = x.InstallDate,
                 InstallFee = x.InstallFee,
+                InstallAccountFee = installAccountDict.TryGetValue(x.InstallAccountId, out var fee) ? fee : 0,
                 NextTimePayDate = x.NextTimePayDate,
                 EntryAmount = x.EntryAmount,
                 EntryDate = x.EntryDate,
@@ -1377,34 +1387,45 @@ namespace JC.Core.Services.AppServices
                 Updater = x.Updater,
                 UpdateTime = x.UpdateTime,
                 IsDeleted = x.IsDeleted
-            });
+            }).ToList();
 
+            if (filters.QueryAmountSearchAbnormalCarSum)
+            {
+                querySelect = querySelect.Where(x => x.InstallFee != x.InstallAccountFee).ToList();
+            }
+
+            // 计算异常数
+            var amountAbnormalCarSum = querySelect.Count(x => x.InstallFee != x.InstallAccountFee);
+
+            // 排序
+            querySelect = SortResult(querySelect, filters);
+
+            // 分页
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-            if (string.IsNullOrEmpty(filters.sidx))
-            {
-                querySelect = querySelect.OrderByDescending(x => x.CreateDateTime);
-            }
-            else
-            {
-                if (filters.sord.Equals("asc"))
-                {
-                    querySelect = querySelect.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
-                }
-                else
-                {
-                    querySelect = querySelect.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1)));
-                }
-            }
+            var pagedList = querySelect.Skip(skip).Take(filters.rows).ToList();
 
-            querySelect = querySelect.Skip(skip).Take(filters.rows);
+            // 设置异常统计
+            pagedList.ForEach(x => x.AmountAbnormalCarSum = amountAbnormalCarSum.ToString());
 
             return new PagedResult<InstallPaymentDto>
             {
-                rows = await querySelect.ToListAsync(),
-                records = query.Count(),
+                rows = pagedList,
+                records = queryList.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
+        }
+
+        private List<InstallPaymentDto> SortResult(List<InstallPaymentDto> list, InstallPaymentFilters filters)
+        {
+            if (string.IsNullOrEmpty(filters.sidx))
+                return list.OrderByDescending(x => x.CreateDateTime).ToList();
+
+            var propertyName = char.ToUpper(filters.sidx[0]) + filters.sidx.Substring(1);
+
+            return filters.sord.Equals("asc", StringComparison.OrdinalIgnoreCase)
+                ? list.OrderBy(x => ToolUtil.GetPropertyValue(x, propertyName)).ToList()
+                : list.OrderByDescending(x => ToolUtil.GetPropertyValue(x, propertyName)).ToList();
         }
 
         /// <summary>

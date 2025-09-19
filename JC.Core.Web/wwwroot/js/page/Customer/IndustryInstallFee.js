@@ -83,9 +83,24 @@ function getJsonData() {
         CheckStatus: $("#CheckStatus").val(),
         EntryAmount: $("#EntryAmount").val() == "" ? 0 : $("#EntryAmount").val(),
         EntryType: $("#EntryTypeName").val(),
+        QueryAmountSearchAbnormalCarSum: false,
         Field: "",
         Separator: "",
         Content: ""
+    };
+
+    return json;
+}
+
+//查询金额异常车辆
+$("#amountSearch").click(function (e) {
+    var json = getAmountSearchJson();
+    XPage.Search(json);
+});
+
+function getAmountSearchJson() {
+    var json = {
+        QueryAmountSearchAbnormalCarSum: true,
     };
 
     return json;
@@ -521,11 +536,12 @@ $(document).ready(function () {
         frozen: true,
         url: '/InstallPayment/GetListWithPager?industryCustomerAccountId=' + industryCustomerAccountId,
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间
-        colNames: ['查看', '审核', '审核状态', '客户名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '备注', '安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '优惠月数', '市场费', '行业入账ID'],
+        colNames: ['查看', '审核', '审核状态', '金额异常车辆数', '客户名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '备注', '入账安装费', '新装挂账安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '优惠月数', '市场费', '行业入账ID'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, sortable: false },
             { name: 'Check', index: 'Check', width: 80, sortable: false },
             { name: 'checkStatus', index: 'checkStatus', width: 80, sortable: false },
+            { name: 'amountAbnormalCarSum', index: 'amountAbnormalCarSum', width: 120, hidden: true },
             { name: 'costomerUnit', index: 'costomerUnit', width: 120, hidden: common.fieldVisible('CostomerUnit') },
             { name: 'carNum', index: 'carNum', width: 90, hidden: common.fieldVisible('CarNum') },
             { name: 'terminalID', index: 'terminalID', width: 110, hidden: common.fieldVisible('TerminalID') },
@@ -558,7 +574,8 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('NextTimePayDate')
             },
             { name: 'remarks', index: 'remarks', width: 200, hidden: common.fieldVisible('Remarks') },
-            { name: 'installFee', index: 'installFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallFee') },
+            { name: 'installFee', index: 'installFee', width: 100, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallFee') },
+            { name: 'installAccountFee', index: 'installAccountFee', width: 120, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallAccountFee') },
             { name: 'motorCade', index: 'motorCade', width: 120, frozen: true, hidden: common.fieldVisible('MotorCade') },          
             { name: 'id', index: 'id', width: 60, key: true, hidden: true },
             { name: 'installAccountId', index: 'installAccountId', width: 60, hidden: true },
@@ -588,7 +605,16 @@ $(document).ready(function () {
         gridComplete: function () {
             var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
-
+            if (allRowsInGrid.length > 0) {
+                document.getElementById('AmountAbnormalCarSum').innerHTML = allRowsInGrid[0].amountAbnormalCarSum;
+                if (allRowsInGrid[0].amountAbnormalCarSum != "0" && $("#amountSearch").attr("style") == "display: none;") {
+                    $("#amountSearch").toggle();
+                }
+            } else {
+                if ($("#amountSearch").attr("style") != "display: none;") {
+                    $("#amountSearch").toggle();
+                }
+            }
             for (i = 0; i < dataIDs.length; i++) {
                 var id = dataIDs[i];
                 var checkStatus = allRowsInGrid[i].checkStatus;
