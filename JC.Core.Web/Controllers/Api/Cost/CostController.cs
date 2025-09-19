@@ -17,53 +17,14 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
-        /// 获取选定月份近三月的安装未回款车辆数
+        /// 获取选定月份安装未回款统计
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> GetLastThreeMonthsInstallUnCollectedCarCount([FromBody] ApiFilters apiFilters)
+        public async Task<IActionResult> getInstallUnCollectedStat([FromBody] ApiFilters apiFilters)
         {
-            var count = await _costService.GetLastThreeMonthsInstallUnCollectedCarCountAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
-
-            return Json(count);
-        }
-
-        /// <summary>
-        /// 获取选定月份近三月的安装未回款总金额
-        /// </summary>
-        /// <param name="apiFilters">API参数集</param>
-        /// <returns></returns>
-        [HttpPost]
-        public async Task<IActionResult> GetLastThreeMonthsInstallUnCollectedAmount([FromBody] ApiFilters apiFilters)
-        {
-            var amount = await _costService.GetLastThreeMonthsInstallUnCollectedAmountAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
-
-            return Json(amount);
-        }
-
-        /// <summary>
-        /// 获取选定月份超三月的安装未回款车辆数
-        /// </summary>
-        /// <param name="apiFilters">API参数集</param>
-        /// <returns></returns>
-        [HttpPost]
-        public async Task<IActionResult> GetMoreThanThreeMonthsInstallUnCollectedCarCount([FromBody] ApiFilters apiFilters)
-        {
-            var count = await _costService.GetMoreThanThreeMonthsInstallUnCollectedCarCountAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
-
-            return Json(count);
-        }
-
-        /// <summary>
-        /// 获取选定月份超三月的安装未回款总金额
-        /// </summary>
-        /// <param name="apiFilters">API参数集</param>
-        /// <returns></returns>
-        [HttpPost]
-        public async Task<IActionResult> GetMoreThanThreeMonthsInstallUnCollectedAmount([FromBody] ApiFilters apiFilters)
-        {
-            var amount = await _costService.GetMoreThanThreeMonthsInstallUnCollectedAmountAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
+            var amount = await _costService.GetInstallUnCollectedStatAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray);
 
             return Json(amount);
         }

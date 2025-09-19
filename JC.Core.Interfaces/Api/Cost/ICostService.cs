@@ -1,5 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -8,37 +9,14 @@ namespace JC.Core.Interfaces.Api.Cost
 {
     public interface ICostService
     {
-        /// <summary>
-        /// 获取选定月份近三月的安装未回款车辆数
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        Task<int> GetLastThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
-        /// 获取选定月份近三月的安装未回款总金额
+        /// 获取选定月份安装未回款统计
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<decimal> GetLastThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray);
-
-        /// <summary>
-        /// 获取选定月份超三月的安装未回款车辆数
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        Task<int> GetMoreThanThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray);
-
-        /// <summary>
-        /// 获取选定月份超三月的安装未回款总金额
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        Task<decimal> GetMoreThanThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray);
+        Task<InstallUnCollectedStatDto> GetInstallUnCollectedStatAsync(string dateStr, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取安装未回款超三月未跟进的客户数

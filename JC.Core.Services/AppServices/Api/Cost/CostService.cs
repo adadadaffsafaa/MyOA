@@ -5,6 +5,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.Cost;
 using JC.Core.Models;
+using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
 using JC.Core.Models.OneStop;
 using Microsoft.EntityFrameworkCore;
@@ -27,122 +28,48 @@ namespace JC.Core.Services.AppServices.Api.Cost
         }
 
         /// <summary>
-        /// 获取选定月份近三月的安装未回款车辆数
+        /// 获取选定月份安装未回款统计
         /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        public async Task<int> GetLastThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray)
+        public async Task<InstallUnCollectedStatDto> GetInstallUnCollectedStatAsync(string dateStr, string[] belongingBusinessIdArray)
         {
-            int count = 0; //近三月未回安装费的车辆数
+            var date = DateTime.Parse(dateStr);
+            var oneMonthAgo = date.AddMonths(-1);
+            var threeMonthsAgo = date.AddMonths(-3);
+            var halfYearAgo = date.AddMonths(-6);
 
-            List<InstallAccountEntity> installAccountList = new();
+            // 一次性查出所有满足条件的记录
+            var installAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted
+                            && x.NotReceivedAmount > 0
+                            && x.PaymentState != "已回款"
+                            && x.BelongingBusinessId != null
+                            && belongingBusinessIdArray.Contains(x.BelongingBusinessId)
+                            && x.InstallDate <= date)
+                .ToListAsync();
 
-            installAccountList = await GetLastThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
+            var lastOneToThreeMonthsList = installAccountList.Where(x => x.InstallDate >= threeMonthsAgo && x.InstallDate < oneMonthAgo).ToList();
+            var moreThanThreeToHalfYearList = installAccountList.Where(x => x.InstallDate >= halfYearAgo && x.InstallDate < threeMonthsAgo).ToList();
+            var moreThanHalfYearList = installAccountList.Where(x => x.InstallDate < halfYearAgo).ToList();
 
-            if (installAccountList.Count > 0)
-                count = installAccountList.Count;
-
-            return count;
-        }
-
-        /// <summary>
-        /// 获取选定月份近三月的安装未回款总金额
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        public async Task<decimal> GetLastThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray)
-        {
-            decimal? amount = 0;//近三月未安装未回款总金额
-
-            List<InstallAccountEntity> installAccountList = new();
-
-            installAccountList = await GetLastThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
-
-            if (installAccountList.Count > 0)
-                amount = installAccountList.Sum(x => x.NotReceivedAmount);
-
-            return amount == null ? 0 : (decimal)amount;
-        }
-
-        /// <summary>
-        /// 获取选定月份近三月的安装未回款数据
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="installAccountList">初始化新装挂账列表</param>
-        /// <returns></returns>
-        private async Task<List<InstallAccountEntity>> GetLastThreeMonthsInstallAccountListAsync(string dateStr, string[] belongingBusinessIdArray, List<InstallAccountEntity> installAccountList)
-        {
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            var dto = new InstallUnCollectedStatDto
             {
-                var endDate = DateTime.Parse(dateStr);
+                TotalAmount = installAccountList.Sum(x => x.NotReceivedAmount),
+                TotalCarCount = installAccountList.Count,
 
-                var startDate = endDate.AddMonths(-3);
-                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate >= startDate && x.InstallDate < endDate).ToListAsync();
-            }
+                // 超一个月到近三月
+                LastOneToThreeMonthsAmount = lastOneToThreeMonthsList.Sum(x => x.NotReceivedAmount),
+                LastOneToThreeMonthsCarCount = lastOneToThreeMonthsList.Count,
 
-            return installAccountList;
-        }
+                // 超三月到近半年
+                MoreThanThreeToHalfYearAmount = moreThanThreeToHalfYearList.Sum(x => x.NotReceivedAmount),
+                MoreThanThreeToHalfYearCarCount = moreThanThreeToHalfYearList.Count,
 
-        /// <summary>
-        /// 获取选定月份超三月的安装未回款车辆数
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        public async Task<int> GetMoreThanThreeMonthsInstallUnCollectedCarCountAsync(string dateStr, string[] belongingBusinessIdArray)
-        {
-            int count = 0; //超三月未回安转费的车辆数
+                // 超半年
+                MoreThanHalfYearAmount = moreThanHalfYearList.Sum(x => x.NotReceivedAmount),
+                MoreThanHalfYearCarCount = moreThanHalfYearList.Count
+            };
 
-            List<InstallAccountEntity> installAccountList = new();
-
-            installAccountList = await GetMoreThanThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
-
-            if (installAccountList.Count > 0)
-                count = installAccountList.Count;
-
-            return count;
-        }
-
-        /// <summary>
-        /// 选定月份超过三月的安装未回款总金额
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <returns></returns>
-        public async Task<decimal> GetMoreThanThreeMonthsInstallUnCollectedAmountAsync(string dateStr, string[] belongingBusinessIdArray)
-        {
-            decimal? amount = 0;//超过三月的安装未回款总额
-
-            List<InstallAccountEntity> installAccountList = new();
-
-            installAccountList = await GetMoreThanThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
-
-            if (installAccountList.Count > 0)
-                amount = installAccountList.Sum(x => x.NotReceivedAmount);
-
-            return amount == null ? 0 : (decimal)amount;
-        }
-
-        /// <summary>
-        /// 获取选定月份超三月的安装未回款数据
-        /// </summary>
-        /// <param name="dateStr">日期字符串</param>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="installAccountList">初始化新装挂账列表</param>
-        /// <returns></returns>
-        private async Task<List<InstallAccountEntity>> GetMoreThanThreeMonthsInstallAccountListAsync(string dateStr, string[] belongingBusinessIdArray, List<InstallAccountEntity> installAccountList)
-        {
-            if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
-            {
-                var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
-
-                installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.InstallDate < dateTime).ToListAsync();
-            }
-
-            return installAccountList;
+            return dto;
         }
 
         /// <summary>
@@ -157,7 +84,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             if (belongingBusinessIdArray != null && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var installAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.CarType == "行业车" && x.PaymentState != "已回款" && x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId)).ToListAsync();
-                var installAccountGroupByList = installAccountList.GroupBy(x=>x.CostomerUnit).Select(x=>x.First()).ToList();
+                var installAccountGroupByList = installAccountList.GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
                 var costomerUnitList = installAccountGroupByList.Select(x => x.CostomerUnit).ToList();
                 var customerFollowRecordList = await _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName)).ToListAsync();
                 var customerFollowRecordGroupByList = customerFollowRecordList.OrderByDescending(x => x.LastFollowUpDate).GroupBy(x => x.CustomerName).Select(g => g.First()).ToList();
@@ -317,21 +244,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
                 count = queryList.Where(x => x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime).Count();
             }
-
-            return count;
-        }
-
-        /// <returns></returns>
-        public async Task<int> GetMoreThanThreeMonthsNoFollowInstallUnCollectedCountAsync(string dateStr, string[] belongingBusinessIdArray)
-        {
-            int count = 0; //超三月未回安转费的车辆数
-
-            List<InstallAccountEntity> installAccountList = new();
-
-            installAccountList = await GetMoreThanThreeMonthsInstallAccountListAsync(dateStr, belongingBusinessIdArray, installAccountList);
-
-            if (installAccountList.Count > 0)
-                count = installAccountList.Count;
 
             return count;
         }
@@ -1627,16 +1539,31 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 {
                     queryInstallAccount = queryInstallAccount.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
                 }
-                if (dateType == "近三月")
+                if (dateType == "超一个月")
                 {
                     var endDate = DateTime.Parse(dateStr);
                     var startDate = endDate.AddMonths(-3);
-                    queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate >= startDate && x.InstallDate < endDate);
+                    var oneMonthAgo = endDate.AddMonths(-1);
+
+                    queryInstallAccount = queryInstallAccount
+                        .Where(x => x.InstallDate >= startDate && x.InstallDate < oneMonthAgo);
                 }
                 else if (dateType == "超三月")
                 {
-                    var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
-                    queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < dateTime);
+                    var endDate = DateTime.Parse(dateStr);
+                    var halfYearAgo = endDate.AddMonths(-6);
+                    var threeMonthsAgo = endDate.AddMonths(-3);
+
+                    queryInstallAccount = queryInstallAccount
+                        .Where(x => x.InstallDate >= halfYearAgo && x.InstallDate < threeMonthsAgo);
+                }
+                else if (dateType == "超半年")
+                {
+                    var endDate = DateTime.Parse(dateStr);
+                    var halfYearAgo = endDate.AddMonths(-6);
+
+                    queryInstallAccount = queryInstallAccount
+                        .Where(x => x.InstallDate < halfYearAgo);
                 }
 
                 if (!string.IsNullOrEmpty(searchValue))
@@ -2121,16 +2048,31 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 queryInstallAccount = queryInstallAccount.Where(x => x.CostomerUnit.Contains(costomerUnit));
             }
 
-            if (dateType == "近三月")
+            if (dateType == "超一个月")
             {
                 var endDate = DateTime.Parse(dateStr);
                 var startDate = endDate.AddMonths(-3);
-                queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate >= startDate && x.InstallDate < endDate);
+                var oneMonthAgo = endDate.AddMonths(-1);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate >= startDate && x.InstallDate < oneMonthAgo);
             }
             else if (dateType == "超三月")
             {
-                var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
-                queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < dateTime);
+                var endDate = DateTime.Parse(dateStr);
+                var halfYearAgo = endDate.AddMonths(-6);
+                var threeMonthsAgo = endDate.AddMonths(-3);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate >= halfYearAgo && x.InstallDate < threeMonthsAgo);
+            }
+            else if (dateType == "超半年")
+            {
+                var endDate = DateTime.Parse(dateStr);
+                var halfYearAgo = endDate.AddMonths(-6);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate < halfYearAgo);
             }
 
             var installAccountList = await queryInstallAccount.ToListAsync();
@@ -2203,16 +2145,31 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 queryInstallAccount = queryInstallAccount.Where(x => x.BelongingBusinessId != null && belongingBusinessIdArray.Contains(x.BelongingBusinessId));
             }
-            if (dateType == "近三月")
+            if (dateType == "超一个月")
             {
                 var endDate = DateTime.Parse(dateStr);
                 var startDate = endDate.AddMonths(-3);
-                queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate >= startDate && x.InstallDate < endDate);
+                var oneMonthAgo = endDate.AddMonths(-1);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate >= startDate && x.InstallDate < oneMonthAgo);
             }
             else if (dateType == "超三月")
             {
-                var dateTime = DateTime.Parse(dateStr).AddMonths(-3);
-                queryInstallAccount = queryInstallAccount.Where(x => x.InstallDate < dateTime);
+                var endDate = DateTime.Parse(dateStr);
+                var halfYearAgo = endDate.AddMonths(-6);
+                var threeMonthsAgo = endDate.AddMonths(-3);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate >= halfYearAgo && x.InstallDate < threeMonthsAgo);
+            }
+            else if (dateType == "超半年")
+            {
+                var endDate = DateTime.Parse(dateStr);
+                var halfYearAgo = endDate.AddMonths(-6);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate < halfYearAgo);
             }
 
             AppCarCostInformationDto appCarCostInformationDto = new();
@@ -3359,5 +3316,6 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 pagesize = pageSize,
             };
         }
+
     }
 }
