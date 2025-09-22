@@ -1204,7 +1204,8 @@ namespace JC.Core.Services.AppServices.Customer
                 {
                     query = query.Where(x => ids.Contains(x.Id));
                 }
-               
+
+                List<BasicInformationDto> queryList = new();
                 //判断当前客户下的车辆是安装费还是服务费
                 if (feeType == "安装费")
                 {
@@ -1213,26 +1214,61 @@ namespace JC.Core.Services.AppServices.Customer
                             join a in _context.InstallAccount on b.Id equals a.BasicInformationId
                             where !a.IsDeleted && a.CostomerUnit.Equals(costomerUnit) && a.PaymentState != "已回款"
                             select b;
+
+                    queryList = await (query.Select(x => new BasicInformationDto
+                    {
+                        CostomerUnit = x.CostomerUnit,
+                        Id = x.Id,
+                        CarNum = x.CarNum,
+                        TerminalID = x.TerminalID,
+                        NextTimePayDate = x.NextTimePayDate,
+                        InstallDate = x.InstallDate,
+                        ServiceFee = x.ServiceFee,
+                        InstallFee = x.InstallFee,
+                        BelongingBusiness = x.BelongingBusiness,
+                        SelfMadeNumber = x.SelfMadeNumber,
+                        MotorCade = x.MotorCade,
+                    })).ToListAsync();
                 }
                 else if (feeType == "服务费")
                 {
+                    var currentDate = DateTime.Now;
                     query = query.Where(x => x.ServiceFee != 0);
-                }
+                    queryList = await (query.Select(x => new BasicInformationDto
+                    {
+                        CostomerUnit = x.CostomerUnit,
+                        Id = x.Id,
+                        CarNum = x.CarNum,
+                        TerminalID = x.TerminalID,
+                        InstallDate = x.InstallDate,
+                        ServiceFee = x.ServiceFee,
+                        InstallFee = x.InstallFee,
+                        ThisTimePayDate = x.NextTimePayDate,
+                        NextTimePayDate =
+                           x.NextTimePayDate != null
+                                ? x.NextTimePayDate.Value < currentDate
+                                    // 如果小于当前时间，计算间隔年数 + 月份判断
+                                    ? x.NextTimePayDate.Value.AddYears(
+                                        (currentDate.Year - x.NextTimePayDate.Value.Year) +
+                                        (x.NextTimePayDate.Value.Month <= currentDate.Month ? 1 : 0)
+                                    )
+                                    // 如果大于等于当前时间，也至少延一年
+                                    : x.NextTimePayDate.Value.AddYears(1)
+                                : (DateTime?)null,
+                        BelongingBusiness = x.BelongingBusiness,
+                        SelfMadeNumber = x.SelfMadeNumber,
+                        MotorCade = x.MotorCade,
+                    })).ToListAsync();
 
-                var queryList =await( query.Select(x => new BasicInformationDto
-                {
-                    CostomerUnit = x.CostomerUnit,
-                    Id = x.Id,
-                    CarNum = x.CarNum,
-                    TerminalID = x.TerminalID,
-                    NextTimePayDate = x.NextTimePayDate,
-                    InstallDate = x.InstallDate,
-                    ServiceFee = x.ServiceFee,
-                    InstallFee = x.InstallFee,
-                    BelongingBusiness = x.BelongingBusiness,
-                    SelfMadeNumber = x.SelfMadeNumber,
-                    MotorCade = x.MotorCade,
-                })).ToListAsync();
+                    queryList.ForEach(x =>
+                    {
+                        if (x.ServiceFee.HasValue && x.ThisTimePayDate.HasValue && x.NextTimePayDate.HasValue)
+                        {
+                            x.AccumulatedArrears =
+                                (x.NextTimePayDate.Value.Year - x.ThisTimePayDate.Value.Year) * x.ServiceFee.Value;
+                        }
+                    });
+                }
 
                 //添加Excel列头
                 DataTable dt = new();
@@ -1249,6 +1285,7 @@ namespace JC.Core.Services.AppServices.Customer
                     dt.Columns.Add("服务起始时间", typeof(string));
                     dt.Columns.Add("服务截止时间", typeof(string));
                     dt.Columns.Add("服务费/年", typeof(string));
+                    dt.Columns.Add("续费金额", typeof(string));
                 }
                 else if (feeType == "安装费")
                 {
@@ -1272,14 +1309,16 @@ namespace JC.Core.Services.AppServices.Customer
                     row["车载号"] = ve.TerminalID;
                     if (feeType == "服务费")
                     {
-                        row["服务起始时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                        row["服务截止时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate?.AddYears(1)).ToString("yyyy-MM-dd");
-                        row["服务费/年"] = String.Format("{0:N2}", ve.ServiceFee);
-                    }else if(feeType == "安装费")
+                        row["服务起始时间"] = ve.ThisTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务截止时间"] = ve.NextTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务费/年"] = ve.ServiceFee?.ToString("N2");
+                        row["续费金额"] = ve.AccumulatedArrears?.ToString("N2");
+                    }
+                    else
                     {
-                        row["安装时间"] = ve.InstallDate == null ? "" : Convert.ToDateTime(ve.InstallDate).ToString("yyyy-MM-dd");
-                        row["服务截止时间"] = ve.NextTimePayDate == null ? "" : Convert.ToDateTime(ve.NextTimePayDate).ToString("yyyy-MM-dd");
-                        row["设备费/年"] = String.Format("{0:N2}", ve.InstallFee);
+                        row["安装时间"] = ve.InstallDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务截止时间"] = ve.ThisTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["设备费/年"] = ve.InstallFee?.ToString("N2");
                     }
                     row["备注"] = "";
 

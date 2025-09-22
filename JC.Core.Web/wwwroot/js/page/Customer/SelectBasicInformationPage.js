@@ -271,7 +271,7 @@ $(document).ready(function () {
         frozen: true,
         rowList: [10, 15, 20, 25, 30, 40, 50, 500],
         url: '/CustomerArchives/SelectBasicInformationList?CostomerUnit=' + customerUnit + "&&IsSelectExpirat=" + isSelectExpirat,
-        colNames: ['操作', '安装模式', '车类型', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '所属业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号', '车架号', '隶属车队', '设备名称', '部门', '第一签约时间', '平台名称', '服务费', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
+        colNames: ['操作', '安装模式', '车类型', '数据来源', '是否挂账', '车牌号', '车载号', '安装日期', '安装业务员', '入账业务员', '所属业务员', '第一签约人', '主键', '部门ID', '业务员ID', '第一签约人ID', '创建者', '更新人', '更新时间', '添加时间', '第二车牌号', '自编号', '客户类型', 'SIM 卡号', '车架号', '隶属车队', '设备名称', '部门', '第一签约时间', '平台名称', '服务费', '累计欠款', '服务费单位', '缴费方式', '安装费', '上次缴费时间', '下次缴费时间', '最后入账时间', '使用状态', '退网/暂停时间', '车主联系方式', '市场费', '变更内容'],
         colModel: [
             { name: 'All', index: 'All', width: 80, frozen: false, sortable: false },
             { name: 'installationMode', index: 'installationMode', width: 150, frozen: false },
@@ -355,6 +355,7 @@ $(document).ready(function () {
             },
             { name: 'platformType', index: 'platformType', width: 160, hidden: common.fieldVisible('PlatformType') },
             { name: 'serviceFee', index: 'serviceFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('ServiceFee') },
+            { name: 'accumulatedArrears', index: 'accumulatedArrears', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('AccumulatedArrears') },
             { name: 'serviceFeeUnit', index: 'serviceFeeUnit', width: 100, hidden: common.fieldVisible('ServiceFeeUnit') },
             { name: 'paymentMode', index: 'paymentMode', width: 100, hidden: common.fieldVisible('PaymentMode') },
             { name: 'installFee', index: 'installFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallFee') },

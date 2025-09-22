@@ -110,7 +110,16 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 if (!x.ServiceFee.HasValue) return 0m;
                 if (!x.NextTimePayDate.HasValue) return x.ServiceFee.Value;
 
-                var years = currentDate.Year - x.NextTimePayDate.Value.Year;
+                var nextPayDate = x.NextTimePayDate.Value;
+
+                var years = currentDate.Year - nextPayDate.Year;
+
+                // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
+                if (nextPayDate.Month <= currentDate.Month)
+                {
+                    years++;
+                }
+
                 years = years <= 0 ? 1 : years;
 
                 return x.ServiceFee.Value * years;
@@ -272,6 +281,8 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     Money = b.ServiceFee.ToString(),
                     UseState = b.UseState,
                 }).ToList();
+
+
             }
 
             return new PagedResult<AppCustomerArchivesDto>

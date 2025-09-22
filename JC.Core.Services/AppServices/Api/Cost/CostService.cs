@@ -313,7 +313,16 @@ namespace JC.Core.Services.AppServices.Api.Cost
                 if (!x.ServiceFee.HasValue) return 0m;
                 if (!x.NextTimePayDate.HasValue) return x.ServiceFee.Value;
 
-                var years = currentDate.Year - x.NextTimePayDate.Value.Year;
+                var nextPayDate = x.NextTimePayDate.Value;
+
+                var years = currentDate.Year - nextPayDate.Year;
+
+                // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
+                if (nextPayDate.Month <= currentDate.Month)
+                {
+                    years++;
+                }
+
                 years = years <= 0 ? 1 : years;
 
                 return x.ServiceFee.Value * years;
@@ -1220,7 +1229,14 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                 foreach(var item in queryPrivateList)
                 {
-                    int years = Math.Max(1, currentDate.Year - item.NextTimePayDateTime.Value.Year);
+                    var nextPayDate = item.NextTimePayDateTime.Value;
+                    var years = currentDate.Year - nextPayDate.Year;
+                    if (nextPayDate.Month <= currentDate.Month)
+                    {
+                        years++;
+                    }
+                    years = years <= 0 ? 1 : years;
+
                     item.AccumulatedServiceFee = (item.ServiceFeeDecimal * years).ToString();
                 }
 
@@ -1595,7 +1611,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                                                         
                                                                             var nextPayDate = x.NextTimePayDate.Value;
                                                                             int years = currentDate.Year - nextPayDate.Year;
-                                                                        
+                                                                            // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
+                                                                            if (nextPayDate.Month <= currentDate.Month)
+                                                                            {
+                                                                                years++;
+                                                                            }
                                                                             years = years <= 0 ? 1 : years;
                                                                             return x.ServiceFee.Value * years;
                                                                         }).ToString(),
@@ -2093,7 +2113,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                        var nextPayDate = x.NextTimePayDateTime.Value;
                        int years = currentDate.Year - nextPayDate.Year;
-
+                       // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
+                       if (nextPayDate.Month <= currentDate.Month)
+                       {
+                           years++;
+                       }
                        years = years <= 0 ? 1 : years;
                        return x.ServiceFeeDecimal.Value * years;
                    }).ToString();
@@ -2108,7 +2132,11 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
                        var nextPayDate = x.NextTimePayDateTime.Value;
                        int years = currentDate.Year - nextPayDate.Year;
-
+                       // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
+                       if (nextPayDate.Month <= currentDate.Month)
+                       {
+                           years++;
+                       }
                        years = years <= 0 ? 1 : years;
                        return x.ServiceFeeDecimal.Value * years;
                    }).ToString();
@@ -2117,40 +2145,13 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
             else
             {
-                appCarCostInformationDto.IndustryServiceExpirationFee = basicInformationList
-                   .Where(x => x.CarType == "行业车")
-                   .Sum(x =>
-                   {
-                       if (!x.ServiceFee.HasValue) return 0m;
-                       if (!x.NextTimePayDate.HasValue)
-                       {
-                           return x.ServiceFee.Value;
-                       }
+                var industryServiceExpirationList = basicInformationList.Where(x => x.CarType == "行业车").ToList();
+                var privateServiceExpirationList = basicInformationList.Where(x => x.CarType == "个人车辆").ToList();
 
-                       var nextPayDate = x.NextTimePayDate.Value;
-                       int years = currentDate.Year - nextPayDate.Year;
-
-                       years = years <= 0 ? 1 : years;
-                       return x.ServiceFee.Value * years;
-                   }).ToString();
-                appCarCostInformationDto.PrivateServiceExpirationFee = basicInformationList
-                    .Where(x => x.CarType == "个人车辆")
-                    .Sum(x =>
-                    {
-                        if (!x.ServiceFee.HasValue) return 0m;
-                        if (!x.NextTimePayDate.HasValue)
-                        {
-                            return x.ServiceFee.Value;
-                        }
-
-                        var nextPayDate = x.NextTimePayDate.Value;
-                        int years = currentDate.Year - nextPayDate.Year;
-
-                        years = years <= 0 ? 1 : years;
-                        return x.ServiceFee.Value * years;
-                    }).ToString();
-                appCarCostInformationDto.IndustryServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "行业车").Count().ToString();
-                appCarCostInformationDto.PrivateServiceExpirationCarNumBer = basicInformationList.Where(x => x.CarType == "个人车辆").Count().ToString();
+                appCarCostInformationDto.IndustryServiceExpirationFee = CalcServiceFee(industryServiceExpirationList, currentDate).ToString();
+                appCarCostInformationDto.PrivateServiceExpirationFee = CalcServiceFee(privateServiceExpirationList, currentDate).ToString();
+                appCarCostInformationDto.IndustryServiceExpirationCarNumBer = industryServiceExpirationList.Count().ToString();
+                appCarCostInformationDto.PrivateServiceExpirationCarNumBer = privateServiceExpirationList.Count().ToString();
             }
 
             return appCarCostInformationDto;

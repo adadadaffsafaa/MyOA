@@ -820,6 +820,7 @@ namespace JC.Core.Services.AppServices
 
             IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters, true);
 
+            var currentDate = DateTime.Now;
             var querySelect = query.Select(x => new BasicInformationDto
             {
                 InstallId = x.InstallId,
@@ -847,6 +848,15 @@ namespace JC.Core.Services.AppServices
                 FirstSigningTime = x.FirstSigningTime,
                 PlatformType = x.PlatformType,
                 ServiceFee = x.ServiceFee,
+                AccumulatedArrears =
+                    x.NextTimePayDate != null &&
+                    x.ServiceFee != null &&
+                    x.NextTimePayDate.Value < currentDate
+                    ? (
+                        (currentDate.Year - x.NextTimePayDate.Value.Year) +
+                        (x.NextTimePayDate.Value.Month <= currentDate.Month ? 1 : 0)
+                    ) * x.ServiceFee.Value
+                    : 0,
                 ServiceFeeUnit = x.ServiceFeeUnit,
                 PaymentMode = x.PaymentMode,
                 InstallFee = x.InstallFee,
@@ -904,8 +914,6 @@ namespace JC.Core.Services.AppServices
             }
             else
             {
-                var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
-
                 var queryList = await querySelect.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").ToListAsync();
                 // 获取基础信息的ID数组
                 var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
@@ -967,6 +975,7 @@ namespace JC.Core.Services.AppServices
             IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
+
             var queryList = await query.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").Select(x => new { x.ServiceFee,x.Id,x.NextTimePayDate }).ToListAsync();
             // 获取基础信息的ID数组
             var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
@@ -994,6 +1003,11 @@ namespace JC.Core.Services.AppServices
                         var nextPayDate = item.NextTimePayDate.Value;
 
                         int years = currentDate.Year - nextPayDate.Year;
+                        // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
+                        if (nextPayDate.Month <= currentDate.Month)
+                        {
+                            years++;
+                        }
 
                         years = years <= 0 ? 1 : years;
 
@@ -1500,6 +1514,7 @@ namespace JC.Core.Services.AppServices
                     dt.Columns.Add("第一签约时间", typeof(string));
                     dt.Columns.Add("平台名称", typeof(string));
                     dt.Columns.Add("服务费", typeof(string));
+                    dt.Columns.Add("累计欠款", typeof(string));
                     dt.Columns.Add("服务费单位", typeof(string));
                     dt.Columns.Add("缴费方式", typeof(string));
                     dt.Columns.Add("安装费", typeof(string));
@@ -1513,8 +1528,20 @@ namespace JC.Core.Services.AppServices
                     dt.Columns.Add("变更内容", typeof(string));
                     dt.Columns.Add("备注", typeof(string));
 
+                    var currentDate = DateTime.Now;
+
                     foreach (BasicInformationEntity ve in queryData)
                     {
+                        var AccumulatedArrears =
+                            ve.NextTimePayDate != null &&
+                            ve.ServiceFee != null &&
+                            ve.NextTimePayDate.Value < currentDate
+                            ? (
+                                (currentDate.Year - ve.NextTimePayDate.Value.Year) +
+                                (ve.NextTimePayDate.Value.Month <= currentDate.Month ? 1 : 0)
+                            ) * ve.ServiceFee.Value
+                            : 0;
+
                         //添加Excel值
                         DataRow row = dt.NewRow();
                         row["数据来源"] = ve.InstallId.IsBlank() == true ? "手动录入" : "新装结单";
@@ -1539,6 +1566,7 @@ namespace JC.Core.Services.AppServices
                         row["第一签约时间"] = ve.FirstSigningTime == null ? "" : Convert.ToDateTime(ve.FirstSigningTime).ToString("yyyy-MM-dd");
                         row["平台名称"] = ve.PlatformType;
                         row["服务费"] = ve.ServiceFee;
+                        row["累计欠款"] = AccumulatedArrears;
                         row["服务费单位"] = ve.ServiceFeeUnit;
                         row["缴费方式"] = ve.PaymentMode;
                         row["安装费"] = ve.InstallFee;

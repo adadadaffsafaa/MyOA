@@ -156,6 +156,12 @@ namespace JC.Core.Models
         public decimal? ServiceFee { get; set; }
 
         /// <summary>
+        /// 累计欠款
+        /// </summary>
+        [Display(Name = "累计欠款")]
+        public decimal? AccumulatedArrears { get; set; }
+
+        /// <summary>
         /// 服务费单位
         /// </summary>
         [Display(Name = "服务费单位")]
