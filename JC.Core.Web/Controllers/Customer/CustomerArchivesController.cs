@@ -1,8 +1,11 @@
 ﻿using AutoMapper;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
+using JC.Core.Interfaces.Customer;
 using JC.Core.Models;
+using JC.Core.Models.Customer;
 using JC.Core.Models.Filters;
+using JC.Core.Models.Filters.Customer;
 using JC.Core.Web.Filters;
 using JC.Core.Web.Models;
 using JC.CoreInterfaces;
@@ -12,6 +15,8 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
+using System.IO.Compression;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
@@ -28,14 +33,16 @@ namespace JC.Core.Web.Controllers.Customer
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
+        private readonly ICustomerArcovenantService _customerArcovenantService;
 
-        public CustomerArchivesController(ICustomerArchivesService customerArchivesService, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper)
+        public CustomerArchivesController(ICustomerArchivesService customerArchivesService, IUsersGroupRelationService usersGroupRelationService, IUserService userService, IRoleService roleService, IMapper mapper, ICustomerArcovenantService customerArcovenantService)
         {
             _customerarchivesService = customerArchivesService;
             _usersGroupRelationService = usersGroupRelationService;
             _userService = userService;
             _roleService = roleService;
             _mapper = mapper;
+            _customerArcovenantService = customerArcovenantService;
         }
 
         /// <summary>
@@ -423,6 +430,245 @@ namespace JC.Core.Web.Controllers.Customer
                 return Json(new { success = false, message = result });
             }
 
+        }
+
+        /// <summary>
+        /// 查看合同列表页面
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-查看合同列表")]
+        public async Task<IActionResult> ViewContracts(string customerArchivesId)
+        {
+            // 获取客户档案信息
+            var customerArchives = await _customerarchivesService.FindAsync(customerArchivesId, User.Identity.GetLoginUserId());
+            if (customerArchives == null)
+            {
+                return NotFound("客户档案不存在");
+            }
+
+            var dto = new CustomerArchivesDto
+            {
+                Id = customerArchivesId,
+                CustomerUnit = customerArchives.CustomerUnit,
+                Creator = User.Identity.GetLoginUserName()
+            };
+
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 获取合同列表数据
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-获取合同列表数据")]
+        public async Task<IActionResult> GetContractList(CustomerArcovenantFilters filters)
+        {
+            var result = await _customerArcovenantService.SearchAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 下载合同（单个文件直下，多个文件打包为zip）
+        /// </summary>
+        /// <param name="id">合同ID</param>
+        /// <returns></returns>
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("客户档案-下载合同")]
+        public async Task<IActionResult> DownloadContract(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                return NotFound("参数无效");
+            }
+
+            var contract = await _customerArcovenantService.FindAsync(id).ConfigureAwait(false);
+            if (contract == null)
+            {
+                return NotFound("合同不存在");
+            }
+
+            var attachments = contract.Attachments ?? new List<AttachmentDto>();
+            if (attachments.Count == 0)
+            {
+                return NotFound("未找到合同附件");
+            }
+
+            // 单文件：直接返回
+            if (attachments.Count == 1)
+            {
+                var att = attachments[0];
+                var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", att.FilePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                if (!System.IO.File.Exists(physicalPath))
+                {
+                    return NotFound("附件文件不存在");
+                }
+
+                var contentType = GetContentTypeByExtension(att.FileType);
+                var downloadName = string.IsNullOrWhiteSpace(att.FileName) ? (contract.CovenantName + att.FileType) : att.FileName;
+                var fileBytes = await System.IO.File.ReadAllBytesAsync(physicalPath).ConfigureAwait(false);
+                return File(fileBytes, contentType, downloadName);
+            }
+
+            // 多文件：打包Zip返回
+            using (var memoryStream = new MemoryStream())
+            {
+                using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, true))
+                {
+                    foreach (var att in attachments)
+                    {
+                        var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", att.FilePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                        if (!System.IO.File.Exists(physicalPath))
+                        {
+                            continue;
+                        }
+                        var entryName = string.IsNullOrWhiteSpace(att.FileName) ? (Guid.NewGuid().ToString("N") + att.FileType) : att.FileName;
+                        var entry = archive.CreateEntry(entryName, CompressionLevel.Fastest);
+                        using var entryStream = entry.Open();
+                        using var fileStream = System.IO.File.OpenRead(physicalPath);
+                        await fileStream.CopyToAsync(entryStream).ConfigureAwait(false);
+                    }
+                }
+
+                memoryStream.Position = 0;
+                var zipName = $"{contract.CovenantName ?? "合同附件"}.zip";
+                return File(memoryStream.ToArray(), "application/zip", zipName);
+            }
+        }
+
+        private static string GetContentTypeByExtension(string extension)
+        {
+            switch ((extension ?? string.Empty).ToLowerInvariant())
+            {
+                case ".pdf": return "application/pdf";
+                case ".doc": return "application/msword";
+                case ".docx": return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                default: return "application/octet-stream";
+            }
+        }
+
+        /// <summary>
+        /// 上传合同页面
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-上传合同页面")]
+        public async Task<IActionResult> UploadContract(string customerArchivesId)
+        {
+            // 获取客户档案信息
+            var customerArchives = await _customerarchivesService.FindAsync(customerArchivesId, User.Identity.GetLoginUserId());
+            if (customerArchives == null)
+            {
+                return NotFound("客户档案不存在");
+            }
+
+            var dto = new CustomerArcovenantAddDto
+            {
+                CustomerArchivesId = customerArchivesId,
+                CustomerUnit = customerArchives.CustomerUnit
+            };
+
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 保存合同
+        /// </summary>
+        /// <param name="dto">合同信息</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-保存合同")]
+        public async Task<IActionResult> SaveContract(CustomerArcovenantAddDto dto)
+        {
+            try
+            {
+                if (ModelState.IsValid)
+                {
+                    dto.Creator = User.Identity.GetLoginUserName();
+
+                    // 处理上传的文件
+                    var files = Request.Form.Files;
+                    if (files != null && files.Count > 0)
+                    {
+                        var attachments = new List<AttachmentDto>();
+                        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "contracts");
+                        
+                        // 确保上传目录存在
+                        if (!Directory.Exists(uploadPath))
+                        {
+                            Directory.CreateDirectory(uploadPath);
+                        }
+                        
+                        foreach (var file in files)
+                        {
+                            // 验证文件类型
+                            var allowedExtensions = new List<string> { ".pdf", ".doc", ".docx" };
+                            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                            
+                            if (!allowedExtensions.Contains(fileExtension))
+                            {
+                                return Json(new { success = false, message = "只支持PDF、Word文档格式" });
+                            }
+                            
+                            
+                            // 生成唯一文件名
+                            var fileName = $"{Guid.NewGuid()}{fileExtension}";
+                            var filePath = Path.Combine(uploadPath, fileName);
+                            
+                            // 保存文件
+                            using (var stream = new FileStream(filePath, FileMode.Create))
+                            {
+                                await file.CopyToAsync(stream);
+                            }
+                            
+                            // 添加到附件列表
+                            attachments.Add(new AttachmentDto
+                            {
+                                FileName = file.FileName,
+                                FilePath = $"/uploads/contracts/{fileName}",
+                                FileSize = file.Length,
+                                FileType = fileExtension,
+                                UploadTime = DateTime.Now
+                            });
+                        }
+                        
+                        dto.Attachments = attachments;
+                    }
+                    
+                    var result = await _customerArcovenantService.AddAsync(dto);
+                    if (!string.IsNullOrEmpty(result))
+                    {
+                        return Json(new { success = true, message = "合同保存成功" });
+                    }
+                }
+                
+                return Json(new { success = false, message = "合同保存失败" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"保存失败：{ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 删除合同
+        /// </summary>
+        /// <param name="ids">合同ID列表</param>
+        /// <returns></returns>
+        [Description("客户档案-删除合同")]
+        public async Task<IActionResult> DeleteContract([FromBody] List<string> ids)
+        {
+            var result = new JsonResultModel<bool>();
+            if (ids.AnyOne())
+            {
+                result.flag = await _customerArcovenantService.DeleteAsync(ids, User.Identity.Name);
+            }
+            return Json(result);
         }
     }
 }

@@ -191,7 +191,7 @@ function batchEditModel() {
                 customerLevelStr = res["CustomerLevelStr"];
                 isIntentionStr = res["IsIntentionStr"];
 
-                if (res["CustomerType"] == "" && res["BelongingBusiness"] == "" && res["FirstSigningTime"] == "" && res["ContractStartDate"] == "" && res["ContractExpireDate"] == "" && res["FirstSigner"] == "" && res["CustomerLevelStr"] == "" && res["IsIntentionStr"] == "" ) {
+                if (res["CustomerType"] == "" && res["BelongingBusiness"] == "" && res["FirstSigningTime"] == "" && res["ContractStartDate"] == "" && res["ContractExpireDate"] == "" && res["FirstSigner"] == "" && res["CustomerLevelStr"] == "" && res["IsIntentionStr"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -427,6 +427,22 @@ function showInstallExpirationCarDetail(value) {
     });
 }
 
+// 查看合同函数
+function viewContracts(customerArchivesId) {
+    parent.layer.open({
+        title: "查看合同",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/ViewContracts?customerArchivesId=' + customerArchivesId],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -437,7 +453,7 @@ $(document).ready(function () {
         url: '/CustomerArchives/GetListWithPager',
         colNames: ['操作', '客户单位', '车辆数', '总回款', '总欠款', '服务费欠款', '安装费欠款', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             {
                 name: 'carSum',
@@ -527,6 +543,9 @@ $(document).ready(function () {
                 if (partFieldEditRight == "'True'") {
                     auditAction += "<a onclick=\"partFieldEditModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
                 }
+
+                // 添加查看合同按钮
+                auditAction += "<a onclick=\"viewContracts('" + id[0] + "')\" style='color:#28a745;margin-left:25px'>查看合同</a>";
 
                 auditAction += "</div>";
 

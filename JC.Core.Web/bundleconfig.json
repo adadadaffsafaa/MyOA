@@ -311,6 +311,18 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/ViewContracts.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/ViewContracts.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/CustomerArchivesUploadContract.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/CustomerArchivesUploadContract.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/CustomerArchivesPartFieldEdit.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/CustomerArchivesPartFieldEdit.js"

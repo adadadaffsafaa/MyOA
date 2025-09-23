@@ -667,6 +667,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<CustomerArchivesEntity> CustomerArchives { get; set; }
 
+                /// <summary>
+        /// 实体类——客户合同表
+        /// </summary>
+        public DbSet<CustomerArcovenantEntity> CustomerArcovenant { get; set; }
+
         /// <summary>
         /// 实体类--客户档案变更记录表
         /// </summary>

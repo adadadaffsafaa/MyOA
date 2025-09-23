@@ -318,6 +318,10 @@ namespace JC.CoreServices
             config.CreateMap<CustomerArchivesEntity, CustomerArchivesUpdateDto>().ReverseMap();
             config.CreateMap<CustomerArchivesDto, CustomerArchivesUpdateDto>().ReverseMap();
 
+            //客户合同
+            config.CreateMap<CustomerArcovenantEntity, CustomerArcovenantDto>().ReverseMap();
+            config.CreateMap<CustomerArcovenantEntity, CustomerArcovenantAddDto>().ReverseMap();
+
             //个人货车
             config.CreateMap<BasicInformationEntity, PrivateTruckDto>().ReverseMap();
             config.CreateMap<BasicInformationEntity, PrivateTruckFollowDto>().ReverseMap();

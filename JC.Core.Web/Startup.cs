@@ -115,7 +115,7 @@ namespace JC.Core.Web
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            //ºóÌ¨ÈÎÎñ¹ÜÀí -mysqlÊý¾Ý¿â
+            //ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ -mysqlï¿½ï¿½ï¿½Ý¿ï¿½
             //var mySqlStorage = new MySqlStorage(Configuration.GetConnectionString("Connection_MySql_Hangfire"), new MySqlStorageOptions { });
             services.AddHangfire(x => x.UseStorage(new MySqlStorage(Configuration.GetConnectionString("Connection_MySql_Hangfire"), new MySqlStorageOptions { })));
             services.AddMemoryCache();
@@ -123,8 +123,8 @@ namespace JC.Core.Web
                     //.PersistKeysToFileSystem(new System.IO.DirectoryInfo(@"./"))
                     //.ProtectKeysWithCertificate(GetCertificate());
             services.AddMvc();
-            services.AddSession();//Ê¹ÓÃSession
-            services.AddSignalR();//Ê¹ÓÃ SignalR
+            services.AddSession();//Ê¹ï¿½ï¿½Session
+            services.AddSignalR();//Ê¹ï¿½ï¿½ SignalR
             services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(o =>
                 {
@@ -137,26 +137,26 @@ namespace JC.Core.Web
                         Name = ".JC.CoreIdentity",
                         Path = "/"
                     };
-                    //o.DataProtectionProvider = null;//Èç¹ûÐèÒª×ö¸ºÔØ¾ùºâ£¬¾ÍÐèÒªÌá¹©Ò»¸öKey
+                    //o.DataProtectionProvider = null;//ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½Ø¾ï¿½ï¿½â£¬ï¿½ï¿½ï¿½ï¿½Òªï¿½á¹©Ò»ï¿½ï¿½Key
                 });
 
             services.AddSingleton(new Appsettings(AppContext.BaseDirectory));
 
-            //ÔÚConfigureServices ÖÐÅäÖÃ¿çÓò
+            //ï¿½ï¿½ConfigureServices ï¿½ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½
             services.AddCors(options =>
             {
                 options.AddPolicy("any", builder =>
                 {
-                    builder.AllowAnyOrigin() //ÔÊÐíÈÎºÎÀ´Ô´µÄÖ÷»ú·ÃÎÊ
-                    //builder.WithOrigins(Appsettings.app(new string[] { "Startup", "Cors", "IPs" }).Split(',')) //ÔÊÐíhttp://localhost:8080µÄÖ÷»ú·ÃÎÊ
+                    builder.AllowAnyOrigin() //ï¿½ï¿½ï¿½ï¿½ï¿½Îºï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+                    //builder.WithOrigins(Appsettings.app(new string[] { "Startup", "Cors", "IPs" }).Split(',')) //ï¿½ï¿½ï¿½ï¿½http://localhost:8080ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                     //.AllowAnyMethod()
-                    .AllowAnyHeader(); //ÔÊÐíÈÎºÎÀ´Ô´µÄheader·ÃÎÊ
-                    //.AllowCredentials();//Ö¸¶¨´¦Àícookie
+                    .AllowAnyHeader(); //ï¿½ï¿½ï¿½ï¿½ï¿½Îºï¿½ï¿½ï¿½Ô´ï¿½ï¿½headerï¿½ï¿½ï¿½ï¿½
+                    //.AllowCredentials();//Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½cookie
                 });
             });
 
-            //ÅäÖÃCodeGenerateOption
-            //´úÂëÉú³ÉÆ÷×¨ÓÃ
+            //ï¿½ï¿½ï¿½ï¿½CodeGenerateOption
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×¨ï¿½ï¿½
             //services.Configure<CodeGenerateOption>(options =>
             //{
             //    options.DataNamespace = "JC.Core.Data";
@@ -164,18 +164,18 @@ namespace JC.Core.Web
             //    options.IServicesNamespace = "JC.Core.Interfaces";
             //    options.ServicesNamespace = "JC.Core.Services";
             //    options.ControllersNamespace = "JC.Core.Web";
-            //    options.OutputPath = "F:\\¿ª·¢\\OA\\ÐÂ\\´úÂë\\20210126";
+            //    options.OutputPath = "F:\\ï¿½ï¿½ï¿½ï¿½\\OA\\ï¿½ï¿½\\ï¿½ï¿½ï¿½ï¿½\\20210126";
             //    options.ModelsName = "RoutineTask";
             //});
-            //Ê¹ÓÃSql ServerÊý¾Ý¿â
+            //Ê¹ï¿½ï¿½Sql Serverï¿½ï¿½ï¿½Ý¿ï¿½
             //services.AddDbContext<MssqlContext>(options => options.UseSqlServer(Configuration.GetConnectionString("Connection_SqlServer")));
-            //Ö§³Ösql2008µÄrow_number·ÖÒ³º¯Êý
+            //Ö§ï¿½ï¿½sql2008ï¿½ï¿½row_numberï¿½ï¿½Ò³ï¿½ï¿½ï¿½ï¿½
             //services.AddDbContext<JuCheapContext>(options => options.UseSqlServer(Configuration.GetConnectionString("Connection_SqlServer"), x => x.UseRowNumberForPaging()));
 
-            ////Ê¹ÓÃSqliteÊý¾Ý¿â
+            ////Ê¹ï¿½ï¿½Sqliteï¿½ï¿½ï¿½Ý¿ï¿½
             //services.AddDbContext<JuCheapContext>(options => options.UseSqlite(Configuration.GetConnectionString("Connection_Sqlite")));
 
-            //Ê¹ÓÃMySqlÊý¾Ý¿â
+            //Ê¹ï¿½ï¿½MySqlï¿½ï¿½ï¿½Ý¿ï¿½
             services.AddDbContext<MySQLContext>(options => options
             .UseMySql(
                 Configuration.GetConnectionString("Connection_MySql"),
@@ -184,12 +184,12 @@ namespace JC.Core.Web
             //.EnableSensitiveDataLogging()
             .EnableDetailedErrors());
 
-            //È¨ÏÞÑéÖ¤filter
+            //È¨ï¿½ï¿½ï¿½ï¿½Ö¤filter
             //services.AddMvc(cfg =>
             //{
             //    cfg.Filters.Add(new RightFilter());
             //    cfg.Filters.Add(new OperateLogFilterAttribute());
-            //    cfg.Filters.Add<HttpGlobalExceptionFilter>(); //¼ÓÈëÈ«¾ÖÒì³£Àà
+            //    cfg.Filters.Add<HttpGlobalExceptionFilter>(); //ï¿½ï¿½ï¿½ï¿½È«ï¿½ï¿½ï¿½ì³£ï¿½ï¿½
             //});
 
             services.AddControllersWithViews(option =>
@@ -200,7 +200,7 @@ namespace JC.Core.Web
             (
                json =>
                {
-                   //Í³Ò»ÉèÖÃJsonResult
+                   //Í³Ò»ï¿½ï¿½ï¿½ï¿½JsonResult
                    json.SerializerSettings.DateFormatString = "yyyy-MM-dd HH:mm:ss";
                }
             );
@@ -243,218 +243,221 @@ namespace JC.Core.Web
             services.AddScoped<IShareMessService, ShareMessService>();
             services.AddScoped<ICostomerTypeService, CostomerTypeService>();
             services.AddScoped<ISMSDataService, SMSDataService>();
-            //³µÁ¾Ñ²¼ìÉèÖÃÒì³£Ê±¼ä
+            //ï¿½ï¿½ï¿½ï¿½Ñ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì³£Ê±ï¿½ï¿½
             services.AddScoped<ICarXJAbnormalTimeService, CarXJAbnormalTimeService>();
 
-            //ÕËºÅÏÂ³µ¶ÓµÄÒì³£³µÁ¾
+            //ï¿½Ëºï¿½ï¿½Â³ï¿½ï¿½Óµï¿½ï¿½ì³£ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<ICarAbnormalService, CarAbnormalService>();
 
-            //³µÁ¾ÉóºË
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IadmCarService, admCarService>();
 
-            //³µ¶Ó£¬ÀÏ°å£¬Ë¾»ú-ÀúÊ·ÁªÏµÈË
+            //ï¿½ï¿½ï¿½Ó£ï¿½ï¿½Ï°å£¬Ë¾ï¿½ï¿½-ï¿½ï¿½Ê·ï¿½ï¿½Ïµï¿½ï¿½
             services.AddScoped<IHistoryContactsService, HistoryContactsService>();
 
-            //Î¬»¤Êý¾Ý
+            //Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IMaintainDataService, MaintainDataService>();
 
-            //ÀúÊ·Ñ²¼ìÊý¾Ý
+            //ï¿½ï¿½Ê·Ñ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IXJDataSelectService, XJDataSelectService>();
 
-            //ÀúÊ·Î¬»¤Êý¾Ý
+            //ï¿½ï¿½Ê·Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IHistoryMaintainDataService, HistoryMaintainDataService>();
 
-            //Î¬»¤µ¥Òì³£¼ÇÂ¼
+            //Î¬ï¿½ï¿½ï¿½ï¿½ï¿½ì³£ï¿½ï¿½Â¼
             services.AddScoped<IAbnormalRecordService, AbnormalRecordService>();
 
-            //³µÁ¾¹ÊÕÏÃèÊö
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IFaultDescriptionService, FaultDescriptionService>();
 
             services.AddSingleton<IAllAssemblyFinder, DirectoryAssemblyFinder>();
-            //²éÑ¯³µÁ¾
+            //ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<ICXCarService, CXCarService>();
 
-            //ÓÍ¼ì³µÁ¾
+            //ï¿½Í¼ì³µï¿½ï¿½
             services.AddScoped<IYjCarService, YjCarService> ();
 
-            //ÓÍ¼ìÓÃ»§
+            //ï¿½Í¼ï¿½ï¿½Ã»ï¿½
             services.AddScoped<IYJUserService, YJUserService>();
 
-            //ÓÍÁ¿Òì³£
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ì³£
             services.AddScoped<IOilAbnormalService, OilAbnormalService>();
 
-            // ²Ù×÷¼ÇÂ¼
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼
             services.AddScoped<IOperateDataLogService, OperateDataLogService>();
 
-            //ÐÂ×°µ¥
+            //ï¿½ï¿½×°ï¿½ï¿½
             services.AddScoped<IInstallService, InstallService>();
 
-            //appÐÂ×°µ¥
+            //appï¿½ï¿½×°ï¿½ï¿½
             services.AddScoped<IAppInstallService, AppInstallService>();
 
-            //appÎ¬»¤µ¥
+            //appÎ¬ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IAppMaintainDataService, AppMaintainDataService>();
 
-            //app»ù´¡×ÊÁÏ
+            //appï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IBasicInformationApiService, BasicInformationApiService>();
             
-            //ÐÂ×°µ¥³£¹æÅä¼þ
+            //ï¿½ï¿½×°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IpartsService, partsService>();
 
-            //²Ö¿âÕ¹Ê¾
+            //ï¿½Ö¿ï¿½Õ¹Ê¾
             services.AddScoped<IStoreHouseService, StoreHouseService>();
 
-            //²Ö¿âSim¿¨³µÁ¾
+            //ï¿½Ö¿ï¿½Simï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<ICKSIMInfoService, CKSIMInfoService>();
 
-            //°²×°Æ½Ì¨
+            //ï¿½ï¿½×°Æ½Ì¨
             services.AddScoped<IPlatformService, PlatformService>();
 
-            //Òì³£³µÁ¾°²×°¼ÇÂ¼
+            //ï¿½ì³£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×°ï¿½ï¿½Â¼
             services.AddScoped<IInstallAbnormalRecordService, InstallAbnormalRecordService>();
 
-            //°²×°ÀúÊ·
+            //ï¿½ï¿½×°ï¿½ï¿½Ê·
             services.AddScoped<IInstallCarService, InstallCarService>();
 
-            //×é±í 
+            //ï¿½ï¿½ï¿½ 
             services.AddScoped<ITGroupService, TGroupService>();
 
-            //ÓÃ»§×é¹ØÁª±í
+            //ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IUsersGroupRelationService, UsersGroupRelationService>();
 
-            //»ù´¡×ÊÁÏ±í
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï±ï¿½
             services.AddScoped<IBasicInformationService, BasicInformationService>();
 
-            //ÐÂ×°¹ÒÕË±í
+            //ï¿½ï¿½×°ï¿½ï¿½ï¿½Ë±ï¿½
             services.AddScoped<IInstallAccountService, InstallAccountService>();
 
-            //ÐÂ×°»Ø¿î±í
+            //ï¿½ï¿½×°ï¿½Ø¿ï¿½ï¿½
             services.AddScoped<IInstallPaymentService, InstallPaymentService>();
 
-            //·þÎñ·ÑÊÕ¿î¼ÇÂ¼±í
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¿ï¿½ï¿½Â¼ï¿½ï¿½
             services.AddScoped<IServiceFeeRecordsService, ServiceFeeRecordsService>();
 
-            //»Ø¿î±í
+            //ï¿½Ø¿ï¿½ï¿½
             services.AddScoped<ICollectionService, CollectionService>();
 
-            //Ìá³É±í
+            //ï¿½ï¿½É±ï¿½
             services.AddScoped<ICommissionService, CommissionService>();
 
-            //ÐÂ×°ÅúÁ¿¹ÒÕË¼ÇÂ¼±í
+            //ï¿½ï¿½×°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¼ï¿½Â¼ï¿½ï¿½
             services.AddScoped<IInstallBatchAccountService, InstallBatchAccountService>();
 
-            //ÐÂ×°ÅúÁ¿»Ø¿î¼ÇÂ¼±í
+            //ï¿½ï¿½×°ï¿½ï¿½ï¿½ï¿½ï¿½Ø¿ï¿½ï¿½Â¼ï¿½ï¿½
             services.AddScoped<IInstallBatchPaymentService, InstallBatchPaymentService>();
 
-            //·þÎñ·ÑÅúÁ¿ÊÕ¿î¼ÇÂ¼±í
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¿ï¿½ï¿½Â¼ï¿½ï¿½
             services.AddScoped<IServiceFeeBatchPaymentService, ServiceFeeBatchPaymentService>();
 
-            //ÊµÌå×Ö¶Î±í
+            //Êµï¿½ï¿½ï¿½Ö¶Î±ï¿½
             services.AddScoped<IClassFieldService, ClassFieldService>();
 
-            //ÓÃ»§ÊµÌå×Ö¶Î±í
+            //ï¿½Ã»ï¿½Êµï¿½ï¿½ï¿½Ö¶Î±ï¿½
             services.AddScoped<IUserClassFieldService, UserClassFieldService>();
 
-            //²ÆÎñÆäËûÈÎÎñ±í
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IFinanceOtherTaskService, FinanceOtherTaskService>();
 
-            //²ÆÎñÌá³ÉÄ£Ê½±í
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½
             services.AddScoped<ICommissionModelService, CommissionModelService>();
 
-            //²ÆÎñÅúÁ¿Â¼ÈëÊÐ³¡·Ñ±í
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½Ð³ï¿½ï¿½Ñ±ï¿½
             services.AddScoped<IBatchMarketFeeService, BatchMarketFeeService>();
 
-            //ÈëÕË²éÑ¯
+            //ï¿½ï¿½ï¿½Ë²ï¿½Ñ¯
             services.AddScoped<ISelectEntryService, SelectEntryService>();
 
-            //²ÆÎñµ¼³ö¼ÇÂ¼
+            //ï¿½ï¿½ï¿½ñµ¼³ï¿½ï¿½ï¿½Â¼
             services.AddScoped<IFinanceExportRecordService, FinanceExportRecordService>();
 
-            //ÆäËûÈÎÎñ-³£¹æÈÎÎñ
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IRoutineTaskService, RoutineTaskService>();
 
-            //appÐÂ×°ÈëÕË
+            //appï¿½ï¿½×°ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IInstallAccountApiService, InstallAccountApiService>();
 
-            //²ÆÎñ³µÁ¾µµ°¸¹ÜÀí
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IFinancialVehicleManagementService, FinancialVehicleManagementService>();
 
-            //¿Í»§µµ°¸
+            //ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<ICustomerArchivesService, CustomerArchivesService>();
 
-            //¸öÈË»õ³µ
+            //ï¿½Í»ï¿½ï¿½ï¿½Í¬
+            services.AddScoped<ICustomerArcovenantService, CustomerArcovenantService>();
+
+            //ï¿½ï¿½ï¿½Ë»ï¿½ï¿½ï¿½
             services.AddScoped<IPrivateTruckService, PrivateTruckService>();
 
-            //ÐÐÒµ¿Í»§ÐÅÏ¢
+            //ï¿½ï¿½Òµï¿½Í»ï¿½ï¿½ï¿½Ï¢
             services.AddScoped<IIndustryCustomerService, IndustryCustomerService>();
 
-            //ÐÐÒµ¿Í»§ÈëÕË
+            //ï¿½ï¿½Òµï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IIndustryCustomerAccountService, IndustryCustomerAccountService>();
 
-            //ÈëÕË¼ÇÂ¼²éÑ¯
+            //ï¿½ï¿½ï¿½Ë¼ï¿½Â¼ï¿½ï¿½Ñ¯
             services.AddScoped<IRecordEntryService, RecordEntryService>();
 
-            //ÐÐÒµ¿Í»§ÐÅÏ¢
+            //ï¿½ï¿½Òµï¿½Í»ï¿½ï¿½ï¿½Ï¢
             services.AddScoped<IIndustryCustomerMessageService, IndustryCustomerMessageService>();
 
-            //ÐÐÒµ¿Í»§ÈëÕË
+            //ï¿½ï¿½Òµï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IIndustryCustomerRecordedService, IndustryCustomerRecordedService>();
 
-            //ÐÐÒµ¿Í»§ÈëÕËÉóºË
+            //ï¿½ï¿½Òµï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IIndustryCustomerRecordedAuditService, IndustryCustomerRecordedAuditService>();
 
-            //Ò»Õ¾Ê½·þÎñ
+            //Ò»Õ¾Ê½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IOneStopService, OneStopService>();
 
-            //±£ÏÕ·þÎñ
+            //ï¿½ï¿½ï¿½Õ·ï¿½ï¿½ï¿½
             services.AddScoped<IInSuranceService, InSuranceService>();
 
-            //¸öÈË»õ³µÊý¾Ý·ÖÎö
+            //ï¿½ï¿½ï¿½Ë»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý·ï¿½ï¿½ï¿½
             services.AddScoped<IPrivateTruckDataAnalysisService, PrivateTruckDataAnalysisService>();
 
-            //¼¼·þÌá³É
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<ITechnicalServiceCommissionService, TechnicalServiceCommissionService>();
 
-            //¶¤¶¤²Ëµ¥
+            //ï¿½ï¿½ï¿½ï¿½ï¿½Ëµï¿½
             services.AddScoped<IDingTalkMenusService, DingTalkMenusService>();
 
-            //¶¤¶¤½ÇÉ«
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«
             services.AddScoped<IDingTalkRoleService, DingTalkRolesService>();
 
-            //¶¤¶¤½ÇÉ«ÊÚÈ¨
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«ï¿½ï¿½È¨
             services.AddScoped<IDingTalkRolesMenusService, DingTalkRolesMenusService>();
 
-            //ÍËÍøÈÎÎñ
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IExitWebTaskService, ExitWebTaskService>();
 
-            //ÍËÍøÈÎÎñ¸üÐÂ½ð¶î
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½
             services.AddScoped<IExitWebTaskUpdateMoneyHandleService, ExitWebTaskUpdateMoneyHandleService>();
 
-            //ÈëÍøÖ¤Ã÷Éè±¸ÐÅÏ¢
+            //ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½è±¸ï¿½ï¿½Ï¢
             services.AddScoped<INetworkAccessProveEquipmentMessageService, NetworkAccessProveEquipmentMessageService>();
 
-            //ÈëÍøÖ¤Ã÷
+            //ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½
             services.AddScoped<INetworkAccessProveService, NetworkAccessProveService>();
 
-            //ÈëÍøÖ¤Ã÷´¦Àí
+            //ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<INetworkAccessProveHandleService, NetworkAccessProveHandleServiece>();
 
-            //²éÑ¯ÈëÍøÖ¤Ã÷
+            //ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½
             services.AddScoped<ISelectNetworkAccessProveService, SelectNetworkAccessProveService>();
 
-            //¶¨Ê±´æ´¢Êý¾Ý·ÖÎöÊý¾Ý
+            //ï¿½ï¿½Ê±ï¿½æ´¢ï¿½ï¿½ï¿½Ý·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IDataAnalyseService, DataAnalyseService>();
 
-            //ÓÃ»§±ä¸ü¼ÇÂ¼
+            //ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼
             services.AddScoped<IUserChangeContentService, UserChangeContentService>();
 
-            //GPSÐø·ÑÖ¤Ã÷
+            //GPSï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½
             services.AddScoped<IGpsRenewalProveService, GpsRenewalProveService>();
 
-            //¶ÌÐÅÄ£°å
+            //ï¿½ï¿½ï¿½ï¿½Ä£ï¿½ï¿½
             services.AddScoped<ISmsTemplateService, SmsTemplateService>();
 
-            //¶ÌÐÅÄ£°å
+            //ï¿½ï¿½ï¿½ï¿½Ä£ï¿½ï¿½
             services.AddScoped<ICustomerarCarNumTelephoneService, CustomerarCarNumTelephoneService>();
             //ElasticSearch
             services.Configure<EsConfig>(options =>
@@ -470,10 +473,10 @@ namespace JC.Core.Web
                     services.AddTransient(p)
                 );
 
-            //ÏµÍ³·þÎñÀà
+            //ÏµÍ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<ISysService, SysService>();
 
-            //¶¤¶¤·þÎñÀà
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<IDingTalkService, DingTalkService>();
 
             services.AddScoped<ICostService, CostService>();
@@ -496,7 +499,7 @@ namespace JC.Core.Web
 
             services.AddScoped<ISelectCarNumMessageService, SelectCarNumMessageService>();
 
-            //´úÂëÉú³ÉÆ÷
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             services.AddScoped<ICodeGenertor, CodeGenerator>();
             services.AddApplicationInsightsTelemetry();
 
@@ -527,30 +530,30 @@ namespace JC.Core.Web
             app.UseAuthentication();
 
 
-            //ÔÚConfigureÖÐÊ¹ÓÃ»òÕßÊÇÔÚControllerÖÐÅäÖÃ£¬ÕâÁ½ÖÖ·½·¨¶¼¿ÉÒÔ
+            //ï¿½ï¿½Configureï¿½ï¿½Ê¹ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Controllerï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             app.UseCors("any");
 
             
 
 
-            //ÆôÓÃÈÎÎñ¹ÜÀí·þÎñ£¬Ê¹ÓÃÈÎÎñÒÇ±í°å
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç±ï¿½ï¿½ï¿½
             app.UseHangfireServer();
             app.UseHangfireDashboard("/jobs", new DashboardOptions
             {
                 Authorization = new[] { new MyAuthorizationFilter() }
             });
-            //Ìí¼ÓÖÜÆÚÈÎÎñ
+            //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             //RecurringJob.AddOrUpdate<IMessageService>(a => a.SendMessage("Hello"), Cron.Minutely);
             //RecurringJob.AddOrUpdate<IReceiptService>(a => a.CheckReceipt(), "0 5/1 * * * ? ");
             //RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), Cron.Hourly);//, "0 0 1 * * ?", TimeZoneInfo.Local
-            RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), "0 0 0 * * ?", TimeZoneInfo.Local);//Ã¿ÌìµÄ0µãÖ´ÐÐ¸üÐÂËùÓÐÑ²¼ìÊý¾Ý¼°³µ¶Ó£¬³µÁ¾
-            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryIndustryData(), "0 0 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //Ã¿ÌìµÄ1¡¢10¡¢11¡¢13¡¢16¡¢17¡¢20µã¶¼Ö´ÐÐÒ»´Î
-            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryFoundationData(), "0 10 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //Ã¿ÌìµÄ1¡¢10¡¢11¡¢13¡¢16¡¢17¡¢20µãÁã10·Ö¶¼Ö´ÐÐÒ»´Î
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageQuantifyDataAnalyseAsync(), "0 50 1 * * ?", TimeZoneInfo.Local); //Ã¿ÌìµÄ1µã50¶¼Ö´ÐÐÒ»´Î(¶¨Ê±´æ´¢Á¿»¯Êý¾Ý)
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageCustomerDataAnalyseAsync(), "0 10 2 * * ?", TimeZoneInfo.Local); //Ã¿ÌìµÄ2µã10¶¼Ö´ÐÐÒ»´Î(¶¨Ê±´æ´¢¿Í»§¹ÜÀíÊý¾Ý)
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 30 2 * * ?", TimeZoneInfo.Local); //Ã¿ÌìµÄ2µã30¶¼Ö´ÐÐÒ»´Î(¶¨Ê±´æ´¢Ç·¿îÊý¾Ý)
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 50 2 * * ?", TimeZoneInfo.Local); //Ã¿ÌìµÄ2µã50¶¼Ö´ÐÐÒ»´Î(¶¨Ê±´æ´¢»Ø¿îÊý¾Ý)
-            RecurringJob.AddOrUpdate<ISysService>(a => a.GetTerminalsAlarmTypeCountAsync(), "0 0 1 1 * ?", TimeZoneInfo.Local); //Ã¿ÔÂ1ÈÕ1µãÖ´ÐÐ¶¨Ê±»ñÈ¡³¬ËÙ,Æ£ÀÍ¼ÝÊ»
+            RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), "0 0 0 * * ?", TimeZoneInfo.Local);//Ã¿ï¿½ï¿½ï¿½0ï¿½ï¿½Ö´ï¿½Ð¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ²ï¿½ï¿½ï¿½ï¿½ï¿½Ý¼ï¿½ï¿½ï¿½ï¿½Ó£ï¿½ï¿½ï¿½ï¿½ï¿½
+            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryIndustryData(), "0 0 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //Ã¿ï¿½ï¿½ï¿½1ï¿½ï¿½10ï¿½ï¿½11ï¿½ï¿½13ï¿½ï¿½16ï¿½ï¿½17ï¿½ï¿½20ï¿½ã¶¼Ö´ï¿½ï¿½Ò»ï¿½ï¿½
+            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryFoundationData(), "0 10 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //Ã¿ï¿½ï¿½ï¿½1ï¿½ï¿½10ï¿½ï¿½11ï¿½ï¿½13ï¿½ï¿½16ï¿½ï¿½17ï¿½ï¿½20ï¿½ï¿½ï¿½ï¿½10ï¿½Ö¶ï¿½Ö´ï¿½ï¿½Ò»ï¿½ï¿½
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageQuantifyDataAnalyseAsync(), "0 50 1 * * ?", TimeZoneInfo.Local); //Ã¿ï¿½ï¿½ï¿½1ï¿½ï¿½50ï¿½ï¿½Ö´ï¿½ï¿½Ò»ï¿½ï¿½(ï¿½ï¿½Ê±ï¿½æ´¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageCustomerDataAnalyseAsync(), "0 10 2 * * ?", TimeZoneInfo.Local); //Ã¿ï¿½ï¿½ï¿½2ï¿½ï¿½10ï¿½ï¿½Ö´ï¿½ï¿½Ò»ï¿½ï¿½(ï¿½ï¿½Ê±ï¿½æ´¢ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 30 2 * * ?", TimeZoneInfo.Local); //Ã¿ï¿½ï¿½ï¿½2ï¿½ï¿½30ï¿½ï¿½Ö´ï¿½ï¿½Ò»ï¿½ï¿½(ï¿½ï¿½Ê±ï¿½æ´¢Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 50 2 * * ?", TimeZoneInfo.Local); //Ã¿ï¿½ï¿½ï¿½2ï¿½ï¿½50ï¿½ï¿½Ö´ï¿½ï¿½Ò»ï¿½ï¿½(ï¿½ï¿½Ê±ï¿½æ´¢ï¿½Ø¿ï¿½ï¿½ï¿½ï¿½ï¿½)
+            RecurringJob.AddOrUpdate<ISysService>(a => a.GetTerminalsAlarmTypeCountAsync(), "0 0 1 1 * ?", TimeZoneInfo.Local); //Ã¿ï¿½ï¿½1ï¿½ï¿½1ï¿½ï¿½Ö´ï¿½Ð¶ï¿½Ê±ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½,Æ£ï¿½Í¼ï¿½Ê»
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJData(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatab(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatac(), "0 */30 * * * ?");
@@ -603,12 +606,12 @@ namespace JC.Core.Web
 
 
     /// <summary>
-    /// IIdentityÀ©Õ¹
+    /// IIdentityï¿½ï¿½Õ¹
     /// </summary>
     public static class IdentityExtention
     {
         /// <summary>
-        /// »ñÈ¡µÇÂ¼µÄÓÃ»§ID
+        /// ï¿½ï¿½È¡ï¿½ï¿½Â¼ï¿½ï¿½ï¿½Ã»ï¿½ID
         /// </summary>
         /// <param name="identity">IIdentity</param>
         /// <returns></returns>
@@ -623,7 +626,7 @@ namespace JC.Core.Web
         }
 
         /// <summary>
-        /// »ñÈ¡µÇÂ½ÓÃ»§ÐÕÃû
+        /// ï¿½ï¿½È¡ï¿½ï¿½Â½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½
         /// </summary>
         /// <param name="identity"></param>
         /// <returns></returns>
@@ -638,7 +641,7 @@ namespace JC.Core.Web
         }
 
         /// <summary>
-        /// »ñÈ¡µÇÂ½ÓÃ»§¹«Ë¾ID
+        /// ï¿½ï¿½È¡ï¿½ï¿½Â½ï¿½Ã»ï¿½ï¿½ï¿½Ë¾ID
         /// </summary>
         /// <param name="identity"></param>
         /// <returns></returns>
@@ -653,7 +656,7 @@ namespace JC.Core.Web
         }
 
         /// <summary>
-        /// »ñÈ¡µÇÂ½ÓÃ»§¹«Ë¾Ãû³Æ
+        /// ï¿½ï¿½È¡ï¿½ï¿½Â½ï¿½Ã»ï¿½ï¿½ï¿½Ë¾ï¿½ï¿½ï¿½ï¿½
         /// </summary>
         /// <param name="identity"></param>
         /// <returns></returns>

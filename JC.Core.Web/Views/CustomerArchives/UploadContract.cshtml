@@ -1,0 +1,116 @@
+
+@model JC.Core.Models.Customer.CustomerArcovenantAddDto
+
+@{
+    ViewBag.Title = "上传合同";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+
+</style>
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">上传合同 - @Model.CustomerUnit</h3>
+                </div>
+                <div class="panel-body">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.CustomerArchivesId)
+                        @Html.HiddenFor(m => m.CustomerUnit)
+                        @Html.HiddenFor(m => m.Creator)
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CovenantName">合同名称 <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.CovenantName, new { @class = "form-control", placeholder = "请输入合同名称" })
+                                    @Html.ValidationMessageFor(m => m.CovenantName, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CovenantStartDate">合同开始时间 <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.CovenantStartDate, new { @class = "form-control", @id = "CovenantStartDate", placeholder = "请选择合同开始时间" })
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CovenantExpireDate">合同截至时间 <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.CovenantExpireDate, new { @class = "form-control", @id = "CovenantExpireDate", placeholder = "请选择合同截至时间" })
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="fileInput">合同附件 <span class="text-danger">*</span></label>
+                                    <input type="file" id="fileInput" name="files" multiple accept=".pdf,.doc,.docx" class="form-control" />
+                                    <small class="form-text text-muted">支持上传PDF、Word文档，可同时选择多个文件</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div id="fileList" class="form-group">
+                                    <label>已选择的文件：</label>
+                                    <div id="selectedFiles"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-primary" onclick="saveContract()">
+                                        <i class="fa fa-save"></i> 保存合同
+                                    </button>
+                                    <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                        <i class="fa fa-times"></i> 取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/page/Customer/CustomerArchivesUploadContract.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Customer/CustomerArchivesUploadContract.min.js" asp-append-version="true"></script>
+    </environment>
+}
