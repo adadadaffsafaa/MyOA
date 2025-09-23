@@ -1329,7 +1329,7 @@ namespace JC.Core.Services.AppServices.Customer
                 var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName;
 
                 var customerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault();
-                var smallMoney = (feeType == "服务费"? queryList.Sum(x => x.ServiceFee): queryList.Sum(x => x.InstallFee)).Value;
+                var smallMoney = (feeType == "服务费"? queryList.Sum(x => x.AccumulatedArrears) : queryList.Sum(x => x.InstallFee)).Value;
                 var bigMoney = ConvertToChinese(smallMoney);
                 var businessContacts = queryList.Select(x => x.BelongingBusiness).FirstOrDefault();
 
