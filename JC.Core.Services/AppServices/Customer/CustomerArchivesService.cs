@@ -100,11 +100,15 @@ namespace JC.Core.Services.AppServices
 
             foreach (var item in queryList)
             {
-                var queryCustomerArcovenant = queryCustomerArcovenants.OrderByDescending(x => x.CovenantExpireDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
-                if(queryCustomerArcovenant != null)
+                var queryCustomerArcovenantStart = queryCustomerArcovenants.OrderBy(x => x.CovenantStartDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
+                var queryCustomerArcovenantExpire = queryCustomerArcovenants.OrderByDescending(x => x.CovenantExpireDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
+                if (queryCustomerArcovenantStart != null)
                 {
-                    item.ContractStartDate = queryCustomerArcovenant.CovenantStartDate;
-                    item.ContractExpireDate = queryCustomerArcovenant.CovenantExpireDate;
+                    item.ContractStartDate = queryCustomerArcovenantStart.CovenantStartDate;
+                }
+                if (queryCustomerArcovenantExpire != null)
+                {
+                    item.ContractExpireDate = queryCustomerArcovenantExpire.CovenantExpireDate;
                 }
 
                 var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Select(x => x.First()).ToList();
