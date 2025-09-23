@@ -775,7 +775,7 @@ $(document).ready(function () {
             },
             { name: 'platformType', index: 'platformType', width: 160, hidden: common.fieldVisible('PlatformType') },
             { name: 'serviceFee', index: 'serviceFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('ServiceFee') },
-            { name: 'accumulatedArrears', index: 'accumulatedArrears', width: 80, sorttype: "float", align: 'right', formatter: "number", frozen: false },
+            { name: 'accumulatedArrears', index: 'accumulatedArrears', width: 80, align: 'right', formatter: "number", hidden: false },
             { name: 'serviceFeeUnit', index: 'serviceFeeUnit', width: 100, hidden: common.fieldVisible('ServiceFeeUnit') },
             { name: 'paymentMode', index: 'paymentMode', width: 100, hidden: common.fieldVisible('PaymentMode') },
             { name: 'installFee', index: 'installFee', width: 80, sorttype: "float", align: 'right', formatter: "number", hidden: common.fieldVisible('InstallFee') },
