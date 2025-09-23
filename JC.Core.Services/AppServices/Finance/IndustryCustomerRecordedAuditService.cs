@@ -708,6 +708,7 @@ namespace JC.Core.Services.AppServices.Finance
                          {
                              Id = m.Id,
                              CostomerUnit = m.CostomerUnit,
+                             CustomerUnit = m.CostomerUnit,
                              IsNotInvoiceStr = m.IsNotInvoice == true ? "是" : "否",
                              FeeType = m.FeeType,
                              EntryType = m.EntryType,

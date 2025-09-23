@@ -75,6 +75,7 @@ namespace JC.Core.Services.AppServices
             var queryList = await querySelect.Skip(skip).Take(filters.rows).ToListAsync();
 
             var customerUnitArray = queryList.Select(x => x.CustomerUnit).ToArray();
+            var idArray = queryList.Select(x => x.Id).ToArray();
             var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && customerUnitArray.Contains(x.CostomerUnit) && (x.UseState == "在网" || x.UseState == "暂停")).ToListAsync();
             var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && customerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
 
@@ -95,9 +96,17 @@ namespace JC.Core.Services.AppServices
 
             var queryInstallPaymentList = await _context.InstallPayment.Where(x => !x.IsDeleted && customerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
             var queryServiceFeeRecords = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && customerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
+            var queryCustomerArcovenants = await _context.CustomerArcovenant.Where(x => !x.IsDeleted && idArray.Contains(x.CustomerArchivesId)).ToListAsync();
 
             foreach (var item in queryList)
             {
+                var queryCustomerArcovenant = queryCustomerArcovenants.OrderByDescending(x => x.CovenantExpireDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
+                if(queryCustomerArcovenant != null)
+                {
+                    item.ContractStartDate = queryCustomerArcovenant.CovenantStartDate;
+                    item.ContractExpireDate = queryCustomerArcovenant.CovenantExpireDate;
+                }
+
                 var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Select(x => x.First()).ToList();
                 item.CarSum = basicInformationList.Count.ToString();
 

@@ -275,6 +275,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/SelectCustomerArchivesDetailPage.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/SelectCustomerArchivesDetailPage.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/PrivateTruckIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/PrivateTruckIndex.js"

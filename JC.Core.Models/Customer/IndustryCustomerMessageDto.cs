@@ -30,6 +30,12 @@ namespace JC.Core.Models.Customer
         public string CostomerUnit { get; set; }
 
         /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
         /// 是否开票字符串
         /// </summary>
         [Display(Name = "是否开票字符串")]

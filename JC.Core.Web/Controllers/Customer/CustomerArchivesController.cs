@@ -333,6 +333,21 @@ namespace JC.Core.Web.Controllers.Customer
         }
 
         /// <summary>
+        /// 查看客户档案页面
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="isSelectExpirat">是否查询欠款</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public IActionResult SelectCustomerArchivesDetailPage(string customerUnit)
+        {
+            CustomerArchivesDto customerArchivesDto = new();
+            customerArchivesDto.CustomerUnit = customerUnit;
+
+            return View(customerArchivesDto);
+        }
+
+        /// <summary>
         /// 查看基础资料页面
         /// </summary>
         /// <param name="customerUnit">客户名称</param>

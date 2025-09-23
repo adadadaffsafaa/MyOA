@@ -477,6 +477,21 @@ function Exprot() {
     }
 }
 
+function showCustomerArchives(value) {
+    parent.layer.open({
+        title: "查看客户档案资料",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/SelectCustomerArchivesDetailPage?customerUnit=' + value],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -487,11 +502,28 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/IndustryCustomerRecordedAudit/GetListWithPager',
-        colNames: ['金额审核', '明细审核', '客户全称', '车牌号', '回款类型', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '所属业务员', '实际收款人', '业务员入账备注', '下次缴费时间', '是否开票', '客户类型', '审核状态备注', '行业入账ID', '入账审核状态', '入账总金额'],
+        colNames: ['金额审核', '明细审核', '客户全称', '客户全称', '车牌号', '回款类型', '入账方式', '入账时间', '入账车辆总数', '入账总金额（元）', '优惠总金额(元)', '优惠总月数', '所属业务员', '实际收款人', '业务员入账备注', '下次缴费时间', '是否开票', '客户类型', '审核状态备注', '行业入账ID', '入账审核状态', '入账总金额'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'detailAuditState', index: 'detailAuditState', width: 100, hidden: common.fieldVisible('DetailAuditState') },
-            { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CostomerUnit') },
+            { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: true },
+            {
+                name: 'customerUnit',
+                index: 'customerUnit',
+                width: 250,
+                hidden: common.fieldVisible('CustomerUnit'),
+                formatter: function (cellvalue, options, rowObject) {
+                    if (rowObject.customerUnit) {
+                        if (rowObject.carNumString) {
+                            return '<span>' + rowObject.customerUnit + '</span>';
+                        } else {
+                            return '<a href="javascript:void(0)" onclick="showCustomerArchives(\'' + rowObject.customerUnit + '\')" style="color: #1E9FFF;text-decoration:underline;">' + cellvalue + '</a>';
+                        }
+                    } else {
+                        return '<span></span>';
+                    }
+                }
+            },
             { name: 'carNumString', index: 'carNumString', width: 250, hidden: common.fieldVisible('CarNumString') },
             { name: 'feeType', index: 'feeType', width: 80, hidden: common.fieldVisible('FeeType') },
             { name: 'entryType', index: 'entryType', width: 80, hidden: common.fieldVisible('EntryType') },
