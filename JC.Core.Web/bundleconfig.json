@@ -269,6 +269,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Finance/SelectHistoryEntryRecordPage.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Finance/SelectHistoryEntryRecordPage.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/CustomerArchivesIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/CustomerArchivesIndex.js"
