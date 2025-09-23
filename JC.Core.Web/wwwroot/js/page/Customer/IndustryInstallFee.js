@@ -525,6 +525,21 @@ function Exprot() { //导出
     }
 }
 
+function selectHistoryEntryRecord(value) {
+    parent.layer.open({
+        title: "查看历史入账记录",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/SelectEntry/SelectHistoryEntryRecordPage?basicInformationId=' + value],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
     var industryCustomerAccountId = $("#Id").val();
     common.getField('InstallPayment');
@@ -536,10 +551,11 @@ $(document).ready(function () {
         frozen: true,
         url: '/InstallPayment/GetListWithPager?industryCustomerAccountId=' + industryCustomerAccountId,
         //排序如下：单位、车牌、车载号、安装日期、入账业务员、费用类型、入账金额、入账时间、入账方式、下次缴费时间
-        colNames: ['查看', '审核', '审核状态', '金额异常车辆数', '客户名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '备注', '入账安装费', '新装挂账安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '优惠月数', '市场费', '行业入账ID'],
+        colNames: ['查看', '审核', '历史入账', '审核状态', '金额异常车辆数', '客户名称', '车牌号', '车载号', '安装日期', '入账业务员', '费用类型', '入账金额', '入账时间', '入账方式', '下次缴费时间', '备注', '入账安装费', '新装挂账安装费', '隶属车队', '主键', '新装挂账表Id', '基础资料表Id', '新装表Id', '部门ID', '安装业务员ID', '入账业务员ID', '第一签约人ID', '自编号', '设备名称', '安装业务员', '第一签约人', '第一签约时间', '优惠金额', '优惠月数', '市场费', '行业入账ID'],
         colModel: [
             { name: 'Select', index: 'Select', width: 50, sortable: false },
             { name: 'Check', index: 'Check', width: 80, sortable: false },
+            { name: 'HistoryEntry', index: 'HistoryEntry', width: 100, sortable: false },
             { name: 'checkStatus', index: 'checkStatus', width: 80, sortable: false },
             { name: 'amountAbnormalCarSum', index: 'amountAbnormalCarSum', width: 120, hidden: true },
             { name: 'costomerUnit', index: 'costomerUnit', width: 120, hidden: common.fieldVisible('CostomerUnit') },
@@ -618,6 +634,7 @@ $(document).ready(function () {
             for (i = 0; i < dataIDs.length; i++) {
                 var id = dataIDs[i];
                 var checkStatus = allRowsInGrid[i].checkStatus;
+                var basicInformationId = allRowsInGrid[i].basicInformationId;
                 var industrycustomerAccountId = allRowsInGrid[i].industryCustomerAccountId;
                 var select = "";
                 var check = "";
@@ -640,8 +657,12 @@ $(document).ready(function () {
                         cancelEntry = "<div style='text-align: center;'><a onclick=\"cancelEntry('" + id + "')\" style='color:#337ab7;'>取消入账</a></div>";
                     }
                 }
+
+                var historyEntry = "<div style='text-align: center;'><a onclick=\"selectHistoryEntryRecord('" + basicInformationId + "')\" style='color:#337ab7;'>查看记录</a></div>";
+
                 jQuery("#table_list").jqGrid('setRowData', id, { Select: select });
                 jQuery("#table_list").jqGrid('setRowData', id, { Check: check });
+                jQuery("#table_list").jqGrid('setRowData', id, { HistoryEntry: historyEntry });
                 jQuery("#table_list").jqGrid('setRowData', id, { CancelEntry: cancelEntry });
                 //冻结列：setRowData（rowid,data, cssprop）
                 //更新行的值，rowid为行id。

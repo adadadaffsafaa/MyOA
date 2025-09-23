@@ -47,7 +47,21 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<PagedResult<SelectEntryDto>> SearchAsync(SelectEntryFilters filters)
         {
-            if (filters == null || (filters.CarNum.IsBlank() && filters.TerminalID.IsBlank() && filters.CarNumArray == null && filters.TerminalIDArray == null && filters.CostomerUnit.IsBlank() && filters.DepartmentId.IsBlank() && filters.BusinessId.IsBlank() && filters.EntryBusinessId.IsBlank() && filters.StartEntryDate == null && filters.EndEntryDate == null))
+            if (
+                filters == null 
+                || 
+                (filters.CarNum.IsBlank() && 
+                filters.TerminalID.IsBlank() && 
+                filters.CarNumArray == null && 
+                filters.TerminalIDArray == null && 
+                filters.CostomerUnit.IsBlank() && 
+                filters.DepartmentId.IsBlank() && 
+                filters.BusinessId.IsBlank() && 
+                filters.EntryBusinessId.IsBlank() && 
+                filters.StartEntryDate == null && 
+                filters.EndEntryDate == null && 
+                filters.BasicInformationId == null)
+            )
             {
                 return new PagedResult<SelectEntryDto>
                 {
@@ -125,6 +139,11 @@ namespace JC.Core.Services.AppServices
 
             var query_ServiceFeeRecords = _context.ServiceFeeRecords.Where(x => !x.IsDeleted);
 
+            if (filters.BasicInformationId.IsNotBlank())
+            {
+                query_InstallPayment = query_InstallPayment.Where(x => filters.BasicInformationId.Equals(x.BasicInformationId));
+                query_ServiceFeeRecords = query_ServiceFeeRecords.Where(x => filters.BasicInformationId.Equals(x.BasicInformationId));
+            }
             if (filters.CarNum.IsNotBlank())
             {
                 query_InstallPayment = query_InstallPayment.Where(x => x.CarNum.Contains(filters.CarNum));
@@ -199,7 +218,7 @@ namespace JC.Core.Services.AppServices
         /// <returns></returns>
         public async Task<List<SelectEntryDto>> GetOneStopData(SelectEntryFilters filters)
         {
-            if (filters.DepartmentId.IsNotBlank() || filters.BusinessId.IsNotBlank())
+            if (filters.DepartmentId.IsNotBlank() || filters.BusinessId.IsNotBlank() || filters.BasicInformationId.IsNotBlank())
             {
                 List<SelectEntryDto> selectEntryDtoList = new();
                 return selectEntryDtoList;

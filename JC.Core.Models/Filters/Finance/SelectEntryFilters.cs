@@ -4,6 +4,12 @@ namespace JC.Core.Models.Filters
 {
     public class SelectEntryFilters : BaseFilter
     {
+
+        /// <summary>
+        /// 基础资料ID
+        /// </summary>
+        public string BasicInformationId { get; set; }
+
         /// <summary>
         /// 车牌号
         /// </summary>

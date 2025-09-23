@@ -11,6 +11,7 @@ using JC.Core.Models.Filters;
 using JC.Core.Interfaces.FinanceExportRecord;
 using JC.Core.Models.FinanceExportRecord;
 using JC.CoreInterfaces;
+using JC.Core.Models.Finance;
 
 namespace JC.Core.Web.Controllers
 {
@@ -105,6 +106,21 @@ namespace JC.Core.Web.Controllers
             }
 
             return result ? Json(fileName) : Json("");
+        }
+
+
+        /// <summary>
+        /// 查看历史入账页面
+        /// </summary>
+        /// <param name="basicInformationId">基础资料id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public IActionResult SelectHistoryEntryRecordPage(string basicInformationId)
+        {
+            SelectEntryDto dto = new();
+            dto.BasicInformationId = basicInformationId;
+
+            return View(dto);
         }
 
         /// <summary>
