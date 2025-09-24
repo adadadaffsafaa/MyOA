@@ -100,15 +100,24 @@ namespace JC.Core.Services.AppServices
 
             foreach (var item in queryList)
             {
-                var queryCustomerArcovenantStart = queryCustomerArcovenants.OrderBy(x => x.CovenantStartDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
-                var queryCustomerArcovenantExpire = queryCustomerArcovenants.OrderByDescending(x => x.CovenantExpireDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
-                if (queryCustomerArcovenantStart != null)
-                {
-                    item.ContractStartDate = queryCustomerArcovenantStart.CovenantStartDate;
+                var customerArcovenants = queryCustomerArcovenants.OrderBy(x => x.CovenantStartDate).Where(x => x.CustomerArchivesId.Equals(item.Id)).ToList();
+                if (customerArcovenants.Count > 0) {
+                    item.ArcovenantNum = customerArcovenants.Count;
+
+                    var queryCustomerArcovenantStart = customerArcovenants.OrderBy(x => x.CovenantStartDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
+                    var queryCustomerArcovenantExpire = customerArcovenants.OrderByDescending(x => x.CovenantExpireDate).FirstOrDefault(x => x.CustomerArchivesId.Equals(item.Id));
+                    if (queryCustomerArcovenantStart != null)
+                    {
+                        item.ContractStartDate = queryCustomerArcovenantStart.CovenantStartDate;
+                    }
+                    if (queryCustomerArcovenantExpire != null)
+                    {
+                        item.ContractExpireDate = queryCustomerArcovenantExpire.CovenantExpireDate;
+                    }
                 }
-                if (queryCustomerArcovenantExpire != null)
+                else
                 {
-                    item.ContractExpireDate = queryCustomerArcovenantExpire.CovenantExpireDate;
+                    item.ArcovenantNum = 0;
                 }
 
                 var basicInformationList = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Select(x => x.First()).ToList();

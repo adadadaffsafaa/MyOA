@@ -451,9 +451,10 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['操作', '客户单位', '车辆数', '总回款', '总欠款', '服务费欠款', '安装费欠款', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
+        colNames: ['操作', '合同数量','客户单位', '车辆数', '总回款', '总欠款', '服务费欠款', '安装费欠款', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
+            { name: 'arcovenantNum', index: 'arcovenantNum', width: 180, hidden: true },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             {
                 name: 'carSum',
@@ -520,9 +521,12 @@ $(document).ready(function () {
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+            var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
+                var arcovenantNum = allRowsInGrid[i].arcovenantNum;
+                var viewContractsName = arcovenantNum > 0 ? "查看合同" : "上传合同";
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
@@ -544,8 +548,7 @@ $(document).ready(function () {
                     auditAction += "<a onclick=\"partFieldEditModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
                 }
 
-                // 添加查看合同按钮
-                auditAction += "<a onclick=\"viewContracts('" + id[0] + "')\" style='color:#28a745;margin-left:25px'>查看合同</a>";
+                auditAction += "<a onclick=\"viewContracts('" + id[0] + "')\" style='color:#28a745;margin-left:25px'>" + viewContractsName + "</a>";
 
                 auditAction += "</div>";
 

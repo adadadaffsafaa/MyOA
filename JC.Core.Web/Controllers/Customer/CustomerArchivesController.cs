@@ -611,7 +611,7 @@ namespace JC.Core.Web.Controllers.Customer
                     if (files != null && files.Count > 0)
                     {
                         var attachments = new List<AttachmentDto>();
-                        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "contracts");
+                        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "Contracts");
                         
                         // 确保上传目录存在
                         if (!Directory.Exists(uploadPath))
@@ -645,7 +645,7 @@ namespace JC.Core.Web.Controllers.Customer
                             attachments.Add(new AttachmentDto
                             {
                                 FileName = file.FileName,
-                                FilePath = $"/uploads/contracts/{fileName}",
+                                FilePath = $"/UploadFile/Contracts/{fileName}",
                                 FileSize = file.Length,
                                 FileType = fileExtension,
                                 UploadTime = DateTime.Now

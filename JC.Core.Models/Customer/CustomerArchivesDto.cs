@@ -265,5 +265,11 @@ namespace JC.Core.Models
         [Display(Name = "是否查询欠款")]
         public bool IsSelectExpirat;
 
+        /// <summary>
+        /// 合同数量
+        /// </summary>
+        [Display(Name = "合同数量")]
+        public int ArcovenantNum;
+
     }
 }
