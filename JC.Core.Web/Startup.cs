@@ -117,16 +117,16 @@ namespace JC.Core.Web
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            //��̨������� -mysql���ݿ�
+            //后台任务管理 -mysql数据库
             //var mySqlStorage = new MySqlStorage(Configuration.GetConnectionString("Connection_MySql_Hangfire"), new MySqlStorageOptions { });
             services.AddHangfire(x => x.UseStorage(new MySqlStorage(Configuration.GetConnectionString("Connection_MySql_Hangfire"), new MySqlStorageOptions { })));
             services.AddMemoryCache();
             //services.AddDataProtection()
-                    //.PersistKeysToFileSystem(new System.IO.DirectoryInfo(@"./"))
-                    //.ProtectKeysWithCertificate(GetCertificate());
+            //.PersistKeysToFileSystem(new System.IO.DirectoryInfo(@"./"))
+            //.ProtectKeysWithCertificate(GetCertificate());
             services.AddMvc();
-            services.AddSession();//ʹ��Session
-            services.AddSignalR();//ʹ�� SignalR
+            services.AddSession();//使用Session
+            services.AddSignalR();//使用 SignalR
             services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(o =>
                 {
@@ -139,26 +139,26 @@ namespace JC.Core.Web
                         Name = ".JC.CoreIdentity",
                         Path = "/"
                     };
-                    //o.DataProtectionProvider = null;//�����Ҫ�����ؾ��⣬����Ҫ�ṩһ��Key
+                    //o.DataProtectionProvider = null;//如果需要做负载均衡，就需要提供一个Key
                 });
 
             services.AddSingleton(new Appsettings(AppContext.BaseDirectory));
 
-            //��ConfigureServices �����ÿ���
+            //在ConfigureServices 中配置跨域
             services.AddCors(options =>
             {
                 options.AddPolicy("any", builder =>
                 {
-                    builder.AllowAnyOrigin() //�����κ���Դ����������
-                    //builder.WithOrigins(Appsettings.app(new string[] { "Startup", "Cors", "IPs" }).Split(',')) //����http://localhost:8080����������
+                    builder.AllowAnyOrigin() //允许任何来源的主机访问
+                    //builder.WithOrigins(Appsettings.app(new string[] { "Startup", "Cors", "IPs" }).Split(',')) //允许http://localhost:8080的主机访问
                     //.AllowAnyMethod()
-                    .AllowAnyHeader(); //�����κ���Դ��header����
-                    //.AllowCredentials();//ָ������cookie
+                    .AllowAnyHeader(); //允许任何来源的header访问
+                    //.AllowCredentials();//指定处理cookie
                 });
             });
 
-            //����CodeGenerateOption
-            //����������ר��
+            //配置CodeGenerateOption
+            //代码生成器专用
             //services.Configure<CodeGenerateOption>(options =>
             //{
             //    options.DataNamespace = "JC.Core.Data";
@@ -166,18 +166,18 @@ namespace JC.Core.Web
             //    options.IServicesNamespace = "JC.Core.Interfaces";
             //    options.ServicesNamespace = "JC.Core.Services";
             //    options.ControllersNamespace = "JC.Core.Web";
-            //    options.OutputPath = "F:\\����\\OA\\��\\����\\20210126";
+            //    options.OutputPath = "F:\\开发\\OA\\新\\代码\\20210126";
             //    options.ModelsName = "RoutineTask";
             //});
-            //ʹ��Sql Server���ݿ�
+            //使用Sql Server数据库
             //services.AddDbContext<MssqlContext>(options => options.UseSqlServer(Configuration.GetConnectionString("Connection_SqlServer")));
-            //֧��sql2008��row_number��ҳ����
+            //支持sql2008的row_number分页函数
             //services.AddDbContext<JuCheapContext>(options => options.UseSqlServer(Configuration.GetConnectionString("Connection_SqlServer"), x => x.UseRowNumberForPaging()));
 
-            ////ʹ��Sqlite���ݿ�
+            ////使用Sqlite数据库
             //services.AddDbContext<JuCheapContext>(options => options.UseSqlite(Configuration.GetConnectionString("Connection_Sqlite")));
 
-            //ʹ��MySql���ݿ�
+            //使用MySql数据库
             services.AddDbContext<MySQLContext>(options => options
             .UseMySql(
                 Configuration.GetConnectionString("Connection_MySql"),
@@ -186,12 +186,12 @@ namespace JC.Core.Web
             //.EnableSensitiveDataLogging()
             .EnableDetailedErrors());
 
-            //Ȩ����֤filter
+            //权限验证filter
             //services.AddMvc(cfg =>
             //{
             //    cfg.Filters.Add(new RightFilter());
             //    cfg.Filters.Add(new OperateLogFilterAttribute());
-            //    cfg.Filters.Add<HttpGlobalExceptionFilter>(); //����ȫ���쳣��
+            //    cfg.Filters.Add<HttpGlobalExceptionFilter>(); //加入全局异常类
             //});
 
             services.AddControllersWithViews(option =>
@@ -202,7 +202,7 @@ namespace JC.Core.Web
             (
                json =>
                {
-                   //ͳһ����JsonResult
+                   //统一设置JsonResult
                    json.SerializerSettings.DateFormatString = "yyyy-MM-dd HH:mm:ss";
                }
             );
@@ -245,224 +245,223 @@ namespace JC.Core.Web
             services.AddScoped<IShareMessService, ShareMessService>();
             services.AddScoped<ICostomerTypeService, CostomerTypeService>();
             services.AddScoped<ISMSDataService, SMSDataService>();
-            //����Ѳ�������쳣ʱ��
+            //车辆巡检设置异常时间
             services.AddScoped<ICarXJAbnormalTimeService, CarXJAbnormalTimeService>();
 
-            //�˺��³��ӵ��쳣����
+            //账号下车队的异常车辆
             services.AddScoped<ICarAbnormalService, CarAbnormalService>();
 
-            //�������
+            //车辆审核
             services.AddScoped<IadmCarService, admCarService>();
 
-            //���ӣ��ϰ壬˾��-��ʷ��ϵ��
+            //车队，老板，司机-历史联系人
             services.AddScoped<IHistoryContactsService, HistoryContactsService>();
 
-            //ά������
+            //维护数据
             services.AddScoped<IMaintainDataService, MaintainDataService>();
 
-            //��ʷѲ������
+            //历史巡检数据
             services.AddScoped<IXJDataSelectService, XJDataSelectService>();
 
-            //��ʷά������
+            //历史维护数据
             services.AddScoped<IHistoryMaintainDataService, HistoryMaintainDataService>();
 
-            //ά�����쳣��¼
+            //维护单异常记录
             services.AddScoped<IAbnormalRecordService, AbnormalRecordService>();
 
-            //������������
+            //车辆故障描述
             services.AddScoped<IFaultDescriptionService, FaultDescriptionService>();
 
             services.AddSingleton<IAllAssemblyFinder, DirectoryAssemblyFinder>();
-            //��ѯ����
+            //查询车辆
             services.AddScoped<ICXCarService, CXCarService>();
 
-            //�ͼ쳵��
-            services.AddScoped<IYjCarService, YjCarService> ();
+            //油检车辆
+            services.AddScoped<IYjCarService, YjCarService>();
 
-            //�ͼ��û�
+            //油检用户
             services.AddScoped<IYJUserService, YJUserService>();
 
-            //�����쳣
+            //油量异常
             services.AddScoped<IOilAbnormalService, OilAbnormalService>();
 
-            // ������¼
+            // 操作记录
             services.AddScoped<IOperateDataLogService, OperateDataLogService>();
 
-            //��װ��
+            //新装单
             services.AddScoped<IInstallService, InstallService>();
 
-            //app��װ��
+            //app新装单
             services.AddScoped<IAppInstallService, AppInstallService>();
 
-            //appά����
+            //app维护单
             services.AddScoped<IAppMaintainDataService, AppMaintainDataService>();
 
-            //app��������
+            //app基础资料
             services.AddScoped<IBasicInformationApiService, BasicInformationApiService>();
-            
-            //��װ���������
+
+            //新装单常规配件
             services.AddScoped<IpartsService, partsService>();
 
-            //�ֿ�չʾ
+            //仓库展示
             services.AddScoped<IStoreHouseService, StoreHouseService>();
 
-            //�ֿ�Sim������
+            //仓库Sim卡车辆
             services.AddScoped<ICKSIMInfoService, CKSIMInfoService>();
 
-            //��װƽ̨
+            //安装平台
             services.AddScoped<IPlatformService, PlatformService>();
 
-            //�쳣������װ��¼
+            //异常车辆安装记录
             services.AddScoped<IInstallAbnormalRecordService, InstallAbnormalRecordService>();
 
-            //��װ��ʷ
+            //安装历史
             services.AddScoped<IInstallCarService, InstallCarService>();
 
-            //��� 
+            //组表 
             services.AddScoped<ITGroupService, TGroupService>();
 
-            //�û��������
+            //用户组关联表
             services.AddScoped<IUsersGroupRelationService, UsersGroupRelationService>();
 
-            //�������ϱ�
+            //基础资料表
             services.AddScoped<IBasicInformationService, BasicInformationService>();
 
-            //��װ���˱�
+            //新装挂账表
             services.AddScoped<IInstallAccountService, InstallAccountService>();
 
-            //��װ�ؿ��
+            //新装回款表
             services.AddScoped<IInstallPaymentService, InstallPaymentService>();
 
-            //������տ��¼��
+            //服务费收款记录表
             services.AddScoped<IServiceFeeRecordsService, ServiceFeeRecordsService>();
 
-            //�ؿ��
+            //回款表
             services.AddScoped<ICollectionService, CollectionService>();
 
-            //��ɱ�
+            //提成表
             services.AddScoped<ICommissionService, CommissionService>();
 
-            //��װ�������˼�¼��
+            //新装批量挂账记录表
             services.AddScoped<IInstallBatchAccountService, InstallBatchAccountService>();
 
-            //��װ�����ؿ��¼��
+            //新装批量回款记录表
             services.AddScoped<IInstallBatchPaymentService, InstallBatchPaymentService>();
 
-            //����������տ��¼��
+            //服务费批量收款记录表
             services.AddScoped<IServiceFeeBatchPaymentService, ServiceFeeBatchPaymentService>();
 
-            //ʵ���ֶα�
+            //实体字段表
             services.AddScoped<IClassFieldService, ClassFieldService>();
 
-            //�û�ʵ���ֶα�
+            //用户实体字段表
             services.AddScoped<IUserClassFieldService, UserClassFieldService>();
 
-            //�������������
+            //财务其他任务表
             services.AddScoped<IFinanceOtherTaskService, FinanceOtherTaskService>();
 
-            //�������ģʽ��
+            //财务提成模式表
             services.AddScoped<ICommissionModelService, CommissionModelService>();
 
-            //��������¼���г��ѱ�
+            //财务批量录入市场费表
             services.AddScoped<IBatchMarketFeeService, BatchMarketFeeService>();
 
-            //���˲�ѯ
+            //入账查询
             services.AddScoped<ISelectEntryService, SelectEntryService>();
 
-            //���񵼳���¼
+            //财务导出记录
             services.AddScoped<IFinanceExportRecordService, FinanceExportRecordService>();
 
-            //��������-��������
+            //其他任务-常规任务
             services.AddScoped<IRoutineTaskService, RoutineTaskService>();
 
-            //app��װ����
+            //app新装入账
             services.AddScoped<IInstallAccountApiService, InstallAccountApiService>();
 
-            //��������������
+            //财务车辆档案管理
             services.AddScoped<IFinancialVehicleManagementService, FinancialVehicleManagementService>();
 
-            //�ͻ�����
+            //客户档案
             services.AddScoped<ICustomerArchivesService, CustomerArchivesService>();
 
-            //�ͻ���ͬ
+            //客户合同
             services.AddScoped<ICustomerArcovenantService, CustomerArcovenantService>();
-
-            //���˻���
+           
+            //个人货车
             services.AddScoped<IPrivateTruckService, PrivateTruckService>();
 
-            //��ҵ�ͻ���Ϣ
+            //行业客户信息
             services.AddScoped<IIndustryCustomerService, IndustryCustomerService>();
 
-            //��ҵ�ͻ�����
+            //行业客户入账
             services.AddScoped<IIndustryCustomerAccountService, IndustryCustomerAccountService>();
 
-            //���˼�¼��ѯ
+            //入账记录查询
             services.AddScoped<IRecordEntryService, RecordEntryService>();
 
-            //��ҵ�ͻ���Ϣ
+            //行业客户信息
             services.AddScoped<IIndustryCustomerMessageService, IndustryCustomerMessageService>();
 
-            //��ҵ�ͻ�����
+            //行业客户入账
             services.AddScoped<IIndustryCustomerRecordedService, IndustryCustomerRecordedService>();
 
-            //��ҵ�ͻ��������
+            //行业客户入账审核
             services.AddScoped<IIndustryCustomerRecordedAuditService, IndustryCustomerRecordedAuditService>();
 
-            //һվʽ����
+            //一站式服务
             services.AddScoped<IOneStopService, OneStopService>();
-
             // 异常处理服务
             services.AddScoped<IExceptionHandlerService, DatabaseExceptionHandlerService>();
 
-            //���շ���
+            //保险服务
             services.AddScoped<IInSuranceService, InSuranceService>();
 
-            //���˻������ݷ���
+            //个人货车数据分析
             services.AddScoped<IPrivateTruckDataAnalysisService, PrivateTruckDataAnalysisService>();
 
-            //�������
+            //技服提成
             services.AddScoped<ITechnicalServiceCommissionService, TechnicalServiceCommissionService>();
 
-            //�����˵�
+            //钉钉菜单
             services.AddScoped<IDingTalkMenusService, DingTalkMenusService>();
 
-            //������ɫ
+            //钉钉角色
             services.AddScoped<IDingTalkRoleService, DingTalkRolesService>();
 
-            //������ɫ��Ȩ
+            //钉钉角色授权
             services.AddScoped<IDingTalkRolesMenusService, DingTalkRolesMenusService>();
 
-            //��������
+            //退网任务
             services.AddScoped<IExitWebTaskService, ExitWebTaskService>();
 
-            //����������½��
+            //退网任务更新金额
             services.AddScoped<IExitWebTaskUpdateMoneyHandleService, ExitWebTaskUpdateMoneyHandleService>();
 
-            //����֤���豸��Ϣ
+            //入网证明设备信息
             services.AddScoped<INetworkAccessProveEquipmentMessageService, NetworkAccessProveEquipmentMessageService>();
 
-            //����֤��
+            //入网证明
             services.AddScoped<INetworkAccessProveService, NetworkAccessProveService>();
 
-            //����֤������
+            //入网证明处理
             services.AddScoped<INetworkAccessProveHandleService, NetworkAccessProveHandleServiece>();
 
-            //��ѯ����֤��
+            //查询入网证明
             services.AddScoped<ISelectNetworkAccessProveService, SelectNetworkAccessProveService>();
 
-            //��ʱ�洢���ݷ�������
+            //定时存储数据分析数据
             services.AddScoped<IDataAnalyseService, DataAnalyseService>();
 
-            //�û������¼
+            //用户变更记录
             services.AddScoped<IUserChangeContentService, UserChangeContentService>();
 
-            //GPS����֤��
+            //GPS续费证明
             services.AddScoped<IGpsRenewalProveService, GpsRenewalProveService>();
 
-            //����ģ��
+            //短信模板
             services.AddScoped<ISmsTemplateService, SmsTemplateService>();
 
-            //����ģ��
+            //短信模板
             services.AddScoped<ICustomerarCarNumTelephoneService, CustomerarCarNumTelephoneService>();
             //ElasticSearch
             services.Configure<EsConfig>(options =>
@@ -478,10 +477,10 @@ namespace JC.Core.Web
                     services.AddTransient(p)
                 );
 
-            //ϵͳ������
+            //系统服务类
             services.AddScoped<ISysService, SysService>();
 
-            //����������
+            //钉钉服务类
             services.AddScoped<IDingTalkService, DingTalkService>();
 
             services.AddScoped<ICostService, CostService>();
@@ -504,7 +503,7 @@ namespace JC.Core.Web
 
             services.AddScoped<ISelectCarNumMessageService, SelectCarNumMessageService>();
 
-            //����������
+            //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
             services.AddApplicationInsightsTelemetry();
 
@@ -527,38 +526,38 @@ namespace JC.Core.Web
                 app.UseHsts();
             }
             var provider = new FileExtensionContentTypeProvider();
-            provider.Mappings.Add(".hbs","text/xml");
+            provider.Mappings.Add(".hbs", "text/xml");
             app.UseStaticFiles(new StaticFileOptions()
             {
-                ContentTypeProvider=provider
+                ContentTypeProvider = provider
             });
             app.UseAuthentication();
 
 
-            //��Configure��ʹ�û�������Controller�����ã������ַ���������
+            //在Configure中使用或者是在Controller中配置，这两种方法都可以
             app.UseCors("any");
 
-            
 
 
-            //���������������ʹ�������Ǳ���
+
+            //启用任务管理服务，使用任务仪表板
             app.UseHangfireServer();
             app.UseHangfireDashboard("/jobs", new DashboardOptions
             {
                 Authorization = new[] { new MyAuthorizationFilter() }
             });
-            //������������
+            //添加周期任务
             //RecurringJob.AddOrUpdate<IMessageService>(a => a.SendMessage("Hello"), Cron.Minutely);
             //RecurringJob.AddOrUpdate<IReceiptService>(a => a.CheckReceipt(), "0 5/1 * * * ? ");
             //RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), Cron.Hourly);//, "0 0 1 * * ?", TimeZoneInfo.Local
-            RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), "0 0 0 * * ?", TimeZoneInfo.Local);//ÿ���0��ִ�и�������Ѳ�����ݼ����ӣ�����
-            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryIndustryData(), "0 0 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //ÿ���1��10��11��13��16��17��20�㶼ִ��һ��
-            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryFoundationData(), "0 10 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //ÿ���1��10��11��13��16��17��20����10�ֶ�ִ��һ��
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageQuantifyDataAnalyseAsync(), "0 50 1 * * ?", TimeZoneInfo.Local); //ÿ���1��50��ִ��һ��(��ʱ�洢��������)
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageCustomerDataAnalyseAsync(), "0 10 2 * * ?", TimeZoneInfo.Local); //ÿ���2��10��ִ��һ��(��ʱ�洢�ͻ���������)
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 30 2 * * ?", TimeZoneInfo.Local); //ÿ���2��30��ִ��һ��(��ʱ�洢Ƿ������)
-            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 50 2 * * ?", TimeZoneInfo.Local); //ÿ���2��50��ִ��һ��(��ʱ�洢�ؿ�����)
-            RecurringJob.AddOrUpdate<ISysService>(a => a.GetTerminalsAlarmTypeCountAsync(), "0 0 1 1 * ?", TimeZoneInfo.Local); //ÿ��1��1��ִ�ж�ʱ��ȡ����,ƣ�ͼ�ʻ
+            RecurringJob.AddOrUpdate<IXJDataService>(a => a.UpdateAsync_XJData(), "0 0 0 * * ?", TimeZoneInfo.Local);//每天的0点执行更新所有巡检数据及车队，车辆
+            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryIndustryData(), "0 0 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //每天的1、10、11、13、16、17、20点都执行一次
+            RecurringJob.AddOrUpdate<IRecordEntryService>(a => a.InitRecordEntryFoundationData(), "0 10 1,10,11,13,16,17,20 * * ?", TimeZoneInfo.Local); //每天的1、10、11、13、16、17、20点零10分都执行一次
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageQuantifyDataAnalyseAsync(), "0 50 1 * * ?", TimeZoneInfo.Local); //每天的1点50都执行一次(定时存储量化数据)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageCustomerDataAnalyseAsync(), "0 10 2 * * ?", TimeZoneInfo.Local); //每天的2点10都执行一次(定时存储客户管理数据)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 30 2 * * ?", TimeZoneInfo.Local); //每天的2点30都执行一次(定时存储欠款数据)
+            RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 50 2 * * ?", TimeZoneInfo.Local); //每天的2点50都执行一次(定时存储回款数据)
+            RecurringJob.AddOrUpdate<ISysService>(a => a.GetTerminalsAlarmTypeCountAsync(), "0 0 1 1 * ?", TimeZoneInfo.Local); //每月1日1点执行定时获取超速,疲劳驾驶
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJData(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatab(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatac(), "0 */30 * * * ?");
@@ -611,12 +610,12 @@ namespace JC.Core.Web
 
 
     /// <summary>
-    /// IIdentity��չ
+    /// IIdentity扩展
     /// </summary>
     public static class IdentityExtention
     {
         /// <summary>
-        /// ��ȡ��¼���û�ID
+        /// 获取登录的用户ID
         /// </summary>
         /// <param name="identity">IIdentity</param>
         /// <returns></returns>
@@ -631,7 +630,7 @@ namespace JC.Core.Web
         }
 
         /// <summary>
-        /// ��ȡ��½�û�����
+        /// 获取登陆用户姓名
         /// </summary>
         /// <param name="identity"></param>
         /// <returns></returns>
@@ -646,7 +645,7 @@ namespace JC.Core.Web
         }
 
         /// <summary>
-        /// ��ȡ��½�û���˾ID
+        /// 获取登陆用户公司ID
         /// </summary>
         /// <param name="identity"></param>
         /// <returns></returns>
@@ -661,7 +660,7 @@ namespace JC.Core.Web
         }
 
         /// <summary>
-        /// ��ȡ��½�û���˾����
+        /// 获取登陆用户公司名称
         /// </summary>
         /// <param name="identity"></param>
         /// <returns></returns>
@@ -676,5 +675,5 @@ namespace JC.Core.Web
         }
     }
 
-    
+
 }
