@@ -38,6 +38,7 @@ using JC.Core.Data.Entity.TechnicalServiceCommission;
 using JC.Core.Data.Entity.DingTalkConfiguration;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Data
 {
@@ -49,6 +50,22 @@ namespace JC.Core.Data
         private IMemoryCache _cache;
         private IDataLogCache _dataCache;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        
+        /// <summary>
+        /// 是否重新抛出异常，默认为true，让上层处理异常
+        /// </summary>
+        public bool RethrowExceptions { get; set; } = true;
+
+        /// <summary>
+        /// 设置异常处理模式
+        /// </summary>
+        /// <param name="rethrowExceptions">是否重新抛出异常</param>
+        public void SetExceptionHandlingMode(bool rethrowExceptions)
+        {
+            RethrowExceptions = rethrowExceptions;
+        }
+
+
         /// <summary>
         /// MysSQLContext
         /// </summary>
@@ -90,7 +107,14 @@ namespace JC.Core.Data
             }
             catch (Exception ex)
             {
-                Console.Write(ex.ToString());
+                // 记录异常日志
+                log.Error("SaveChanges 操作失败", ex);
+                
+                // 根据配置决定是否重新抛出异常
+                if (RethrowExceptions)
+                {
+                    throw;
+                }
             }
             return count;
         }
@@ -146,9 +170,26 @@ namespace JC.Core.Data
                 }
                 count = await base.SaveChangesAsync();
             }
+            catch (DbUpdateException dbEx)
+            {
+                // 记录异常日志
+                log.Error("SaveChangesAsync 操作失败", dbEx);
+
+                if (RethrowExceptions)
+                {
+                    throw;
+                }
+            }
             catch (Exception ex)
             {
-                var Message = ex.Message;
+                // 记录异常日志
+                log.Error("SaveChangesAsync 操作失败", ex);
+                
+                // 根据配置决定是否重新抛出异常
+                if (RethrowExceptions)
+                {
+                    throw;
+                }
             }
             return count;
         }

@@ -97,6 +97,8 @@ using JC.Core.Interfaces.Api.CustomerArchives;
 using JC.Core.Services.AppServices.Api.CustomerArchives;
 using JC.Core.Services.AppServices.Api.SelectCarNumMessage;
 using JC.Core.Interfaces.Api.SelectCarNumMessage;
+using JC.Core.Interfaces.ExceptionHandling;
+using JC.Core.Services.ExceptionHandling;
 
 namespace JC.Core.Web
 {
@@ -408,6 +410,9 @@ namespace JC.Core.Web
 
             //һվʽ����
             services.AddScoped<IOneStopService, OneStopService>();
+
+            // 异常处理服务
+            services.AddScoped<IExceptionHandlerService, DatabaseExceptionHandlerService>();
 
             //���շ���
             services.AddScoped<IInSuranceService, InSuranceService>();
