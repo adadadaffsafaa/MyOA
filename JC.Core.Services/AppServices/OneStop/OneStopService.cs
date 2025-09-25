@@ -5,6 +5,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.OneStop;
+using JC.Core.Interfaces.ExceptionHandling;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Enum;
@@ -24,14 +25,17 @@ namespace JC.Core.Services.AppServices.OneStop
     public class OneStopService : IOneStopService
     {
         private readonly MySQLContext _context;
+        private readonly IExceptionHandlerService _exceptionHandlerService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public OneStopService(MySQLContext context)
+        /// <param name="exceptionHandlerService"></param>
+        public OneStopService(MySQLContext context, IExceptionHandlerService exceptionHandlerService)
         {
             _context = context;
+            _exceptionHandlerService = exceptionHandlerService;
         }
 
         /// <summary>
@@ -1449,7 +1453,12 @@ namespace JC.Core.Services.AppServices.OneStop
             entity.TransferFees = dto.EntryMoney;
 
             await _context.OneStopTransfer.AddAsync(entity);
-            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+            var saveResult = await SafeSaveChangesAsync("过户单入账");
+            if (saveResult.Success)
+            {
+                saveResult.Data = entity.Id;
+            }
+            return saveResult;
         }
 
         // 从业资格证
@@ -1470,7 +1479,12 @@ namespace JC.Core.Services.AppServices.OneStop
             entity.Amount = dto.EntryMoney;
 
             await _context.OneStopQualification.AddAsync(entity);
-            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+            var saveResult = await SafeSaveChangesAsync("从业资格证入账");
+            if (saveResult.Success)
+            {
+                saveResult.Data = entity.Id;
+            }
+            return saveResult;
         }
 
         // 工商营业执照
@@ -1491,7 +1505,12 @@ namespace JC.Core.Services.AppServices.OneStop
             entity.BusinessLicenseFees = dto.EntryMoney;
 
             await _context.OneStopBusinessLicense.AddAsync(entity);
-            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+            var saveResult = await SafeSaveChangesAsync("工商营业执照入账");
+            if (saveResult.Success)
+            {
+                saveResult.Data = entity.Id;
+            }
+            return saveResult;
         }
 
         // 年检
@@ -1513,7 +1532,12 @@ namespace JC.Core.Services.AppServices.OneStop
             entity.DetectionFees = dto.EntryMoney;
 
             await _context.OneStopAnnualDetection.AddAsync(entity);
-            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+            var saveResult = await SafeSaveChangesAsync("年检入账");
+            if (saveResult.Success)
+            {
+                saveResult.Data = entity.Id;
+            }
+            return saveResult;
         }
 
         // 年审
@@ -1535,7 +1559,12 @@ namespace JC.Core.Services.AppServices.OneStop
             entity.AnnualAuditFees = dto.EntryMoney;
 
             await _context.OneStopAnnualAudit.AddAsync(entity);
-            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+            var saveResult = await SafeSaveChangesAsync("年审入账");
+            if (saveResult.Success)
+            {
+                saveResult.Data = entity.Id;
+            }
+            return saveResult;
         }
 
         /// <summary>
@@ -1564,6 +1593,44 @@ namespace JC.Core.Services.AppServices.OneStop
             if (peopleUser != null)
             {
                 entity.RealityCollectionPeopleId = peopleUser.Id;
+            }
+        }
+
+        /// <summary>
+        /// 安全的数据库保存方法
+        /// </summary>
+        private async Task<StatusDto> SafeSaveChangesAsync(string operationName)
+        {
+            try
+            {
+                var result = await _context.SaveChangesAsync();
+                return new StatusDto 
+                { 
+                    Success = result > 0, 
+                    Message = result > 0 ? $"{operationName} 成功" : $"{operationName} 失败：没有数据被保存"
+                };
+            }
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException dbEx)
+            {
+                // 使用异常处理服务获取友好的异常信息
+                var friendlyMessage = _exceptionHandlerService.GetFriendlyExceptionMessage(dbEx, operationName);
+                
+                return new StatusDto
+                {
+                    Success = false,
+                    Message = friendlyMessage
+                };
+            }
+            catch (Exception ex)
+            {
+                // 使用异常处理服务获取友好的异常信息
+                var friendlyMessage = _exceptionHandlerService.GetFriendlyExceptionMessage(ex, operationName);
+                
+                return new StatusDto
+                {
+                    Success = false,
+                    Message = friendlyMessage
+                };
             }
         }
 
