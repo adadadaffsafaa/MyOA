@@ -1224,6 +1224,8 @@ namespace JC.Core.Services.AppServices.OneStop
                     {
                         item.Updater = updater;
                         item.UpdateTime = updateTime;
+                        item.AuditName = updater;
+                        item.AuditTime = updateTime;
                         item.RecordedState = recordedState;
                         item.EntryAuditStateRemarks = entryAuditStateRemarks;
                     }
@@ -1236,6 +1238,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 {
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
+                    query.AuditName = updater;
+                    query.AuditTime = updateTime;
                     query.RecordedState = recordedState;
                     query.EntryAuditStateRemarks = entryAuditStateRemarks;
                 }
@@ -1258,6 +1262,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 {
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
+                    query.AuditName = updater;
+                    query.AuditTime = updateTime;
                     query.RecordedState = recordedState;
                     query.EntryAuditStateRemarks = entryAuditStateRemarks;
                 }
@@ -1269,6 +1275,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 {
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
+                    query.AuditName = updater;
+                    query.AuditTime = updateTime;
                     query.RecordedState = recordedState;
                     query.EntryAuditStateRemarks = entryAuditStateRemarks;
                 }
@@ -1280,6 +1288,8 @@ namespace JC.Core.Services.AppServices.OneStop
                 {
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
+                    query.AuditName = updater;
+                    query.AuditTime = updateTime;
                     query.RecordedState = recordedState;
                     query.EntryAuditStateRemarks = entryAuditStateRemarks;
                 }
@@ -1392,7 +1402,7 @@ namespace JC.Core.Services.AppServices.OneStop
             return boolFlag;
         }
 
-        public async Task<StatusDto> OneStopApiEntry(OneStopApiDto dto)
+        public async Task<StatusDto> OneStopApiEntryAsync(OneStopApiDto dto)
         {
             switch (dto.OneStopType)
             {
@@ -1634,7 +1644,7 @@ namespace JC.Core.Services.AppServices.OneStop
             }
         }
 
-        public async Task<StatusDto> OneStopApiDeleteEntry(OneStopApiDto dto)
+        public async Task<StatusDto> OneStopApiDeleteEntryAsync(OneStopApiDto dto)
         {
             // 校验：至少需要提供一个 Id 或 IdList
             if (dto.Id.IsBlank() && (dto.IdList == null || dto.IdList.Count == 0))
@@ -1792,6 +1802,112 @@ namespace JC.Core.Services.AppServices.OneStop
             }
             _context.OneStopAnnualAudit.UpdateRange(list);
             return await SafeSaveChangesAsync("年审删除");
+        }
+
+        public async Task<StatusDto> GetOneStopEntryListAsync(OneStopApiDto dto)
+        {
+            if (dto.Id.IsBlank() && (dto.IdList == null || dto.IdList.Count == 0))
+            {
+                return new StatusDto { Success = false, Message = "请传入要查询的id或者id集" };
+            }
+
+            switch (dto.OneStopType)
+            {
+                case 1:
+                    return await SafeExecuteAsync(() => GetTransferListAsync(dto), "过户单查询");
+                case 2:
+                    return await SafeExecuteAsync(() => GetQualificationListAsync(dto), "从业资格证查询");
+                case 3:
+                    return await SafeExecuteAsync(() => GetBusinessLicenseListAsync(dto), "工商营业执照查询");
+                case 4:
+                    return await SafeExecuteAsync(() => GetAnnualDetectionListAsync(dto), "年检查询");
+                case 5:
+                    return await SafeExecuteAsync(() => GetAnnualAuditListAsync(dto), "年审查询");
+                default:
+                    return new StatusDto { Success = false, Message = $"不支持的一站式类型: {dto.OneStopType}" };
+            }
+        }
+
+        // 查询-过户
+        private async Task<StatusDto> GetTransferListAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopTransfer.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+
+            return new StatusDto { Success = true, DataList = list };
+        }
+
+        // 查询-从业资格证
+        private async Task<StatusDto> GetQualificationListAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopQualification.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+
+            return new StatusDto { Success = true, DataList = list };
+        }
+
+        // 查询-工商营业执照
+        private async Task<StatusDto> GetBusinessLicenseListAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopBusinessLicense.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            return new StatusDto { Success = true, DataList = list };
+        }
+
+        // 查询-年检
+        private async Task<StatusDto> GetAnnualDetectionListAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopAnnualDetection.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            return new StatusDto { Success = true, DataList = list };
+        }
+
+        // 查询-年审
+        private async Task<StatusDto> GetAnnualAuditListAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopAnnualAudit.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            return new StatusDto { Success = true, DataList = list };
         }
     }
 }

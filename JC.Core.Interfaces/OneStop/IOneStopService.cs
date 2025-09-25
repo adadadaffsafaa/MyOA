@@ -201,14 +201,21 @@ namespace JC.Core.Interfaces.OneStop
         /// </summary>
         /// <param name="dto">查询过滤参数</param>
         /// <returns></returns>
-        Task<StatusDto> OneStopApiEntry(OneStopApiDto dto);
+        Task<StatusDto> OneStopApiEntryAsync(OneStopApiDto dto);
 
         /// <summary>
-        /// 一站式api入账操作
+        /// 一站式api删除操作
         /// </summary>
         /// <param name="dto">查询过滤参数</param>
         /// <returns></returns>
-        Task<StatusDto> OneStopApiDeleteEntry(OneStopApiDto dto);
+        Task<StatusDto> OneStopApiDeleteEntryAsync(OneStopApiDto dto);
+
+        /// <summary>
+        /// 一站式api查询操作
+        /// </summary>
+        /// <param name="dto">查询过滤参数</param>
+        /// <returns></returns>
+        Task<StatusDto> GetOneStopEntryListAsync(OneStopApiDto dto);
 
     }
 }

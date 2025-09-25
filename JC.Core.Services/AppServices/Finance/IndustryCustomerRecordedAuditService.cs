@@ -148,6 +148,7 @@ namespace JC.Core.Services.AppServices.Finance
                     ent.Updater = updater;
                     ent.UpdateTime = currentTime;
                     ent.EntryAuditState = "已审核";
+                    ent.EntryAuditState = "已审核";
                     ent.DetailAuditState = "未审核";
                     ent.EntryAuditStateRemarks = "该客户于" + string.Format("{0:g}", currentTime) + "由" + updater + "已审核";
                 }
