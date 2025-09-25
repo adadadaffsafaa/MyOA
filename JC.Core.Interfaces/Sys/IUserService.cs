@@ -63,7 +63,7 @@ namespace JC.CoreInterfaces
         /// </summary>
         /// <param name="dto">登录信息</param>
         /// <returns></returns>
-        Task<UserLoginDto> ThirdPartyLoginVerifyAsync(LoginDto dto);
+        Task<UserLoginDto> ThirdPartyLoginVerifyAsync(LoginDto dto, string secretKey);
 
         /// <summary>
         /// 批量删除

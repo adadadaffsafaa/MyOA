@@ -131,6 +131,24 @@ namespace JC.Core.Data.Entity.OneStop
         public string RealityCollectionPeopleId { get; set; }
 
         /// <summary>
+        /// 审核人
+        /// </summary>
+        [Description("审核人")]
+        public string AuditName { get; set; }
+
+        /// <summary>
+        /// 审核时间
+        /// </summary>
+        [Description("审核时间")]
+        public DateTime? AuditTime { get; set; }
+
+        /// <summary>
+        /// 保险系统id
+        /// </summary>
+        [Description("保险系统id")]
+        public string InsurancePlatformId { get; set; }
+
+        /// <summary>
         /// 批量入账id
         /// </summary>
         [Description("批量入账id")]

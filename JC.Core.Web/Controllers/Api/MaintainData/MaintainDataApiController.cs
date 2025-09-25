@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using JC.Core.Data;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Interfaces.XJData;
 using JC.Core.Models;
@@ -56,7 +57,7 @@ namespace JC.Core.Web.Controllers.Api.MaintainData
             model.LoginName = dto.LoginName;
             model.Password = dto.Password;
             model.Keys = dto.Keys;
-            var loginDto = await _userService.ThirdPartyLoginVerifyAsync(model);
+            var loginDto = await _userService.ThirdPartyLoginVerifyAsync(model, SecretKeys.ThirdPartyLogin);
             if (loginDto.Result == LoginResult.Success)
             {
                 var result = await _maintaindataService.ThirdPartyMonitorAdd(dto);
@@ -86,7 +87,7 @@ namespace JC.Core.Web.Controllers.Api.MaintainData
             model.LoginName = filters.LoginName;
             model.Password = filters.Password;
             model.Keys = filters.Keys;
-            var loginDto = await _userService.ThirdPartyLoginVerifyAsync(model);
+            var loginDto = await _userService.ThirdPartyLoginVerifyAsync(model, SecretKeys.ThirdPartyLogin);
             if (loginDto.Result == LoginResult.Success)
             {
 
@@ -119,7 +120,7 @@ namespace JC.Core.Web.Controllers.Api.MaintainData
             model.LoginName = filters.LoginName;
             model.Password = filters.Password;
             model.Keys = filters.Keys;
-            var loginDto = await _userService.ThirdPartyLoginVerifyAsync(model);
+            var loginDto = await _userService.ThirdPartyLoginVerifyAsync(model, SecretKeys.ThirdPartyLogin);
             if (loginDto.Result == LoginResult.Success)
             {
                 var result = await _historymaintaindataService.ThirdPartyGetHistoryMaintaindataList(filters);

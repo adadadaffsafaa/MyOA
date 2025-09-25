@@ -29,5 +29,10 @@
         /// 第三方监控
         /// </summary>
         ThirdPartyMonitor = 4,
+
+        /// <summary>
+        /// 保险系统
+        /// </summary>
+        InsurancePlatform = 5,
     }
 }

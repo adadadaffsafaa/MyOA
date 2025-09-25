@@ -35,6 +35,9 @@ namespace JC.Core.Data.Configurations.OneStop
             builder.Property(e => e.Remarks);
             builder.Property(e => e.RealityCollectionPeople);
             builder.Property(e => e.RealityCollectionPeopleId);
+            builder.Property(e => e.AuditName);
+            builder.Property(e => e.AuditTime);
+            builder.Property(e => e.InsurancePlatformId);
 
             builder.ToTable("OneStopBusinessLicense");
         }

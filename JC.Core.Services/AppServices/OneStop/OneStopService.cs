@@ -6,6 +6,8 @@ using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.OneStop;
 using JC.Core.Models;
+using JC.Core.Models.AppDto;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Customer;
 using JC.Core.Models.Filters.OneStop;
 using JC.Core.Models.OneStop;
@@ -1385,5 +1387,185 @@ namespace JC.Core.Services.AppServices.OneStop
 
             return boolFlag;
         }
+
+        public async Task<StatusDto> OneStopApiEntry(OneStopApiDto dto)
+        {
+            switch (dto.OneStopType)
+            {
+                case 1:
+                    return await SafeExecuteAsync(() => HandleTransferAsync(dto), "过户单");
+                case 2:
+                    return await SafeExecuteAsync(() => HandleQualificationAsync(dto), "从业资格证");
+                case 3:
+                    return await SafeExecuteAsync(() => HandleBusinessLicenseAsync(dto), "工商营业执照");
+                case 4:
+                    return await SafeExecuteAsync(() => HandleAnnualDetectionAsync(dto), "年检");
+                case 5:
+                    return await SafeExecuteAsync(() => HandleAnnualAuditAsync(dto), "年审");
+                default:
+                    return new StatusDto
+                    {
+                        Success = false,
+                        Message = $"不支持的一站式类型: {dto.OneStopType}"
+                    };
+            }
+        }
+
+        /// <summary>
+        /// 统一异常处理器
+        /// </summary>
+        private async Task<StatusDto> SafeExecuteAsync(Func<Task<StatusDto>> action, string actionName)
+        {
+            try
+            {
+                return await action();
+            }
+            catch (Exception ex)
+            {
+                return new StatusDto
+                {
+                    Success = false,
+                    Message = $"{actionName} 处理异常: {ex.Message}"
+                };
+            }
+        }
+
+        // 过户单
+        private async Task<StatusDto> HandleTransferAsync(OneStopApiDto dto)
+        {
+            var exists = await _context.OneStopTransfer
+                .FirstOrDefaultAsync(u => !u.IsDeleted && u.InsurancePlatformId == dto.InsurancePlatformId);
+
+            if (exists != null)
+            {
+                return new StatusDto { Success = false, Message = "该过户单已入账，请不要重复入账" };
+            }
+
+            var entity = new OneStopTransferEntity();
+            entity.Init();
+            InitCommonFields(entity, dto);
+            entity.AnnualAuditDate = dto.EntryTime;
+            entity.CarNum = dto.CarNum;
+            entity.TransferFees = dto.EntryMoney;
+
+            await _context.OneStopTransfer.AddAsync(entity);
+            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+        }
+
+        // 从业资格证
+        private async Task<StatusDto> HandleQualificationAsync(OneStopApiDto dto)
+        {
+            var exists = await _context.OneStopQualification
+                .FirstOrDefaultAsync(u => !u.IsDeleted && u.InsurancePlatformId == dto.InsurancePlatformId);
+
+            if (exists != null)
+            {
+                return new StatusDto { Success = false, Message = "该从业资格证单已入账，请不要重复入账" };
+            }
+
+            var entity = new OneStopQualificationEntity();
+            entity.Init();
+            InitCommonFields(entity, dto);
+            entity.Name = dto.Name;
+            entity.Amount = dto.EntryMoney;
+
+            await _context.OneStopQualification.AddAsync(entity);
+            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+        }
+
+        // 工商营业执照
+        private async Task<StatusDto> HandleBusinessLicenseAsync(OneStopApiDto dto)
+        {
+            var exists = await _context.OneStopBusinessLicense
+                .FirstOrDefaultAsync(u => !u.IsDeleted && u.InsurancePlatformId == dto.InsurancePlatformId);
+
+            if (exists != null)
+            {
+                return new StatusDto { Success = false, Message = "该工商职业执照已入账，请不要重复入账" };
+            }
+
+            var entity = new OneStopBusinessLicenseEntity();
+            entity.Init();
+            InitCommonFields(entity, dto);
+            entity.CarNum = dto.CarNum;
+            entity.BusinessLicenseFees = dto.EntryMoney;
+
+            await _context.OneStopBusinessLicense.AddAsync(entity);
+            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+        }
+
+        // 年检
+        private async Task<StatusDto> HandleAnnualDetectionAsync(OneStopApiDto dto)
+        {
+            var exists = await _context.OneStopAnnualDetection
+                .FirstOrDefaultAsync(u => !u.IsDeleted && u.InsurancePlatformId == dto.InsurancePlatformId);
+
+            if (exists != null)
+            {
+                return new StatusDto { Success = false, Message = "该年检已入账，请不要重复入账" };
+            }
+
+            var entity = new OneStopAnnualDetectionEntity();
+            entity.Init();
+            InitCommonFields(entity, dto);
+            entity.AnnualDetectionDate = dto.EntryTime;
+            entity.CarNum = dto.CarNum;
+            entity.DetectionFees = dto.EntryMoney;
+
+            await _context.OneStopAnnualDetection.AddAsync(entity);
+            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+        }
+
+        // 年审
+        private async Task<StatusDto> HandleAnnualAuditAsync(OneStopApiDto dto)
+        {
+            var exists = await _context.OneStopAnnualAudit
+                .FirstOrDefaultAsync(u => !u.IsDeleted && u.InsurancePlatformId == dto.InsurancePlatformId);
+
+            if (exists != null)
+            {
+                return new StatusDto { Success = false, Message = "该年审已入账，请不要重复入账" };
+            }
+
+            var entity = new OneStopAnnualAuditEntity();
+            entity.Init();
+            InitCommonFields(entity, dto);
+            entity.AnnualAuditDate = dto.EntryTime;
+            entity.CarNum = dto.CarNum;
+            entity.AnnualAuditFees = dto.EntryMoney;
+
+            await _context.OneStopAnnualAudit.AddAsync(entity);
+            return new StatusDto { Success = await _context.SaveChangesAsync() > 0, Data = entity.Id };
+        }
+
+        /// <summary>
+        /// 初始化公共字段
+        /// </summary>
+        private void InitCommonFields(dynamic entity, OneStopApiDto dto)
+        {
+            entity.DataSource = DataSourceType.InsurancePlatform;
+            entity.Creator = dto.Creator;
+            entity.BelongsPerson = dto.BelongingBusiness;
+
+            var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && dto.BelongingBusiness.Equals(x.RealName));
+            if (user != null)
+            {
+                entity.BelongsPersonId = user.Id;
+            }
+
+            entity.PurchaseDate = dto.EntryTime;
+            entity.EntryType = dto.EntryType;
+            entity.RecordedState = "已入账,未审核";
+            entity.InsurancePlatformId = dto.InsurancePlatformId;
+            entity.Remarks = dto.Remarks;
+            entity.RealityCollectionPeople = dto.RealityCollectionPeople;
+
+            var peopleUser = _context.Users.FirstOrDefault(x => !x.IsDeleted && dto.RealityCollectionPeople.Equals(x.RealName));
+            if (peopleUser != null)
+            {
+                entity.RealityCollectionPeopleId = peopleUser.Id;
+            }
+        }
+
     }
 }

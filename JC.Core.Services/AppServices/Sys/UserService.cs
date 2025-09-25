@@ -577,7 +577,7 @@ namespace JC.CoreServices.AppServices
         /// </summary>
         /// <param name="dto">登录信息</param>
         /// <returns></returns>
-        public async Task<UserLoginDto> ThirdPartyLoginVerifyAsync(LoginDto dto)
+        public async Task<UserLoginDto> ThirdPartyLoginVerifyAsync(LoginDto dto, string secretKey)
         {
             var reslt = new UserLoginDto();
 
@@ -589,7 +589,7 @@ namespace JC.CoreServices.AppServices
                 return reslt;
             }
 
-            if (!dto.Keys.Equals("ThirdPartyLogin0182876ec6994c1fb2e48b93999e82a2"))
+            if (!secretKey.Equals(dto.Keys))
             {
                 reslt.Message = "登陆密钥错误";
                 reslt.Result = LoginResult.WrongKeys;

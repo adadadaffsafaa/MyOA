@@ -1,5 +1,7 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
+using JC.Core.Models.AppDto;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Customer;
 using JC.Core.Models.Filters.OneStop;
 using JC.Core.Models.OneStop;
@@ -193,6 +195,13 @@ namespace JC.Core.Interfaces.OneStop
         /// <param name="updater">修改人</param>
         /// <returns></returns>
         Task<bool> BatchAuditArray(List<IndustryCustomerRecordedFilters> oneStopDataList, string updater);
+
+        /// <summary>
+        /// 一站式api入账操作
+        /// </summary>
+        /// <param name="dto">查询过滤参数</param>
+        /// <returns></returns>
+        Task<StatusDto> OneStopApiEntry(OneStopApiDto dto);
 
     }
 }
