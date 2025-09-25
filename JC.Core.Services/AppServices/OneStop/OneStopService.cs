@@ -1607,7 +1607,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 return new StatusDto 
                 { 
                     Success = result > 0, 
-                    Message = result > 0 ? $"{operationName} 成功" : $"{operationName} 失败：没有数据被保存"
+                    Message = result > 0 ? $"{operationName}成功" : $"{operationName}失败：没有数据被操作"
                 };
             }
             catch (Microsoft.EntityFrameworkCore.DbUpdateException dbEx)
@@ -1634,5 +1634,164 @@ namespace JC.Core.Services.AppServices.OneStop
             }
         }
 
+        public async Task<StatusDto> OneStopApiDeleteEntry(OneStopApiDto dto)
+        {
+            // 校验：至少需要提供一个 Id 或 IdList
+            if (dto.Id.IsBlank() && (dto.IdList == null || dto.IdList.Count == 0))
+            {
+                return new StatusDto { Success = false, Message = "请传入要删除的id或者id集" };
+            }
+
+            switch (dto.OneStopType)
+            {
+                case 1:
+                    return await SafeExecuteAsync(() => HandleDeleteTransferAsync(dto), "过户单删除");
+                case 2:
+                    return await SafeExecuteAsync(() => HandleDeleteQualificationAsync(dto), "从业资格证删除");
+                case 3:
+                    return await SafeExecuteAsync(() => HandleDeleteBusinessLicenseAsync(dto), "工商营业执照删除");
+                case 4:
+                    return await SafeExecuteAsync(() => HandleDeleteAnnualDetectionAsync(dto), "年检删除");
+                case 5:
+                    return await SafeExecuteAsync(() => HandleDeleteAnnualAuditAsync(dto), "年审删除");
+                default:
+                    return new StatusDto { Success = false, Message = $"不支持的一站式类型: {dto.OneStopType}" };
+            }
+        }
+
+        // 删除-过户单
+        private async Task<StatusDto> HandleDeleteTransferAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopTransfer.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            if (list.Any(x => x.RecordedState == "已审核"))
+            {
+                return new StatusDto { Success = false, Message = "存在已审核的数据，删除失败" };
+            }
+            foreach (var item in list)
+            {
+                item.Updater = dto.LoginName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+            _context.OneStopTransfer.UpdateRange(list);
+            return await SafeSaveChangesAsync("过户单删除");
+        }
+
+        // 删除-从业资格证
+        private async Task<StatusDto> HandleDeleteQualificationAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopQualification.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            if (list.Any(x => x.RecordedState == "已审核"))
+            {
+                return new StatusDto { Success = false, Message = "存在已审核的数据，删除失败" };
+            }
+            foreach (var item in list)
+            {
+                item.Updater = dto.LoginName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+            _context.OneStopQualification.UpdateRange(list);
+            return await SafeSaveChangesAsync("从业资格证删除");
+        }
+
+        // 删除-工商营业执照
+        private async Task<StatusDto> HandleDeleteBusinessLicenseAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopBusinessLicense.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            if (list.Any(x => x.RecordedState == "已审核"))
+            {
+                return new StatusDto { Success = false, Message = "存在已审核的数据，删除失败" };
+            }
+            foreach (var item in list)
+            {
+                item.Updater = dto.LoginName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+            _context.OneStopBusinessLicense.UpdateRange(list);
+            return await SafeSaveChangesAsync("工商营业执照删除");
+        }
+
+        // 删除-年检
+        private async Task<StatusDto> HandleDeleteAnnualDetectionAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopAnnualDetection.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            if (list.Any(x => x.RecordedState == "已审核"))
+            {
+                return new StatusDto { Success = false, Message = "存在已审核的数据，删除失败" };
+            }
+            foreach (var item in list)
+            {
+                item.Updater = dto.LoginName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+            _context.OneStopAnnualDetection.UpdateRange(list);
+            return await SafeSaveChangesAsync("年检删除");
+        }
+
+        // 删除-年审
+        private async Task<StatusDto> HandleDeleteAnnualAuditAsync(OneStopApiDto dto)
+        {
+            var query = _context.OneStopAnnualAudit.Where(x => !x.IsDeleted);
+            if (dto.Id.IsNotBlank())
+            {
+                query = query.Where(x => dto.Id.Equals(x.Id));
+            }
+            if (dto.IdList != null && dto.IdList.Count > 0)
+            {
+                query = query.Where(x => dto.IdList.Contains(x.Id));
+            }
+            var list = await query.ToListAsync();
+            if (list.Any(x => x.RecordedState == "已审核"))
+            {
+                return new StatusDto { Success = false, Message = "存在已审核的数据，删除失败" };
+            }
+            foreach (var item in list)
+            {
+                item.Updater = dto.LoginName;
+                item.UpdateTime = DateTime.Now;
+                item.IsDeleted = true;
+            }
+            _context.OneStopAnnualAudit.UpdateRange(list);
+            return await SafeSaveChangesAsync("年审删除");
+        }
     }
 }

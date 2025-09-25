@@ -19,7 +19,7 @@ namespace JC.Core.Models.AppDto
         /// id集合
         /// </summary>
         [Display(Name = "id集合")]
-        public String IdList { get; set; }
+        public List<String> IdList { get; set; }
 
         /// <summary>
         /// 创建人

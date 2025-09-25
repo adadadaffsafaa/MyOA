@@ -63,5 +63,35 @@ namespace JC.Core.Web.Controllers.Api.OneStopEntry
                 return Json(statusDto);
             }
         }
+
+        /// <summary>
+        /// 入账操作
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [Description("一站式Api-入账操作")]
+        public async Task<IActionResult> DeleteOneStopEntry([FromBody] OneStopApiDto dto)
+        {
+            LoginDto model = new();
+            var connection = Request.HttpContext.Features.Get<IHttpConnectionFeature>();
+            var remoteIpAddress = connection.RemoteIpAddress;  //远程IP地址
+            model.LoginIP = remoteIpAddress.ToString();
+            model.LoginName = dto.LoginName;
+            model.Password = dto.Password;
+            model.Keys = dto.Keys;
+            var loginDto = await _userService.ThirdPartyLoginVerifyAsync(model, SecretKeys.InsuranceLogin);
+            if (loginDto.Result == LoginResult.Success)
+            {
+                var result = await _oneStopService.OneStopApiDeleteEntry(dto);
+                return Json(result);
+            }
+            else
+            {
+                StatusDto statusDto = new();
+                statusDto.Success = false;
+                statusDto.Message = loginDto.Message;
+                return Json(statusDto);
+            }
+        }
     }
 }
