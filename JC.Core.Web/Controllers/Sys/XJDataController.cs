@@ -35,6 +35,7 @@ using JC.Core.Services.AppServices.Sys;
 using log4net;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Infrastructure.CBLApiModels;
+using MySqlConnector;
 
 namespace JC.Core.Web.Controllers
 {
@@ -935,9 +936,12 @@ namespace JC.Core.Web.Controllers
         [IgnoreRightFilter]
         public async Task<IActionResult> GetListWithPager_groupByData(CarAbnormalFilters filters, string id)
         {
-            var xjdata_CostomerName = await _context.XJData.FirstOrDefaultAsync(u => u.Id == id);
-            var CostomerName = xjdata_CostomerName.CostomerName;
-            var strArr = await _context.XJData.Where(item => !item.IsDeleted && item.CostomerName == CostomerName).Select(x=>x.Id).ToArrayAsync();
+            var costomerName = await _context.XJData
+                                .Where(u => u.Id == id)
+                                .Select(u => u.CostomerName)
+                                .FirstOrDefaultAsync();
+            var strArr = await _context.XJData.Where(item => !item.IsDeleted && item.CostomerName == costomerName).Select(x=>x.Id).ToArrayAsync();
+
 
             var xjdata = await _xjdataService.SearchAsync_GrounpByData(filters, strArr);
             var carNumList = xjdata.rows.Select(x => x.CarNum).ToList();
@@ -2207,7 +2211,7 @@ namespace JC.Core.Web.Controllers
 
                 var xJDataIdList = query_XJData_List.Select(x => x.Id).ToList();
                 var query_CarAbnormal_List = await _context.CarAbnormal
-                     /*.AsNoTracking()*/
+                     .AsNoTracking()
                     .Where(u => !u.IsDeleted && xJDataIdList.Contains(u.XJDataID))
                     .ToListAsync();
                 var carAbnormalDict = query_CarAbnormal_List
@@ -2216,7 +2220,7 @@ namespace JC.Core.Web.Controllers
 
                 var deleteList = new List<CarAbnormalEntity>();
                 var insertList = new List<CarAbnormalEntity>();
-                /*var updateList = new List<CarAbnormalEntity>();*/
+                var updateList = new List<CarAbnormalEntity>();
                 var updateXJDataEntityList = new List<XJDataEntity>();
                 var updateMotorCadeInfoEntityList = new List<MotorCadeInfoEntity>();
 
@@ -2470,7 +2474,7 @@ namespace JC.Core.Web.Controllers
                                 entity_CarAbnormal.XJDataID = query_XJData.Id;//巡检数据ID
                                                                               //entity_CarAbnormal.Remarks = "";//备注
                                 entity_CarAbnormal.UpdateTime = DateTime.Now;
-                                /*updateList.Add(entity_CarAbnormal);*/
+                                updateList.Add(entity_CarAbnormal);
 
                             }
                             else
@@ -2520,7 +2524,7 @@ namespace JC.Core.Web.Controllers
 
                 if (deleteList.Any()) _context.CarAbnormal.RemoveRange(deleteList);
                 if (insertList.Any()) await _context.CarAbnormal.AddRangeAsync(insertList);
-               /* if (updateList.Any())  _context.CarAbnormal.UpdateRange(updateList);*/
+                if (updateList.Any()) await BatchUpdateCarAbnormalAsync(updateList);
                 if (updateXJDataEntityList.Any()) _context.XJData.UpdateRange(updateXJDataEntityList);
                 if (updateMotorCadeInfoEntityList.Any()) _context.MotorCadeInfo.UpdateRange(updateMotorCadeInfoEntityList);
 
@@ -2532,6 +2536,77 @@ namespace JC.Core.Web.Controllers
             {
                 log.Error("Update_XJUser_Car异常", ex);
                 return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        private async Task BatchUpdateCarAbnormalAsync(List<CarAbnormalEntity> updateList)
+        {
+            if (!updateList.Any()) return;
+
+            try
+            {
+                var sqlBuilder = new StringBuilder();
+                sqlBuilder.AppendLine("UPDATE CarAbnormal ca");
+                sqlBuilder.AppendLine("JOIN (");
+
+                var selects = new List<string>();
+                var parameters = new List<MySqlParameter>();
+
+                for (int i = 0; i < updateList.Count; i++)
+                {
+                    var item = updateList[i];
+
+                    selects.Add(
+                        $"SELECT @id{i} AS id, @terminalId{i} AS TerminalID, @simId{i} AS SimID, " +
+                        $"@carNum{i} AS CarNum, @carNumber{i} AS CarNumber, @motorCadeInfoId{i} AS MotorCadeInfoId, " +
+                        $"@cblId{i} AS CBLId, @ynAbnormal{i} AS YNAbnormal, @abnormalType{i} AS AbnormalType, " +
+                        $"@abnormalDate{i} AS AbnormalDate, @abnormalDuration{i} AS AbnormalDuration, " +
+                        $"@timeUnit{i} AS TimeUnit, @qThreemaintain{i} AS QThreemaintain, " +
+                        $"@xjDataId{i} AS XJDataID, NOW() AS UpdateTime"
+                    );
+
+                    // 添加参数
+                    parameters.Add(new MySqlParameter($"@id{i}", item.Id));
+                    parameters.Add(new MySqlParameter($"@terminalId{i}", item.TerminalID ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@simId{i}", item.SimID ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@carNum{i}", item.CarNum ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@carNumber{i}", item.CarNumber ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@motorCadeInfoId{i}", item.MotorCadeInfoId ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@cblId{i}", item.CBLId ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@ynAbnormal{i}", item.YNAbnormal ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@abnormalType{i}", item.AbnormalType ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@abnormalDate{i}", item.AbnormalDate ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@abnormalDuration{i}", item.AbnormalDuration));
+                    parameters.Add(new MySqlParameter($"@timeUnit{i}", item.TimeUnit ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@qThreemaintain{i}", item.QThreemaintain ?? (object)DBNull.Value));
+                    parameters.Add(new MySqlParameter($"@xjDataId{i}", item.XJDataID ?? (object)DBNull.Value));
+                }
+
+                sqlBuilder.AppendLine(string.Join("\nUNION ALL\n", selects));
+                sqlBuilder.AppendLine(") AS updates ON ca.Id = updates.id");
+                sqlBuilder.AppendLine("SET ");
+                sqlBuilder.AppendLine("    ca.TerminalID = updates.TerminalID,");
+                sqlBuilder.AppendLine("    ca.SimID = updates.SimID,");
+                sqlBuilder.AppendLine("    ca.CarNum = updates.CarNum,");
+                sqlBuilder.AppendLine("    ca.CarNumber = updates.CarNumber,");
+                sqlBuilder.AppendLine("    ca.MotorCadeInfoId = updates.MotorCadeInfoId,");
+                sqlBuilder.AppendLine("    ca.CBLId = updates.CBLId,");
+                sqlBuilder.AppendLine("    ca.YNAbnormal = updates.YNAbnormal,");
+                sqlBuilder.AppendLine("    ca.AbnormalType = updates.AbnormalType,");
+                sqlBuilder.AppendLine("    ca.AbnormalDate = updates.AbnormalDate,");
+                sqlBuilder.AppendLine("    ca.AbnormalDuration = updates.AbnormalDuration,");
+                sqlBuilder.AppendLine("    ca.TimeUnit = updates.TimeUnit,");
+                sqlBuilder.AppendLine("    ca.QThreemaintain = updates.QThreemaintain,");
+                sqlBuilder.AppendLine("    ca.XJDataID = updates.XJDataID,");
+                sqlBuilder.AppendLine("    ca.UpdateTime = updates.UpdateTime;");
+
+                var sql = sqlBuilder.ToString();
+                await _context.Database.ExecuteSqlRawAsync(sql, parameters.ToArray());
+            }
+            catch (Exception ex)
+            {
+                log.Error($"批量更新CarAbnormal异常: {ex.Message}", ex);
+                throw;
             }
         }
 

@@ -342,11 +342,12 @@
                 title: '车辆数据列表',
                 url: '@Url.Action("GetListWithPager")/' + ID,
                 rowList: [10, 15, 30, 50, 100, 300, 500],
-                colNames: ['主键', '查看', '处理', '车牌号', '自编号', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '月疲劳驾驶次数', '月超速次数', '下次缴费时间', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
+                colNames: ['主键', '查看', '处理', '短信', '车牌号', '自编号', '司机电话',/*'巡检时间',*/ '是否异常', '异常类型', '异常时间', '异常时长', '月疲劳驾驶次数', '月超速次数', '下次缴费时间', '本次跟进情况', /*'前三次维护情况',*/ '备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
-                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Select', index: 'Select', width: 80, sortable: false },
                     { name: 'Cancel', index: 'Cancel', width: 80, sortable: false },
+                    { name: 'SendSMS', index: 'SendSMS', width: 80, sortable: false },
                     { name: 'carNum', index: 'carNum', width: 120 },
                     { name: 'carNumber', index: 'carNumber', width: 120 },
                     { name: 'driverTel', index: 'driverTel', width: 120 },
@@ -387,20 +388,28 @@
                         var aaa = id.split("|");
                         var select = "";
                         var cancel = "";
+                        var sendSMS = "";
+
                         //查看
               //          if ('@ViewBag.Select' == "True") {
-                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                            //select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                            select = "<a onclick=\"selectModel('" +aaa[0] + "')\" style='color:#337ab7'>查看</a>";
               //          }
 
                         //编辑
                //         if ('@ViewBag.Edit' == "True") {
-                        cancel// 修改此处：传递车牌号和司机电话
-                        cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div> " +
-                            "<div class=\"btnsms\" onclick=\"sendSMS('" + carNum + "', '" + driverTel + "')\"></div>";
+                         // cancel// 修改此处：传递车牌号和司机电话
+                         // cancel = "<div class=\"btnexit\" onclick=\"editModel('" + aaa[0] + "')\"></div> " +
+                             // "<div class=\"btnsms\" onclick=\"sendSMS('" + carNum + "', '" + driverTel + "')\"></div>";
+
+                            cancel = "<a onclick=\"editModel('" +aaa[0] + "')\" style='color:#337ab7'>处理</a>";
+                            sendSMS = "<a onclick=\"sendSMS('" + carNum + "', '" + driverTel + "')\" style='color:#337ab7'>发送</a>";
                //         }
 
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
                         jQuery("#table_list").jqGrid('setRowData', ids[i], { Cancel: cancel });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { SendSMS: sendSMS });
+
                     }
                 },
 

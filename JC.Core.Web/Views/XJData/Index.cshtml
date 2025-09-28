@@ -721,7 +721,7 @@
                 colNames: ['主键', '查看', '上次沟通时间', '是否超期', '巡检区域', '所属区域', '客户名称', '客户级别', '客户类型', '车队名称', '账号名称', '总车辆数', '正常车辆数', '异常车辆数', '异常未处理', '需要维护', '未安排维护', '业务负责人', '备注'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
-                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Select', index: 'Select', width: 80, sortable: false },
                     { name: 'gttimestring', index: 'gttime', width: 140 },
 
                     {name: 'overdueState', index: 'overdueState', width: 70,
@@ -770,7 +770,8 @@
                         var cancel = "";
                         //查看
               //          if ('@ViewBag.Select' == "True") {
-                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                            //select = "<div class=\"btnPrice\" onclick=\"selectModel('" + aaa[0] + "')\"></div>";
+                            select = "<a onclick=\"selectModel('" +aaa[0] + "')\" style='color:#337ab7'>查看</a>";
               //          }
 
                         //编辑
@@ -794,7 +795,7 @@
                 colNames: ['主键', '查看', '上次沟通时间', '是否超期', '巡检区域', '所属区域','客户名称', '客户级别', '客户类型','账号名称', '总车辆数', '正常车辆数', '异常车辆数', '异常未处理', '需要维护', '未安排维护', '业务负责人'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
-                    { name: 'Select', index: 'Select', width: 50, sortable: false },
+                    { name: 'Select', index: 'Select', width: 80, sortable: false },
                     { name: 'gttimestring', index: 'gttime', width: 140 },
                     {
                         name: 'overdueState', index: 'overdueState', width: 70,
@@ -840,7 +841,8 @@
                         var cancel = "";
                         //查看
               //          if ('@ViewBag.Select' == "True") {
-                            select = "<div class=\"btnPrice\" onclick=\"selectModel_GroupBy('" + aaa[0] + "')\"></div>";
+                            //select = "<div class=\"btnPrice\" onclick=\"selectModel_GroupBy('" + aaa[0] + "')\"></div>";
+                            select = "<a onclick=\"selectModel_GroupBy('" +aaa[0] + "')\" style='color:#337ab7'>查看</a>";
               //          }
 
                         //编辑
