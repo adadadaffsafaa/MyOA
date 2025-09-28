@@ -1750,9 +1750,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <returns></returns>
         public async Task<PagedResult<AppCarCostInformationDto>> GetExpireCarInformationByCustomerUnitAsync(string dateStr, string costomerUnit, string[] belongingBusinessIdArray, string belongingBusinessId, string dateType, int pageIndex, int pageSize)
         {
-            var startDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
-
-            var endDate = startDate.AddMonths(1);
+            var date = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
+            var endDate = date.AddMonths(1);
 
             var count = 0;
 
@@ -1807,21 +1806,47 @@ namespace JC.Core.Services.AppServices.Api.Cost
             // 获取基础信息的ID数组
             var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
 
-            // 获取不挂账且未回款的安装账户列表
+            // 3. 获取挂账且未回款的安装账户
             var queryInstallAccountList = await _context.InstallAccount
-                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .Where(x => !x.IsDeleted
+                            && queryBasicInformationIdArray.Contains(x.BasicInformationId)
+                            && x.PaymentState != "已回款")
+                .Select(x => new { x.BasicInformationId, x.PaymentMode, x.InstallDate })
                 .ToListAsync();
 
-            // 使用字典来加快查找速度
             var installAccountDict = queryInstallAccountList
                 .GroupBy(x => x.BasicInformationId)
                 .ToDictionary(g => g.Key, g => g.ToList());
 
-            if (basicInformationList.Count > 0)
+            List<BasicInformationEntity> selectList = new();
+            foreach (var item in basicInformationList)
             {
-                basicInformationList = basicInformationList
-                        .Where(item => !installAccountDict.ContainsKey(item.Id))
-                        .ToList();
+                DateTime? startDate = null;
+
+                if (installAccountDict.ContainsKey(item.Id))
+                {
+                    var acc = installAccountDict[item.Id]
+                        .OrderByDescending(x => x.InstallDate)
+                        .FirstOrDefault();
+
+                    if (acc != null && acc.InstallDate.HasValue && acc.PaymentMode.IsNotBlank())
+                    {
+                        var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                        if (startDate == null || tmpStartDate > startDate.Value)
+                            startDate = tmpStartDate;
+                    }
+                }
+
+                if (item.NextTimePayDate.HasValue)
+                {
+                    if (startDate == null || item.NextTimePayDate.Value > startDate.Value)
+                        startDate = item.NextTimePayDate.Value;
+                }
+
+                if (startDate == null || startDate > currentDate)
+                    continue;
+
+                selectList.Add(item);
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
