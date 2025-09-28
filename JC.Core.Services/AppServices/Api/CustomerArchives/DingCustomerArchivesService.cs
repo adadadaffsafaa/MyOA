@@ -2,6 +2,7 @@
 using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.CustomerArchives;
 using JC.Core.Models.AppDto;
 using Microsoft.EntityFrameworkCore;
@@ -69,26 +70,45 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
                 var basicInformationList = querBasicInformationList.Where(x => x.UseState == "在网" && x.NextTimePayDate < dateTime).ToList();
                 var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
-                var installAccountList = queryInstallAccountList.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款").ToList();
+                var installAccountList = queryInstallAccountList
+                                         .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                                         .Select(x => new AppInstallAccountDto
+                                         {
+                                             BasicInformationId = x.BasicInformationId,
+                                             PaymentMode = x.PaymentMode,
+                                             InstallDate = x.InstallDate
+                                         })
+                                         .ToList();
+
                 var installAccountDict = installAccountList
                     .GroupBy(x => x.BasicInformationId)
                     .ToDictionary(g => g.Key, g => g.ToList());
 
-                if (basicInformationList.Count > 0)
+                // ===== 按行业车 / 个人车分类统计 =====
+                var industryList = basicInformationList.Where(x => x.CarType == "行业车").ToList();
+                var privateList = basicInformationList.Where(x => x.CarType == "个人车辆").ToList();
+
+                // ===== 计算行业车欠款总额 + 欠款车辆数 =====
+                var industryFee = CalcServiceFee(industryList, installAccountDict, dateTime);
+                var industryCarCount = industryList.Count(b =>
                 {
-                    basicInformationList = basicInformationList
-                            .Where(item => !installAccountDict.ContainsKey(item.Id))
-                            .ToList();
-                }
+                    var fee = CalcServiceFee(new List<BasicInformationEntity> { b }, installAccountDict, dateTime);
+                    return fee > 0;
+                });
 
-                var industryServiceExpirationList = basicInformationList.Where(x => x.CarType == "行业车").ToList();
-                var privateServiceExpirationList = basicInformationList.Where(x => x.CarType == "个人车辆").ToList();
+                // ===== 计算个人车欠款总额 + 欠款车辆数 =====
+                var privateFee = CalcServiceFee(privateList, installAccountDict, dateTime);
+                var privateCarCount = privateList.Count(b =>
+                {
+                    var fee = CalcServiceFee(new List<BasicInformationEntity> { b }, installAccountDict, dateTime);
+                    return fee > 0;
+                });
 
-                dto.ServiceExpirationCarNumBer = industryServiceExpirationList.Count().ToString();
-                dto.PrivateServiceExpirationCarNumBer = privateServiceExpirationList.Count().ToString();
-                var serviceExpirationFee = CalcServiceFee(industryServiceExpirationList, dateTime);
+                dto.ServiceExpirationCarNumBer = industryCarCount.ToString();
+                dto.PrivateServiceExpirationCarNumBer = privateCarCount.ToString();
+                var serviceExpirationFee = industryFee;
                 dto.ServiceExpirationFee = serviceExpirationFee.ToString();
-                var privateServiceExpirationFee = CalcServiceFee(privateServiceExpirationList, dateTime);
+                var privateServiceExpirationFee = privateFee;
                 dto.PrivateServiceExpirationFee = privateServiceExpirationFee.ToString();
 
                 dto.AllExpiratFee = (installExpirationFee + serviceExpirationFee + privateInstallExpirationFee + privateServiceExpirationFee).ToString();
@@ -103,27 +123,57 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
             return dto;
         }
 
-        private decimal CalcServiceFee(IEnumerable<BasicInformationEntity> list, DateTime currentDate)
+        private decimal CalcServiceFee(IEnumerable<BasicInformationEntity> list,
+                              Dictionary<string, List<AppInstallAccountDto>> installAccountDict,
+                              DateTime currentDate)
         {
-            return list.Sum(x =>
+            decimal serviceFee = 0;
+
+            foreach (var item in list)
             {
-                if (!x.ServiceFee.HasValue) return 0m;
-                if (!x.NextTimePayDate.HasValue) return x.ServiceFee.Value;
+                if (!item.ServiceFee.HasValue) continue;
 
-                var nextPayDate = x.NextTimePayDate.Value;
+                DateTime? startDate = null;
 
-                var years = currentDate.Year - nextPayDate.Year;
-
-                // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
-                if (nextPayDate.Month <= currentDate.Month)
+                // ① 挂账安装费未回款
+                if (installAccountDict.ContainsKey(item.Id))
                 {
-                    years++;
+                    var acc = installAccountDict[item.Id]
+                              .OrderByDescending(x => x.InstallDate)
+                              .FirstOrDefault();
+
+                    if (acc != null && acc.InstallDate.HasValue && !string.IsNullOrWhiteSpace(acc.PaymentMode))
+                    {
+                        var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                        if (startDate == null || tmpStartDate > startDate.Value)
+                        {
+                            startDate = tmpStartDate;
+                        }
+                    }
                 }
+
+                // ② 比较 NextTimePayDate
+                if (item.NextTimePayDate.HasValue)
+                {
+                    if (startDate == null || item.NextTimePayDate.Value > startDate.Value)
+                    {
+                        startDate = item.NextTimePayDate.Value;
+                    }
+                }
+
+                if (startDate == null) continue;
+                if (startDate > currentDate) continue;
+
+                int years = currentDate.Year - startDate.Value.Year;
+                if (startDate.Value.Month <= currentDate.Month)
+                    years++;
 
                 years = years <= 0 ? 1 : years;
 
-                return x.ServiceFee.Value * years;
-            });
+                serviceFee += item.ServiceFee.Value * years;
+            }
+
+            return serviceFee;
         }
 
         public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesAllCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
@@ -252,28 +302,65 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 var basicInformationList =await querBasicInformation.ToListAsync();
                 var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
 
-                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.CostomerUnit == customerUnit && queryBasicInformationIdArray.Contains(x.BasicInformationId)).ToListAsync();
+                var queryInstallAccountList = await _context.InstallAccount
+                    .Where(x => !x.IsDeleted
+                                && queryBasicInformationIdArray.Contains(x.BasicInformationId)
+                                && x.PaymentState != "已回款")
+                    .Select(x => new { x.BasicInformationId, x.PaymentMode, x.InstallDate })
+                    .ToListAsync();
+
                 var installAccountDict = queryInstallAccountList
                     .GroupBy(x => x.BasicInformationId)
                     .ToDictionary(g => g.Key, g => g.ToList());
 
-                if (basicInformationList.Count > 0)
+                List<BasicInformationEntity> selectList = new();
+
+                // 3. 计算每辆车的服务费起收时间 startDate
+                foreach (var item in basicInformationList)
                 {
-                    basicInformationList = basicInformationList
-                            .Where(item => !installAccountDict.ContainsKey(item.Id))
-                            .ToList();
+                    DateTime? startDate = null;
+
+                    if (installAccountDict.ContainsKey(item.Id))
+                    {
+                        var acc = installAccountDict[item.Id]
+                            .OrderByDescending(x => x.InstallDate)
+                            .FirstOrDefault();
+
+                        if (acc != null && acc.InstallDate.HasValue && acc.PaymentMode.IsNotBlank())
+                        {
+                            var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                            if (startDate == null || tmpStartDate > startDate.Value)
+                            {
+                                startDate = tmpStartDate;
+                            }
+                        }
+                    }
+
+                    if (item.NextTimePayDate.HasValue)
+                    {
+                        if (startDate == null || item.NextTimePayDate.Value > startDate.Value)
+                        {
+                            startDate = item.NextTimePayDate.Value;
+                        }
+                    }
+
+                    if (startDate == null) continue;
+                    if (startDate > dateTime) continue;
+
+                    selectList.Add(item);
                 }
 
                 var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-                records = basicInformationList.Count();
+                records = selectList.Count();
 
-                var queryResult = basicInformationList
+                var queryResult = selectList
                     .OrderBy(x => x.InstallDate)
-                                        .Skip(skip)
-                                        .Take(pageSize)
-                                        .ToList();
+                    .Skip(skip)
+                    .Take(pageSize)
+                    .ToList();
 
+                // 5. 转换为 DTO
                 appCustomerArchivesDtoList = queryResult.Select(b => new AppCustomerArchivesDto
                 {
                     CarNum = b.CarNum,
@@ -281,8 +368,6 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     Money = b.ServiceFee.ToString(),
                     UseState = b.UseState,
                 }).ToList();
-
-
             }
 
             return new PagedResult<AppCustomerArchivesDto>

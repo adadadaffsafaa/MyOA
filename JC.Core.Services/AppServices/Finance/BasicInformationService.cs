@@ -914,13 +914,18 @@ namespace JC.Core.Services.AppServices
             }
             else
             {
-                var queryList = await querySelect.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").ToListAsync();
-                // 获取基础信息的ID数组
+                var queryList = await querySelect
+                                .Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网")
+                                .ToListAsync();
+
                 var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
 
                 // 获取不挂账且未回款的安装账户列表
                 var queryInstallAccountList = await _context.InstallAccount
-                    .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                    .Where(x => !x.IsDeleted
+                        && queryBasicInformationIdArray.Contains(x.BasicInformationId)
+                        && x.PaymentState != "已回款")
+                    .Select(x => new { x.BasicInformationId, x.PaymentMode, x.InstallDate })
                     .ToListAsync();
 
                 // 使用字典来加快查找速度
@@ -929,12 +934,42 @@ namespace JC.Core.Services.AppServices
                     .ToDictionary(g => g.Key, g => g.ToList());
 
                 List<BasicInformationDto> selectList = new();
+
                 foreach (var item in queryList)
                 {
-                    if (!installAccountDict.ContainsKey(item.Id))
+                    DateTime? startDate = null;
+
+                    // 如果有挂账安装费未回款
+                    if (installAccountDict.ContainsKey(item.Id))
                     {
-                        selectList.Add(item);
+                        var acc = installAccountDict[item.Id]
+                                  .OrderByDescending(x => x.InstallDate)
+                                  .FirstOrDefault();
+
+                        if (acc != null && acc.InstallDate.HasValue && acc.PaymentMode.IsNotBlank())
+                        {
+                            var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                            if (startDate == null || tmpStartDate > startDate.Value)
+                            {
+                                startDate = tmpStartDate;
+                            }
+                        }
                     }
+
+                    // 如果 NextTimePayDate 也有值 → 和 startDate 比较取最大
+                    if (item.NextTimePayDate.HasValue)
+                    {
+                        if (startDate == null || item.NextTimePayDate.Value > startDate.Value)
+                        {
+                            startDate = item.NextTimePayDate.Value;
+                        }
+                    }
+
+                    if (startDate == null) continue;
+
+                    if (startDate > currentDate) continue;
+
+                    selectList.Add(item);
                 }
 
                 if (String.IsNullOrEmpty(filters.sidx))
@@ -975,53 +1010,79 @@ namespace JC.Core.Services.AppServices
             IQueryable<BasicInformationEntity> query = await QueryBasicinformation(filters);
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-
-            var queryList = await query.Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网").Select(x => new { x.ServiceFee,x.Id,x.NextTimePayDate }).ToListAsync();
-            // 获取基础信息的ID数组
-            var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
-
-            // 获取不挂账且未回款的安装账户列表
-            var queryInstallAccountList = await _context.InstallAccount
-                .Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+            var queryList = await query
+                .Where(x => x.NextTimePayDate < currentDate && x.UseState != "退网")
+                .Select(x => new { x.ServiceFee, x.Id, x.NextTimePayDate })
                 .ToListAsync();
 
-            // 使用字典来加快查找速度
+            var queryBasicInformationIdArray = queryList.Select(x => x.Id).ToArray();
+
+            // 查询安装账户
+            var queryInstallAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted
+                    && queryBasicInformationIdArray.Contains(x.BasicInformationId)
+                    && x.PaymentState != "已回款")
+                .Select(x => new { x.BasicInformationId, x.PaymentMode, x.InstallDate })
+                .ToListAsync();
+
+            // 字典结构：每个 BasicInformationId 对应的安装记录
             var installAccountDict = queryInstallAccountList
                 .GroupBy(x => x.BasicInformationId)
                 .ToDictionary(g => g.Key, g => g.ToList());
 
-            // 初始化服务费
             decimal serviceFee = 0;
 
-            // 计算服务费
             foreach (var item in queryList)
             {
-                if (!installAccountDict.ContainsKey(item.Id) && item.ServiceFee.HasValue)
+                DateTime? startDate = null;
+
+                // 如果有挂账安装费未回款
+                if (installAccountDict.ContainsKey(item.Id))
                 {
-                    if (item.NextTimePayDate.HasValue)
-                    {
-                        var nextPayDate = item.NextTimePayDate.Value;
+                    var acc = installAccountDict[item.Id]
+                              .OrderByDescending(x => x.InstallDate)
+                              .FirstOrDefault();
 
-                        int years = currentDate.Year - nextPayDate.Year;
-                        // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
-                        if (nextPayDate.Month <= currentDate.Month)
+                    if (acc != null && acc.InstallDate.HasValue && acc.PaymentMode.IsNotBlank())
+                    {
+                        var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                        if (startDate == null || tmpStartDate > startDate.Value)
                         {
-                            years++;
+                            startDate = tmpStartDate;
                         }
-
-                        years = years <= 0 ? 1 : years;
-
-                        serviceFee += item.ServiceFee.Value * years;
                     }
-                    else
+                }
+
+                // 如果 NextTimePayDate 也有值 → 和 startDate 比较取最大
+                if (item.NextTimePayDate.HasValue)
+                {
+                    if (startDate == null || item.NextTimePayDate.Value > startDate.Value)
                     {
-                        serviceFee += item.ServiceFee.Value;
+                        startDate = item.NextTimePayDate.Value;
                     }
+                }
+
+                if (startDate == null) continue;
+
+                if (startDate > currentDate) continue;
+
+                if (item.ServiceFee.HasValue)
+                {
+                    int years = currentDate.Year - startDate.Value.Year;
+
+                    if (startDate.Value.Month <= currentDate.Month)
+                        years++;
+
+                    years = years <= 0 ? 1 : years;
+
+                    serviceFee += item.ServiceFee.Value * years;
                 }
             }
 
-            return "  服务费欠款(不包含安装费挂账)合计：" + String.Format("{0:N2}", serviceFee) + "元；";
+            return "服务费欠款(不包含安装费挂账)合计：" + String.Format("{0:N2}", serviceFee) + "元；";
         }
+
+
 
         /// <summary>
         /// 返回个人车辆数据集合

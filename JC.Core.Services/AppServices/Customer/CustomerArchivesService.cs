@@ -87,13 +87,6 @@ namespace JC.Core.Services.AppServices
                 .GroupBy(x => x.BasicInformationId)
                 .ToDictionary(g => g.Key, g => g.ToList());
 
-            if (basicInformationServuceFeeList.Count > 0)
-            {
-                basicInformationServuceFeeList = basicInformationServuceFeeList
-                        .Where(item => !installAccountDict.ContainsKey(item.Id))
-                        .ToList();
-            }
-
             var queryInstallPaymentList = await _context.InstallPayment.Where(x => !x.IsDeleted && customerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
             var queryServiceFeeRecords = await _context.ServiceFeeRecords.Where(x => !x.IsDeleted && customerUnitArray.Contains(x.CostomerUnit)).ToListAsync();
             var queryCustomerArcovenants = await _context.CustomerArcovenant.Where(x => !x.IsDeleted && idArray.Contains(x.CustomerArchivesId)).ToListAsync();
@@ -127,28 +120,58 @@ namespace JC.Core.Services.AppServices
                 var installExpirationFee = queryInstallAccountList.Where(x => x.CostomerUnit == item.CustomerUnit).Sum(x => x.NotReceivedAmount);
                 item.InstallExpirationFee = installExpirationFee;
 
-                // 获取当前日期（只保留年月日）
-
-                var serviceExpirationFee = basicInformationServuceFeeList
-                    .Where(x => x.CostomerUnit == item.CustomerUnit)
-                    .Sum(x =>
+                decimal serviceExpirationFee = 0;
+                var servuceFeeList = basicInformationServuceFeeList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                if (servuceFeeList.Count > 0)
+                {
+                    foreach (var debt in servuceFeeList)
                     {
-                        if (!x.ServiceFee.HasValue) return 0m;
-                        if (!x.NextTimePayDate.HasValue)
+                        DateTime? startDate = null;
+
+                        // 如果有挂账安装费未回款
+                        if (installAccountDict.ContainsKey(debt.Id))
                         {
-                            return x.ServiceFee.Value;
+                            var acc = installAccountDict[debt.Id]
+                                      .OrderByDescending(x => x.InstallDate)
+                                      .FirstOrDefault();
+
+                            if (acc != null && acc.InstallDate.HasValue && acc.PaymentMode.IsNotBlank())
+                            {
+                                var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                                if (startDate == null || tmpStartDate > startDate.Value)
+                                {
+                                    startDate = tmpStartDate;
+                                }
+                            }
                         }
 
-                        var nextPayDate = x.NextTimePayDate.Value;
-                        int years = dateTime.Year - nextPayDate.Year;
-                        // 如果 nextPayDate 的月份 <= 当前月份，则要额外多算一年
-                        if (nextPayDate.Month <= dateTime.Month)
+                        // 如果 NextTimePayDate 也有值 → 和 startDate 比较取最大
+                        if (debt.NextTimePayDate.HasValue)
                         {
-                            years++;
+                            if (startDate == null || debt.NextTimePayDate.Value > startDate.Value)
+                            {
+                                startDate = debt.NextTimePayDate.Value;
+                            }
                         }
-                        years = years <= 0 ? 1 : years; 
-                        return x.ServiceFee.Value * years;
-                    });
+
+                        if (startDate == null) continue;
+
+                        if (startDate > dateTime) continue;
+
+                        if (debt.ServiceFee.HasValue)
+                        {
+                            int years = dateTime.Year - startDate.Value.Year;
+
+                            if (startDate.Value.Month <= dateTime.Month)
+                                years++;
+
+                            years = years <= 0 ? 1 : years;
+
+                            serviceExpirationFee += debt.ServiceFee.Value * years;
+                        }
+                    }
+                }
+
                 item.ServiceExpirationFee = serviceExpirationFee;
                 item.AllExpiratFee = installExpirationFee + serviceExpirationFee;
 
@@ -974,43 +997,84 @@ namespace JC.Core.Services.AppServices
             {
                 var queryBasicInformationList = await querySelect.ToListAsync();
 
-                var queryInstallAccountList = await _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && filters.CostomerUnit == x.CostomerUnit).ToListAsync();
 
                 var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
                 var basicInformationServuceFeeList = queryBasicInformationList.Where(x => x.UseState == "在网" && x.NextTimePayDate < dateTime).ToList();
                 var queryBasicInformationIdArray = basicInformationServuceFeeList.Select(x => x.Id).ToArray();
-                var installAccountList = queryInstallAccountList.Where(x => !x.IsDeleted && queryBasicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款").ToList();
-                var installAccountDict = installAccountList
+                // 获取不挂账且未回款的安装账户列表
+                var queryInstallAccountList = await _context.InstallAccount
+                    .Where(x => !x.IsDeleted
+                        && x.NotReceivedAmount > 0
+                        && queryBasicInformationIdArray.Contains(x.BasicInformationId)
+                        && filters.CostomerUnit == x.CostomerUnit
+                        && x.PaymentState != "已回款")
+                    .Select(x => new { x.BasicInformationId, x.PaymentMode, x.InstallDate })
+                    .ToListAsync();
+
+                // 使用字典来加快查找速度
+                var installAccountDict = queryInstallAccountList
                     .GroupBy(x => x.BasicInformationId)
                     .ToDictionary(g => g.Key, g => g.ToList());
 
-                if (basicInformationServuceFeeList.Count > 0)
+                List<BasicInformationDto> selectList = new();
+
+                foreach (var item in basicInformationServuceFeeList)
                 {
-                    basicInformationServuceFeeList = basicInformationServuceFeeList
-                            .Where(item => !installAccountDict.ContainsKey(item.Id))
-                            .ToList();
+                    DateTime? startDate = null;
+
+                    // 如果有挂账安装费未回款
+                    if (installAccountDict.ContainsKey(item.Id))
+                    {
+                        var acc = installAccountDict[item.Id]
+                                  .OrderByDescending(x => x.InstallDate)
+                                  .FirstOrDefault();
+
+                        if (acc != null && acc.InstallDate.HasValue && acc.PaymentMode.IsNotBlank())
+                        {
+                            var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                            if (startDate == null || tmpStartDate > startDate.Value)
+                            {
+                                startDate = tmpStartDate;
+                            }
+                        }
+                    }
+
+                    // 如果 NextTimePayDate 也有值 → 和 startDate 比较取最大
+                    if (item.NextTimePayDate.HasValue)
+                    {
+                        if (startDate == null || item.NextTimePayDate.Value > startDate.Value)
+                        {
+                            startDate = item.NextTimePayDate.Value;
+                        }
+                    }
+
+                    if (startDate == null) continue;
+
+                    if (startDate > dateTime) continue;
+
+                    selectList.Add(item);
                 }
 
                 var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
                 if (String.IsNullOrEmpty(filters.sidx))
                 {
-                    basicInformationServuceFeeList = basicInformationServuceFeeList.OrderByDescending(x => x.CreateDateTime).ToList();
+                    selectList = selectList.OrderByDescending(x => x.CreateDateTime).ToList();
                 }
                 else
                 {
                     if (filters.sord.Equals("asc"))
                     {
-                        basicInformationServuceFeeList = basicInformationServuceFeeList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                        selectList = selectList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                     }
                     else
                     {
-                        basicInformationServuceFeeList = basicInformationServuceFeeList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
+                        selectList = selectList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
                     }
                 }
 
-                queryList = basicInformationServuceFeeList.Skip(skip).Take(filters.rows).ToList();
-                records = basicInformationServuceFeeList.Count;
+                queryList = selectList.Skip(skip).Take(filters.rows).ToList();
+                records = selectList.Count;
             }
             else
             {
