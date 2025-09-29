@@ -8,12 +8,16 @@ using JC.Core.Interfaces.Api.Cost;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
+using JC.Core.Models.Enum;
 using JC.Core.Models.OneStop;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using NPOI.OpenXmlFormats.Wordprocessing;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using static log4net.Appender.RollingFileAppender;
@@ -1269,84 +1273,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             if (costType == "服务费")
             {
-                var currentDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
+                var appCarCostInformationList = await GetPrivateCarServiceFeeInformation(dateStr, belongingBusinessIdArray, belongingBusinessId, costType, dateType, searchValue);
 
-                // ===== 基础信息查询 =====
-                var queryBasicInformation = _context.BasicInformation
-                    .Where(x => !x.IsDeleted
-                                && x.ServiceFee > 0
-                                && x.UseState == "在网"
-                                && x.CarType == "个人车辆"
-                                && x.NextTimePayDate < currentDate);
-
-                if (belongingBusinessId.IsNotBlank())
-                    queryBasicInformation = queryBasicInformation.Where(x => x.BelongingBusinessId == belongingBusinessId);
-                if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
-                    queryBasicInformation = queryBasicInformation.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
-                if (!string.IsNullOrEmpty(searchValue))
-                    queryBasicInformation = queryBasicInformation.Where(x => x.CarNum.Contains(searchValue) || x.CostomerUnit.Contains(searchValue));
-
-                // ===== 时间类型过滤 =====
-                var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
-                var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
-                var threeMonthsAgo = currentDate.AddMonths(-3);
-                var halfYearAgo = currentDate.AddMonths(-6);
-
-                if (dateType == "本月")
-                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= firstDayOfMonth && x.NextTimePayDate <= lastDayOfMonth);
-                else if (dateType == "超三月")
-                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= halfYearAgo && x.NextTimePayDate < threeMonthsAgo);
-                else if (dateType == "超半年")
-                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < halfYearAgo);
-                else if (dateType == "已到期" || dateType == "服务费到期车辆" || dateType == "超三月未跟进")
-                    queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
-
-                var basicInformationList = await queryBasicInformation.ToListAsync();
-                var basicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
-
-                // ===== 安装账户列表 =====
-                var installAccountList = await _context.InstallAccount
-                    .Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
-                    .Select(x => new AppInstallAccountDto
-                    {
-                        BasicInformationId = x.BasicInformationId,
-                        InstallDate = x.InstallDate,
-                        PaymentMode = x.PaymentMode
-                    }).ToListAsync();
-
-                var installAccountDict = installAccountList
-                    .GroupBy(x => x.BasicInformationId)
-                    .ToDictionary(g => g.Key, g => g.ToList());
-
-                var threeMonthsDateTime = currentDate.AddMonths(-3);
                 var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-                var appCarCostInformationList = basicInformationList.Select(b =>
-                {
-                    // 计算该客户下所有车辆服务费总和
-                    var customerVehicles = basicInformationList.Where(a => a.Id == b.Id);
-                    var totalServiceFee = CalcServiceFee(customerVehicles, installAccountDict, currentDate);
-
-                    return new AppCarCostInformationDto
-                    {
-                        Id = b.Id,
-                        CarNum = b.CarNum,
-                        CostomerUnit = b.CostomerUnit,
-                        ServiceFeeDecimal = b.ServiceFee,
-                        ServiceFee = b.ServiceFee.ToString(),
-                        TerminalID = b.TerminalID,
-                        BelongingBusiness = b.BelongingBusiness,
-                        CostType = "服务费",
-                        NextTimePayDateTime = b.NextTimePayDate,
-                        NextTimePayDate = b.NextTimePayDate?.ToString("yyyy-MM-dd"),
-                        AccumulatedServiceFee = totalServiceFee.ToString()
-                    };
-                })
-                .Where(x => dateType == "超三月未跟进"
-                ? (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)
-                : x.AccumulatedServiceFee != "0")
-                .ToList();
-
                 var filteredPrivateInstallAccountList = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
 
                 appCarCostInformationSelect = new PagedResult<AppCarCostInformationDto>
@@ -1359,73 +1288,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
             else if (costType == "安装费")
             {
-                var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.CarType == "个人车辆" && x.PaymentState != "已回款");
-
-                if (belongingBusinessId.IsNotBlank())
-                {
-                    queryInstallAccount = queryInstallAccount.Where(x => x.BelongingBusinessId == belongingBusinessId);
-                }
-                if(belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
-                {
-                    queryInstallAccount = queryInstallAccount.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
-                }
-                if (dateType == "超一月")
-                {
-                    var endDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
-                    var startDate = endDate.AddMonths(-3);
-                    var oneMonthAgo = endDate.AddMonths(-1);
-
-                    queryInstallAccount = queryInstallAccount
-                        .Where(x => x.InstallDate >= startDate && x.InstallDate < oneMonthAgo);
-                }
-                else if (dateType == "超三月")
-                {
-                    var endDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
-                    var halfYearAgo = endDate.AddMonths(-6);
-                    var threeMonthsAgo = endDate.AddMonths(-3);
-
-                    queryInstallAccount = queryInstallAccount
-                        .Where(x => x.InstallDate >= halfYearAgo && x.InstallDate < threeMonthsAgo);
-                }
-                else if (dateType == "超半年")
-                {
-                    var endDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
-                    var halfYearAgo = endDate.AddMonths(-6);
-
-                    queryInstallAccount = queryInstallAccount
-                        .Where(x => x.InstallDate < halfYearAgo);
-                }
-
-                if (!string.IsNullOrEmpty(searchValue))
-                {
-                    queryInstallAccount = queryInstallAccount.Where(x => x.CarNum.Contains(searchValue) || x.CostomerUnit.Contains(searchValue));
-                }
-
-                var queryPrivateInstallAccount = await queryInstallAccount.ToListAsync();
-                var basicInformationIdList = queryPrivateInstallAccount.Select(x => x.BasicInformationId).ToList();
-                var privateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x => basicInformationIdList.Contains(x.BasicInformationId)).ToListAsync();
-                var privateTruckChangeContentGroupByList = privateTruckChangeContentList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BasicInformationId).Select(g => g.First()).ToList();
-
-                var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
+                var queryPrivateList =await GetPrivateCarInstallFeeInformation(dateStr, belongingBusinessIdArray, belongingBusinessId, costType, dateType, searchValue);
                 var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-                var queryPrivateList = (from i in queryPrivateInstallAccount
-                                        join a in privateTruckChangeContentGroupByList on i.BasicInformationId equals a.BasicInformationId into gj
-                                        from x in gj.DefaultIfEmpty()
-                                        select new AppCarCostInformationDto()
-                                        {
-                                            Id = i.Id,
-                                            BasicInformationId = i.BasicInformationId,
-                                            CarNum = i.CarNum,
-                                            CostomerUnit = i.CostomerUnit,
-                                            NotReceivedAmount = i?.NotReceivedAmount.ToString(),
-                                            TerminalID = i.TerminalID,
-                                            BelongingBusiness = i.BelongingBusiness,
-                                            CostType = "安装费",
-                                            InstallDate = Convert.ToDateTime(i.InstallDate).ToString("yyyy-MM-dd"),
-                                            LastFollowUpDate = x?.CreateDateTime
-                                        }).Where(x => dateType != "超三月未跟进" || ( x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)).ToList();
-
                 var filteredPrivateInstallAccountList = queryPrivateList.Skip(skip).Take(pageSize).ToList();
 
                 appCarCostInformationSelect = new PagedResult<AppCarCostInformationDto>
@@ -1438,6 +1302,268 @@ namespace JC.Core.Services.AppServices.Api.Cost
             }
 
             return appCarCostInformationSelect;
+        }
+
+        /// <summary>
+        /// 导出该业务员所属小组成员的个人车辆信息
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="dateType">时间类型（近三月、超三月、本月、已到期）</param>
+        /// <param name="searchValue">前端传过来的搜索值</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportPrivateCarInformationListAsync(string dateStr, string[] belongingBusinessIdArray, string belongingBusinessId, string costType, string dateType, string searchValue)
+        {
+            StatusDto dto = new();
+            List<AppCarCostInformationDto> appCarCostInformationDtos = new();
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("业务员", typeof(string));
+
+            if (costType == "服务费")
+            {
+                dt.Columns.Add("服务费", typeof(string));
+                dt.Columns.Add("累计欠款", typeof(string));
+                dt.Columns.Add("客户名称", typeof(string));
+                dt.Columns.Add("下次缴费时间", typeof(string));
+                dt.Columns.Add("最近跟进时间", typeof(string));
+
+                appCarCostInformationDtos = await GetPrivateCarServiceFeeInformation(dateStr, belongingBusinessIdArray, belongingBusinessId, costType, dateType, searchValue);
+
+            }
+            else if (costType == "安装费")
+            {
+                dt.Columns.Add("未收金额", typeof(string));
+                dt.Columns.Add("客户名称", typeof(string));
+                dt.Columns.Add("安装时间", typeof(string));
+                dt.Columns.Add("最近跟进时间", typeof(string));
+
+                appCarCostInformationDtos = await GetPrivateCarInstallFeeInformation(dateStr, belongingBusinessIdArray, belongingBusinessId, costType, dateType, searchValue);
+            }
+
+            try
+            {
+                if (appCarCostInformationDtos.Count > 0)
+                {
+                    foreach (AppCarCostInformationDto ve in appCarCostInformationDtos)
+                    {
+                        //添加Excel值
+                        DataRow row = dt.NewRow();
+                        row["车牌号"] = ve.CarNum;
+                        row["车载号"] = ve.TerminalID;
+                        row["业务员"] = ve.BelongingBusiness;
+                        if (costType == "服务费")
+                        {
+                            row["服务费"] = ve.ServiceFee;
+                            row["累计欠款"] = ve.AccumulatedServiceFee;
+                            row["客户名称"] = ve.CostomerUnit;
+                            row["下次缴费时间"] = ve.NextTimePayDate?? "";
+
+                        }
+                        else if (costType == "安装费")
+                        {
+                            row["未收金额"] = ve.NotReceivedAmount;
+                            row["客户名称"] = ve.CostomerUnit;
+                            row["安装时间"] = ve.InstallDate?? "";
+
+                        }
+                        row["最近跟进时间"] = ve.LastFollowUpDateStr?? "";
+
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "PrivateCarDebt";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                    dto.Success = flag;
+                    dto.Url = getpath;
+                    dto.Message = flag ? "导出成功" : "导出失败";
+
+                    return dto;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                    return dto;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = "导出失败" + ex.ToString();
+                return dto;
+            }
+        }
+
+        private async Task<List<AppCarCostInformationDto>> GetPrivateCarServiceFeeInformation(string dateStr, string[] belongingBusinessIdArray, string belongingBusinessId, string costType, string dateType, string searchValue)
+        {
+            var currentDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
+
+            // ===== 基础信息查询 =====
+            var queryBasicInformation = _context.BasicInformation
+                .Where(x => !x.IsDeleted
+                            && x.ServiceFee > 0
+                            && x.UseState == "在网"
+                            && x.CarType == "个人车辆"
+                            && x.NextTimePayDate < currentDate);
+
+            if (belongingBusinessId.IsNotBlank())
+                queryBasicInformation = queryBasicInformation.Where(x => x.BelongingBusinessId == belongingBusinessId);
+            if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
+                queryBasicInformation = queryBasicInformation.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            if (!string.IsNullOrEmpty(searchValue))
+                queryBasicInformation = queryBasicInformation.Where(x => x.CarNum.Contains(searchValue) || x.CostomerUnit.Contains(searchValue));
+
+            // ===== 时间类型过滤 =====
+            var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+            var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
+            var threeMonthsAgo = currentDate.AddMonths(-3);
+            var halfYearAgo = currentDate.AddMonths(-6);
+
+            if (dateType == "本月")
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= firstDayOfMonth && x.NextTimePayDate <= lastDayOfMonth);
+            else if (dateType == "超三月")
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate >= halfYearAgo && x.NextTimePayDate < threeMonthsAgo);
+            else if (dateType == "超半年")
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < halfYearAgo);
+            else if (dateType == "已到期" || dateType == "服务费到期车辆" || dateType == "超三月未跟进")
+                queryBasicInformation = queryBasicInformation.Where(x => x.NextTimePayDate < currentDate);
+
+            var basicInformationList = await queryBasicInformation.ToListAsync();
+            var basicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
+
+            // ===== 安装账户列表 =====
+            var installAccountList = await _context.InstallAccount
+                .Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicInformationId) && x.PaymentState != "已回款")
+                .Select(x => new AppInstallAccountDto
+                {
+                    BasicInformationId = x.BasicInformationId,
+                    InstallDate = x.InstallDate,
+                    PaymentMode = x.PaymentMode
+                }).ToListAsync();
+
+            var installAccountDict = installAccountList
+                .GroupBy(x => x.BasicInformationId)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var threeMonthsDateTime = currentDate.AddMonths(-3);
+
+            var appCarCostInformationList = basicInformationList.Select(b =>
+            {
+                // 计算该客户下所有车辆服务费总和
+                var customerVehicles = basicInformationList.Where(a => a.Id == b.Id);
+                var totalServiceFee = CalcServiceFee(customerVehicles, installAccountDict, currentDate);
+
+                return new AppCarCostInformationDto
+                {
+                    Id = b.Id,
+                    CarNum = b.CarNum,
+                    CostomerUnit = b.CostomerUnit,
+                    ServiceFeeDecimal = b.ServiceFee,
+                    ServiceFee = b.ServiceFee.ToString(),
+                    TerminalID = b.TerminalID,
+                    BelongingBusiness = b.BelongingBusiness,
+                    CostType = "服务费",
+                    NextTimePayDateTime = b.NextTimePayDate,
+                    NextTimePayDate = b.NextTimePayDate?.ToString("yyyy-MM-dd"),
+                    AccumulatedServiceFee = totalServiceFee.ToString()
+                };
+            })
+            .Where(x => dateType == "超三月未跟进"
+            ? (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)
+            : x.AccumulatedServiceFee != "0")
+            .ToList();
+
+            return appCarCostInformationList;
+        }
+
+        private async Task<List<AppCarCostInformationDto>> GetPrivateCarInstallFeeInformation(string dateStr, string[] belongingBusinessIdArray, string belongingBusinessId, string costType, string dateType, string searchValue)
+        {
+            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.CarType == "个人车辆" && x.PaymentState != "已回款");
+
+            if (belongingBusinessId.IsNotBlank())
+            {
+                queryInstallAccount = queryInstallAccount.Where(x => x.BelongingBusinessId == belongingBusinessId);
+            }
+            if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
+            {
+                queryInstallAccount = queryInstallAccount.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+            }
+            if (dateType == "超一月")
+            {
+                var endDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
+                var startDate = endDate.AddMonths(-3);
+                var oneMonthAgo = endDate.AddMonths(-1);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate >= startDate && x.InstallDate < oneMonthAgo);
+            }
+            else if (dateType == "超三月")
+            {
+                var endDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
+                var halfYearAgo = endDate.AddMonths(-6);
+                var threeMonthsAgo = endDate.AddMonths(-3);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate >= halfYearAgo && x.InstallDate < threeMonthsAgo);
+            }
+            else if (dateType == "超半年")
+            {
+                var endDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
+                var halfYearAgo = endDate.AddMonths(-6);
+
+                queryInstallAccount = queryInstallAccount
+                    .Where(x => x.InstallDate < halfYearAgo);
+            }
+
+            if (!string.IsNullOrEmpty(searchValue))
+            {
+                queryInstallAccount = queryInstallAccount.Where(x => x.CarNum.Contains(searchValue) || x.CostomerUnit.Contains(searchValue));
+            }
+
+            var queryPrivateInstallAccount = await queryInstallAccount.ToListAsync();
+            var basicInformationIdList = queryPrivateInstallAccount.Select(x => x.BasicInformationId).ToList();
+            var privateTruckChangeContentList = await _context.PrivateTruckChangeContent.Where(x => basicInformationIdList.Contains(x.BasicInformationId)).ToListAsync();
+            var privateTruckChangeContentGroupByList = privateTruckChangeContentList.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.BasicInformationId).Select(g => g.First()).ToList();
+
+            var threeMonthsDateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd")).AddMonths(-3);
+
+            var queryPrivateList = (from i in queryPrivateInstallAccount
+                                    join a in privateTruckChangeContentGroupByList on i.BasicInformationId equals a.BasicInformationId into gj
+                                    from x in gj.DefaultIfEmpty()
+                                    select new AppCarCostInformationDto()
+                                    {
+                                        Id = i.Id,
+                                        BasicInformationId = i.BasicInformationId,
+                                        CarNum = i.CarNum,
+                                        CostomerUnit = i.CostomerUnit,
+                                        NotReceivedAmount = i?.NotReceivedAmount.ToString(),
+                                        TerminalID = i.TerminalID,
+                                        BelongingBusiness = i.BelongingBusiness,
+                                        CostType = "安装费",
+                                        InstallDate = Convert.ToDateTime(i.InstallDate).ToString("yyyy-MM-dd"),
+                                        LastFollowUpDate = x?.CreateDateTime
+                                    }).Where(x => dateType != "超三月未跟进" || (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)).ToList();
+
+            return queryPrivateList;
         }
 
         /// <summary>
@@ -1598,6 +1724,98 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <returns></returns>
         public async Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue, int pageIndex, int pageSize)
         {
+
+            var appCarCostInformationList = await queryServiceFeeBasicInformationByCustomerUnit(dateStr, belongingBusinessId, belongingBusinessIdArray, dateType, searchValue);
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+            var pagedList = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = pagedList,
+                records = appCarCostInformationList.Count,
+                page = pageIndex,
+                pagesize = pageSize
+            };
+        }
+
+        /// <summary>
+        /// 导出该业务员小组的服务费车辆信息，按客户分类显示
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
+        /// <param name="searchValue">前端传过来的搜索值</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue)
+        {
+            var appCarCostInformationList = await queryServiceFeeBasicInformationByCustomerUnit(dateStr, belongingBusinessId, belongingBusinessIdArray, dateType, searchValue);
+            StatusDto dto = new();
+            try
+            {
+                if (appCarCostInformationList.Count > 0)
+                {
+
+                    //添加Excel列头
+                    DataTable dt = new();
+                    dt.Columns.Add("客户名称", typeof(string));
+                    dt.Columns.Add("到期数量", typeof(string));
+                    dt.Columns.Add("服务费总欠款", typeof(string));
+                    dt.Columns.Add("业务员", typeof(string));
+                    dt.Columns.Add("最近跟进时间", typeof(string));
+
+                    foreach (AppCarCostInformationDto ve in appCarCostInformationList)
+                    {
+                        //添加Excel值
+                        DataRow row = dt.NewRow();
+                        row["客户名称"] = ve.CostomerUnit;
+                        row["到期数量"] = ve.CarCount;
+                        row["服务费总欠款"] = ve.ServiceExpirationFee;
+                        row["业务员"] = ve.BelongingBusiness;
+                        row["最近跟进时间"] = ve.LastFollowUpDateStr??"";
+                       
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "IndustryServiceDebt";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                    dto.Success = flag;
+                    dto.Url = getpath;
+                    dto.Message = flag ? "导出成功" : "导出失败";
+
+                    return dto;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                    return dto;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = "导出失败" + ex.ToString();
+                return dto;
+            }
+        }
+
+        private async Task<List<AppCarCostInformationDto>> queryServiceFeeBasicInformationByCustomerUnit(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue)
+        {
             var currentDate = DateTime.ParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture).Date;
 
             // ===== 基础信息查询 =====
@@ -1725,16 +1943,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
             : x.ServiceExpirationFee != "0")
             .ToList();
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-            var pagedList = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
-
-            return new PagedResult<AppCarCostInformationDto>
-            {
-                rows = pagedList,
-                records = groupedBasicInfo.Count,
-                page = pageIndex,
-                pagesize = pageSize
-            };
+            return appCarCostInformationList;
         }
 
         /// <summary>
@@ -1925,9 +2134,102 @@ namespace JC.Core.Services.AppServices.Api.Cost
         /// <returns></returns>
         public async Task<PagedResult<AppCarCostInformationDto>> GetInstallFeeInstallAccountByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit, int pageIndex, int pageSize)
         {
+            var appCarCostInformationList =await queryInstallFeeInstallAccountByCustomerUnit(dateStr, belongingBusinessId, belongingBusinessIdArray, dateType, costomerUnit);
+
+            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+            var appCarCostInformationSelect = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
+
+            return new PagedResult<AppCarCostInformationDto>
+            {
+                rows = appCarCostInformationSelect,
+                records = appCarCostInformationList.Count,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
+        /// 导出该业务员小组的安装费车辆挂账信息，按客户分类显示
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="dateType">时间类型（近三月、超三月）</param>
+        /// <param name="costomerUnit">客户单位</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportInstallFeeInstallAccountByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit)
+        {
+            var appCarCostInformationList = await queryInstallFeeInstallAccountByCustomerUnit(dateStr, belongingBusinessId, belongingBusinessIdArray, dateType, costomerUnit);
+
+            StatusDto dto = new();
+            try
+            {
+                if (appCarCostInformationList.Count > 0)
+                {
+
+                    //添加Excel列头
+                    DataTable dt = new();
+                    dt.Columns.Add("客户名称", typeof(string));
+                    dt.Columns.Add("到期数量", typeof(string));
+                    dt.Columns.Add("安装总欠款", typeof(string));
+                    dt.Columns.Add("业务员", typeof(string));
+                    dt.Columns.Add("最近跟进时间", typeof(string));
+
+                    foreach (AppCarCostInformationDto ve in appCarCostInformationList)
+                    {
+                        //添加Excel值
+                        DataRow row = dt.NewRow();
+                        row["客户名称"] = ve.CostomerUnit;
+                        row["到期数量"] = ve.CarCount;
+                        row["安装总欠款"] = ve.InstallExpirationFee;
+                        row["业务员"] = ve.BelongingBusiness;
+                        row["最近跟进时间"] = ve.LastFollowUpDateStr??"";
+
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "IndustryInstallDebt";
+
+                    var guid = Guid.NewGuid().ToString("N");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                    dto.Success = flag;
+                    dto.Url = getpath;
+                    dto.Message = flag ? "导出成功" : "导出失败";
+
+                    return dto;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                    return dto;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = "导出失败" + ex.ToString();
+                return dto;
+            }
+        }
+
+        private async Task<List<AppCarCostInformationDto>> queryInstallFeeInstallAccountByCustomerUnit(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit)
+        {
             var currentDate = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
-            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.NotReceivedAmount > 0 && x.CarType == "行业车" );
+            var queryInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.PaymentState != "已回款" && x.NotReceivedAmount > 0 && x.CarType == "行业车");
 
             if (!string.IsNullOrEmpty(belongingBusinessId))
             {
@@ -1973,10 +2275,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
 
             var installAccount = installAccountList.OrderBy(x => x.InstallDate).GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
             var costomerUnitList = installAccount.Select(x => x.CostomerUnit).ToList();
-            var queryCustomerFollowRecord =  _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName));
+            var queryCustomerFollowRecord = _context.CustomerFollowRecord.Where(x => !x.IsDeleted && x.FollowUpMode == "费用跟进" && costomerUnitList.Contains(x.CustomerName));
             var customerFollowRecordList = await queryCustomerFollowRecord.ToListAsync();
 
             var customerArchivesDict = await _context.CustomerArchives
@@ -1990,12 +2290,12 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                              {
                                                  Id = i.Id,
                                                  CostomerUnit = i.CostomerUnit,
-                                                 BelongingBusinessId = i.BelongingBusinessId ,
+                                                 BelongingBusinessId = i.BelongingBusinessId,
                                                  BelongingBusiness = i.BelongingBusiness,
                                                  InstallDate = i.InstallDate?.ToString("yyyy-MM-dd"),
                                                  CustomerArchivesId = customerArchivesDict.GetValueOrDefault(i.CostomerUnit, ""),
                                                  CarCount = installAccountList.Count(a => a.CostomerUnit == i.CostomerUnit).ToString(),
-                                                 InstallExpirationFee = installAccountList.Where(a => a.CostomerUnit == i.CostomerUnit).Sum(x=>x.NotReceivedAmount).ToString(),
+                                                 InstallExpirationFee = installAccountList.Where(a => a.CostomerUnit == i.CostomerUnit).Sum(x => x.NotReceivedAmount).ToString(),
                                                  LastFollowUpDate = customerFollowRecordList
                                                                     .Where(x => x.CustomerName == i.CostomerUnit)
                                                                     .Select(x => x.LastFollowUpDate)
@@ -2006,15 +2306,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                                                                     .FirstOrDefault())?.ToString("yyyy-MM-dd"),
                                              }).Where(x => dateType != "超三月未跟进" || (x.LastFollowUpDate == null || x.LastFollowUpDate < threeMonthsDateTime)).ToList();
 
-            var appCarCostInformationSelect = appCarCostInformationList.Skip(skip).Take(pageSize).ToList();
-
-            return new PagedResult<AppCarCostInformationDto>
-            {
-                rows = appCarCostInformationSelect,
-                records = appCarCostInformationList.Count,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return appCarCostInformationList;
         }
 
         /// <summary>

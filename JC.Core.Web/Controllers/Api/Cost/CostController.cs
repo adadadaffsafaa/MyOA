@@ -252,6 +252,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 导出该业务员所属小组成员的个人车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> ExportPrivateCarInformationList([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonth = await _costService.ExportPrivateCarInformationListAsync(apiFilters.DateStr, apiFilters.BelongingBusinessIdArray, apiFilters.BelongingBusinessId, apiFilters.CostType, apiFilters.DateType, apiFilters.SearchValue);
+
+            return Json(carInformationWithinThisMonth);
+        }
+
+        /// <summary>
         /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息
         /// 这个方法应该用不到，如果不用则需要删掉
         /// </summary>
@@ -305,6 +318,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         }
 
         /// <summary>
+        /// 导出该业务员小组的服务费车辆信息，按客户分类显示
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> ExportServiceFeeBasicInformationByCustomerUnit([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonthByCustomerUnit = await _costService.ExportServiceFeeBasicInformationByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.BelongingBusinessIdArray, apiFilters.DateType, apiFilters.SearchValue);
+
+            return Json(carInformationWithinThisMonthByCustomerUnit);
+        }
+
+        /// <summary>
         /// 获取该客户名下超期车辆明细
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
@@ -339,6 +365,19 @@ namespace JC.Core.Web.Controllers.Api.Cost
         public async Task<IActionResult> GetInstallFeeInstallAccountByCustomerUnit([FromBody] ApiFilters apiFilters)
         {
             var carInformationWithinThisMonthByCustomerUnit = await _costService.GetInstallFeeInstallAccountByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.BelongingBusinessIdArray, apiFilters.DateType, apiFilters.CostomerUnit, apiFilters.page, apiFilters.rows);
+
+            return Json(carInformationWithinThisMonthByCustomerUnit);
+        }
+
+        /// <summary>
+        /// 导出该业务员小组的安装费车辆挂账信息，按客户分类显示
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> ExportInstallFeeInstallAccountByCustomerUnit([FromBody] ApiFilters apiFilters)
+        {
+            var carInformationWithinThisMonthByCustomerUnit = await _costService.ExportInstallFeeInstallAccountByCustomerUnitAsync(apiFilters.DateStr, apiFilters.BelongingBusinessId, apiFilters.BelongingBusinessIdArray, apiFilters.DateType, apiFilters.CostomerUnit);
 
             return Json(carInformationWithinThisMonthByCustomerUnit);
         }

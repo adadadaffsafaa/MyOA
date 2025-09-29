@@ -2,6 +2,7 @@
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
+using JC.Core.Models.Enum;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -186,6 +187,18 @@ namespace JC.Core.Interfaces.Api.Cost
         Task<PagedResult<AppCarCostInformationDto>> GetPrivateCarInformationListAsync(string dateStr, string[] belongingBusinessIdArray, string belongingBusinessId, string costType, string dateType, string searchValue, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 导出该业务员所属小组成员的个人车辆信息
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="costType">费用类型</param>
+        /// <param name="dateType">时间类型（近三月、超三月、本月、已到期）</param>
+        /// <param name="searchValue">前端传过来的搜索值</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportPrivateCarInformationListAsync(string dateStr, string[] belongingBusinessIdArray, string belongingBusinessId, string costType, string dateType, string searchValue);
+
+        /// <summary>
         /// 获取该业务员名下该月的服务费超期或安装未回款车辆信息
         /// </summary>
         /// <param name="dateStr">日期字符串</param>
@@ -222,6 +235,17 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<PagedResult<AppCarCostInformationDto>> GetServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue, int pageIndex, int pageSize);
+        
+        /// <summary>
+        /// 导出该业务员小组的服务费车辆信息，按客户分类显示
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="dateType">时间类型（本月、近三月、已到期）</param>
+        /// <param name="searchValue">前端传过来的搜索值</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportServiceFeeBasicInformationByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string searchValue);
 
         /// <summary>
         /// 获取该客户名下超期车辆明细
@@ -258,6 +282,19 @@ namespace JC.Core.Interfaces.Api.Cost
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<PagedResult<AppCarCostInformationDto>> GetInstallFeeInstallAccountByCustomerUnitAsync(string dateStr,string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 导出该业务员小组的安装费车辆挂账信息，按客户分类显示
+        /// </summary>
+        /// <param name="dateStr">日期字符串</param>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="dateType">时间类型（近三月、超三月）</param>
+        /// <param name="costomerUnit">客户单位</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportInstallFeeInstallAccountByCustomerUnitAsync(string dateStr, string belongingBusinessId, string[] belongingBusinessIdArray, string dateType, string costomerUnit);
 
         /// <summary>
         /// 获取安装费车辆挂账信息
