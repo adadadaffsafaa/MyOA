@@ -36,9 +36,10 @@ $(document).ready(function () {
             var file = files[i];
             var fileType = file.name.split('.').pop().toLowerCase();
 
-            // 检查文件类型
-            if (fileType !== 'pdf' && fileType !== 'doc' && fileType !== 'docx') {
-                layer.msg('只支持PDF、Word文档格式！');
+            // 检查文件类型 - 支持PDF、Word、图片和Excel文件
+            var allowedTypes = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'xlsx', 'xls'];
+            if (allowedTypes.indexOf(fileType) === -1) {
+                layer.msg('只支持PDF、Word文档、图片文件(JPG/PNG/GIF/BMP)和Excel文件(XLS/XLSX)格式！');
                 continue;
             }
 

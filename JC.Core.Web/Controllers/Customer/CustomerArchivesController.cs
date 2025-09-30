@@ -622,7 +622,11 @@ namespace JC.Core.Web.Controllers.Customer
                         foreach (var file in files)
                         {
                             // 验证文件类型
-                            var allowedExtensions = new List<string> { ".pdf", ".doc", ".docx" };
+                            var allowedExtensions = new List<string> {
+                                ".pdf", ".doc", ".docx",
+                                ".jpg", ".jpeg", ".png", ".gif", ".bmp",
+                                ".xlsx", ".xls"
+                            };
                             var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
                             
                             if (!allowedExtensions.Contains(fileExtension))
