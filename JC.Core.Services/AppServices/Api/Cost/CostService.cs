@@ -1377,9 +1377,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     }
                     var fileName = "PrivateCarDebt";
 
-                    var guid = Guid.NewGuid().ToString("N");
-                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
-                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
 
                     var sheetName = fileName;
 
@@ -1778,9 +1778,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     }
                     var fileName = "IndustryServiceDebt";
 
-                    var guid = Guid.NewGuid().ToString("N");
-                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
-                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
 
                     var sheetName = fileName;
 
@@ -2189,9 +2189,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     }
                     var fileName = "IndustryInstallDebt";
 
-                    var guid = Guid.NewGuid().ToString("N");
-                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
-                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+                    var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
 
                     var sheetName = fileName;
 
