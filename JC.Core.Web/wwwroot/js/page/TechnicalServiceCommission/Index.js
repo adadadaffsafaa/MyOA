@@ -68,6 +68,55 @@ function selectModel(id) {
     }
 }
 
+//时间段上月时间
+$("#onMonth").click(function () {
+    var onDate = new Date();
+    onFullYear = onDate.getFullYear();
+    onMont = onDate.getMonth();
+    var onFirstDay = new Date(onFullYear, onMont - 1, 1).format('yyyy-MM-dd');
+    var onLastDay = new Date(onFullYear, onMont, 0).format('yyyy-MM-dd');
+    $("#StartInstallersOrMaintainSelectDate").val(onFirstDay);
+    $("#EndInstallersOrMaintainSelectDate").val(onLastDay);
+    var json = filterJson();
+    XPage.Search(json);
+});
+//时间段本月时间
+$("#rootMonth").click(function () {
+    var rootDate = new Date();
+    rootFullYear = rootDate.getFullYear();
+    rootMont = rootDate.getMonth();
+    var rootFirstDay = new Date(rootFullYear, rootMont, 1).format('yyyy-MM-dd');
+    var rootLastDay = new Date(rootFullYear, rootMont + 1, 0).format('yyyy-MM-dd');
+    $("#StartInstallersOrMaintainSelectDate").val(rootFirstDay);
+    $("#EndInstallersOrMaintainSelectDate").val(rootLastDay);
+    var json = filterJson();
+    XPage.Search(json);
+});
+
+//时间段上年度时间
+$("#onYear").click(function () {
+    var onDate = new Date();
+    onFullYear = onDate.getFullYear();
+    var onFirstDay = new Date(onFullYear - 1, 0, 1).format('yyyy-MM-dd');
+    var onLastDay = new Date(onFullYear - 1, 12, 0).format('yyyy-MM-dd');
+    $("#StartInstallersOrMaintainSelectDate").val(onFirstDay);
+    $("#EndInstallersOrMaintainSelectDate").val(onLastDay);
+    var json = filterJson();
+    XPage.Search(json);
+});
+
+//时间段本年度时间
+$("#rootYear").click(function () {
+    var rootDate = new Date();
+    rootFullYear = rootDate.getFullYear();
+    var rootFirstDay = new Date(rootFullYear, 0, 1).format('yyyy-MM-dd');
+    var rootLastDay = new Date(rootFullYear, 12, 0).format('yyyy-MM-dd');
+    $("#StartInstallersOrMaintainSelectDate").val(rootFirstDay);
+    $("#EndInstallersOrMaintainSelectDate").val(rootLastDay);
+    var json = filterJson();
+    XPage.Search(json);
+});
+
 function Exprot() {
     var json = filterJson();
 
