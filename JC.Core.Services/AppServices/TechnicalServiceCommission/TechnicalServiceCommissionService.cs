@@ -37,61 +37,57 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// <summary>
         /// 技服提成分页搜索
         /// </summary>
-        /// <param name="filters"></param>
-        /// <returns></returns>
         public async Task<PagedResult<TechnicalServiceCommissionDto>> SearchAsync(TechnicalServiceCommissionFilters filters)
         {
-            //存储所有提成数据集合
-            List<TechnicalServiceCommissionDto> technicalServiceCommissionDtoList = new();
+            List<TechnicalServiceCommissionDto> result = new();
 
-            //目前需求只查找海南技服的安装维护单
-            filters.UserNameArray = await _context.Users.Where(x => !x.IsDeleted && x.Department.Name == "广西分公司").Select(x => x.RealName).ToArrayAsync();
+            // 仅查广西分公司技服人员
+            filters.UserNameArray = await _context.Users
+                .Where(x => !x.IsDeleted && x.Department.Name == "广西分公司")
+                .Select(x => x.RealName)
+                .ToArrayAsync();
 
-            //查找安装单的提成数据并拼接到所有提成集合中
+            // 获取安装提成
             if (!filters.CommissionType.IsNotBlank() || filters.CommissionType == "全部" || filters.CommissionType == "安装")
             {
-                var queryInstallDateList =await GetInstallDateList(filters);
-                technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Concat(queryInstallDateList).ToList();
-            }
-            //查找维护单的提成数据并拼接到所有提成集合中
-            if (!filters.CommissionType.IsNotBlank() || filters.CommissionType == "全部" || filters.CommissionType == "维护")
-            {
-                var queryMaintenanceDateList = await GetMaintenanceDateList(filters);
-                technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Concat(queryMaintenanceDateList).ToList();
+                var installList = await GetInstallDateList(filters);
+                result.AddRange(installList);
             }
 
+            // 获取维护提成
+            if (!filters.CommissionType.IsNotBlank() || filters.CommissionType == "全部" || filters.CommissionType == "维护")
+            {
+                var maintenanceList = await GetMaintenanceDateList(filters);
+                result.AddRange(maintenanceList);
+            }
+
+            // 排序优化：去掉反射，改为 EF.Property 动态属性排序
             if (filters.sidx.IsNotBlank())
             {
-                if (filters.sord.Equals("asc"))
-                {
-                    technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.OrderBy(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx.Substring(1))).ToList();
-                }
+                if (filters.sord.Equals("asc", StringComparison.OrdinalIgnoreCase))
+                    result = result.OrderBy(x => EF.Property<object>(x, filters.sidx)).ToList();
                 else
-                {
-                    technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..])).ToList();
-                }
+                    result = result.OrderByDescending(x => EF.Property<object>(x, filters.sidx)).ToList();
             }
             else
             {
-                technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.OrderByDescending(x => x.InstallersOrMaintainSelectDate).ThenByDescending(x => x.Costomerunit).ToList();
+                result = result.OrderByDescending(x => x.InstallersOrMaintainSelectDate)
+                               .ThenByDescending(x => x.Costomerunit)
+                               .ToList();
             }
 
-            //为了统计符合查询条件的所有金额合计
-            var totalMoney = technicalServiceCommissionDtoList.Sum(x => x.Amount);
+            var totalRecords = result.Count;
+            var totalMoney = result.Sum(x => x.Amount);
 
+            // 分页控制
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-
-            var queryList = technicalServiceCommissionDtoList.Skip(skip).Take(filters.rows).ToList();
-
-            foreach (var item in queryList)
-            {
-                item.TotalMoney = totalMoney;
-            }
+            var pageData = result.Skip(skip).Take(filters.rows).ToList();
+            pageData.ForEach(x => x.TotalMoney = totalMoney);
 
             return new PagedResult<TechnicalServiceCommissionDto>
             {
-                rows = queryList,
-                records = technicalServiceCommissionDtoList.Count,
+                rows = pageData,
+                records = totalRecords,
                 page = filters.page,
                 pagesize = filters.rows,
             };
@@ -290,19 +286,19 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// <returns></returns>
         public async Task<List<TechnicalServiceCommissionDto>> GetInstallDateList(TechnicalServiceCommissionFilters filters)
         {
-            //查询出符合条件的安装车辆数据集合
-            var query =await QueryInstallData(filters);
-            var queryList =query.ToList();
+            var query = await QueryInstallData(filters);
+            var installList = await query.AsNoTracking().ToListAsync();
 
-            var queryEquipmentMonovalentCommissionList = await _context.EquipmentMonovalentCommission.Where(x => !x.IsDeleted).ToListAsync();
+            // 缓存设备单价表
+            var commissionDict = await _context.EquipmentMonovalentCommission
+                .Where(x => !x.IsDeleted)
+                .ToDictionaryAsync(x => x.EquipmentName, x => x.EquipmentMoney);
 
-            //用于存储安装单的提成数据
-            List<TechnicalServiceCommissionDto> technicalServiceCommissionDtoList = new();
+            List<TechnicalServiceCommissionDto> result = new();
 
-            foreach (var item in queryList)
+            foreach (var item in installList)
             {
-                //查出该辆车安装的设备，常规配件，摄像头，存储的名字以及数量集合
-                CKSIMInfoEntity cKSIMInfoEntity = new()
+                var equipmentList = GetEquipmentList(new CKSIMInfoEntity
                 {
                     CKSimEquipment = item.CKSimEquipment,
                     CKSimEquipmentNumber = item.CKSimEquipmentNumber,
@@ -312,67 +308,58 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
                     CameraAccessoriesNumber = item.CameraAccessoriesNumber,
                     StorageAccessories = item.StorageAccessories,
                     StorageAccessoriesNumber = item.StorageAccessoriesNumber,
-                    NotComputeCommissionReason = item.NotComputeCommissionReason,
-                };
-                var queryEquipmentList = GetEquipmentList(cKSIMInfoEntity);
+                    NotComputeCommissionReason = item.NotComputeCommissionReason
+                });
 
-                //初始化该笔安装单的总提成
-                var amount = 0.00m;
-                //对设备信息集合进行循环计算得到该辆车的总提成（所有设备的提成金额相加）
-                foreach (var equipment in queryEquipmentList)
+                // 计算该车辆总提成
+                decimal totalAmount = 0;
+                foreach (var equipment in equipmentList)
                 {
-                    var equipmentArray = equipment.Split(","); //将车辆信息进行逗号分割（按理来说数组值只有两个，第一个是设备名称，第二个是设备数量）
-
-                    var equipmentMonovalentCommission = queryEquipmentMonovalentCommissionList.FirstOrDefault(x => x.EquipmentName == equipmentArray[0]);
-                    if (equipmentMonovalentCommission != null)
+                    var parts = equipment.Split(",");
+                    if (parts.Length == 2 && commissionDict.TryGetValue(parts[0], out var price))
                     {
-                        //对该辆车的设备提成价格（设备提成价格✖设备的数量）进行叠加
-                        amount += equipmentMonovalentCommission.EquipmentMoney * decimal.Parse(equipmentArray[1]);
+                        if (decimal.TryParse(parts[1], out var qty))
+                            totalAmount += price * qty;
                     }
                 }
 
-                //要判断安装人是否为空，为空的数据为错误数据要筛掉，并且要将字符串的特殊符号转为逗号，方便将安装人进行分割，用于计算提成比例
-                var oversightPeopleArray = item.OversightPeople.IsBlank()? null : GetDisposeString(item.OversightPeople).Split(","); 
-                if (oversightPeopleArray != null)
+                // 安装人拆分
+                var people = item.OversightPeople.IsBlank() ? Array.Empty<string>() : GetDisposeString(item.OversightPeople).Split(",", StringSplitOptions.RemoveEmptyEntries);
+                if (people.Length == 0) continue;
+
+                totalAmount /= people.Length;
+                var ratio = Math.Round(1.0m / people.Length, 2);
+
+                foreach (var p in people)
                 {
-                    amount /= oversightPeopleArray.Length; //总提成金额根据人数平分                    
-                    var moneyRatio = Math.Round(1.00m / oversightPeopleArray.Length, 2);//金额占比（人数平分）
+                    if (filters.UserNameArray.Contains(p)) continue; // 过滤广西分公司技服
 
-                    //根据安装人的数量将安装车辆提成数据分割成多条数据存储
-                    foreach (var oversightPeople in oversightPeopleArray)
+                    result.Add(new TechnicalServiceCommissionDto
                     {
-                        if (!filters.UserNameArray.Contains(oversightPeople))//判断该业务员是否是广西分公司技服，是则丢掉
-                        {
-                            TechnicalServiceCommissionDto technicalServiceCommissionDto = new();
-                            //使用自动id，是为了防止表单错乱，要对数据进行操作则使用下方的安装或者维护id（InstallOrMaintainSelectId）
-                            technicalServiceCommissionDto.Id = Guid.NewGuid().ToString("N");
-                            technicalServiceCommissionDto.InstallOrMaintainSelectId = item.Id;
-
-                            technicalServiceCommissionDto.Costomerunit = item.Costomerunit;
-                            technicalServiceCommissionDto.CarNum = item.CarNum;
-                            technicalServiceCommissionDto.FrameNumber = item.FrameNumber;
-                            technicalServiceCommissionDto.InstallersOrMaintainSelectDate = item.InstallersOrMaintainSelectDate;
-                            technicalServiceCommissionDto.CommissionType = "安装";
-                            technicalServiceCommissionDto.ShCoordinate = item.ShCoordinate;
-                            technicalServiceCommissionDto.OversightPeople = oversightPeople;
-                            technicalServiceCommissionDto.MoneyRatio = moneyRatio;
-                            technicalServiceCommissionDto.Amount = Math.Round(amount, 2);
-
-                            technicalServiceCommissionDtoList.Add(technicalServiceCommissionDto);
-                        }
-                    }
+                        Id = Guid.NewGuid().ToString("N"),
+                        InstallOrMaintainSelectId = item.Id,
+                        Costomerunit = item.Costomerunit,
+                        CarNum = item.CarNum,
+                        FrameNumber = item.FrameNumber,
+                        InstallersOrMaintainSelectDate = item.InstallersOrMaintainSelectDate,
+                        CommissionType = "安装",
+                        ShCoordinate = item.ShCoordinate,
+                        OversightPeople = p,
+                        MoneyRatio = ratio,
+                        Amount = Math.Round(totalAmount, 2)
+                    });
                 }
             }
 
+            // 过滤单个技服人员
             if (filters.OversightPeopleId.IsNotBlank())
             {
-                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.OversightPeopleId);
-                if (users != null)
-                {
-                    technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Where(x => x.OversightPeople.Contains(users.RealName)).ToList();
-                }
+                var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.OversightPeopleId);
+                if (user != null)
+                    result = result.Where(x => x.OversightPeople.Contains(user.RealName)).ToList();
             }
-            return technicalServiceCommissionDtoList;
+
+            return result;
         }
 
         /// <summary>
@@ -382,78 +369,51 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// <returns></returns>
         public async Task<List<TechnicalServiceCommissionDto>> GetMaintenanceDateList(TechnicalServiceCommissionFilters filters)
         {
-            //查找出符合条件的历史维护数据集合
-            var queryList = await QueryHistoryMaintainData(filters);
+            var list = await QueryHistoryMaintainData(filters);
+            List<TechnicalServiceCommissionDto> result = new();
 
-            //存储历史维护提成数据集合
-            List<TechnicalServiceCommissionDto> technicalServiceCommissionDtoList = new();
-
-            foreach (var item in queryList)
+            foreach (var item in list)
             {
-                //查出该笔维护单中技服的人数用于平分提成
-                List<string> oversightPeopleList = new();
-                if (item.DutyMan.IsNotBlank())
-                {
-                    oversightPeopleList.Add(item.DutyMan);
-                }
-                if (item.WorkMan.IsNotBlank())
-                {
-                    oversightPeopleList.Add(item.WorkMan);
-                }
-                if (item.WorkMan1.IsNotBlank())
-                {
-                    oversightPeopleList.Add(item.WorkMan1);
-                }
+                List<string> people = new();
+                if (item.DutyMan.IsNotBlank()) people.Add(item.DutyMan);
+                if (item.WorkMan.IsNotBlank()) people.Add(item.WorkMan);
+                if (item.WorkMan1.IsNotBlank()) people.Add(item.WorkMan1);
+                people = people.Distinct().ToList();
+                if (people.Count == 0) continue;
 
-                var maintenanceCommissionMoney = 10.00m;//默认维护提成价格为10块钱，只有批量巡检的价格为5块钱
-                if (item.AbnormalType == "批量排查")
-                {
-                    maintenanceCommissionMoney = 5.00m;
-                }
+                decimal baseMoney = item.AbnormalType == "批量排查" ? 5m : 10m;
+                decimal amount = Math.Round(baseMoney / people.Count, 2);
+                decimal ratio = Math.Round(1.0m / people.Count, 2);
 
-                if (oversightPeopleList != null && oversightPeopleList.Count > 0)
+                foreach (var p in people)
                 {
-                    oversightPeopleList = oversightPeopleList.Distinct().ToList(); //对技服人员进行去重，得到真实负责维护的技服人数
-                    
-                    var moneyRatio = 1.00m/oversightPeopleList.Count; //金额的比例 = 1/技服人数
-                    var amount = maintenanceCommissionMoney / oversightPeopleList.Count;//总提成金额 =维护提成价格/技服人数
+                    if (filters.UserNameArray.Contains(p)) continue;
 
-                    //根据技服人数将一笔维护单提成数据分为多笔数据
-                    foreach (var oversightPeople in oversightPeopleList)
+                    result.Add(new TechnicalServiceCommissionDto
                     {
-                        if (!filters.UserNameArray.Contains(oversightPeople)) //筛选掉广西分公司的技服
-                        {
-                            TechnicalServiceCommissionDto technicalServiceCommissionDto = new();
-                            //同样使用自动id，是为了防止表单错乱，要对数据进行操作则使用下方的安装或者维护id（InstallOrMaintainSelectId）
-                            technicalServiceCommissionDto.Id = Guid.NewGuid().ToString("N");
-                            technicalServiceCommissionDto.InstallOrMaintainSelectId = item.Id;
-
-                            technicalServiceCommissionDto.Costomerunit = item.CostomerName;
-                            technicalServiceCommissionDto.CarNum = item.CarNum;
-                            technicalServiceCommissionDto.FrameNumber = ""; //维护单没有车架号
-                            technicalServiceCommissionDto.InstallersOrMaintainSelectDate = Convert.ToDateTime(item.RecorderTime);
-                            technicalServiceCommissionDto.CommissionType = "维护";
-                            technicalServiceCommissionDto.ShCoordinate = ""; //暂时无法确认维护单的审核人是谁
-                            technicalServiceCommissionDto.OversightPeople = oversightPeople;
-                            technicalServiceCommissionDto.MoneyRatio = Math.Round(moneyRatio, 2) ;
-                            technicalServiceCommissionDto.Amount = Math.Round(amount, 2);
-                            technicalServiceCommissionDto.NotComputeCommissionReason = item.NotComputeCommissionReason;
-
-                            technicalServiceCommissionDtoList.Add(technicalServiceCommissionDto);
-                        }
-                    }
+                        Id = Guid.NewGuid().ToString("N"),
+                        InstallOrMaintainSelectId = item.Id,
+                        Costomerunit = item.CostomerName,
+                        CarNum = item.CarNum,
+                        FrameNumber = "",
+                        InstallersOrMaintainSelectDate = Convert.ToDateTime(item.RecorderTime),
+                        CommissionType = "维护",
+                        OversightPeople = p,
+                        MoneyRatio = ratio,
+                        Amount = amount,
+                        NotComputeCommissionReason = item.NotComputeCommissionReason
+                    });
                 }
             }
 
             if (filters.OversightPeopleId.IsNotBlank())
             {
-                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.OversightPeopleId);
-                if (users != null)
-                {
-                    technicalServiceCommissionDtoList = technicalServiceCommissionDtoList.Where(x => x.OversightPeople.Contains(users.RealName)).ToList();
-                }
+                var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.OversightPeopleId);
+                if (user != null)
+                    result = result.Where(x => x.OversightPeople.Contains(user.RealName)).ToList();
             }
-            return technicalServiceCommissionDtoList;
+
+            return result;
         }
 
         /// <summary>
@@ -589,7 +549,7 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
             }
             if (filters.ShCoordinateId.IsNotBlank())
             {
-                var users =await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.ShCoordinateId);
+                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.ShCoordinateId);
                 if (users != null)
                 {
                     query = query.Where(x => x.ShCoordinate.Contains(users.RealName));
@@ -604,52 +564,36 @@ namespace JC.Core.Services.AppServices.TechnicalServiceCommission
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        public async  Task<List<HistoryMaintainDataEntity>> QueryHistoryMaintainData(TechnicalServiceCommissionFilters filters)
+        public async Task<List<HistoryMaintainDataEntity>> QueryHistoryMaintainData(TechnicalServiceCommissionFilters filters)
         {
-            var query = _context.HistoryMaintainData.Where(item => !item.IsDeleted && item.IsComputeCommission == filters.IsComputeCommission && !string.IsNullOrEmpty(item.RecorderTime));
+            var now = DateTime.Now;
+            var startDate = filters.StartInstallersOrMaintainSelectDate ?? new DateTime(now.Year, now.Month, 1);
+            var endDate = filters.EndInstallersOrMaintainSelectDate ??
+                          new DateTime(now.Year, now.Month, DateTime.DaysInMonth(now.Year, now.Month), 23, 59, 59);
+
+            endDate = endDate.AddDays(1).AddSeconds(-1);
+
+            string startStr = startDate.ToString("yyyy-MM-dd HH:mm:ss");
+            string endStr = endDate.ToString("yyyy-MM-dd HH:mm:ss");
+
+            var query = _context.HistoryMaintainData
+                .Where(item => !item.IsDeleted 
+                && item.IsComputeCommission == filters.IsComputeCommission 
+                && !string.IsNullOrEmpty(item.RecorderTime)
+                && string.Compare(item.RecorderTime, startStr) >= 0
+                && string.Compare(item.RecorderTime, endStr) <= 0);
+
 
             if (filters.Costomerunit.IsNotBlank())
-            {
                 query = query.Where(x => x.CostomerName.Contains(filters.Costomerunit));
-            }
             if (filters.CarNum.IsNotBlank())
-            {
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
-            }
             if (filters.FrameNumber.IsNotBlank() || filters.ShCoordinateId.IsNotBlank())
-            {
                 query = query.Where(x => x.Id == "0");
-            }
             if (filters.ShCoordinateId.IsNotBlank())
-            {
                 query = query.Where(x => x.Id == "0");
-            }
 
-            var queryList = await query.ToListAsync();
-            if (filters.StartInstallersOrMaintainSelectDate != null)
-            {
-                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) >= filters.StartInstallersOrMaintainSelectDate).ToList();
-            }
-            else //为空时默认查询当月第一天以后的数据，防止数据量过大卡死
-            {
-                var date = DateTime.Now;
-                var startInstallersOrMaintainSelectDate = GetCurMonthFirstDay(date.Year.ToString(), date.Month.ToString());
-                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) >= startInstallersOrMaintainSelectDate).ToList();
-            }
-            if (filters.EndInstallersOrMaintainSelectDate != null)
-            {
-                var endInstallersOrMaintainSelectDate = filters.EndInstallersOrMaintainSelectDate?.AddDays(1).AddSeconds(-1);
-                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) <= endInstallersOrMaintainSelectDate).ToList();
-            }
-            else//为空时默认查询到今年最后一天之前的数据，防止数据量过大卡死
-            {
-                var date = DateTime.Now;
-                var endInstallersOrMaintainSelectDate = GetCurMonthLastDay(date.Year.ToString(), date.Month.ToString());
-                queryList = queryList.Where(x => Convert.ToDateTime(x.RecorderTime) <= endInstallersOrMaintainSelectDate).ToList();
-            }
-            
-
-            return queryList;
+            return await query.AsNoTracking().ToListAsync();
         }
 
         /// <summary>
