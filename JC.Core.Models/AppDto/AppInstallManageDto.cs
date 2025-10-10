@@ -859,5 +859,41 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "未收款原因")]
         public string UncollectedReason { get; set; }
+
+        /// <summary>
+        /// 近半月安装未完成
+        /// </summary>
+        [Display(Name = "近半月未完成")]
+        public int NearHalfMonthNotFinishInstallTaskCount { get; set; }
+
+        /// <summary>
+        /// 超半月安装未完成
+        /// </summary>
+        [Display(Name = "超半月安装未完成")]
+        public int SurpassHalfMonthNotFinishInstallTaskCount { get; set; }
+
+        /// <summary>
+        /// 超一个月安装未完成
+        /// </summary>
+        [Display(Name = "超一个月未完成")]
+        public int SurpassOneMonthNotFinishInstallTaskCount { get; set; }
+
+        /// <summary>
+        /// 近一周维护未完成
+        /// </summary>
+        [Display(Name = "近一周维护未完成")]
+        public int NearOneWeekNotFinishMaintenanceTaskCount { get; set; }
+
+        /// <summary>
+        /// 超一周维护未完成
+        /// </summary>
+        [Display(Name = "超一周维护未完成")]
+        public int SurpassOneWeekNotFinishMaintenanceTaskCount { get; set; }
+
+        /// <summary>
+        /// 超半个月维护未完成
+        /// </summary>
+        [Display(Name = "超半个月维护未完成")]
+        public int SurpassHalfMonthNotFinishMaintenanceTaskCount { get; set; }
     }
 }

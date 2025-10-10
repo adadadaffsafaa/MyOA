@@ -17,12 +17,8 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// 获取未完成的安装任务数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="startDateStr">开始时间字符串</param>
-        /// <param name="endDateStr">结束时间字符串</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetNotFinishInstallTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+        Task<AppInstallManageDto> GetNotFinishInstallTaskCount(string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 超过一个月未完成安装任务数量
@@ -96,12 +92,8 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// 获取未完成维护任务数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="startDateStr">开始时间字符串</param>
-        /// <param name="endDateStr">结束时间字符串</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        Task<int> GetNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize);
+        Task<AppInstallManageDto> GetNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取超过半个月未完成维护任务数量
@@ -116,14 +108,12 @@ namespace JC.Core.Interfaces.Api.InstallManage
         /// 获取维护任务列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员集合</param>
-        /// <param name="startDateStr">开始时间</param>
-        /// <param name="endDateStr">结束时间</param>
         /// <param name="searchValue">前端搜索值</param>
         /// <param name="maintenanceTimeScope">维护任务状态</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</para
         /// <returns></returns>
-        Task<PagedResult<AppInstallManageDto>> GetMaintenanceList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string maintenanceTimeScope, int pageIndex, int pageSize);
+        Task<PagedResult<AppInstallManageDto>> GetMaintenanceList(string[] belongingBusinessIdArray, string searchValue, string maintenanceTimeScope, int pageIndex, int pageSize);
 
         /// <summary>
         /// 获取未完成常规任务数量

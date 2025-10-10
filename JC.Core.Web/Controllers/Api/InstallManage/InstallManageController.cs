@@ -32,7 +32,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         [HttpPost]
         public async Task<IActionResult> GetNotFinishInstallTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
-            var count = await _installManageService.GetNotFinishInstallTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+            var count = await _installManageService.GetNotFinishInstallTaskCount(apiInstallFormFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -123,7 +123,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         [HttpPost]
         public async Task<IActionResult> GetNotFinishMaintenanceTaskCount([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
-            var count = await _installManageService.GetNotFinishMaintenanceTaskCount(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+            var count = await _installManageService.GetNotFinishMaintenanceTaskCount(apiInstallFormFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -149,7 +149,7 @@ namespace JC.Core.Web.Controllers.Api.InstallManage
         [HttpPost]
         public async Task<IActionResult> GetMaintenanceList([FromBody] ApiInstallFormFilters apiInstallFormFilters)
         {
-            var count = await _installManageService.GetMaintenanceList(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.StartDateStr, apiInstallFormFilters.EndDateStr, apiInstallFormFilters.SearchValue,apiInstallFormFilters.MaintenanceTimeScope, apiInstallFormFilters.page, apiInstallFormFilters.rows);
+            var count = await _installManageService.GetMaintenanceList(apiInstallFormFilters.BelongingBusinessIdArray, apiInstallFormFilters.SearchValue,apiInstallFormFilters.MaintenanceTimeScope, apiInstallFormFilters.page, apiInstallFormFilters.rows);
 
             return Json(count);
         }

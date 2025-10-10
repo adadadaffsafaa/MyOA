@@ -39,20 +39,39 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 获取未完成的安装任务数量
         /// </summary>
         /// <param name="belongingBusinessIdArray"></param>
-        /// <param name="startDateStr"></param>
-        /// <param name="endDateStr"></param>
-        /// <param name="pageIndex"></param>
-        /// <param name="pageSize"></param>
         /// <returns></returns>
-        public async Task<int> GetNotFinishInstallTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize)
+        public async Task<AppInstallManageDto> GetNotFinishInstallTaskCount(string[] belongingBusinessIdArray)
         {
-            int count;
+            AppInstallManageDto dto = new();
 
-            var query = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, "", startDateStr, endDateStr, pageIndex, pageSize);
+            if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
+                var queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.Iscomplete != "是").ToListAsync();
 
-            count = query.records > 0 ? query.records : 0;
+                var now = DateTime.Now;
 
-            return count;
+                // 近半月
+                var startRecentHalfMonth = now.AddDays(-15).Date;
+                var endRecentHalfMonth = now.Date.AddDays(1).AddSeconds(-1); 
+
+                // 超半月到一月
+                var startHalfToMonth = now.AddMonths(-1).Date;
+                var endHalfToMonth = now.AddDays(-16).Date.AddDays(1).AddSeconds(-1);
+
+                // 超过一月
+                var endOverMonth = now.AddMonths(-1).Date.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+
+                dto = new AppInstallManageDto
+                {
+                    NearHalfMonthNotFinishInstallTaskCount = queryInstallList.Count(x => x.PlannedInstallationTime >= startRecentHalfMonth && x.PlannedInstallationTime <= endRecentHalfMonth),
+                    SurpassHalfMonthNotFinishInstallTaskCount = queryInstallList.Count(x => x.PlannedInstallationTime >= startHalfToMonth && x.PlannedInstallationTime <= endHalfToMonth),
+                    SurpassOneMonthNotFinishInstallTaskCount = queryInstallList.Count(x => x.PlannedInstallationTime <= endOverMonth),
+
+                };
+            }
+
+            return dto;
         }
 
         /// <summary>
@@ -60,37 +79,35 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
         /// <param name="searchValue">前端搜索值</param>
-        /// <param name="startDateStr">开始时间</param>
-        /// <param name="endDateStr">结束时间</param>
+        /// <param name="startDate">开始时间</param>
+        /// <param name="endDate">结束时间</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppInstallManageDto>> NotFinishInstallTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> NotFinishInstallTaskListAsync(string[] belongingBusinessIdArray, string searchValue, DateTime? startDate, DateTime? endDate, int pageIndex = 1, int pageSize = 10)
         {
             List<InstallEntity> queryInstallList = new();
 
             if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
             {
                 var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
-                queryInstallList = await _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.Iscomplete != "是").ToListAsync();
+                var queryInstall = _context.Install.Where(x => !x.IsDeleted && queryUsers.Contains(x.Bussiness) && x.Iscomplete != "是");
                 if (!string.IsNullOrEmpty(searchValue))
                 {
-                    queryInstallList = queryInstallList.Where(x => x.Bussiness.Contains(searchValue) || x.Costomerunit.Contains(searchValue)).ToList();
+                    queryInstall = queryInstall.Where(x => x.Bussiness.Contains(searchValue) || x.Costomerunit.Contains(searchValue));
                 }
-                if (startDateStr != "" && endDateStr != "")
-                {
-                    var startDate = DateTime.Parse(startDateStr);
-                    var endDate = DateTime.Parse(endDateStr);
-                    queryInstallList = queryInstallList.Where(x => Convert.ToDateTime(x.PlannedInstallationTime) >= startDate && Convert.ToDateTime(x.PlannedInstallationTime) <= endDate).ToList();
-                }
-                else
-                {
-                    DateTime dt = DateTime.Parse(DateTime.Now.ToShortDateString().ToString()); //当前时间  
-                    DateTime startDate = dt.AddDays(1 - dt.Day); //本月月初
-                    DateTime endDate = startDate.AddMonths(1).AddDays(-1); //本月月末
 
-                    queryInstallList = queryInstallList.Where(x => Convert.ToDateTime(x.PlannedInstallationTime) >= startDate && Convert.ToDateTime(x.PlannedInstallationTime) <= endDate).ToList();
+                if (startDate != null)
+                {
+                    queryInstall = queryInstall.Where(x => x.PlannedInstallationTime >= startDate);
                 }
+
+                if(endDate != null)
+                {
+                    queryInstall = queryInstall.Where(x => x.PlannedInstallationTime <= endDate);
+                }
+
+                queryInstallList = await queryInstall.ToListAsync();
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -312,13 +329,24 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         public async Task<PagedResult<AppInstallManageDto>> GetInstallList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string installTimeScope, int pageIndex, int pageSize)
         {
             PagedResult<AppInstallManageDto> appInstallManageDtoList = new();
-            if (installTimeScope == "未完成")
+            var now = DateTime.Now;
+
+            if (installTimeScope == "近半月未完成")
             {
-                appInstallManageDtoList = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+                var startRecentHalfMonth = now.AddDays(-15).Date;
+                var endRecentHalfMonth = now.Date.AddDays(1).AddSeconds(-1);
+                appInstallManageDtoList = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startRecentHalfMonth, endRecentHalfMonth, pageIndex, pageSize);
             }
-            else if (installTimeScope == "超一个月未完成")
+            else if (installTimeScope == "超半月未完成")
             {
-                appInstallManageDtoList = await SurpassOneMonthNotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                var startHalfToMonth = now.AddMonths(-1).Date;
+                var endHalfToMonth = now.AddDays(-16).Date.AddDays(1).AddSeconds(-1);
+                appInstallManageDtoList = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, startHalfToMonth, endHalfToMonth, pageIndex, pageSize);
+            }
+            else if (installTimeScope == "超一月未完成")
+            {
+                var endOverMonth = now.AddMonths(-1).Date.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+                appInstallManageDtoList = await NotFinishInstallTaskListAsync(belongingBusinessIdArray, searchValue, null, endOverMonth, pageIndex, pageSize);
             }
             else if (installTimeScope == "已完成")
             {
@@ -451,20 +479,39 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 获取未完成维护任务数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
-        /// <param name="startDateStr">开始时间</param>
-        /// <param name="endDateStr">结束时间</param>
-        /// <param name="pageIndex">当前页码</param>
-        /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        public async Task<int> GetNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, int pageIndex, int pageSize)
+        public async Task<AppInstallManageDto> GetNotFinishMaintenanceTaskCount(string[] belongingBusinessIdArray)
         {
-            int count;
+            AppInstallManageDto dto = new();
 
-            var query = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, "", startDateStr, endDateStr, pageIndex, pageSize);
+            if (null != belongingBusinessIdArray && !belongingBusinessIdArray.Any(x => string.IsNullOrEmpty(x)))
+            {
+                var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
 
-            count = query.records > 0 ? query.records : 0;
+                var queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && (queryUsers.Contains(x.Bussiness) || queryUsers.Contains(x.Recorder)) && (x.IsOver == "未完成" || x.IsOver == null)).ToListAsync();
 
-            return count;
+                var now = DateTime.Now;
+
+                // 近一周
+                var startRecentWeek = now.AddDays(-7).Date;
+                var endRecentWeek = now.Date.AddDays(1).AddSeconds(-1);
+
+                // 超一周到半月
+                var startOneToHalfMonth = now.AddDays(-15).Date;
+                var endOneToHalfMonth = now.AddDays(-8).Date.AddDays(1).AddSeconds(-1);
+
+                // 超半月
+                var endOverHalfMonth = now.AddDays(-16).Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+
+                dto = new AppInstallManageDto
+                {
+                    NearOneWeekNotFinishMaintenanceTaskCount = queryMaintainDataList.Count(x => x.AbnormalTime >= startRecentWeek && x.AbnormalTime <= endRecentWeek),
+                    SurpassOneWeekNotFinishMaintenanceTaskCount = queryMaintainDataList.Count(x => x.AbnormalTime >= startOneToHalfMonth && x.AbnormalTime <= endOneToHalfMonth),
+                    SurpassHalfMonthNotFinishMaintenanceTaskCount = queryMaintainDataList.Count(x => x.AbnormalTime <= endOverHalfMonth),
+                };
+            }
+
+            return dto;
         }
 
         /// <summary>
@@ -472,12 +519,12 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// </summary>
         /// <param name="belongingBusinessIdArray">业务员小组id</param>
         /// <param name="searchValue">前端搜索值</param>
-        /// <param name="startDateStr">开始时间</param>
-        /// <param name="endDateStr">结束时间</param>
+        /// <param name="startDate">开始时间</param>
+        /// <param name="endDate">结束时间</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppInstallManageDto>> NotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray, string searchValue, string startDateStr, string endDateStr, int pageIndex = 1, int pageSize = 10)
+        private async Task<PagedResult<AppInstallManageDto>> NotFinishMaintenanceTaskListAsync(string[] belongingBusinessIdArray, string searchValue, DateTime? startDate, DateTime? endDate, int pageIndex = 1, int pageSize = 10)
         {
             List<MaintainDataEntity> queryMaintainDataList = new();
 
@@ -485,26 +532,22 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             {
                 var queryUsers = await _context.Users.Where(x => !x.IsDeleted && belongingBusinessIdArray.Contains(x.Id)).Select(x => x.RealName).ToListAsync();
 
-                queryMaintainDataList = await _context.MaintainData.Where(x => !x.IsDeleted && (queryUsers.Contains(x.Bussiness) || queryUsers.Contains(x.Recorder)) && (x.IsOver == "未完成" || x.IsOver == null)).ToListAsync();
-                if (startDateStr != "" && endDateStr != "")
+                var queryMaintainData = _context.MaintainData.Where(x => !x.IsDeleted && (queryUsers.Contains(x.Bussiness) || queryUsers.Contains(x.Recorder)) && (x.IsOver == "未完成" || x.IsOver == null));
+                if (!string.IsNullOrEmpty(searchValue))
                 {
-                    var startDate = DateTime.Parse(startDateStr);
-                    var endDate = DateTime.Parse(endDateStr);
-                    queryMaintainDataList = queryMaintainDataList.Where(x => Convert.ToDateTime(x.AbnormalTime) >= startDate && Convert.ToDateTime(x.AbnormalTime) <= endDate).ToList();
+                    queryMaintainData = queryMaintainData.Where(x => x.CostomerName.Contains(searchValue) || x.Bussiness.Contains(searchValue));
                 }
-                else
+                if (startDate != null)
                 {
-                    DateTime dt = DateTime.Parse(DateTime.Now.ToShortDateString().ToString()); //当前时间  
-                    DateTime startDate = dt.AddDays(1 - dt.Day); //本月月初
-                    DateTime endDate = startDate.AddMonths(1).AddDays(-1); //本月月末
-
-                    queryMaintainDataList = queryMaintainDataList.Where(x => Convert.ToDateTime(x.AbnormalTime) >= startDate && Convert.ToDateTime(x.AbnormalTime) <= endDate).ToList();
+                    queryMaintainData = queryMaintainData.Where(x => x.AbnormalTime >= startDate);
                 }
-            }
 
-            if (!string.IsNullOrEmpty(searchValue))
-            {
-                queryMaintainDataList = queryMaintainDataList.Where(x => x.CostomerName.Contains(searchValue) || x.Bussiness.Contains(searchValue)).ToList();
+                if (endDate != null)
+                {
+                    queryMaintainData = queryMaintainData.Where(x => x.AbnormalTime <= endDate);
+                }
+
+                queryMaintainDataList = await queryMaintainData.ToListAsync();
             }
 
             var skip = Math.Max((pageIndex - 1) * pageSize, 0);
@@ -600,24 +643,32 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// 获取维护任务列表
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员集合</param>
-        /// <param name="startDateStr">开始时间</param>
-        /// <param name="endDateStr">结束时间</param>
         /// <param name="searchValue">前端搜索值</param>
         /// <param name="maintenanceTimeScope">维护任务状态</param>
         /// <param name="pageIndex">当前页码</param>
         /// <param name="pageSize">每页显示的数据量</param>
-        public async Task<PagedResult<AppInstallManageDto>> GetMaintenanceList(string[] belongingBusinessIdArray, string startDateStr, string endDateStr, string searchValue, string maintenanceTimeScope, int pageIndex, int pageSize)
+        public async Task<PagedResult<AppInstallManageDto>> GetMaintenanceList(string[] belongingBusinessIdArray, string searchValue, string maintenanceTimeScope, int pageIndex, int pageSize)
         {
             PagedResult<AppInstallManageDto> appInstallManageDtoList = new();
 
-            if (maintenanceTimeScope == "未完成")
-            {
-                appInstallManageDtoList = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, startDateStr, endDateStr, pageIndex, pageSize);
+            var now = DateTime.Now;
 
-            }
-            else if (maintenanceTimeScope == "超半个月未完成")
+            if (maintenanceTimeScope == "近一周未完成")
             {
-                appInstallManageDtoList = await SurpassHalfMonthNotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                var startRecentWeek = now.AddDays(-7).Date;
+                var endRecentWeek = now.Date.AddDays(1).AddSeconds(-1);
+                appInstallManageDtoList = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, startRecentWeek, endRecentWeek, pageIndex, pageSize);
+            }
+            else if (maintenanceTimeScope == "超一周未完成")
+            {
+                var startOneToHalfMonth = now.AddDays(-15).Date;
+                var endOneToHalfMonth = now.AddDays(-8).Date.AddDays(1).AddSeconds(-1);
+                appInstallManageDtoList = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, startOneToHalfMonth, endOneToHalfMonth, pageIndex, pageSize);
+            }
+            else if (maintenanceTimeScope == "超半月未完成")
+            {
+                var endOverHalfMonth = now.AddDays(-16).Date.AddHours(23).AddMinutes(59).AddSeconds(59);
+                appInstallManageDtoList = await NotFinishMaintenanceTaskListAsync(belongingBusinessIdArray, searchValue, null, endOverHalfMonth, pageIndex, pageSize);
             }
             return appInstallManageDtoList;
         }
