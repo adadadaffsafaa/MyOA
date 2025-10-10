@@ -1,4 +1,5 @@
 ﻿using JC.Core.Infrastructure;
+using JC.Core.Models.AppDto;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Models.Prove;
@@ -15,7 +16,7 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        Task<string> GetProveCountAsync(ApiFilters apiFilters);
+        Task<GpsRenewalProveStatDto> GetProveCountAsync(ApiFilters apiFilters);
 
         /// <summary>
         /// 存储要开GPS续费证明的数据

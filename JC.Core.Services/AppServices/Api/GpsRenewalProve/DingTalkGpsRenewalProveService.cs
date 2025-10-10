@@ -27,6 +27,8 @@ using JC.Core.Models.Filters;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Models.XJData;
+using JC.Core.Models.AppDto;
+using System.Globalization;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
@@ -47,7 +49,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
         /// </summary>
         /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
-        public async Task<string> GetProveCountAsync(ApiFilters apiFilters)
+        public async Task<GpsRenewalProveStatDto> GetProveCountAsync(ApiFilters apiFilters)
         {
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
 
@@ -62,24 +64,35 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     query = query.Where(x => apiFilters.BelongingBusinessIdArray.Contains(x.BelongingBusinessId));
                 }
             }
-            if (apiFilters.TaskType.IsNotBlank())
+            var queryList = await query.AsNoTracking().ToListAsync();
+
+            var now = DateTime.Now;
+
+            // 近一个月
+            var startRecentOneMonth = now.AddMonths(-1).Date;                 
+            var endRecentOneMonth = now.Date.AddDays(1).AddSeconds(-1);        
+            // 超一个月到三个月
+            var startOneToThreeMonth = now.AddMonths(-3).Date;                 
+            var endOneToThreeMonth = now.AddMonths(-1).Date.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+            // 超过三个月
+            var endOverThreeMonth = now.AddMonths(-3).Date.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+
+            var notPaidList = queryList.Where(x => !x.IsInvalidated && "未回款".Equals(x.PaymentState)).ToList();
+
+            var dto = new GpsRenewalProveStatDto
             {
-                var isInvalidated = apiFilters.TaskType == "作废";
-                query = query.Where(x => x.IsInvalidated == isInvalidated);
+                RenewalProveCount = queryList.Count,
+                InvalidatedProveCount = queryList.Count(x => x.IsInvalidated),
+                PaymentAlreadyCount = queryList.Count(x => !x.IsInvalidated && "已回款".Equals(x.PaymentState)),
+                NearOneMonthWaitCount = notPaidList.Count(x =>  x.CreateDateTime >= startRecentOneMonth && x.CreateDateTime <= endRecentOneMonth),
+                ExceedOneMonthWaitCount = notPaidList.Count(x => x.CreateDateTime >= startOneToThreeMonth && x.CreateDateTime <= endOneToThreeMonth),
+                ExceedThreeMonthWaitCount = notPaidList.Count(x => x.CreateDateTime <= endOverThreeMonth),
+                FreightWaitDisposeCount = queryList.Count(x => !x.IsInvalidated && x.IsFreight && "待处理".Equals(x.FreightHandleState)),
+                FreightAlreadyDisposeCount = queryList.Count(x => !x.IsInvalidated && x.IsFreight && "已处理".Equals(x.FreightHandleState)),
 
-                if (apiFilters.TaskType == "回款" && apiFilters.DisposeState.IsNotBlank())
-                {
-                    query = query.Where(x => x.PaymentState == apiFilters.DisposeState);
-                }
-                else if (apiFilters.TaskType == "货运" && apiFilters.DisposeState.IsNotBlank())
-                {
-                    query = query.Where(x => x.IsFreight && x.FreightHandleState == apiFilters.DisposeState);
-                }
-            }
+            };
 
-            var queryList = await query.CountAsync();
-
-            return queryList.ToString();
+            return dto;
         }
 
         /// <summary>
@@ -511,16 +524,54 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             }
             if (apiFilters.TaskType.IsNotBlank())
             {
-                var isInvalidated = apiFilters.TaskType == "作废";
-                query = query.Where(x => x.IsInvalidated == isInvalidated);
+                var now = DateTime.Now;
 
-                if (apiFilters.TaskType == "回款" && apiFilters.DisposeState.IsNotBlank())
+                // 作废任务
+                if (apiFilters.TaskType == "作废")
                 {
-                    query = query.Where(x => x.PaymentState == apiFilters.DisposeState);
+                    query = query.Where(x => x.IsInvalidated);
                 }
+                // 回款任务
+                else if (apiFilters.TaskType == "回款")
+                {
+                    if (apiFilters.DisposeState.IsNotBlank())
+                    {
+                        if (apiFilters.DisposeState == "已回款")
+                        {
+                            query = query.Where(x => !x.IsInvalidated && x.PaymentState == "已回款");
+                        }
+                        else
+                        {
+                            query = query.Where(x => !x.IsInvalidated && x.PaymentState == "未回款");
+
+                            // 时间区间筛选
+                            DateTime start, end;
+                            switch (apiFilters.DisposeState)
+                            {
+                                case "近一月未回款":
+                                    start = now.AddMonths(-1).Date;
+                                    end = now.Date.AddDays(1).AddSeconds(-1);
+                                    query = query.Where(x => x.CreateDateTime >= start && x.CreateDateTime <= end);
+                                    break;
+
+                                case "超一月未回款":
+                                    start = now.AddMonths(-3).Date;
+                                    end = now.AddMonths(-1).Date.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+                                    query = query.Where(x => x.CreateDateTime >= start && x.CreateDateTime <= end);
+                                    break;
+
+                                case "超三月未回款":
+                                    end = now.AddMonths(-3).Date.AddDays(-1).AddHours(23).AddMinutes(59).AddSeconds(59);
+                                    query = query.Where(x => x.CreateDateTime <= end);
+                                    break;
+                            }
+                        }
+                    }
+                }
+                // 货运任务
                 else if (apiFilters.TaskType == "货运" && apiFilters.DisposeState.IsNotBlank())
                 {
-                    query = query.Where(x => x.IsFreight && x.FreightHandleState == apiFilters.DisposeState);
+                    query = query.Where(x => !x.IsInvalidated && x.IsFreight && x.FreightHandleState == apiFilters.DisposeState);
                 }
             }
             if (apiFilters.SearchValue.IsNotBlank())
@@ -1184,15 +1235,25 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             appGpsRenewalProveSelect = await queryGpsRenewalProve.Select(x => new GpsRenewalProveDto
             {
                 Id = x.Id,
+                BasicInformationId = x.BasicInformationId,
                 ProveNumber = x.ProveNumber,
                 Money = x.Money,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
+                CreateDateTime = x.CreateDateTime,
                 ServeValidStartDateStr = Convert.ToDateTime(x.ServeValidStartDate).ToString("yyyy-MM-dd"),
                 ServeValidLastDateStr = Convert.ToDateTime(x.ServeValidLastDate).ToString("yyyy-MM-dd"),
                 InvalidatedRemarks = x.InvalidatedRemarks,
 
             }).PagingAsync(pageIndex, pageSize);
+
+            var basicInformationIdArray = appGpsRenewalProveSelect.rows.Select(x => x.BasicInformationId).ToArray();
+            var basicInformationList = await _context.BasicInformation.Where(x => basicInformationIdArray.Contains(x.Id)).ToListAsync();
+            foreach (var item in appGpsRenewalProveSelect.rows)
+            {
+                var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                item.CostomerUnit = basicInformation?.CostomerUnit;
+            }
 
             return new PagedResult<GpsRenewalProveDto>
             {
@@ -1214,13 +1275,23 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
             appGpsRenewalProveSelect = await queryGpsRenewalProve.Select(x => new GpsRenewalProveDto
             {
                 Id = x.Id,
+                BasicInformationId = x.BasicInformationId,
                 ProveNumber = x.ProveNumber,
                 Money = x.Money,
                 CarNum = x.CarNum,
                 TerminalID = x.TerminalID,
+                CreateDateTime = x.CreateDateTime,
                 ServeValidStartDateStr = Convert.ToDateTime(x.ServeValidStartDate).ToString("yyyy-MM-dd"),
                 ServeValidLastDateStr = Convert.ToDateTime(x.ServeValidLastDate).ToString("yyyy-MM-dd")
             }).PagingAsync(pageIndex, pageSize);
+
+            var basicInformationIdArray = appGpsRenewalProveSelect.rows.Select(x => x.BasicInformationId).ToArray();
+            var basicInformationList = await _context.BasicInformation.Where(x => basicInformationIdArray.Contains(x.Id)).ToListAsync();
+            foreach(var item in appGpsRenewalProveSelect.rows)
+            {
+                var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
+                item.CostomerUnit = basicInformation?.CostomerUnit;
+            }
 
             return new PagedResult<GpsRenewalProveDto>
             {

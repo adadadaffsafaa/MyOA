@@ -148,6 +148,12 @@ namespace JC.Core.Models.Prove
         public String BasicInformationId { get; set; }
 
         /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public String CostomerUnit { get; set; }
+
+        /// <summary>
         /// 打印人
         /// </summary>
         [Display(Name = "打印人")]
