@@ -67,7 +67,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
 
                 var querBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && (x.UseState == "在网" || x.UseState == "暂停") && belongingBusinessIdArray.Contains(x.BelongingBusinessId) && x.CostomerUnit == queryCustomerArchives.CustomerUnit).ToListAsync();
                 dto.AllCarNumBer = querBasicInformationList.Count().ToString();
-                dto.IndustryCarNumBer = querBasicInformationList.Where(x=> x.CarType == "行业车").Count().ToString();
+                dto.IndustryCarNumBer = querBasicInformationList.Where(x => x.CarType == "行业车").Count().ToString();
                 dto.PrivateCarNumBer = querBasicInformationList.Where(x => x.CarType == "个人车辆").Count().ToString();
 
                 //服务到期信息（不含已挂账）
@@ -266,7 +266,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
 
                 var basicInformationIdList = appCustomerArchivesDtoList.Select(x => x.BasicInformationId).ToList();
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdList.Contains(x.Id)).ToListAsync();
-                foreach(var item in appCustomerArchivesDtoList)
+                foreach (var item in appCustomerArchivesDtoList)
                 {
                     var queryBasicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == item.BasicInformationId);
                     item.UseState = queryBasicInformation?.UseState;
@@ -280,6 +280,95 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 page = pageIndex,
                 pagesize = pageSize,
             };
+        }
+
+        public async Task<StatusDto> ExportCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray)
+        {
+
+            StatusDto dto = new();
+            if (customerUnit == null || customerUnit.IsBlank())
+            {
+                dto.Success = false;
+                dto.Message = "导出失败, 请输入客户名称";
+                return dto;
+            }
+
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("序号", typeof(int));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车队", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("安装时间", typeof(string));
+            dt.Columns.Add("服务截止时间", typeof(string));
+            dt.Columns.Add("设备费/年", typeof(string));
+            dt.Columns.Add("备注", typeof(string));
+            try
+            {
+                var querInstallAccount = _context.InstallAccount.Where(x => !x.IsDeleted && x.NotReceivedAmount > 0 && x.PaymentState != "已回款" && x.CostomerUnit == customerUnit);
+
+                if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
+                {
+                    querInstallAccount = querInstallAccount.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                }
+                if (carType.IsNotBlank())
+                {
+                    querInstallAccount = querInstallAccount.Where(x => x.CarType == carType);
+                }
+                querInstallAccount = querInstallAccount.OrderBy(x => x.InstallDate);
+
+                var queryList = await querInstallAccount.ToListAsync();
+
+                int num = 1;
+                foreach (var ve in queryList)
+                {
+                    DataRow row = dt.NewRow();
+                    row["序号"] = num;
+                    row["车队"] = ve.MotorCade;
+                    row["车牌号"] = ve.CarNum;
+                    row["车载号"] = ve.TerminalID;
+                    row["安装时间"] = ve.InstallDate?.ToString("yyyy-MM-dd") ?? "";
+                    row["服务截止时间"] = "";
+                    row["设备费/年"] = ve.InstallFee?.ToString("N2");
+                    row["备注"] = "";
+
+                    dt.Rows.Add(row);
+                    num += 1;
+                }
+
+                var fileName = "CustomerInstallExpirationCarMessage";
+
+                var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+
+                var smallMoney = queryList.Sum(x => x.InstallFee).Value;
+                var bigMoney = ConvertToChinese(smallMoney);
+                var businessContacts = queryList.Select(x => x.BelongingBusiness).FirstOrDefault();
+
+                var sheetName = "";
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "安装费", smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+
+                dto.Success = flag;
+                dto.Url = getpath;
+                dto.Message = flag ? "导出成功" : "导出失败";
+
+                return dto;
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = "导出失败" + ex.ToString();
+                return dto;
+            }
         }
 
         public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
@@ -414,8 +503,8 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
                     var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
 
-                    var smallMoney = queryList.Sum(x => x.AccumulatedArrears);
-                    var bigMoney = ConvertToChinese(smallMoney.Value);
+                    var smallMoney = queryList.Sum(x => x.AccumulatedArrears).Value;
+                    var bigMoney = ConvertToChinese(smallMoney);
                     var businessContacts = queryList.Select(x => x.BelongingBusiness).FirstOrDefault();
 
                     var sheetName = "";
@@ -427,7 +516,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                         file = new FileInfo(path);
                     }
 
-                    var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "服务费", smallMoney.Value, bigMoney, businessContacts, "", sheetName, false, null);
+                    var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "服务费", smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
 
                     dto.Success = flag;
                     dto.Url = getpath;

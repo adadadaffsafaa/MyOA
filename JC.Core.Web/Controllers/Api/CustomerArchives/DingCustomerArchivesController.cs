@@ -60,6 +60,19 @@ namespace JC.Core.Web.Controllers.Api.CustomerArchives
         }
 
         /// <summary>
+        /// 导出客户新装欠款车辆信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> ExportCustomerArchivesInstallExpirationCarMessageList([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _dingCustomerArchivesService.ExportCustomerArchivesInstallExpirationCarMessageListAsync(apiFilters.CustomerUnit, apiFilters.CarType, apiFilters.BelongingBusinessIdArray);
+
+            return Json(count);
+        }
+
+        /// <summary>
         /// 获取客户服务欠款车辆信息
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
