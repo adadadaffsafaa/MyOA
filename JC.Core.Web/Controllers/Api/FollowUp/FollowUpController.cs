@@ -33,7 +33,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetIndustryCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetIndustryCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetIndustryCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -46,7 +46,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetIntentionCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetIntentionCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetIntentionCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -59,7 +59,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetMoreThanTrimesterWaitFollowUpIndustryCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetMoreThanTrimesterWaitFollowUpIndustryCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetMoreThanTrimesterWaitFollowUpIndustryCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -72,7 +72,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -85,7 +85,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetReservationExpireIndustryCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetReservationExpireIndustryCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetReservationExpireIndustryCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -98,7 +98,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetReservationWillExpireIndustryCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetReservationWillExpireIndustryCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetReservationWillExpireIndustryCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -111,7 +111,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetReservationExpireIntentionCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetReservationExpireIntentionCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetReservationExpireIntentionCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -124,7 +124,7 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         [HttpPost]
         public async Task<IActionResult> GetReservationWillExpireIntentionCustomerCount([FromBody] ApiFilters apiFilters)
         {
-            var count = await _followUpService.GetReservationWillExpireIntentionCustomerCount(apiFilters.BelongingBusinessIdArray, apiFilters.page, apiFilters.rows);
+            var count = await _followUpService.GetReservationWillExpireIntentionCustomerCount(apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -151,6 +151,19 @@ namespace JC.Core.Web.Controllers.Api.FollowUp
         public async Task<IActionResult> GetCustomerDataList([FromBody] ApiFilters apiFilters)
         {
             var customerDataList = await _followUpService.GetCustomerDataList(apiFilters.BelongingBusinessIdArray,apiFilters.CustomerType,apiFilters.FollowUpTimeScope,apiFilters.SearchValue ,apiFilters.page, apiFilters.rows);
+
+            return Json(customerDataList);
+        }
+
+        /// <summary>
+        /// 导出小组业务员下指定类型的客户数据
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> ExportCustomerDataList([FromBody] ApiFilters apiFilters)
+        {
+            var customerDataList = await _followUpService.ExportCustomerDataListAsync(apiFilters.BelongingBusinessIdArray, apiFilters.CustomerType, apiFilters.FollowUpTimeScope, apiFilters.SearchValue);
 
             return Json(customerDataList);
         }

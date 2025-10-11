@@ -9,11 +9,14 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Customer;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Api;
 using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -35,12 +38,10 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取行业客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<int> GetIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetIndustryCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetIndustryCustomerListAsync(belongingBusinessIdArray,"", pageIndex, pageSize)).records;
+            var count = (await GetIndustryCustomerListAsync(belongingBusinessIdArray,"")).Count;
 
             return count;
         }
@@ -50,10 +51,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <param name="searchValue">过滤条件</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue)
         {
             List<CustomerArchivesEntity> customerArchivesList = new();
 
@@ -67,8 +66,6 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 }
             }
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
             var appCustomerFollowUpDtoSelect = customerArchivesList.Select(x => new AppCustomerFollowUpDto
             {
                 BelongingBusinessName = x.BelongingBusiness,
@@ -77,27 +74,19 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 ContractStartDateStr = x.ContractStartDate == null ? "" : x.ContractStartDate.Value.ToString("yyyy-MM-dd"),
                 ContractExpireDateStr = x.ContractExpireDate == null ? "" : x.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                 IsIntentionStr = x.IsIntention == true ? "意向客户" : "已合作客户",
-            }).Skip(skip).Take(pageSize);
+            }).ToList();
 
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = appCustomerFollowUpDtoSelect.ToList(),
-                records = customerArchivesList.Count,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return appCustomerFollowUpDtoSelect;
         }
 
         /// <summary>
         /// 获取意向客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<int> GetIntentionCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetIntentionCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetIntentionCustomerListAsync(belongingBusinessIdArray,"", pageIndex, pageSize)).records;
+            var count = (await GetIntentionCustomerListAsync(belongingBusinessIdArray,"")).Count;
 
             return count;
         }
@@ -107,10 +96,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>s
         /// <param name="searchValue">过滤条件</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetIntentionCustomerListAsync(string[] belongingBusinessIdArray,string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetIntentionCustomerListAsync(string[] belongingBusinessIdArray,string searchValue)
         {
              var queryCustomerArchives =  _context.CustomerArchives.Where(x => !x.IsDeleted && x.IsIntention);
 
@@ -125,7 +112,6 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 queryCustomerArchives = queryCustomerArchives.Where(x => x.CustomerUnit.Contains(searchValue) || x.BelongingBusiness.Contains(searchValue));
             }
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
             var appCustomerFollowUpDtoSelect = await queryCustomerArchives.Select(x => new AppCustomerFollowUpDto
             {
@@ -135,27 +121,19 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 ContractStartDateStr = x.ContractStartDate == null ? "" : x.ContractStartDate.Value.ToString("yyyy-MM-dd"),
                 ContractExpireDateStr = x.ContractExpireDate == null ? "" : x.ContractExpireDate.Value.ToString("yyyy-MM-dd"),
                 IsIntentionStr = x.IsIntention == true ? "意向客户" : "已合作客户",
-            }).Skip(skip).Take(pageSize).ToListAsync();
+            }).ToListAsync();
 
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = appCustomerFollowUpDtoSelect.ToList(),
-                records = queryCustomerArchives.Count(),
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return appCustomerFollowUpDtoSelect;
         }
 
         /// <summary>
         /// 获取超过三个月待跟进的行业客户数量
         /// </summary>
-        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>s
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<int> GetMoreThanTrimesterWaitFollowUpIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetMoreThanTrimesterWaitFollowUpIndustryCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray,"", pageIndex, pageSize)).records;
+            var count = (await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray,"")).Count;
 
             return count;
         }
@@ -168,7 +146,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(string[] belongingBusinessIdArray,string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(string[] belongingBusinessIdArray,string searchValue)
         {
             List<AppCustomerFollowUpDto> queryList = new();
 
@@ -205,29 +183,18 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 queryList = queryAppCustomerFollowUpDtoList.Where(x => x.LastFollowUpDate == null || x.LastFollowUpDate?.AddMonths(3) < DateTime.Now).ToList();
 
             }
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
 
-            var querySkipList = queryList.Skip(skip).Take(pageSize);
-
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = querySkipList.ToList(),
-                records = queryList.Count,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return queryList;
         }
 
         /// <summary>
         /// 获取超过三个月待跟进的行业Vip客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<int> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
+            var count = (await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, "")).Count;
 
             return count;
         }
@@ -239,7 +206,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(string[] belongingBusinessIdArray, string searchValue)
         {
             List<AppCustomerFollowUpDto> queryList = new();
 
@@ -276,29 +243,17 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 queryList = queryAppCustomerFollowUpDtoList.Where(x => x.LastFollowUpDate == null || x.LastFollowUpDate?.AddMonths(3) < DateTime.Now).ToList();
             }
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-            var querySkipList = queryList.Skip(skip).Take(pageSize);
-
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = querySkipList.ToList(),
-                records = queryList.Count,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return queryList;
         }
 
         /// <summary>
         /// 获取预约到期的行业客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<int> GetReservationExpireIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetReservationExpireIndustryCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray,"", pageIndex, pageSize)).records;
+            var count = (await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray,"")).Count;
 
             return count;
         }
@@ -310,7 +265,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <param name="pageIndex">当前页数</param>
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetReservationExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue)
         {
             List<AppCustomerFollowUpDto> queryList = new();
 
@@ -345,29 +300,17 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 queryList = queryAppCustomerFollowUpDtoList.Where(x => x.NextFollowUpDate != null && x.NextFollowUpDate < DateTime.Now).ToList();
             }
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-            var querySkipList = queryList.Skip(skip).Take(pageSize);
-
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = querySkipList.ToList(),
-                records = queryList.Count(),
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return queryList;
         }
 
         /// <summary>
         /// 获取预约即将到期的行业客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<int> GetReservationWillExpireIndustryCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetReservationWillExpireIndustryCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
+            var count = (await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, "")).Count;
 
             return count;
         }
@@ -376,10 +319,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取预约即将到期的行业客户数据
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationWillExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetReservationWillExpireIndustryCustomerListAsync(string[] belongingBusinessIdArray, string searchValue)
         {
             List<AppCustomerFollowUpDto> queryList = new();
 
@@ -415,29 +356,17 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 queryList = queryAppCustomerFollowUpDtoList.Where(x => x.NextFollowUpDate != null && x.NextFollowRemindTerm > 0 && x.NextFollowUpDate >= DateTime.Now && x.NextFollowUpDate.Value.AddDays(-x.NextFollowRemindTerm) <= DateTime.Now).ToList();
             }
 
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-            var querySkipList = queryList.Skip(skip).Take(pageSize);
-
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = querySkipList.ToList(),
-                records = queryList.Count,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return queryList;
         }
 
         /// <summary>
         /// 获取预约到期的意向客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<int> GetReservationExpireIntentionCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetReservationExpireIntentionCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
+            var count = (await GetReservationExpireIntentionCustomerListAsync(belongingBusinessIdArray, "")).Count;
 
             return count;
         }
@@ -446,10 +375,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取预约到期的意向客户数据
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetReservationExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, string searchValue)
         {
             List<AppCustomerFollowUpDto> queryList = new();
 
@@ -488,30 +415,17 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             queryList = queryAppCustomerFollowUpDtoList.Where(x => x.NextFollowUpDate != null && x.NextFollowUpDate < DateTime.Now).ToList();
 
-
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-            var querySkipList = queryList.Skip(skip).Take(pageSize);
-
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = querySkipList.ToList(),
-                records = queryList.Count,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return queryList;
         }
 
         /// <summary>
         /// 获取预约即将到期的意向客户数量
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        public async Task<int> GetReservationWillExpireIntentionCustomerCount(string[] belongingBusinessIdArray, int pageIndex, int pageSize)
+        public async Task<int> GetReservationWillExpireIntentionCustomerCount(string[] belongingBusinessIdArray)
         {
-            var count = (await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, "", pageIndex, pageSize)).records;
+            var count = (await GetReservationWillExpireIntentionCustomerListAsync(belongingBusinessIdArray, "")).Count;
 
             return count;
         }
@@ -520,10 +434,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// 获取预约即将到期的意向客户数据
         /// </summary>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
-        /// <param name="pageIndex">当前页数</param>
-        /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
-        private async Task<PagedResult<AppCustomerFollowUpDto>> GetReservationWillExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, string searchValue, int pageIndex, int pageSize)
+        private async Task<List<AppCustomerFollowUpDto>> GetReservationWillExpireIntentionCustomerListAsync(string[] belongingBusinessIdArray, string searchValue)
         {
             List<AppCustomerFollowUpDto> queryList = new();
 
@@ -561,18 +473,7 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             queryList = queryAppCustomerFollowUpDtoList.Where(x => x.NextFollowUpDate != null && x.NextFollowRemindTerm > 0 && x.NextFollowUpDate >= DateTime.Now && x.NextFollowUpDate.Value.AddDays(-x.NextFollowRemindTerm) <= DateTime.Now).ToList();
 
-
-            var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-            var querySkipList = queryList.Skip(skip).Take(pageSize);
-
-            return new PagedResult<AppCustomerFollowUpDto>
-            {
-                rows = querySkipList.ToList(),
-                records = queryList.Count(),
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return queryList;
         }
 
         /// <summary>
@@ -755,7 +656,8 @@ namespace JC.Core.Interfaces.Api.FollowUp
         /// <returns></returns>
         public async Task<PagedResult<AppCustomerFollowUpDto>> GetCustomerDataList(string[] belongingBusinessIdArray, string customerType, string followUpTimeScope, string searchValue, int pageIndex, int pageSize)
         {
-            PagedResult<AppCustomerFollowUpDto> customerListPagedResult = new();
+            List<AppCustomerFollowUpDto> customerListPagedResult = new();
+            List<AppCustomerFollowUpDto> queryList = new();
 
             try
             {
@@ -763,47 +665,51 @@ namespace JC.Core.Interfaces.Api.FollowUp
                 {
                     if (followUpTimeScope == "超三个月")
                     {
-                        customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                        queryList = await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
                     }
                     else if (followUpTimeScope == "超三个月VIP")
                     {
-                        customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                        queryList = await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, searchValue);
                     }
                     else if (followUpTimeScope == "预约已到期")
                     {
-                        customerListPagedResult = await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                        queryList = await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
                     }
                     else if (followUpTimeScope == "预约即将到期")
                     {
-                        customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                        queryList = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
                     }
                     else if (followUpTimeScope == "全部")
                     {
-                        customerListPagedResult = await GetIndustryCustomerListAsync(belongingBusinessIdArray, searchValue, pageIndex, pageSize);
+                        queryList = await GetIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
                     }
                 }
                 else
                 {
                     if (followUpTimeScope == "预约已到期")
                     {
-                        customerListPagedResult = await GetReservationExpireIntentionCustomerListAsync(null, searchValue, pageIndex, pageSize);
+                        queryList = await GetReservationExpireIntentionCustomerListAsync(null, searchValue);
                     }
                     else if (followUpTimeScope == "预约即将到期")
                     {
-                        customerListPagedResult = await GetReservationWillExpireIntentionCustomerListAsync(null, searchValue, pageIndex, pageSize);
+                        queryList = await GetReservationWillExpireIntentionCustomerListAsync(null, searchValue);
                     }
                     else if (followUpTimeScope == "全部")
                     {
-                        customerListPagedResult = await GetIntentionCustomerListAsync(null, searchValue, pageIndex, pageSize);
+                        queryList = await GetIntentionCustomerListAsync(null, searchValue);
                     }
 
                 }
 
-                var customerUnitList = customerListPagedResult.rows.Select(x => x.CustomerUnit).ToArray();
+                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+                customerListPagedResult = queryList.Skip(skip).Take(pageSize).ToList(); ;
+
+                var customerUnitList = customerListPagedResult.Select(x => x.CustomerUnit).ToArray();
 
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
 
-                foreach (var item in customerListPagedResult.rows)
+                foreach (var item in customerListPagedResult)
                 {
                     item.CarNumber = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Count();
 
@@ -821,12 +727,146 @@ namespace JC.Core.Interfaces.Api.FollowUp
 
             return new PagedResult<AppCustomerFollowUpDto>
             {
-                rows = customerListPagedResult.rows,
-                records = customerListPagedResult.records,
+                rows = customerListPagedResult,
+                records = queryList.Count,
                 page = pageIndex,
                 pagesize = pageSize,
             };
         }
+
+        /// <summary>
+        /// 导出小组业务员下指定类型的客户数据列表
+        /// </summary>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <param name="customerType">客户类型</param>
+        /// <param name="followUpTimeScope">跟进类型</param>
+        /// <param name="searchValue">查询条件</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportCustomerDataListAsync(string[] belongingBusinessIdArray, string customerType, string followUpTimeScope, string searchValue)
+        {
+            StatusDto dto = new();
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("客户名称", typeof(string));
+            dt.Columns.Add("所属业务员", typeof(string));
+            dt.Columns.Add("车辆数", typeof(string));
+            dt.Columns.Add("最近跟进时间", typeof(string));
+            dt.Columns.Add("服务最早到期时间", typeof(string));
+            dt.Columns.Add("客户类型", typeof(string));
+
+            try
+            {
+                List<AppCustomerFollowUpDto> customerListPagedResult = new();
+
+                if (customerType == "行业")
+                {
+                    if (followUpTimeScope == "超三个月")
+                    {
+                        customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
+                    }
+                    else if (followUpTimeScope == "超三个月VIP")
+                    {
+                        customerListPagedResult = await GetMoreThanTrimesterWaitFollowUpIndustryVipCustomerListAsync(belongingBusinessIdArray, searchValue);
+                    }
+                    else if (followUpTimeScope == "预约已到期")
+                    {
+                        customerListPagedResult = await GetReservationExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
+                    }
+                    else if (followUpTimeScope == "预约即将到期")
+                    {
+                        customerListPagedResult = await GetReservationWillExpireIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
+                    }
+                    else if (followUpTimeScope == "全部")
+                    {
+                        customerListPagedResult = await GetIndustryCustomerListAsync(belongingBusinessIdArray, searchValue);
+                    }
+                }
+                else
+                {
+                    if (followUpTimeScope == "预约已到期")
+                    {
+                        customerListPagedResult = await GetReservationExpireIntentionCustomerListAsync(null, searchValue);
+                    }
+                    else if (followUpTimeScope == "预约即将到期")
+                    {
+                        customerListPagedResult = await GetReservationWillExpireIntentionCustomerListAsync(null, searchValue);
+                    }
+                    else if (followUpTimeScope == "全部")
+                    {
+                        customerListPagedResult = await GetIntentionCustomerListAsync(null, searchValue);
+                    }
+
+                }
+
+                var customerUnitList = customerListPagedResult.Select(x => x.CustomerUnit).ToArray();
+
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "行业车" && customerUnitList.Contains(x.CostomerUnit) && x.UseState != "退网").ToListAsync();
+
+                foreach (var item in customerListPagedResult)
+                {
+                    item.CarNumber = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit).GroupBy(x => x.CarNum).Count();
+
+                    //查出下次缴费时间最小并且非空的数据
+                    var queeryBasicInformation = queryBasicInformationList.Where(x => x.CostomerUnit == item.CustomerUnit && x.NextTimePayDate != null).OrderBy(x => x.NextTimePayDate).FirstOrDefault();
+                    if (queeryBasicInformation != null)
+                    {
+                        item.NextTimePayDateStr = queeryBasicInformation.NextTimePayDate?.ToString("yyyy-MM-dd");
+                    }
+                }
+
+                if (customerListPagedResult.Count > 0)
+                {
+                    foreach (AppCustomerFollowUpDto ve in customerListPagedResult)
+                    {
+                        //添加Excel值
+                        DataRow row = dt.NewRow();
+                        row["客户名称"] = ve.CustomerUnit;
+                        row["所属业务员"] = ve.BelongingBusinessName;
+                        row["车辆数"] = ve.CarNumber;
+                        row["最近跟进时间"] = ve.LastFollowUpDateStr??"";
+                        row["服务最早到期时间"] = ve.NextTimePayDateStr ?? "";
+                        row["客户类型"] = ve.IsIntentionStr ?? "";
+
+                        dt.Rows.Add(row);
+                    }
+                    var fileName = "CustomerDataDebt";
+
+                    var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+
+                    var sheetName = fileName;
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                    dto.Success = flag;
+                    dto.Url = getpath;
+                    dto.Message = flag ? "导出成功" : "导出失败";
+
+                    return dto;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                    return dto;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = "导出失败" + ex.ToString();
+                return dto;
+            }
+        }
+
 
         /// <summary>
         /// 获取单个业务员下指定类型待跟进跟预约已到期的客户数据
