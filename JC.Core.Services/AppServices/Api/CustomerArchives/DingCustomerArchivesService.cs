@@ -4,10 +4,14 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.CustomerArchives;
+using JC.Core.Models;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Enum;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -285,11 +289,179 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
 
             if (customerUnit != null)
             {
+                var selectList = await GetCustomerArchivesServiceExpirationCarMessageList(customerUnit, carType, belongingBusinessIdArray);
+
+                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+
+                records = selectList.Count();
+
+                var queryResult = selectList
+                    .OrderBy(x => x.InstallDate)
+                    .Skip(skip)
+                    .Take(pageSize)
+                    .ToList();
+
+                // 5. 转换为 DTO
+                appCustomerArchivesDtoList = queryResult.Select(b => new AppCustomerArchivesDto
+                {
+                    CarNum = b.CarNum,
+                    NextTimePayDateStr = b.NextTimePayDate?.ToString("yyyy-MM-dd"),
+                    Money = b.ServiceFee.ToString(),
+                    UseState = b.UseState,
+                }).ToList();
+            }
+
+            return new PagedResult<AppCustomerArchivesDto>
+            {
+                rows = appCustomerArchivesDtoList,
+                records = records,
+                page = pageIndex,
+                pagesize = pageSize,
+            };
+        }
+
+        /// <summary>
+        /// 导出客户服务欠款车辆信息
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray)
+        {
+            StatusDto dto = new();
+            if(customerUnit == null || customerUnit.IsBlank())
+            {
+                dto.Success = false;
+                dto.Message = "导出失败, 请输入客户名称";
+                return dto;
+            }
+
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("序号", typeof(int));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("车队", typeof(string));
+            dt.Columns.Add("服务起始时间", typeof(string));
+            dt.Columns.Add("服务截止时间", typeof(string));
+            dt.Columns.Add("服务费/年", typeof(string));
+            dt.Columns.Add("续费金额", typeof(string));
+            dt.Columns.Add("备注", typeof(string));
+
+            try
+            {
+                var selectList = await GetCustomerArchivesServiceExpirationCarMessageList(customerUnit, carType, belongingBusinessIdArray);
+                var currentDate = DateTime.Now;
+                var queryList = (selectList.Select(x => new BasicInformationDto
+                {
+                    CostomerUnit = x.CostomerUnit,
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    TerminalID = x.TerminalID,
+                    InstallDate = x.InstallDate,
+                    ServiceFee = x.ServiceFee,
+                    InstallFee = x.InstallFee,
+                    ThisTimePayDate = x.NextTimePayDate,
+                    NextTimePayDate =
+                       x.NextTimePayDate != null
+                            ? x.NextTimePayDate.Value < currentDate
+                                // 如果小于当前时间，计算间隔年数 + 月份判断
+                                ? x.NextTimePayDate.Value.AddYears(
+                                    (currentDate.Year - x.NextTimePayDate.Value.Year) +
+                                    (x.NextTimePayDate.Value.Month <= currentDate.Month ? 1 : 0)
+                                )
+                                // 如果大于等于当前时间，也至少延一年
+                                : x.NextTimePayDate.Value.AddYears(1)
+                            : (DateTime?)null,
+                    BelongingBusiness = x.BelongingBusiness,
+                    SelfMadeNumber = x.SelfMadeNumber,
+                    MotorCade = x.MotorCade,
+                })).ToList();
+
+                queryList.ForEach(x =>
+                {
+                    if (x.ServiceFee.HasValue && x.ThisTimePayDate.HasValue && x.NextTimePayDate.HasValue)
+                    {
+                        x.AccumulatedArrears =
+                            (x.NextTimePayDate.Value.Year - x.ThisTimePayDate.Value.Year) * x.ServiceFee.Value;
+                    }
+                });
+
+                if (queryList.Count > 0)
+                {
+                    int num = 1;
+                    foreach (var ve in queryList)
+                    {
+                        DataRow row = dt.NewRow();
+                        row["序号"] = num;
+                        row["车队"] = ve.MotorCade;
+                        row["车牌号"] = ve.CarNum;
+                        row["车载号"] = ve.TerminalID;
+                        row["服务起始时间"] = ve.ThisTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务截止时间"] = ve.NextTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务费/年"] = ve.ServiceFee?.ToString("N2");
+                        row["续费金额"] = ve.AccumulatedArrears?.ToString("N2");
+                        row["备注"] = "";
+
+                        dt.Rows.Add(row);
+                        num += 1;
+                    }
+
+                    var fileName = "CustomerServiceExpirationCarMessage";
+
+                    var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+
+                    var smallMoney = queryList.Sum(x => x.AccumulatedArrears);
+                    var bigMoney = ConvertToChinese(smallMoney.Value);
+                    var businessContacts = queryList.Select(x => x.BelongingBusiness).FirstOrDefault();
+
+                    var sheetName = "";
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "服务费", smallMoney.Value, bigMoney, businessContacts, "", sheetName, false, null);
+
+                    dto.Success = flag;
+                    dto.Url = getpath;
+                    dto.Message = flag ? "导出成功" : "导出失败";
+
+                    return dto;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                    return dto;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = "导出失败" + ex.ToString();
+                return dto;
+            }
+        }
+
+        public async Task<List<BasicInformationEntity>> GetCustomerArchivesServiceExpirationCarMessageList(string customerUnit, string carType, string[] belongingBusinessIdArray)
+        {
+            List<BasicInformationEntity> selectList = new();
+
+            if (customerUnit != null)
+            {
 
                 var dateTime = DateTime.Parse(DateTime.Now.ToString("yyyy-MM-dd"));
 
                 var querBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && x.ServiceFee > 0 && x.UseState == "在网" && x.NextTimePayDate < dateTime && x.CostomerUnit == customerUnit);
-               
+
                 if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
                 {
                     querBasicInformation = querBasicInformation.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
@@ -299,7 +471,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     querBasicInformation = querBasicInformation.Where(x => x.CarType == carType);
                 }
 
-                var basicInformationList =await querBasicInformation.ToListAsync();
+                var basicInformationList = await querBasicInformation.ToListAsync();
                 var queryBasicInformationIdArray = basicInformationList.Select(x => x.Id).ToArray();
 
                 var queryInstallAccountList = await _context.InstallAccount
@@ -313,7 +485,6 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     .GroupBy(x => x.BasicInformationId)
                     .ToDictionary(g => g.Key, g => g.ToList());
 
-                List<BasicInformationEntity> selectList = new();
 
                 // 3. 计算每辆车的服务费起收时间 startDate
                 foreach (var item in basicInformationList)
@@ -349,34 +520,9 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
 
                     selectList.Add(item);
                 }
-
-                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
-
-                records = selectList.Count();
-
-                var queryResult = selectList
-                    .OrderBy(x => x.InstallDate)
-                    .Skip(skip)
-                    .Take(pageSize)
-                    .ToList();
-
-                // 5. 转换为 DTO
-                appCustomerArchivesDtoList = queryResult.Select(b => new AppCustomerArchivesDto
-                {
-                    CarNum = b.CarNum,
-                    NextTimePayDateStr = b.NextTimePayDate?.ToString("yyyy-MM-dd"),
-                    Money = b.ServiceFee.ToString(),
-                    UseState = b.UseState,
-                }).ToList();
             }
 
-            return new PagedResult<AppCustomerArchivesDto>
-            {
-                rows = appCustomerArchivesDtoList,
-                records = records,
-                page = pageIndex,
-                pagesize = pageSize,
-            };
+            return selectList;
         }
 
         public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesPaymentListAsync(string customerUnit, int pageIndex, int pageSize)
@@ -445,6 +591,41 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 page = pageIndex,
                 pagesize = pageSize,
             };
+        }
+
+        /// <summary>
+        /// 将金额转化为大写
+        /// </summary>
+        /// <param name="money">金额小写</param>
+        /// <returns></returns>
+        public static string ConvertToChinese(decimal money)
+        {
+            money = Math.Round(money, 2);//四舍五入到两位小数，即分
+            string[] n = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" };
+            //数字转大写
+            string[] d = { "", "分", "角", "元", "拾", "佰", "仟", "万", "拾", "佰", "仟", "亿" };
+            //不同位置的数字要加单位
+            List<string> needReplace = new List<string> { "零拾", "零佰", "零仟", "零万", "零亿", "亿万", "零元", "零零", "零角", "零分" };
+            List<string> afterReplace = new List<string> { "零", "零", "零", "万", "亿", "亿", "元", "零", "", "" };//特殊情况用replace剔除
+            string e = money % 1 == 0 ? "整" : "";//金额是整数要加一个“整”结尾
+            string re = "";
+            Int64 a = (Int64)(money * 100);
+            int k = 1;
+            while (a != 0)
+            {//初步转换为大写+单位
+                re = n[a % 10] + d[k] + re;
+                a = a / 10;
+                k = k < 11 ? k + 1 : 4;
+            }
+            string need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            while (need != null)
+            {
+                int i = needReplace.IndexOf(need);
+                re = re.Replace(needReplace[i], afterReplace[i]);
+                need = needReplace.Where(tb => re.Contains(tb)).FirstOrDefault<string>();
+            }//循环排除特殊情况
+            re = re == "" ? "" : re + e;
+            return re;
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.Enum;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.CustomerArchives
@@ -45,6 +46,15 @@ namespace JC.Core.Interfaces.Api.CustomerArchives
         /// <param name="pageSize">每页显示数据量</param>
         /// <returns></returns>
         Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 导出客户服务欠款车辆信息
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取客户回款信息
