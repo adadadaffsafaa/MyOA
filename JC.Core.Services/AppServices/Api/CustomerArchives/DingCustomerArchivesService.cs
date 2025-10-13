@@ -225,6 +225,145 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
             };
         }
 
+        /// <summary>
+        /// 导出客户所有车辆付款申请
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportCustomerArchivesAllCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray)
+        {
+            StatusDto dto = new();
+            if (customerUnit == null || customerUnit.IsBlank())
+            {
+                dto.Success = false;
+                dto.Message = "导出失败, 请输入客户名称";
+                return dto;
+            }
+
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("序号", typeof(int));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("车队", typeof(string));
+            dt.Columns.Add("服务起始时间", typeof(string));
+            dt.Columns.Add("服务截止时间", typeof(string));
+            dt.Columns.Add("服务费/年", typeof(string));
+            dt.Columns.Add("续费金额", typeof(string));
+            dt.Columns.Add("备注", typeof(string));
+
+            try
+            {
+                var queryBasicInformation = _context.BasicInformation.Where(x => !x.IsDeleted && (x.UseState == "在网" || x.UseState == "暂停") && x.ServiceFee > 0 && x.CostomerUnit == customerUnit);
+                if (belongingBusinessIdArray != null && belongingBusinessIdArray.Length > 0)
+                {
+                    queryBasicInformation = queryBasicInformation.Where(x => belongingBusinessIdArray.Contains(x.BelongingBusinessId));
+                }
+
+                queryBasicInformation = queryBasicInformation.OrderBy(x => x.NextTimePayDate);
+
+                var selectList = await queryBasicInformation.ToListAsync();
+
+                var currentDate = DateTime.Now;
+                var queryList = (selectList.Select(x => new BasicInformationDto
+                {
+                    CostomerUnit = x.CostomerUnit,
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    TerminalID = x.TerminalID,
+                    InstallDate = x.InstallDate,
+                    ServiceFee = x.ServiceFee,
+                    InstallFee = x.InstallFee,
+                    ThisTimePayDate = x.NextTimePayDate,
+                    NextTimePayDate =
+                       x.NextTimePayDate != null
+                            ? x.NextTimePayDate.Value < currentDate
+                                // 如果小于当前时间，计算间隔年数 + 月份判断
+                                ? x.NextTimePayDate.Value.AddYears(
+                                    (currentDate.Year - x.NextTimePayDate.Value.Year) +
+                                    (x.NextTimePayDate.Value.Month <= currentDate.Month ? 1 : 0)
+                                )
+                                // 如果大于等于当前时间，也至少延一年
+                                : x.NextTimePayDate.Value.AddYears(1)
+                            : (DateTime?)null,
+                    BelongingBusiness = x.BelongingBusiness,
+                    SelfMadeNumber = x.SelfMadeNumber,
+                    MotorCade = x.MotorCade,
+                })).ToList();
+
+                queryList.ForEach(x =>
+                {
+                    if (x.ServiceFee.HasValue && x.ThisTimePayDate.HasValue && x.NextTimePayDate.HasValue)
+                    {
+                        x.AccumulatedArrears =
+                            (x.NextTimePayDate.Value.Year - x.ThisTimePayDate.Value.Year) * x.ServiceFee.Value;
+                    }
+                });
+
+                if (queryList.Count > 0)
+                {
+                    int num = 1;
+                    foreach (var ve in queryList)
+                    {
+                        DataRow row = dt.NewRow();
+                        row["序号"] = num;
+                        row["车队"] = ve.MotorCade;
+                        row["车牌号"] = ve.CarNum;
+                        row["车载号"] = ve.TerminalID;
+                        row["服务起始时间"] = ve.ThisTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务截止时间"] = ve.NextTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务费/年"] = ve.ServiceFee?.ToString("N2");
+                        row["续费金额"] = ve.AccumulatedArrears?.ToString("N2");
+                        row["备注"] = "";
+
+                        dt.Rows.Add(row);
+                        num += 1;
+                    }
+
+                    var fileName = "CustomerAllCarMessage";
+
+                    var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                    var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                    var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+
+                    var smallMoney = queryList.Sum(x => x.AccumulatedArrears).Value;
+                    var bigMoney = ConvertToChinese(smallMoney);
+                    var businessContacts = queryList.Select(x => x.BelongingBusiness).FirstOrDefault();
+
+                    var sheetName = "";
+
+                    FileInfo file = new(path);
+                    if (file.Exists)
+                    {
+                        file.Delete();
+                        file = new FileInfo(path);
+                    }
+
+                    var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "服务费", smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+
+                    dto.Success = flag;
+                    dto.Url = getpath;
+                    dto.Message = flag ? "导出成功" : "导出失败";
+
+                    return dto;
+                }
+                else
+                {
+                    dto.Success = false;
+                    dto.Message = "导出失败";
+                    return dto;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                dto.Success = false;
+                dto.Message = "导出失败" + ex.ToString();
+                return dto;
+            }
+        }
+
         public async Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray, int pageIndex, int pageSize)
         {
             List<AppCustomerArchivesDto> appCustomerArchivesDtoList = new();

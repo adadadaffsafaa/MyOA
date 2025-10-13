@@ -26,6 +26,14 @@ namespace JC.Core.Interfaces.Api.CustomerArchives
         Task<PagedResult<AppCustomerArchivesDto>> GetCustomerArchivesAllCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 导出客户所有车辆付款申请
+        /// </summary>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportCustomerArchivesAllCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray);
+
+        /// <summary>
         /// 获取客户新装欠款车辆信息
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
