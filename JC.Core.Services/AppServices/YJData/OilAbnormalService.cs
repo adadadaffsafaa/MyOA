@@ -676,7 +676,7 @@ namespace JC.Core.Services.AppServices.YJData
         {
 
             HttpClient client = new HttpClient();
-            string url = string.Format("https://api.map.baidu.com/api?v=3.0&ak=120a9a47da19aaae2fe6a6591d5d1ffe&s=1", lng, lat);
+            string url = string.Format("https://api.map.baidu.com/api?v=3.0&ak=NCLQH97GiQzxbeAXbc5IlhnLXltB41tw&s=1", lng, lat);
             string result = client.GetStringAsync(url).Result;
 
             var locationResult = (JObject)JsonConvert.DeserializeObject(result.Replace("renderReverse&&renderReverse", "").Replace("(", "").Replace(")", ""));
