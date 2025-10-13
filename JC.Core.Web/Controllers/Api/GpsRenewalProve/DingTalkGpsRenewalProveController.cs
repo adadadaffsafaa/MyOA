@@ -1,5 +1,7 @@
 ﻿using JC.Core.Interfaces.Api.GpsRenewalProve;
+using JC.Core.Interfaces.Prove;
 using JC.Core.Models.Filters.Api;
+using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
@@ -15,11 +17,13 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
     public class DingTalkGpsRenewalProveController : Controller
     {
         private readonly IDingTalkGpsRenewalProveService _dingTalkGpsRenewalProveService;
+        private readonly IGpsRenewalProveService _gpsRenewalProveService;
         private readonly IRoleService _roleService;
 
-        public DingTalkGpsRenewalProveController(IDingTalkGpsRenewalProveService dingTalkGpsRenewalProveService, IRoleService roleService)
+        public DingTalkGpsRenewalProveController(IDingTalkGpsRenewalProveService dingTalkGpsRenewalProveService, IGpsRenewalProveService gpsRenewalProveService, IRoleService roleService)
         {
             _dingTalkGpsRenewalProveService = dingTalkGpsRenewalProveService;
+            _gpsRenewalProveService = gpsRenewalProveService;
             _roleService = roleService;
         }
 
@@ -278,12 +282,36 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         /// <summary>
         /// 返回入账数据
         /// </summary>
-        /// <param name="idsArrayStr">id数组字符串</param>
+        /// <param name="apiFilters">查询参数</param>
         /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> GetGpsRenewalProveEntryData([FromBody] ApiFilters apiFilters)
         {
             var result = await _dingTalkGpsRenewalProveService.GetGpsRenewalProveEntryDataAsync(apiFilters.Id, apiFilters.UserId).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 校验入账数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> IsVerifyEntryData([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _gpsRenewalProveService.IsVerifyEntryDataAsync(apiFilters.Ids).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 返回批量入账数据
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetGpsRenewalProveBatchEntryData([FromBody] ApiFilters apiFilters)
+        {
+            var result = await _dingTalkGpsRenewalProveService.GetGpsRenewalProveBatchEntryDataAsync(apiFilters.IdArrayString, apiFilters.UserId).ConfigureAwait(false);
             return Json(result);
         }
 
@@ -297,6 +325,18 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         {
             var result = await _dingTalkGpsRenewalProveService.EntryProveDataAsync(dto);
 
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量入账GPS续费证明数据
+        /// </summary>
+        /// <param name="dto">更新的数据</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> BatchEntryProveData([FromBody] GpsRenewalProveFiters filters)
+        {
+            var result = await _gpsRenewalProveService.CustomerEntryAsync(filters).ConfigureAwait(false);
             return Json(result);
         }
 

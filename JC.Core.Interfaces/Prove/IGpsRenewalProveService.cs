@@ -90,7 +90,7 @@ namespace JC.Core.Interfaces.Prove
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <returns></returns>
-        Task<string> IsVerifyEntryDataAsync(string[] ids);
+        Task<StatusDto> IsVerifyEntryDataAsync(string[] ids);
 
         /// <summary>
         /// 校验核销回款数据
@@ -212,7 +212,7 @@ namespace JC.Core.Interfaces.Prove
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        Task<string> CustomerEntryAsync(GpsRenewalProveFiters filters);
+        Task<StatusDto> CustomerEntryAsync(GpsRenewalProveFiters filters);
 
         /// <summary>
         /// 更改所属业务员操作

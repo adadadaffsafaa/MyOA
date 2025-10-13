@@ -1089,6 +1089,33 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             return dto;
         }
+        public async Task<GpsRenewalProveDto> GetGpsRenewalProveBatchEntryDataAsync(string idArrayString, string userId)
+        {
+            GpsRenewalProveDto dto = new();
+
+            var idArray = idArrayString.Split(",");
+            var queryList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
+            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.Id)).ToListAsync();
+            if (queryList.Any())
+            {
+                dto.CarOwner = queryBasicInformationList.Any() ? queryBasicInformationList[0].CostomerUnit : queryList[0].CarOwner;
+                dto.CarSum = queryList.Count;
+                dto.Money = queryList.Sum(x => x.Money);
+                dto.EntryMoney = queryList.Sum(x => x.Money);
+                dto.IdArrayStr = idArrayString;
+            }
+
+            var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userId);
+            dto.EntryTime = DateTime.Now.ToString("yyyy-MM-dd");
+            dto.EntryBusiness = user?.RealName;
+            dto.EntryBusinessId = userId;
+            dto.RealityCollectionPeople = user?.RealName;
+            dto.RealityCollectionPeopleId = userId;
+
+            return dto;
+        }
 
         public async Task<StatusDto> EntryProveDataAsync(GpsRenewalProveDto dto)
         {

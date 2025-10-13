@@ -45,6 +45,11 @@ namespace JC.Core.Models.Filters.Api
         public string Id { get; set; }
 
         /// <summary>
+        /// 主键
+        /// </summary>
+        public string[] Ids { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         public string CarNum { get; set; }

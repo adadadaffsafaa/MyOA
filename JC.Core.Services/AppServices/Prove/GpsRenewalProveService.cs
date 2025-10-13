@@ -836,8 +836,9 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="ids">主键id数组</param>
         /// <returns></returns>
-        public async Task<string> IsVerifyEntryDataAsync(string[] ids)
+        public async Task<StatusDto> IsVerifyEntryDataAsync(string[] ids)
         {
+            StatusDto dto = new();
             var result = new StringBuilder();
 
             var gpsRenewalProveList = await _context.GpsRenewalProve
@@ -847,7 +848,7 @@ namespace JC.Core.Services.AppServices.Prove
             var basicInformationIdArray = gpsRenewalProveList.Select(x => x.BasicInformationId).ToArray();
 
             var industryCustomerMessageList = await _context.IndustryCustomerMessage
-                .Where(x => !x.IsDeleted && x.FeeType == "服务费" && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核"))
+                .Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核"))
                 .ToListAsync();
 
             var basicInformationList = await _context.BasicInformation
@@ -871,8 +872,12 @@ namespace JC.Core.Services.AppServices.Prove
             var invalidatedCarNum = string.Join(",", gpsRenewalProveList.Where(x => x.IsInvalidated).Select(x => x.CarNum));
             
             //已入账的车辆数据
-            var entryCarNum = string.Join(",", gpsRenewalProveList
-                .Where(item => industryCustomerMessageList.Any(x => x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money))
+            var entryServiceCarNum = string.Join(",", gpsRenewalProveList
+                .Where(item => industryCustomerMessageList.Any(x =>"服务费".Equals(x.FeeType) && x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money))
+                .Select(x => x.CarNum));
+
+            var entryInstallCarNum = string.Join(",", gpsRenewalProveList
+                .Where(item => industryCustomerMessageList.Any(x => "安装费".Equals(x.FeeType) && x.BasicinformationId == item.BasicInformationId && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money))
                 .Select(x => x.CarNum));
 
             if (!string.IsNullOrEmpty(paymentCarNum))
@@ -883,12 +888,19 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 result.AppendLine($"{invalidatedCarNum}已作废，不能入账");
             }
-            if (!string.IsNullOrEmpty(entryCarNum))
+            if (!string.IsNullOrEmpty(entryServiceCarNum))
             {
-                result.AppendLine($"{entryCarNum}已入账，不能重复入账");
+                result.AppendLine($"{entryServiceCarNum}已入账服务费，不能重复入账");
+            }
+            if (!string.IsNullOrEmpty(entryInstallCarNum))
+            {
+                result.AppendLine($"{entryInstallCarNum}已入账安装费，不能重复入账");
             }
 
-            return result.Length == 0 ? "成功" : result.ToString().Trim();
+            dto.Success = result.Length == 0;
+            dto.Message = result.Length == 0 ? "成功" : result.ToString().Trim();
+
+            return dto;
         }
 
         /// <summary>
@@ -1927,10 +1939,16 @@ namespace JC.Core.Services.AppServices.Prove
         /// </summary>
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
-        public async Task<string> CustomerEntryAsync(GpsRenewalProveFiters filters)
+        public async Task<StatusDto> CustomerEntryAsync(GpsRenewalProveFiters filters)
         {
-            var result = ""; //初始化返回值
+            StatusDto dto = new();
+
             var idArray = filters.IdArrayStr.Split(",");
+            if (filters.UserName.IsBlank() && filters.UserId.IsNotBlank())
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == filters.UserId);
+                filters.UserName = user.RealName;
+            }
 
             var queryList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
 
@@ -1967,18 +1985,21 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 await _context.IndustryCustomerMessage.AddRangeAsync(addEntityList);
 
-                result = (await _context.SaveChangesAsync() > 0) ? "成功" : "生成失败";
+                dto.Success = (await _context.SaveChangesAsync() > 0);
+                dto.Message = (await _context.SaveChangesAsync() > 0) ? "成功" : "生成失败";
             }
             else if(notCarNum.Any())
             {
-                result = notCarNum.Join(",") + "不存在基础资料数据，请联系管理员确认";
+                dto.Success = false;
+                dto.Message = notCarNum.Join(",") + "不存在基础资料数据，请联系管理员确认";
             }
             else
             {
-                result = "生成失败";
+                dto.Success = false;
+                dto.Message = "生成失败";
             }
 
-            return result;
+            return dto;
         }
 
         /// <summary>

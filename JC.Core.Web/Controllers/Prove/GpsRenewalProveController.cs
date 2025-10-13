@@ -334,14 +334,7 @@ namespace JC.Core.Web.Controllers.Prove
         public async Task<IActionResult> IsVerifyEntryData(string[] ids)
         {
             var result = await _gpsRenewalProveService.IsVerifyEntryDataAsync(ids).ConfigureAwait(false);
-            if (result.Contains("成功"))
-            {
-                return Json(new { success = true, message = "" });
-            }
-            else
-            {
-                return Json(new { success = false, message = result });
-            }
+            return Json(result);
         }
 
         /// <summary>
@@ -696,14 +689,7 @@ namespace JC.Core.Web.Controllers.Prove
         {
             filters.UserName = User.Identity.GetLoginUserName();
             var result = await _gpsRenewalProveService.CustomerEntryAsync(filters).ConfigureAwait(false);
-            if (result.Contains("成功"))
-            {
-                return Json(new { success = true, message = "" });
-            }
-            else
-            {
-                return Json(new { success = false, message = result });
-            }
+            return Json(result);
         }
 
         /// <summary>

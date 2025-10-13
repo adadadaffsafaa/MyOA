@@ -143,10 +143,10 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// <summary>
         /// 返回GPS续费证明入账数据
         /// </summary>
-        /// <param name="id">id</param>
+        /// <param name="idArrayString">id</param>
         /// <param name="userId">用户id</param>
         /// <returns></returns>
-        Task<GpsRenewalProveDto> GetGpsRenewalProveEntryDataAsync(string id, string userId);
+        Task<GpsRenewalProveDto> GetGpsRenewalProveEntryDataAsync(string idArrayString, string userId);
 
         /// <summary>
         /// 入账GPS续费证明数据
@@ -155,6 +155,13 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         /// <returns></returns>
         Task<StatusDto> EntryProveDataAsync(GpsRenewalProveDto dto);
 
+        /// <summary>
+        /// 返回GPS续费证明批量入账数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        Task<GpsRenewalProveDto> GetGpsRenewalProveBatchEntryDataAsync(string id, string userId);
 
         /// <summary>
         /// 获取登录用户所属小组名下各业务证明列表
