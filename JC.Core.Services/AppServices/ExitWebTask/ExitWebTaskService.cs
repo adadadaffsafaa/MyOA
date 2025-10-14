@@ -2217,6 +2217,11 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 queryBasicInformation.Updater = userName;
                 queryBasicInformation.UpdateTime = updateTime;
 
+                if(taskType == "退网" || taskType == "暂停")
+                {
+                    queryBasicInformation.UseStateDate = updateTime;
+                }
+
                 //需要变更状态时，还需判断变更前后的状态是否不同
                 //例（以在网做比喻，其他状态也会有这种情况）：会存在平台是暂停，基础资料是在网的情况，这时候就不需要将基础资料的状态更改为在网
                 if (isChangeUseState && queryBasicInformation.UseState != taskType)
