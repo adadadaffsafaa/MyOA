@@ -463,6 +463,13 @@ namespace JC.Core.Web
 
             //短信模板
             services.AddScoped<ICustomerarCarNumTelephoneService, CustomerarCarNumTelephoneService>();
+
+            //逆地理转换
+            services.AddScoped<IReverseGeocodingService, ReverseGeocodingService>();
+
+            //坐标转换
+            services.AddScoped<ICoordinateConvertService, CoordinateConvertService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {
