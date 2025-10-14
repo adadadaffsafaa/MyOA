@@ -23,6 +23,8 @@ using System.IO;
 using Jcts.Core.Infrastructure.Utilities;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Models.Enum;
+using Microsoft.Extensions.DependencyInjection;
+using JC.Core.Models.ReverseGeocoding;
 
 namespace JC.Core.Services.AppServices.YJData
 {
@@ -31,17 +33,71 @@ namespace JC.Core.Services.AppServices.YJData
         private readonly MySQLContext _context;
         private readonly ISysService _sysService;
         private readonly IMapper _mapper;
+        private readonly IReverseGeocodingService _reverseGeocodingService;
+        private readonly ICoordinateConvertService _coordinateConvertService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public OilAbnormalService(MySQLContext context, IMapper mapper, ISysService sysService)
+        public OilAbnormalService(MySQLContext context, IMapper mapper, ISysService sysService, IReverseGeocodingService reverseGeocodingService, ICoordinateConvertService coordinateConvertService)
         {
             _mapper = mapper;
             _context = context;
             _sysService = sysService;
+            _reverseGeocodingService = reverseGeocodingService;
+            _coordinateConvertService = coordinateConvertService;
+        }
+
+        /// <summary>
+        /// 根据经纬度获取位置信息（通过坐标转换和逆地理编码）
+        /// </summary>
+        /// <param name="longitude">经度</param>
+        /// <param name="latitude">纬度</param>
+        /// <param name="sourceType">源坐标系类型，默认为百度坐标系</param>
+        /// <returns>位置信息</returns>
+        private async Task<string> GetPositionByCoordinatesAsync(decimal longitude, decimal latitude, CoordinateSystemType sourceType = CoordinateSystemType.Baidu)
+        {
+            try
+            {
+                // 先将坐标转换为WGS84坐标系
+                var coordinateRequest = new CoordinateConvertRequestDto
+                {
+                    Longitude = (double)longitude,
+                    Latitude = (double)latitude,
+                    SourceType = sourceType,
+                    TargetType = CoordinateSystemType.WGS84
+                };
+
+                var coordinateResult = await _coordinateConvertService.ConvertCoordinateAsync(coordinateRequest);
+                
+                if (coordinateResult.Success && coordinateResult.Longitude.HasValue && coordinateResult.Latitude.HasValue)
+                {
+                    // 使用转换后的WGS84坐标进行逆地理编码
+                    var reverseGeocodingRequest = new ReverseGeocodingRequestDto
+                    {
+                        Lon = coordinateResult.Longitude.Value,
+                        Lat = coordinateResult.Latitude.Value,
+                        Radius = "60"
+                    };
+
+                    var reverseGeocodingResult = await _reverseGeocodingService.GetAddressByCoordinatesAsync(reverseGeocodingRequest);
+                    
+                    if (reverseGeocodingResult != null && !string.IsNullOrEmpty(reverseGeocodingResult.Address))
+                    {
+                        return reverseGeocodingResult.Address;
+                    }
+                }
+                
+                // 如果转换失败或逆地理编码失败，返回原始坐标
+                return $"{longitude},{latitude}";
+            }
+            catch (Exception ex)
+            {
+                // 异常情况下返回原始坐标
+                return $"{longitude},{latitude}";
+            }
         }
 
         /// <summary>
@@ -317,7 +373,7 @@ namespace JC.Core.Services.AppServices.YJData
                             if (entity_MaintainData == null)
                             {
 
-                                // 需要维护保存到“维护跟进”
+                                // 需要维护保存到"维护跟进"
                                 MaintainDataAddDto MaintainDataDto = new MaintainDataAddDto()
                                 {
                                     IsMaintain = dto.IsMaintain,  //是否安排维护
@@ -452,7 +508,9 @@ namespace JC.Core.Services.AppServices.YJData
                     }
                 }
             }
-            //dto.Position = GetLocation(dto.Longitude.ToString(),dto.Latitude.ToString());
+
+            dto.Position = await GetPositionByCoordinatesAsync(dto.Longitude, dto.Latitude);
+
             if (dto.Type=="3")
             {
                 dto.Typestring = "油量异常下降";
@@ -672,23 +730,6 @@ namespace JC.Core.Services.AppServices.YJData
             return reurundto;
         }
 
-        public static string GetLocation(string lng, string lat)
-        {
-
-            HttpClient client = new HttpClient();
-            string url = string.Format("https://api.map.baidu.com/api?v=3.0&ak=120a9a47da19aaae2fe6a6591d5d1ffe&s=1", lng, lat);
-            string result = client.GetStringAsync(url).Result;
-
-            var locationResult = (JObject)JsonConvert.DeserializeObject(result.Replace("renderReverse&&renderReverse", "").Replace("(", "").Replace(")", ""));
-
-            if (locationResult == null || locationResult["result"] == null || locationResult["result"]["formatted_address"] == null)
-                return string.Empty;
-
-            var address = Convert.ToString(locationResult["result"]["formatted_address"]);
-            if (locationResult["result"]["sematic_description"] != null)
-                address += " " + Convert.ToString(locationResult["result"]["sematic_description"]);
-            return address;
-        }
 
         /// <summary>
         /// 批量逻辑删除

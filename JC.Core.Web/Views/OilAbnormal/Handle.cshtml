@@ -5,7 +5,6 @@
     ViewBag.Title = "油量异常处理";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
-<script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=120a9a47da19aaae2fe6a6591d5d1ffe&s=1"></script>
 
 <div class="wra-content">
     <div class="ibox float-e-margins">
@@ -84,7 +83,7 @@
                 <div class="form-group">
                     <label class="col-sm-2 control-label" asp-for="Position"></label>
                     <div class="col-sm-8">
-                        <input id="adress" asp-for="Position" class="form-control" placeholder="" readonly="readonly" />
+                        <input asp-for="Position" class="form-control" placeholder="" readonly="readonly" />
                         <span asp-validation-for="Position"></span>
                     </div>
                 </div>
@@ -240,23 +239,6 @@
                 $("#Reply").val("");
             }
         }
-
-        $(document).ready(function () {
-             // 百度地图API功能
-            var map = new BMap.Map("allmap");
-            //map.enableScrollWheelZoom(true);
-            var point = new BMap.Point(@ViewBag.Longitude, @ViewBag.Latitude);
-            map.centerAndZoom(point, 12);
-            var geoc = new BMap.Geocoder();
-
-            geoc.getLocation(point, function (rs) {
-                var addComp = rs.addressComponents;
-                address = addComp.province + addComp.city + addComp.district + addComp.street + addComp.streetNumber;
-                console.log(address);
-                $("#adress").val(address);
-
-            });
-        });
 
     function checkData() {
         console.log("提交校验");
