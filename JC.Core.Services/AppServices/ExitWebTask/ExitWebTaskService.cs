@@ -2220,6 +2220,9 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                 if(taskType == "退网" || taskType == "暂停")
                 {
                     queryBasicInformation.UseStateDate = updateTime;
+                }else if(taskType == "恢复使用")
+                {
+                    queryBasicInformation.UseStateDate = null;
                 }
 
                 //需要变更状态时，还需判断变更前后的状态是否不同
