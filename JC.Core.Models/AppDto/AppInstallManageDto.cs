@@ -41,6 +41,12 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "计划安装时间字符串")]
         public string PlannedInstallationTimeString { get; set; }
 
+        // <summary>
+        /// 首次服务时间字符串
+        /// </summary>
+        [Display(Name = "首次服务时间字符串")]
+        public string FirstServiceTimeString { get; set; }
+
         /// <summary>
         /// 计划安装数量
         /// </summary>
@@ -727,6 +733,12 @@ namespace JC.Core.Models.AppDto
         /// </summary>
         [Display(Name = "注意事项")]
         public string Attention { get; set; }
+
+        /// <summary>
+        /// 金额备注
+        /// </summary>
+        [Display(Name = "金额备注")]
+        public string AmountRemarks { get; set; }
 
         /// <summary>
         /// 新建账号

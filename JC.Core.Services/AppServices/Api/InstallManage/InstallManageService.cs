@@ -1145,6 +1145,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 installEntity.Creator = usersName;
                 installEntity.Ordertime = installEntity.CreateDateTime;
                 installEntity.BusinessId = api.UserId;
+                installEntity.AmountRemarks = api.AmountRemarks;
+                installEntity.FirstServiceTime = api.FirstServiceTime.IsNotBlank() ? Convert.ToDateTime(api.FirstServiceTime) : null;
                 installEntity.IsStock = "未备货";
                 installEntity.IsdistributeLeaflets = "否";
                 //新增单时初始化状态为“未阅”
@@ -1845,6 +1847,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.InstallationMode = installEntity.InstallationMode;
                     appInstallManageDto.InstallationStandard = installEntity.InstallationStandard;
                     appInstallManageDto.PlannedInstallationTimeString = installEntity.PlannedInstallationTime?.ToString("yyyy-MM-dd");
+                    appInstallManageDto.FirstServiceTimeString = installEntity.FirstServiceTime?.ToString("yyyy-MM-dd");
                     appInstallManageDto.PlanInstalledQuantity = installEntity.PlanInstalledQuantity;
                     appInstallManageDto.InstallFee = installEntity.InstallFee;
                     appInstallManageDto.ServiceFee = installEntity.ServiceFee;
@@ -1870,6 +1873,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     appInstallManageDto.ServiceFeeUnit = installEntity.ServiceFeeUnit;
                     appInstallManageDto.CollectingAmount = installEntity.CollectingAmount.ToString();
                     appInstallManageDto.Attention = installEntity.Attention;
+                    appInstallManageDto.AmountRemarks = installEntity.AmountRemarks;
                     appInstallManageDto.NewAccount = installEntity.NewAccount;
                     appInstallManageDto.SubjectionMotorcade = installEntity.SubjectionMotorcade;
                     appInstallManageDto.Costomerunit = installEntity.Costomerunit;
@@ -2426,6 +2430,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 installEntity.YNCKStockUp = api.YnckStockUp == "是";
                 installEntity.Updater = usersName;
                 installEntity.UpdateTime = DateTime.Now;
+                installEntity.AmountRemarks = api.AmountRemarks;
+                installEntity.FirstServiceTime = api.FirstServiceTime.IsNotBlank() ? Convert.ToDateTime(api.FirstServiceTime) : null;
 
                 var area = await _context.DistributionArea.FirstOrDefaultAsync(x => x.AreaName == installEntity.InstallArea);
                 if (area != null)

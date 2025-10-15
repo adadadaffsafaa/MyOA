@@ -115,6 +115,16 @@ namespace JC.Core.Models.Filters.Api
         public string PlannedInstallAtionTime { get; set; }
 
         /// <summary>
+        /// 首次服务时间
+        /// </summary>
+        public string FirstServiceTime { get; set; }
+
+        /// <summary>
+        /// 金额备注
+        /// </summary>
+        public string AmountRemarks { get; set; }
+
+        /// <summary>
         /// 计划安装数量
         /// </summary>
         public string PlanInstalledQuantity { get; set; }
