@@ -455,6 +455,19 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">首次服务开始时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.FirstServiceTime, new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">缴费备注：</label>
+                            <div class="col-sm-8">
+                                <textarea rows="2" cols="20" asp-for="AmountRemarks" class="form-control"></textarea>
+                                <span asp-validation-for="AmountRemarks"></span>
+                            </div>
+                        </div>
                         <div style="margin-bottom:500px"></div>
                     </div>
                 </div>
@@ -1569,6 +1582,19 @@
 
         //计划安装日期
         $('#PlannedInstallationTime').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //首次服务日期
+        $('#FirstServiceTime').datetimepicker({
             format: 'yyyy-mm-dd',
             language: 'zh-CN',
             weekStart: 1,

@@ -567,5 +567,17 @@ namespace JC.Core.Models.Install
         /// </summary>
         [Display(Name = "协调短信通知电话")]
         public string CoordinateSmsNoticeTelephone { get; set; }
+
+        /// <summary>
+        /// 首次服务时间
+        /// </summary>
+        [Display(Name = "首次服务时间")]
+        public DateTime? FirstServiceTime { get; set; }
+
+        /// <summary>
+        /// 金额备注
+        /// </summary>
+        [Display(Name = "金额备注")]
+        public string AmountRemarks { get; set; }
     }
 }

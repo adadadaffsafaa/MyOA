@@ -380,6 +380,19 @@
                                 @Html.ValidationMessageFor(m => m.ServiceFeeUnit)
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">首次服务开始时间：</label>
+                            <div class="col-sm-3">
+                                @Html.TextBoxFor(m => m.FirstServiceTime, new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">缴费备注：</label>
+                            <div class="col-sm-8">
+                                <textarea rows="2" cols="20" asp-for="AmountRemarks" class="form-control"></textarea>
+                                <span asp-validation-for="AmountRemarks"></span>
+                            </div>
+                        </div>
                         <div style="margin-bottom:500px"></div>
                     </div>
                 </div>

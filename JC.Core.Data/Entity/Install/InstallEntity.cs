@@ -613,6 +613,17 @@ namespace JC.Core.Data.Entity.XJData
         [Description("数据来源")]
         public DataSourceType DataSource { get; set; }
 
+        /// <summary>
+        /// 首次服务时间
+        /// </summary>
+        [Description("首次服务时间")]
+        public DateTime? FirstServiceTime { get; set; }
+
+        /// <summary>
+        /// 金额备注
+        /// </summary>
+        [Description("金额备注")]
+        public string AmountRemarks { get; set; }
 
         /// <summary>
         /// 协调是否短信通知

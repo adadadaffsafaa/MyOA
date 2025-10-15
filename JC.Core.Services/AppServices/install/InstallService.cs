@@ -662,6 +662,8 @@ namespace JC.Core.Services.AppServices.Install
             entity.PaymentMode = dto.PaymentMode;//缴费方式
             entity.InstallFee = dto.InstallFee;//安装费
             entity.OnThePlatform = dto.OnThePlatform; //是否上平台
+            entity.FirstServiceTime = dto.FirstServiceTime; //首次服务时间
+            entity.AmountRemarks = dto.AmountRemarks; //金额备注
             #endregion
 
 

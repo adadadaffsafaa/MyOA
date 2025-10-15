@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models.Install
@@ -546,5 +547,16 @@ namespace JC.Core.Models.Install
         [Display(Name = "安装费")]
         public decimal? InstallFee { get; set; }
 
+        /// <summary>
+        /// 首次服务时间
+        /// </summary>
+        [Description("首次服务时间")]
+        public DateTime? FirstServiceTime { get; set; }
+
+        /// <summary>
+        /// 金额备注
+        /// </summary>
+        [Description("金额备注")]
+        public string AmountRemarks { get; set; }
     }
 }
