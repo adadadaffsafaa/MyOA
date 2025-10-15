@@ -2070,6 +2070,7 @@ namespace JC.Core.Services.AppServices.Install
                     installTime = DateTime.Now;
                 }
             }
+            
 
             BasicInformationAddDto basicInformationAddDto = new()
             {
@@ -2101,7 +2102,7 @@ namespace JC.Core.Services.AppServices.Install
                 FirstSigningTime = firstSigningTime,
                 PlatformType = entity.PlatformName,
                 ThisTimePayDate = null,
-                NextTimePayDate = installTime,
+                NextTimePayDate = entity.FirstServiceTime != null ? entity.FirstServiceTime : installTime,
                 LastPayDate = null,
                 UseState = "在网",
                 UseStateDate = null,
@@ -2357,9 +2358,16 @@ namespace JC.Core.Services.AppServices.Install
                         if (queryBasicInformation != null)
                         {
                             var installTime = data.installTime;
-                            if (data.installTime == null && data.ShCompleteTime == null)
+                            if (installdata.FirstServiceTime != null)
                             {
-                                installTime = installdata.PlannedInstallationTime;
+                                installTime = installdata.FirstServiceTime;
+                            }
+                            else
+                            {
+                                if (data.installTime == null && data.ShCompleteTime == null)
+                                {
+                                    installTime = installdata.PlannedInstallationTime;
+                                }
                             }
                             queryBasicInformation.InstallDate = installTime;
 
