@@ -638,7 +638,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     DataRow row = dt.NewRow();
                     row["车牌号"] = ve.CarNum;
                     row["证明编号"] = ve.ProveNumber;
-                    row["车主/业主"] = basicInformation.CostomerUnit;
+                    row["车主/业主"] = basicInformation?.CostomerUnit;
                     row["开具时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
                     row["所属业务员"] = ve.BelongingBusiness;
                     row["车载号"] = ve.TerminalID;
@@ -1507,7 +1507,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     row["车载号"] = ve.TerminalID;
                     row["服务开始时间"] = ve.ServeValidStartDateStr;
                     row["服务结束时间"] = ve.ServeValidLastDateStr;
-                    row["客户名称"] = basicInformation.CostomerUnit;
+                    row["客户名称"] = basicInformation?.CostomerUnit;
                     row["开具时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
                     row["作废理由"] = ve.InvalidatedRemarks;
                     
@@ -1630,7 +1630,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     row["车载号"] = ve.TerminalID;
                     row["服务开始时间"] = ve.ServeValidStartDateStr;
                     row["服务结束时间"] = ve.ServeValidLastDateStr;
-                    row["客户名称"] = basicInformation.CostomerUnit;
+                    row["客户名称"] = basicInformation?.CostomerUnit;
                     row["开具时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
 
                     dt.Rows.Add(row);
