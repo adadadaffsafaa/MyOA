@@ -419,15 +419,16 @@
                 <div class="layui-tab-item">
                     <h2 class="pdi_h2" align="center" style="font-size:15px;">【&nbsp;费&nbsp;&nbsp;用&nbsp;&nbsp;信&nbsp;&nbsp;息&nbsp;】</h2>
                     <div>
+                        <span><font style="color: #f00; margin-left: 100px ">提示：首次费用 为首次所需要收取的费用（包含设备或者服务费）！！</font></span>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">安装费(单价)<span class="red">*</span></label>
+                            <label class="col-sm-2 control-label">首次费用：<span class="red">*</span></label>
                             <div class="col-sm-3">
-                                @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "安装费(单价)" })
+                                @Html.TextBoxFor(m => m.InstallFee, new { @type = "number", @class = "form-control", placeholder = "首次费用" })
                                 @Html.ValidationMessageFor(m => m.InstallFee)
                             </div>
-                            <label id="ServiceFeeLabel" style="display: none;" class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)<span class="red">*</span></label>
+                            <label id="ServiceFeeLabel" style="display: none;" class="col-sm-2 control-label">次年服务费：<span class="red">*</span></label>
                             <div id="ServiceFeeDiv" style="display: none;" class="col-sm-3">
-                                @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "服务费" })
+                                @Html.TextBoxFor(m => m.ServiceFee, new { @type = "number", @class = "form-control", placeholder = "次年服务费" })
                                 @Html.ValidationMessageFor(m => m.ServiceFee)
                             </div>
 
@@ -453,12 +454,6 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-right"></ul>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">首次服务开始时间：</label>
-                            <div class="col-sm-3">
-                                @Html.TextBoxFor(m => m.FirstServiceTime, new { @class = "form-control" })
                             </div>
                         </div>
                         <div class="form-group">
@@ -1582,19 +1577,6 @@
 
         //计划安装日期
         $('#PlannedInstallationTime').datetimepicker({
-            format: 'yyyy-mm-dd',
-            language: 'zh-CN',
-            weekStart: 1,
-            todayBtn: 1,
-            autoclose: 1,
-            todayHighlight: 1,
-            startView: 2,
-            minView: 2,
-            forceParse: 0
-        });
-
-        //首次服务日期
-        $('#FirstServiceTime').datetimepicker({
             format: 'yyyy-mm-dd',
             language: 'zh-CN',
             weekStart: 1,

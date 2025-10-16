@@ -354,13 +354,14 @@
                 <!--费用信息-->
                 <div class="layui-tab-item">
                     <div>
+                        <span><font style="color: #f00; margin-left: 100px ">提示：首次费用 为首次所需要收取的费用（包含设备或者服务费）！！</font></span>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">安装费(单价)：</label>
+                            <label class="col-sm-2 control-label">首次费用：</label>
                             <div class="col-sm-3">
                                 @Html.TextBoxFor(m => m.InstallFee, new { @class = "form-control", disabled = "disabled" })
                                 @Html.ValidationMessageFor(m => m.InstallFee)
                             </div>
-                            <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ServiceFee)：</label>
+                            <label class="col-sm-2 control-label">次年服务费：</label>
                             <div class="col-sm-3">
                                 @Html.TextBoxFor(m => m.ServiceFee, new { @class = "form-control", disabled = "disabled" })
                                 @Html.ValidationMessageFor(m => m.ServiceFee)
@@ -378,12 +379,6 @@
                             <div class="col-sm-3 input-group">
                                 @Html.TextBoxFor(m => m.ServiceFeeUnit, new { @class = "form-control", disabled = "disabled" })
                                 @Html.ValidationMessageFor(m => m.ServiceFeeUnit)
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="col-sm-2 control-label">首次服务开始时间：</label>
-                            <div class="col-sm-3">
-                                @Html.TextBoxFor(m => m.FirstServiceTime, new { @class = "form-control" })
                             </div>
                         </div>
                         <div class="form-group">
