@@ -30,6 +30,7 @@ using JC.Core.Models.XJData;
 using JC.Core.Models.AppDto;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Data;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
@@ -510,6 +511,180 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
         /// <returns></returns>
         public async Task<PagedResult<GpsRenewalProveDto>> GetProveDataListAsync(ApiFilters apiFilters)
         {
+            var query = queryProveDataList(apiFilters);
+
+            var skip = Math.Max((apiFilters.page - 1) * apiFilters.rows, 0);
+
+            var queryList = await (from q in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = q.Id,
+                                       BasicInformationId = q.BasicInformationId,
+                                       CreateDateTime = q.CreateDateTime,
+                                       ProveNumber = q.ProveNumber ?? "未生成电子档",
+                                       CarNum = q.CarNum,
+                                       TerminalID = q.TerminalID,
+                                       CarOwner = q.CarOwner,
+                                       Money =q.Money,
+                                       BelongingBusiness = q.BelongingBusiness,
+                                       PrintedHandleState = q.PrintedHandleState,
+                                       FreightHandleState = q.FreightHandleState,
+                                       GeneratedState = q.GeneratedState,
+                                       PaymentState = q.PaymentState,
+                                       IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
+                                       InvalidatedState = q.InvalidatedState,
+                                       ProveUrlAddress = q.ProveUrlAddress,
+                                       ImageUrlAddress = q.ImageUrlAddress,
+                                       ServeValidStartDate = q.ServeValidStartDate,
+                                       ServeValidLastDate =q.ServeValidLastDate,
+                                       ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
+                                   }).OrderByDescending(x => x.CreateDateTime)
+                                   .ThenByDescending(x => x.ProveNumber)
+                                   .Skip(skip).Take(apiFilters.rows)
+                                   .ToListAsync();
+
+            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                //查找该辆车是否已经有入过帐了
+                //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致（服务费）
+                //条件为结束时间跟金额都必须相等，跟销账一致（安装费）
+                var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
+                var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
+                item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
+            }
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList,
+                records = query.Count(),
+                page = apiFilters.page,
+                pagesize = apiFilters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 导出证明数据集合
+        /// </summary>
+        /// <param name="apiFilters">查询参数</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ExportProveDataListAsync(ApiFilters apiFilters)
+        {
+            var query = queryProveDataList(apiFilters);
+
+            var queryList = await (from q in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = q.Id,
+                                       BasicInformationId = q.BasicInformationId,
+                                       CreateDateTime = q.CreateDateTime,
+                                       ProveNumber = q.ProveNumber ?? "未生成电子档",
+                                       CarNum = q.CarNum,
+                                       TerminalID = q.TerminalID,
+                                       CarOwner = q.CarOwner,
+                                       Money = q.Money,
+                                       BelongingBusiness = q.BelongingBusiness,
+                                       PrintedHandleState = q.PrintedHandleState,
+                                       FreightHandleState = q.FreightHandleState,
+                                       GeneratedState = q.GeneratedState,
+                                       PaymentState = q.PaymentState,
+                                       IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
+                                       InvalidatedState = q.InvalidatedState,
+                                       ProveUrlAddress = q.ProveUrlAddress,
+                                       ImageUrlAddress = q.ImageUrlAddress,
+                                       Remarks = q.Remarks,
+                                       ServeValidStartDate = q.ServeValidStartDate,
+                                       ServeValidLastDate = q.ServeValidLastDate,
+                                       ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
+                                   }).OrderByDescending(x => x.CreateDateTime)
+                                   .ThenByDescending(x => x.ProveNumber)
+                                   .ToListAsync();
+
+            StatusDto dto = new();
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("证明编号", typeof(string));
+            dt.Columns.Add("车主/业主", typeof(string));
+            dt.Columns.Add("开具时间", typeof(string));
+            dt.Columns.Add("所属业务员", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("金额", typeof(string));
+            dt.Columns.Add("是否作废", typeof(string));
+            dt.Columns.Add("货运处理状态", typeof(string));
+            dt.Columns.Add("生成电子档状态", typeof(string));
+            dt.Columns.Add("回款状态", typeof(string));
+            dt.Columns.Add("入账状态", typeof(string));
+            dt.Columns.Add("服务起止时间", typeof(string));
+            dt.Columns.Add("备注", typeof(string));
+
+            if (queryList.Count > 0)
+            {
+                var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
+                var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
+                var queryBasicInformationList = await _context.BasicInformation.Where(x => basicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var ve in queryList)
+                {
+                    var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == ve.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == ve.ServeValidStartDate && x.ServiceEndTime == ve.ServeValidLastDate && x.ServiceFee == ve.Money);
+                    var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == ve.BasicInformationId && x.FeeType == "安装费" && x.ServiceEndTime == ve.ServeValidLastDate && x.InstallFee == ve.Money);
+                    var entryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
+
+                    var basicInformation = queryBasicInformationList.FirstOrDefault(x => x.Id == ve.BasicInformationId);
+
+                    //添加Excel值
+                    DataRow row = dt.NewRow();
+                    row["车牌号"] = ve.CarNum;
+                    row["证明编号"] = ve.ProveNumber;
+                    row["车主/业主"] = basicInformation.CostomerUnit;
+                    row["开具时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
+                    row["所属业务员"] = ve.BelongingBusiness;
+                    row["车载号"] = ve.TerminalID;
+                    row["金额"] = ve.Money;
+                    row["是否作废"] = ve.IsInvalidatedStr;
+                    row["货运处理状态"] = ve.FreightHandleState;
+                    row["生成电子档状态"] = ve.GeneratedState;
+                    row["回款状态"] = ve.PaymentState;
+                    row["入账状态"] = entryState;
+                    row["服务起止时间"] = ve.ServeValidDateStr ?? "";
+                    row["备注"] = ve.Remarks ?? "";
+
+                    dt.Rows.Add(row);
+                }
+                var fileName = "ProveDataList";
+
+                var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+
+                var sheetName = fileName;
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                dto.Success = flag;
+                dto.Url = getpath;
+                dto.Message = flag ? "导出成功" : "导出失败";
+
+                return dto;
+            }
+            else
+            {
+                dto.Success = false;
+                dto.Message = "导出失败";
+                return dto;
+            }
+        }
+
+        public IQueryable<GpsRenewalProveEntity> queryProveDataList(ApiFilters apiFilters)
+        {
             var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
 
             if (!apiFilters.IsSuperAdminFlag)
@@ -620,56 +795,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 }
             }
 
-            var skip = Math.Max((apiFilters.page - 1) * apiFilters.rows, 0);
-
-            var queryList = await (from q in query
-                                   select new GpsRenewalProveDto
-                                   {
-                                       Id = q.Id,
-                                       BasicInformationId = q.BasicInformationId,
-                                       CreateDateTime = q.CreateDateTime,
-                                       ProveNumber = q.ProveNumber ?? "未生成电子档",
-                                       CarNum = q.CarNum,
-                                       TerminalID = q.TerminalID,
-                                       CarOwner = q.CarOwner,
-                                       Money =q.Money,
-                                       BelongingBusiness = q.BelongingBusiness,
-                                       PrintedHandleState = q.PrintedHandleState,
-                                       FreightHandleState = q.FreightHandleState,
-                                       GeneratedState = q.GeneratedState,
-                                       PaymentState = q.PaymentState,
-                                       IsInvalidatedStr = q.IsInvalidated ? "是" : "否",
-                                       InvalidatedState = q.InvalidatedState,
-                                       ProveUrlAddress = q.ProveUrlAddress,
-                                       ImageUrlAddress = q.ImageUrlAddress,
-                                       ServeValidStartDate = q.ServeValidStartDate,
-                                       ServeValidLastDate =q.ServeValidLastDate,
-                                       ServeValidDateStr = (q.ServeValidStartDate != null ? q.ServeValidStartDate.Value.ToString("yyyy-MM-dd") : "") + "至" + (q.ServeValidLastDate != null ? q.ServeValidLastDate.Value.ToString("yyyy-MM-dd") : ""),
-                                   }).OrderByDescending(x => x.CreateDateTime)
-                                   .ThenByDescending(x => x.ProveNumber)
-                                   .Skip(skip).Take(apiFilters.rows)
-                                   .ToListAsync();
-
-            var basicInformationIdArray = queryList.Select(x => x.BasicInformationId).ToArray();
-            var queryIndustryCustomerMessageList = await _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && basicInformationIdArray.Contains(x.BasicinformationId) && (x.EntryAuditState == "已入账,未审核" || x.EntryAuditState == "已审核")).ToListAsync();
-
-            foreach (var item in queryList)
-            {
-                //查找该辆车是否已经有入过帐了
-                //条件为服务有效期开始，结束时间跟金额都必须相等，跟销账一致（服务费）
-                //条件为结束时间跟金额都必须相等，跟销账一致（安装费）
-                var querySeviceFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "服务费" && x.ServiceBeginTime == item.ServeValidStartDate && x.ServiceEndTime == item.ServeValidLastDate && x.ServiceFee == item.Money);
-                var queryInstallFee = queryIndustryCustomerMessageList.FirstOrDefault(x => x.BasicinformationId == item.BasicInformationId && x.FeeType == "安装费" && x.ServiceEndTime == item.ServeValidLastDate && x.InstallFee == item.Money);
-                item.EntryState = (querySeviceFee != null || queryInstallFee != null) ? "已入账" : "未入账";
-            }
-
-            return new PagedResult<GpsRenewalProveDto>
-            {
-                rows = queryList,
-                records = query.Count(),
-                page = apiFilters.page,
-                pagesize = apiFilters.rows,
-            };
+            return query;
         }
 
         /// <summary>
@@ -1297,7 +1423,6 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             var queryGpsRenewalProve = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId && x.IsInvalidated);
 
-
             queryGpsRenewalProve = queryGpsRenewalProve.OrderByDescending(x => x.CreateDateTime);
 
             appGpsRenewalProveSelect = await queryGpsRenewalProve.Select(x => new GpsRenewalProveDto
@@ -1330,6 +1455,93 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 page = pageIndex,
                 pagesize = pageSize,
             };
+        }
+
+        public async Task<StatusDto> ExportInvalidatedProveListAsync(string belongingBusinessId)
+        {
+            var queryGpsRenewalProve = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId && x.IsInvalidated);
+
+            queryGpsRenewalProve = queryGpsRenewalProve.OrderByDescending(x => x.CreateDateTime);
+
+            var appGpsRenewalProveSelect = await queryGpsRenewalProve.Select(x => new GpsRenewalProveDto
+            {
+                Id = x.Id,
+                BasicInformationId = x.BasicInformationId,
+                ProveNumber = x.ProveNumber,
+                Money = x.Money,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                CreateDateTime = x.CreateDateTime,
+                ServeValidStartDateStr = Convert.ToDateTime(x.ServeValidStartDate).ToString("yyyy-MM-dd"),
+                ServeValidLastDateStr = Convert.ToDateTime(x.ServeValidLastDate).ToString("yyyy-MM-dd"),
+                InvalidatedRemarks = x.InvalidatedRemarks,
+            }).ToListAsync();
+
+            StatusDto dto = new();
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("证明编号", typeof(string));
+            dt.Columns.Add("金额", typeof(string));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("服务开始时间", typeof(string));
+            dt.Columns.Add("服务结束时间", typeof(string));
+            dt.Columns.Add("客户名称", typeof(string));
+            dt.Columns.Add("开具时间", typeof(string));
+            dt.Columns.Add("作废理由", typeof(string));
+
+            if (appGpsRenewalProveSelect.Count > 0)
+            {
+                var basicInformationIdArray = appGpsRenewalProveSelect.Select(x => x.BasicInformationId).ToArray();
+                var basicInformationList = await _context.BasicInformation.Where(x => basicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var ve in appGpsRenewalProveSelect)
+                {
+                    var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == ve.BasicInformationId);
+
+                    //添加Excel值
+                    DataRow row = dt.NewRow();
+                    row["证明编号"] = ve.ProveNumber;
+                    row["金额"] = ve.Money;
+                    row["车牌号"] = ve.CarNum;
+                    row["车载号"] = ve.TerminalID;
+                    row["服务开始时间"] = ve.ServeValidStartDateStr;
+                    row["服务结束时间"] = ve.ServeValidLastDateStr;
+                    row["客户名称"] = basicInformation.CostomerUnit;
+                    row["开具时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
+                    row["作废理由"] = ve.InvalidatedRemarks;
+                    
+                    dt.Rows.Add(row);
+                }
+                var fileName = "NotPaymentProveList";
+
+                var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+
+                var sheetName = fileName;
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                dto.Success = flag;
+                dto.Url = getpath;
+                dto.Message = flag ? "导出成功" : "导出失败";
+
+                return dto;
+            }
+            else
+            {
+                dto.Success = false;
+                dto.Message = "导出失败";
+                return dto;
+            }
+
         }
 
         public async Task<PagedResult<GpsRenewalProveDto>> GetNotPaymentProveListAsync(string belongingBusinessId, int pageIndex, int pageSize)
@@ -1368,6 +1580,89 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 page = pageIndex,
                 pagesize = pageSize,
             };
+        }
+
+        public async Task<StatusDto> ExportNotPaymentProveListAsync(string belongingBusinessId)
+        {
+            var queryGpsRenewalProve = _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.BelongingBusinessId == belongingBusinessId && x.PaymentState == "未回款" && !x.IsInvalidated);
+
+            queryGpsRenewalProve = queryGpsRenewalProve.OrderByDescending(x => x.CreateDateTime);
+
+            var appGpsRenewalProveSelect = await queryGpsRenewalProve.Select(x => new GpsRenewalProveDto
+            {
+                Id = x.Id,
+                BasicInformationId = x.BasicInformationId,
+                ProveNumber = x.ProveNumber,
+                Money = x.Money,
+                CarNum = x.CarNum,
+                TerminalID = x.TerminalID,
+                CreateDateTime = x.CreateDateTime,
+                ServeValidStartDateStr = Convert.ToDateTime(x.ServeValidStartDate).ToString("yyyy-MM-dd"),
+                ServeValidLastDateStr = Convert.ToDateTime(x.ServeValidLastDate).ToString("yyyy-MM-dd")
+            }).ToListAsync();
+
+            StatusDto dto = new();
+            //添加Excel列头
+            DataTable dt = new();
+            dt.Columns.Add("证明编号", typeof(string));
+            dt.Columns.Add("金额", typeof(string));
+            dt.Columns.Add("车牌号", typeof(string));
+            dt.Columns.Add("车载号", typeof(string));
+            dt.Columns.Add("服务开始时间", typeof(string));
+            dt.Columns.Add("服务结束时间", typeof(string));
+            dt.Columns.Add("客户名称", typeof(string));
+            dt.Columns.Add("开具时间", typeof(string));
+
+            if (appGpsRenewalProveSelect.Count > 0)
+            {
+                var basicInformationIdArray = appGpsRenewalProveSelect.Select(x => x.BasicInformationId).ToArray();
+                var basicInformationList = await _context.BasicInformation.Where(x => basicInformationIdArray.Contains(x.Id)).ToListAsync();
+
+                foreach (var ve in appGpsRenewalProveSelect)
+                {
+                    var basicInformation = basicInformationList.FirstOrDefault(x => x.Id == ve.BasicInformationId);
+
+                    //添加Excel值
+                    DataRow row = dt.NewRow();
+                    row["证明编号"] = ve.ProveNumber;
+                    row["金额"] = ve.Money;
+                    row["车牌号"] = ve.CarNum;
+                    row["车载号"] = ve.TerminalID;
+                    row["服务开始时间"] = ve.ServeValidStartDateStr;
+                    row["服务结束时间"] = ve.ServeValidLastDateStr;
+                    row["客户名称"] = basicInformation.CostomerUnit;
+                    row["开具时间"] = ve.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
+
+                    dt.Rows.Add(row);
+                }
+                var fileName = "NotPaymentProveList";
+
+                var timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+                var getpath = "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + timestamp + ".xls";
+
+                var sheetName = fileName;
+
+                FileInfo file = new(path);
+                if (file.Exists)
+                {
+                    file.Delete();
+                    file = new FileInfo(path);
+                }
+
+                var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+                dto.Success = flag;
+                dto.Url = getpath;
+                dto.Message = flag ? "导出成功" : "导出失败";
+
+                return dto;
+            }
+            else
+            {
+                dto.Success = false;
+                dto.Message = "导出失败";
+                return dto;
+            }
         }
     }
 }
