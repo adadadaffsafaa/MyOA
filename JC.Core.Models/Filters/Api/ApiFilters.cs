@@ -70,6 +70,21 @@ namespace JC.Core.Models.Filters.Api
         public string SearchValue { get; set; }
 
         /// <summary>
+        /// 查询内容
+        /// </summary>
+        public string SearchContent { get; set; }
+
+        /// <summary>
+        /// 分隔符
+        /// </summary>
+        public string Separator { get; set; }
+
+        /// <summary>
+        /// 查询方式
+        /// </summary>
+        public string SearchType { get; set; }
+
+        /// <summary>
         /// 跟进的类型(全部，超三个月，超三个月VIP，预约已到期，预约即将到期)
         /// </summary>
         public string FollowUpTimeScope { get; set; }

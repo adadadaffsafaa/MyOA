@@ -29,6 +29,7 @@ using JC.Core.Data.Entity.Customer;
 using JC.Core.Models.XJData;
 using JC.Core.Models.AppDto;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
@@ -84,12 +85,12 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 RenewalProveCount = queryList.Count,
                 InvalidatedProveCount = queryList.Count(x => x.IsInvalidated),
                 PaymentAlreadyCount = queryList.Count(x => !x.IsInvalidated && "已回款".Equals(x.PaymentState)),
+                WaitCount = notPaidList.Count(),
                 NearOneMonthWaitCount = notPaidList.Count(x =>  x.CreateDateTime >= startRecentOneMonth && x.CreateDateTime <= endRecentOneMonth),
                 ExceedOneMonthWaitCount = notPaidList.Count(x => x.CreateDateTime >= startOneToThreeMonth && x.CreateDateTime <= endOneToThreeMonth),
                 ExceedThreeMonthWaitCount = notPaidList.Count(x => x.CreateDateTime <= endOverThreeMonth),
                 FreightWaitDisposeCount = queryList.Count(x => !x.IsInvalidated && x.IsFreight && "待处理".Equals(x.FreightHandleState)),
                 FreightAlreadyDisposeCount = queryList.Count(x => !x.IsInvalidated && x.IsFreight && "已处理".Equals(x.FreightHandleState)),
-
             };
 
             return dto;
@@ -548,6 +549,9 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                             DateTime start, end;
                             switch (apiFilters.DisposeState)
                             {
+                                case "未回款":
+                                    break;
+
                                 case "近一月未回款":
                                     start = now.AddMonths(-1).Date;
                                     end = now.Date.AddDays(1).AddSeconds(-1);
@@ -574,9 +578,46 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     query = query.Where(x => !x.IsInvalidated && x.IsFreight && x.FreightHandleState == apiFilters.DisposeState);
                 }
             }
-            if (apiFilters.SearchValue.IsNotBlank())
+            if (!string.IsNullOrWhiteSpace(apiFilters.SearchContent) && !string.IsNullOrWhiteSpace(apiFilters.Separator))
             {
-                query = query.Where(x => x.CarNum.Contains(apiFilters.SearchValue) || x.ProveNumber.Contains(apiFilters.SearchValue));
+                var separator = apiFilters.Separator;
+                var content = apiFilters.SearchContent.TrimStart(separator.ToCharArray());
+
+                string[] contentArray = Array.Empty<string>();
+
+                switch (apiFilters.SearchType)
+                {
+                    case "carNum":
+                        if (!content.StartsWith(separator))
+                            content = separator + content;
+
+                        contentArray = Regex
+                            .Split(content, $"(?={Regex.Escape(separator)})") // 在分隔符前断开
+                            .Where(s => !string.IsNullOrWhiteSpace(s))
+                            .Select(s => s.Trim())
+                            .ToArray();
+                        break;
+
+                    case "proveNumber":
+                        if (int.TryParse(separator, out int n) && n > 0)
+                        {
+                            contentArray = StringExtension
+                                .GetSeparateSubString(content, n)
+                                .Cast<string>()
+                                .ToArray();
+                        }
+                        break;
+                }
+
+                if (contentArray.Length > 0)
+                {
+                    query = apiFilters.SearchType switch
+                    {
+                        "carNum" => query.Where(x => contentArray.Contains(x.CarNum)),
+                        "proveNumber" => query.Where(x => contentArray.Contains(x.ProveNumber)),
+                        _ => query
+                    };
+                }
             }
 
             var skip = Math.Max((apiFilters.page - 1) * apiFilters.rows, 0);
