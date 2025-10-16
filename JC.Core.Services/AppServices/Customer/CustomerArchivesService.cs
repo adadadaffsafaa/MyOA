@@ -250,7 +250,58 @@ namespace JC.Core.Services.AppServices
                 var installExpirationFee = queryInstallAccountList.Where(x => x.CostomerUnit == item.CustomerUnit).Sum(x => x.NotReceivedAmount);
                 item.InstallExpirationFee = installExpirationFee;
 
-                var serviceExpirationFee = basicInformationServuceFeeList.Where(x => x.CostomerUnit == item.CustomerUnit).Sum(x => x.ServiceFee);
+                decimal serviceExpirationFee = 0;
+                var servuceFeeList = basicInformationServuceFeeList.Where(x => x.CostomerUnit == item.CustomerUnit).ToList();
+                if (servuceFeeList.Count > 0)
+                {
+                    foreach (var debt in servuceFeeList)
+                    {
+                        DateTime? startDate = null;
+
+                        // 如果有挂账安装费未回款
+                        if (installAccountDict.ContainsKey(debt.Id))
+                        {
+                            var acc = installAccountDict[debt.Id]
+                                      .OrderByDescending(x => x.InstallDate)
+                                      .FirstOrDefault();
+
+                            if (acc != null && acc.InstallDate.HasValue && acc.PaymentMode.IsNotBlank())
+                            {
+                                var tmpStartDate = StartServiceFee.GetStartServiceFeeDate(acc.InstallDate.Value, acc.PaymentMode);
+                                if (startDate == null || tmpStartDate > startDate.Value)
+                                {
+                                    startDate = tmpStartDate;
+                                }
+                            }
+                        }
+
+                        // 如果 NextTimePayDate 也有值 → 和 startDate 比较取最大
+                        if (debt.NextTimePayDate.HasValue)
+                        {
+                            if (startDate == null || debt.NextTimePayDate.Value > startDate.Value)
+                            {
+                                startDate = debt.NextTimePayDate.Value;
+                            }
+                        }
+
+                        if (startDate == null) continue;
+
+                        if (startDate > dateTime) continue;
+
+                        if (debt.ServiceFee.HasValue)
+                        {
+                            int years = dateTime.Year - startDate.Value.Year;
+
+                            if (startDate.Value.Month <= dateTime.Month)
+                                years++;
+
+                            years = years <= 0 ? 1 : years;
+
+                            serviceExpirationFee += debt.ServiceFee.Value * years;
+                        }
+                    }
+                }
+
                 item.ServiceExpirationFee = serviceExpirationFee;
                 item.AllExpiratFee = installExpirationFee + serviceExpirationFee;
 
