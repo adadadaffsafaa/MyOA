@@ -203,11 +203,27 @@ namespace JC.Core.Interfaces.Api.GpsRenewalProve
         Task<PagedResult<GpsRenewalProveDto>> GetNotPaymentProveListAsync(string belongingBusinessId, int pageIndex, int pageSize);
 
         /// <summary>
+        /// 获取该业务员已入账未回款证明列表
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<PagedResult<GpsRenewalProveDto>> GetEntryNotPaymentProveListAsync(string belongingBusinessId, int pageIndex, int pageSize);
+
+        /// <summary>
         /// 导出该业务员未回款证明列表
         /// </summary>
         /// <param name="belongingBusinessId">所属业务员Id</param>
         /// <returns></returns>
         Task<StatusDto> ExportNotPaymentProveListAsync(string belongingBusinessId);
+
+        /// <summary>
+        /// 导出该业务员已入账未回款证明列表
+        /// </summary>
+        /// <param name="belongingBusinessId">所属业务员Id</param>
+        /// <returns></returns>
+        Task<StatusDto> ExportEntryNotPaymentProveListAsync(string belongingBusinessId);
 
     }
 }

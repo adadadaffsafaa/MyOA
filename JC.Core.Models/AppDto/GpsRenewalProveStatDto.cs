@@ -18,6 +18,9 @@ namespace JC.Core.Models.AppDto
         [Display(Name = "未回款证明数量")]
         public int WaitCount { get; set; }
 
+        [Display(Name = "已入账未回款证明数量")]
+        public int EntryWaitCount { get; set; }
+
         [Display(Name = "近一月未回款证明数量")]
         public int NearOneMonthWaitCount { get; set; }
 

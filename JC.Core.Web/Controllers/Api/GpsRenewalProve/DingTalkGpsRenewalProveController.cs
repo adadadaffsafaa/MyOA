@@ -408,6 +408,19 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
         }
 
         /// <summary>
+        /// 获取该业务员已入账未回款证明列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetEntryNotPaymentProveList([FromBody] ApiFilters apiFilters)
+        {
+            var feeFollowListByCustomerUnit = await _dingTalkGpsRenewalProveService.GetEntryNotPaymentProveListAsync(apiFilters.BelongingBusinessId, apiFilters.page, apiFilters.rows);
+
+            return Json(feeFollowListByCustomerUnit);
+        }
+
+        /// <summary>
         /// 导出该业务员未回款证明列表
         /// </summary>
         /// <param name="apiFilters">API参数集</param>
@@ -420,5 +433,17 @@ namespace JC.Core.Web.Controllers.Api.GpsRenewalProve
             return Json(feeFollowListByCustomerUnit);
         }
 
+        /// <summary>
+        /// 导出该业务员已入账未回款证明列表
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> ExportEntryNotPaymentProveList([FromBody] ApiFilters apiFilters)
+        {
+            var feeFollowListByCustomerUnit = await _dingTalkGpsRenewalProveService.ExportEntryNotPaymentProveListAsync(apiFilters.BelongingBusinessId);
+
+            return Json(feeFollowListByCustomerUnit);
+        }
     }
 }

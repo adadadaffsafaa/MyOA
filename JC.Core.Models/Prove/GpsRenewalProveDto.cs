@@ -88,6 +88,12 @@ namespace JC.Core.Models.Prove
         public int NotPaymentSum { get; set; }
 
         /// <summary>
+        /// 已入账、未回款数量
+        /// </summary>
+        [Display(Name = "已入账、未回款数量")]
+        public int EntryNotPaymentSum { get; set; }
+
+        /// <summary>
         /// 已回款金额
         /// </summary>
         [Display(Name = "已回款金额")]
