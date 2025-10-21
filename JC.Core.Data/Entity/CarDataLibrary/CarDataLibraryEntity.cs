@@ -23,5 +23,11 @@ namespace JC.Core.Data.Entity.CarDataLibrary
         /// </summary>
         [Description("附件")]
         public string Enclosure { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        [Description("备注")]
+        public string Remarks { get; set; }
     }
 }

@@ -13,6 +13,11 @@ namespace JC.Core.Models.Filters.CarDataLibrary
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 备注
+        /// </summary>
+        public string Remarks { get; set; }
+
+        /// <summary>
         /// 创建人
         /// </summary>
         public string CreatorId { get; set; }

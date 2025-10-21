@@ -109,7 +109,9 @@ function saveAdd() {
     }
 
     var carNum = $("#CarNum").val();
+    var remarks = $("#Remarks").val();
     formData.append('CarNum', carNum);
+    formData.append('Remarks', remarks);
 
     // 添加文件（以当前已选择列表为准，支持删除后的重新提交）
     for (var i = 0; i < selectedFiles.length; i++) {

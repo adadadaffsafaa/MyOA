@@ -27,6 +27,12 @@ namespace JC.Core.Models.CarDataLibrary
         public string Enclosure { get; set; }
 
         /// <summary>
+        /// 备注
+        /// </summary>
+        [Display(Name = "备注")]
+        public string Remarks { get; set; }
+
+        /// <summary>
         /// 创建日期
         /// </summary>
         [Display(Name = "创建日期")]

@@ -104,7 +104,8 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             {
                 Id = dto.Id,
                 CarNum = dto.CarNum,
-                Enclosure = dto.Enclosure
+                Enclosure = dto.Enclosure,
+                Remarks = dto.Remarks
             };
 
             // 反序列化Enclosure字段，填充Attachments列表

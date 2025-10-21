@@ -53,6 +53,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     Id = x.Id,
                     CarNum = x.CarNum,
                     Enclosure = x.Enclosure,
+                    Remarks = x.Remarks,
                     CreateDateTime = x.CreateDateTime,
                     Creator = x.Creator,
                     Updater = x.Updater,
@@ -128,6 +129,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                         Id = x.Id,
                         CarNum = x.CarNum,
                         Enclosure = x.Enclosure,
+                        Remarks = x.Remarks,
                         CreateDateTime = x.CreateDateTime,
                         Creator = x.Creator,
                         Updater = x.Updater,
@@ -170,6 +172,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     entity.Enclosure = dto.Enclosure;
                 }
 
+                entity.Remarks = dto.Remarks;
                 entity.Updater = dto.Updater;
                 entity.UpdateTime = dto.UpdateTime;
 
@@ -218,20 +221,41 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             if (filters == null)
                 return new PagedResult<BasicInformationDto>(1, 0);
 
-            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+            int page = Math.Max(filters.page, 1);
+            int pageSize = Math.Max(filters.rows, 1);
 
-            if (filters.CarNum.IsNotBlank())
-            {
+            var query = _context.BasicInformation
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted);
+
+            if (!string.IsNullOrWhiteSpace(filters.CarNum))
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
-            }
 
-
-            return await query.OrderByDescending(x => x.CreateDateTime)
+            var pagedData = await query
+                .OrderByDescending(x => x.CreateDateTime)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(x => new BasicInformationDto
                 {
                     Id = x.Id,
                     CarNum = x.CarNum,
-                }).PagingAsync(filters.page, filters.rows);
+                    CreateDateTime = x.CreateDateTime
+                })
+                .ToListAsync();
+
+            var distinctData = pagedData
+                .GroupBy(x => x.CarNum)
+                .Select(g => g.OrderByDescending(x => x.CreateDateTime).First())
+                .OrderByDescending(x => x.CreateDateTime)
+                .ToList();
+
+            return new PagedResult<BasicInformationDto>
+            {
+                rows = distinctData,
+                records = distinctData.Count,
+                page = page,
+                pagesize = pageSize
+            };
         }
 
         /// <summary>
@@ -246,6 +270,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             if (!string.IsNullOrEmpty(filters.CarNum))
             {
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+
+            if (!string.IsNullOrEmpty(filters.Remarks))
+            {
+                query = query.Where(x => x.Remarks.Contains(filters.Remarks));
             }
 
             if (!string.IsNullOrEmpty(filters.CreatorId))

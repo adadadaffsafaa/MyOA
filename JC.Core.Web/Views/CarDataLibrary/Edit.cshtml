@@ -37,7 +37,17 @@
                                 </div>
                             </div>
                         </div>
-                        
+
+                         <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CovenantName">备注：</label>
+                                    @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control"})
+                                    @Html.ValidationMessageFor(m => m.Remarks)
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group">

@@ -29,6 +29,7 @@ function searchData() {
     var json = {
         CarNum: $("#CarNum").val(),
         CreatorId: $("#CreatorId").val(),
+        Remarks: $("#Remarks").val(),
     };
     XPage.Search(json);
     document.getElementById("Select").click();
@@ -66,7 +67,6 @@ function editModel(id) {
     });
 }
 
-
 // 下载全部附件
 function downloadAllAttachments(id) {
     layer.confirm('确定要下载该车辆的所有附件吗？', {
@@ -89,12 +89,12 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CarDataLibrary/GetListWithPager',
-        colNames: ['操作', '主键', '车牌号', '创建时间', '创建人', '更新时间', '更新人'],
+        colNames: ['操作', '主键', '车牌号', '创建时间', '创建人', '更新时间', '更新人', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
-            { name: 'carNum', index: 'CarNum', width: 150, hidden: common.fieldVisible('CarNum') },
-            { name: 'creator', index: 'Creator', width: 150, hidden: common.fieldVisible('Creator') },
+            { name: 'carNum', index: 'CarNum', width: 120, hidden: common.fieldVisible('CarNum') },
+            { name: 'creator', index: 'Creator', width: 120, hidden: common.fieldVisible('Creator') },
             {
                 name: 'createDateTime',
                 index: 'createDateTime',
@@ -103,7 +103,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' },
                 hidden: common.fieldVisible('createDateTime')
             },
-            { name: 'updater', index: 'Updater', width: 150, hidden: common.fieldVisible('Updater') },
+            { name: 'updater', index: 'Updater', width: 120, hidden: common.fieldVisible('Updater') },
             {
                 name: 'updateTime',
                 index: 'updateTime',
@@ -112,6 +112,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' },
                 hidden: common.fieldVisible('updateTime')
             },
+            { name: 'remarks', index: 'Remarks', width: 200, hidden: common.fieldVisible('Remarks') },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');

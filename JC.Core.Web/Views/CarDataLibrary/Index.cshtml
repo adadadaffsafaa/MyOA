@@ -77,6 +77,12 @@
                         <td>
                             <select id="CreatorId" style="width:200px" name="CreatorId" class="form-control" placeholder=""></select>
                         </td>
+                        <td align="right">
+                            备注
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="Remarks" name="Remarks" type="text" class="input form-control" placeholder="请输入车牌号" />
+                        </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                         </td>
@@ -92,7 +98,6 @@
                 <img src="~/img/loading.gif">
             </div>
             <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
-            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
             <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
         </div>
     </div>
