@@ -27,6 +27,8 @@ using JC.Core.Data.Entity.Customer;
 using JC.Core.Data.Entity.DingTalkConfiguration;
 using JC.Core.Models.SMS;
 using JC.Core.Data.Entity.SMS;
+using JC.Core.Models.CarDataLibrary;
+using JC.Core.Data.Entity.CarDataLibrary;
 
 namespace JC.CoreServices
 {
@@ -378,6 +380,9 @@ namespace JC.CoreServices
             config.CreateMap<SMSDataEntity, SMSDataAddDto>().ReverseMap();
             config.CreateMap<SMSDataEntity, SMSDataUpdateDto>().ReverseMap();
             config.CreateMap<SMSDataEntity, SMSDataDto>().ReverseMap();
+
+            //车辆资料
+            config.CreateMap<CarDataLibraryAddDto, CarDataLibraryEntity>().ReverseMap();
         }
     }
 }

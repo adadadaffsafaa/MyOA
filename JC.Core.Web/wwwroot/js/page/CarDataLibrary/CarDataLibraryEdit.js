@@ -1,0 +1,166 @@
+var selectedFiles = [];
+var existingAttachments = [];
+
+$(document).ready(function () {
+    // 初始化已存在的附件
+    var attachmentsJson = $('#existingAttachments').val();
+    if (attachmentsJson && attachmentsJson.trim() !== '') {
+        try {
+            existingAttachments = JSON.parse(attachmentsJson);
+            displayExistingAttachments();
+        } catch (e) {
+            console.error('解析已存在附件失败:', e);
+            existingAttachments = [];
+        }
+    }
+
+    // 文件选择事件
+    $('#fileInput').change(function () {
+        var files = this.files;
+        selectedFiles = [];
+        $('#selectedFiles').empty();
+
+        for (var i = 0; i < files.length; i++) {
+            var file = files[i];
+            var fileType = file.name.split('.').pop().toLowerCase();
+
+            // 检查文件类型 - 支持图片文件
+            var allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
+            if (allowedTypes.indexOf(fileType) === -1) {
+                layer.msg('只支持图片文件(JPG/PNG/GIF/BMP)格式！');
+                continue;
+            }
+
+            selectedFiles.push(file);
+
+            var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
+                '<span class="file-name">' + file.name + '</span> ' +
+                '<span class="file-size">(' + formatFileSize(file.size) + ')</span> ' +
+                '<button type="button" class="btn btn-xs btn-danger" onclick="removeFile(' + i + ')">删除</button>' +
+                '</div>');
+            $('#selectedFiles').append(fileItem);
+        }
+
+        // 更新文件列表显示
+        updateFileList();
+    });
+});
+
+// 显示已存在的附件
+function displayExistingAttachments() {
+    updateFileList();
+}
+
+// 删除已存在的文件
+function removeExistingFile(index) {
+    existingAttachments.splice(index, 1);
+    updateFileList();
+}
+
+// 格式化文件大小
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    var k = 1024;
+    var sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    var i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// 移除文件
+function removeFile(index) {
+    selectedFiles.splice(index, 1);
+    updateFileList();
+}
+
+// 更新文件列表显示
+function updateFileList() {
+    $('#selectedFiles').empty();
+
+    // 显示已存在的附件
+    if (existingAttachments && existingAttachments.length > 0) {
+        for (var i = 0; i < existingAttachments.length; i++) {
+            var attachment = existingAttachments[i];
+            var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
+                '<span class="file-name">' + attachment.fileName + '</span> ' +
+                '<span class="file-size">(' + formatFileSize(attachment.fileSize) + ')</span> ' +
+                '<span class="text-muted">(已存在)</span> ' +
+                '<button type="button" class="btn btn-xs btn-danger" onclick="removeExistingFile(' + i + ')">删除</button>' +
+                '</div>');
+            $('#selectedFiles').append(fileItem);
+        }
+    }
+
+    // 显示新选择的文件
+    for (var i = 0; i < selectedFiles.length; i++) {
+        var file = selectedFiles[i];
+        var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
+            '<span class="file-name">' + file.name + '</span> ' +
+            '<span class="file-size">(' + formatFileSize(file.size) + ')</span> ' +
+            '<button type="button" class="btn btn-xs btn-danger" onclick="removeFile(' + i + ')">删除</button>' +
+            '</div>');
+        $('#selectedFiles').append(fileItem);
+    }
+}
+
+// 保存编辑
+function saveEdit() {
+    if (!validateForm()) {
+        return;
+    }
+
+    // 组装表单数据（包含附件和防伪标记）
+    var formData = new FormData();
+    var token = $('input[name="__RequestVerificationToken"]').val();
+    if (token) {
+        formData.append('__RequestVerificationToken', token);
+    }
+
+    // 添加基本字段
+    formData.append('Id', $('#Id').val());
+    formData.append('CarNum', $('#CarNum').val());
+
+    // 添加新上传的文件
+    for (var i = 0; i < selectedFiles.length; i++) {
+        formData.append('files', selectedFiles[i]);
+    }
+
+    // 添加保留的已存在附件信息（序列化为JSON）
+    if (existingAttachments && existingAttachments.length > 0) {
+        formData.append('existingAttachments', JSON.stringify(existingAttachments));
+    }
+
+    $.ajax({
+        type: 'POST',
+        traditional: true,
+        url: '/CarDataLibrary/SaveEdit',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (data) {
+            if (data.success) {
+                layer.msg("编辑成功");
+                // 编辑完成后关闭当前页面
+                var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+            } else {
+                layer.msg(data.message);
+            }
+        },
+        error: function () {
+            parent.layer.msg('编辑失败');
+        }
+    });
+}
+
+// 验证表单
+function validateForm() {
+    var hasFiles = selectedFiles.length > 0;
+    var hasExistingFiles = existingAttachments && existingAttachments.length > 0;
+
+    if (!hasFiles && !hasExistingFiles) {
+        layer.msg('请选择附件');
+        return false;
+    }
+
+    return true;
+}

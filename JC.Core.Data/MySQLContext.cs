@@ -39,6 +39,7 @@ using JC.Core.Data.Entity.DingTalkConfiguration;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
 using System.Text.RegularExpressions;
+using JC.Core.Data.Entity.CarDataLibrary;
 
 namespace JC.Core.Data
 {
@@ -707,6 +708,11 @@ namespace JC.Core.Data
         /// 实体类——客户档案表
         /// </summary>
         public DbSet<CustomerArchivesEntity> CustomerArchives { get; set; }
+
+        /// <summary>
+        /// 实体类——车辆资料库表
+        /// </summary>
+        public DbSet<CarDataLibraryEntity> CarDataLibrary { get; set; }
 
                 /// <summary>
         /// 实体类——客户合同表

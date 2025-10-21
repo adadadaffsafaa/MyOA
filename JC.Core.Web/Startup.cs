@@ -99,6 +99,8 @@ using JC.Core.Services.AppServices.Api.SelectCarNumMessage;
 using JC.Core.Interfaces.Api.SelectCarNumMessage;
 using JC.Core.Interfaces.ExceptionHandling;
 using JC.Core.Services.ExceptionHandling;
+using JC.Core.Interfaces.CarDataLibrary;
+using JC.Core.Services.AppServices.CarDataLibrary;
 
 namespace JC.Core.Web
 {
@@ -469,6 +471,9 @@ namespace JC.Core.Web
 
             //坐标转换
             services.AddScoped<ICoordinateConvertService, CoordinateConvertService>();
+
+            //车辆资料库
+            services.AddScoped<ICarDataLibraryService, CarDataLibraryService>();
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

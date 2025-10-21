@@ -1,0 +1,94 @@
+@model JC.Core.Models.CarDataLibrary.CarDataLibraryUpdateDto
+@{
+    ViewBag.Title = "编辑车辆资料";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.Id)
+                        <input type="hidden" id="existingAttachments" value="@(Model.Attachments != null ? Newtonsoft.Json.JsonConvert.SerializeObject(Model.Attachments) : "[]")" />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CovenantName">车牌号 <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", @readonly = "readonly" })
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="fileInput">附件 <span class="text-danger">*</span></label>
+                                    <input type="file" id="fileInput" name="files" multiple accept=".jpg,.jpeg,.png,.gif,.bmp" class="form-control" />
+                                    <small class="form-text text-danger">支持上传图片文件(JPG/PNG/GIF/BMP)，可同时选择多个文件</small>
+                                    <br>
+                                    <small class="form-text text-danger">需要上传多个文件时，请长按ctrl键进行选择文件或者直接拉入文件</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div id="fileList" class="form-group">
+                                    <label>已选择的文件：</label>
+                                    <div id="selectedFiles"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-primary" onclick="saveEdit()">
+                                        <i class="fa fa-save"></i> 保存
+                                    </button>
+                                    <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                        <i class="fa fa-times"></i> 取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/page/CarDataLibrary/CarDataLibraryEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/CarDataLibrary/CarDataLibraryEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}
