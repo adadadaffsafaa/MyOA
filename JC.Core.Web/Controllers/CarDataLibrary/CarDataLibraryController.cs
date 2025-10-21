@@ -186,6 +186,10 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
 
                         dto.Attachments = attachments;
                     }
+                    else
+                    {
+                        return Json(new StatusDto { Success = false, Message = "请选择附件" });
+                    }
 
                     dto.Creator = User.Identity.GetLoginUserName();
                     var result = await _carDataLibraryService.AddAsync(dto);
@@ -304,5 +308,110 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             }
         }
 
+        /// <summary>
+        /// 验证车牌号是否存在
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("车辆资料库-验证车牌号是否存在")]
+        public async Task<IActionResult> ExistsByCarNum(string carNum)
+        {
+            var result = await _carDataLibraryService.ExistsByCarNumAsync(carNum, null);
+            if (result)
+            {
+                return Json(new StatusDto { Success = true, Message = "保存成功" });
+            }
+
+            return Json(new StatusDto { Success = false, Message = "保存失败" });
+        }
+
+        /// <summary>
+        /// 下载全部文件（压缩包）
+        /// </summary>
+        /// <param name="id">车辆资料ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("车辆资料库-下载全部文件")]
+        public async Task<IActionResult> DownloadAllFiles(string id)
+        {
+            try
+            {
+                // 获取车辆资料信息
+                var dto = await _carDataLibraryService.FindAsync(id);
+                if (dto == null)
+                {
+                    return NotFound("车辆资料不存在");
+                }
+
+                // 解析附件信息
+                var attachments = new List<AttachmentDto>();
+                if (!string.IsNullOrEmpty(dto.Enclosure))
+                {
+                    try
+                    {
+                        attachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(dto.Enclosure);
+                    }
+                    catch
+                    {
+                        attachments = new List<AttachmentDto>();
+                    }
+                }
+
+                if (attachments == null || attachments.Count == 0)
+                {
+                    return NotFound("没有附件可下载");
+                }
+
+                // 创建临时压缩包
+                var tempZipPath = Path.Combine(Path.GetTempPath(), $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
+                
+                using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
+                {
+                    foreach (var attachment in attachments)
+                    {
+                        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+                        
+                        if (System.IO.File.Exists(filePath))
+                        {
+                            var entry = zipFile.CreateEntry(attachment.FileName);
+                            using (var entryStream = entry.Open())
+                            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                            {
+                                await fileStream.CopyToAsync(entryStream);
+                            }
+                        }
+                    }
+                }
+
+                // 返回文件
+                var fileBytes = await System.IO.File.ReadAllBytesAsync(tempZipPath);
+                var fileName = $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip";
+                
+                // 清理临时文件
+                System.IO.File.Delete(tempZipPath);
+                
+                return File(fileBytes, "application/zip", fileName);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "下载失败: " + ex.Message });
+            }
+        }
+
+
+        /// <summary>
+        /// 获取车牌号
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetBasicInformationCarNum(CarDataLibraryFilters filters, string CarName)
+        {
+            filters.page = 1;
+            filters.rows = 50;
+            filters.CarNum = CarName;
+            var result = await _carDataLibraryService.GetBasicInformationCarNumAsync(filters);
+            return Json(new { value = result.rows });
+        }
     }
 }

@@ -66,61 +66,17 @@ function editModel(id) {
     });
 }
 
-// 删除模型
-function deleteModel(id) {
-    layer.confirm('确定要删除这条记录吗？', {
+
+// 下载全部附件
+function downloadAllAttachments(id) {
+    layer.confirm('确定要下载该车辆的所有附件吗？', {
         btn: ['确定', '取消']
     }, function (index) {
-        $.ajax({
-            type: 'POST',
-            url: '/CarDataLibrary/Delete',
-            data: JSON.stringify([id]),
-            contentType: 'application/json',
-            success: function (data) {
-                if (data.flag) {
-                    layer.msg('删除成功');
-                    $("#table_list").trigger("reloadGrid");
-                } else {
-                    layer.msg('删除失败：' + data.msg);
-                }
-            },
-            error: function () {
-                layer.msg('删除失败');
-            }
-        });
-        layer.close(index);
-    });
-}
+        // 调用后端接口下载压缩包
+        var downloadUrl = '/CarDataLibrary/DownloadAllFiles?id=' + id;
+        window.open(downloadUrl, '_blank');
 
-// 批量删除
-function delData() {
-    var ids = $("#table_list").jqGrid('getGridParam', 'selarrrow');
-    if (ids.length == 0) {
-        layer.msg('请选择要删除的记录');
-        return;
-    }
-
-    layer.confirm('确定要删除选中的记录吗？', {
-        btn: ['确定', '取消']
-    }, function (index) {
-        $.ajax({
-            type: 'POST',
-            url: '/CarDataLibrary/Delete',
-            data: JSON.stringify(ids),
-            contentType: 'application/json',
-            success: function (data) {
-                if (data.flag) {
-                    layer.msg('删除成功');
-                    $("#table_list").trigger("reloadGrid");
-                } else {
-                    layer.msg('删除失败：' + data.msg);
-                }
-            },
-            error: function () {
-                layer.msg('删除失败');
-            }
-        });
-        layer.close(index);
+        layer.msg('开始下载附件...');
     });
 }
 
@@ -135,7 +91,7 @@ $(document).ready(function () {
         url: '/CarDataLibrary/GetListWithPager',
         colNames: ['操作', '主键', '车牌号', '创建时间', '创建人', '更新时间', '更新人'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
             { name: 'carNum', index: 'CarNum', width: 150, hidden: common.fieldVisible('CarNum') },
             { name: 'creator', index: 'Creator', width: 150, hidden: common.fieldVisible('Creator') },
@@ -173,8 +129,10 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
+                auditAction += "<a onclick=\"downloadAllAttachments('" + id[0] + "')\" style='color:#5cb85c'>下载附件</a>";
+
                 if (editRight == "'True'") {
-                    auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
+                    auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
                 }
 
                 auditAction += "</div>";

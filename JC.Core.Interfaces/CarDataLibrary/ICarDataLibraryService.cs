@@ -39,5 +39,19 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <param name="dto">模型</param>
         /// <returns></returns>
         Task<bool> UpdateAsync(CarDataLibraryUpdateDto dto);
+
+        /// <summary>
+        /// 验证车牌号是否存在
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        Task<bool> ExistsByCarNumAsync(string carNum, string id);
+
+        /// <summary>
+        /// 获取基础资料车牌
+        /// </summary>
+        /// <returns></returns>
+        Task<PagedResult<BasicInformationDto>> GetBasicInformationCarNumAsync(CarDataLibraryFilters filters);
     }
 }

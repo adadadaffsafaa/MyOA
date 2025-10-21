@@ -1,5 +1,39 @@
 var selectedFile = null;
 
+//获取车牌号
+$("#CarNum").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { carNum: "车牌号" },
+    effectiveFields: ["carNum"],
+    getDataMethod: "url",
+    url: "/CarDataLibrary/GetBasicInformationCarNum?CarName=",
+    idField: "typeCode",
+    keyField: "carNum"
+}).on('onSetSelectValue', function (e, data) {
+    var CarNum = $("#CarNum").val();
+    //校验资料库中是否已经存在此车,存在则无法再添加
+    if (CarNum != null) {
+        $.ajax({
+            url: "/CarDataLibrary/ExistsByCarNum?CarNum=" + CarNum,    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+            type: "POST",   //请求方式
+            success: function (data) {
+                if (data.success) {
+                    parent.layer.msg(CarNum + "车辆已经存在资料库！", { icon: 2 });
+                    document.getElementById("TJ-box").setAttribute("disabled", true);//设置不可点击
+                } else {
+                    document.getElementById("TJ-box").removeAttribute("disabled");//去掉不可点击
+                }
+            },
+        });
+    }
+
+}).on('onUnsetSelectValue', function () {
+});
+
 
 $(document).ready(function () {
     // 文件选择事件
@@ -114,16 +148,8 @@ function validateForm() {
         return false;
     }
 
-    // 验证车牌号格式（简单验证）
-    var carNumPattern = /^[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼使领A-Z]{1}[A-Z]{1}[A-Z0-9]{4}[A-Z0-9挂学警港澳]{1}$/;
-    if (!carNumPattern.test(carNum)) {
-        layer.msg('请输入正确的车牌号格式');
-        $('#CarNum').focus();
-        return false;
-    }
-
     if (selectedFiles.length === 0) {
-        layer.msg('请选择合同附件');
+        layer.msg('请选择附件');
         return false;
     }
 

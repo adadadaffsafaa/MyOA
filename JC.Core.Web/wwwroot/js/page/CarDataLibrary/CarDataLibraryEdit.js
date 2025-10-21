@@ -80,10 +80,14 @@ function updateFileList() {
     if (existingAttachments && existingAttachments.length > 0) {
         for (var i = 0; i < existingAttachments.length; i++) {
             var attachment = existingAttachments[i];
+            var displayName = attachment.FileName || '';
+            var displaySize = attachment.FileSize || 0;
             var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
-                '<span class="file-name">' + attachment.fileName + '</span> ' +
-                '<span class="file-size">(' + formatFileSize(attachment.fileSize) + ')</span> ' +
+                '<span class="file-name">' + displayName + '</span> ' +
+                '<span class="file-size">(' + formatFileSize(displaySize) + ')</span> ' +
                 '<span class="text-muted">(已存在)</span> ' +
+                '<button type="button" class="btn btn-xs btn-info" onclick="viewFile(\'' + attachment.FilePath + '\', \'' + attachment.FileName + '\')">查看</button> ' +
+                '<button type="button" class="btn btn-xs btn-success" onclick="downloadFile(\'' + attachment.FilePath + '\', \'' + attachment.FileName + '\')">下载</button> ' +
                 '<button type="button" class="btn btn-xs btn-danger" onclick="removeExistingFile(' + i + ')">删除</button>' +
                 '</div>');
             $('#selectedFiles').append(fileItem);
@@ -96,10 +100,74 @@ function updateFileList() {
         var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
             '<span class="file-name">' + file.name + '</span> ' +
             '<span class="file-size">(' + formatFileSize(file.size) + ')</span> ' +
+            '<button type="button" class="btn btn-xs btn-info" onclick="viewNewFile(' + i + ')">查看</button> ' +
+            '<button type="button" class="btn btn-xs btn-success" onclick="downloadNewFile(' + i + ')">下载</button> ' +
             '<button type="button" class="btn btn-xs btn-danger" onclick="removeFile(' + i + ')">删除</button>' +
             '</div>');
         $('#selectedFiles').append(fileItem);
     }
+}
+
+// 查看已存在的文件
+function viewFile(filePath, fileName) {
+    var fullPath = window.location.origin + filePath;
+    window.open(fullPath, '_blank');
+}
+
+// 下载已存在的文件
+function downloadFile(filePath, fileName) {
+    var fullPath = window.location.origin + filePath;
+    var link = document.createElement('a');
+    link.href = fullPath;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// 查看新选择的文件
+function viewNewFile(index) {
+    var file = selectedFiles[index];
+    var url = URL.createObjectURL(file);
+    window.open(url, '_blank');
+}
+
+// 下载新选择的文件
+function downloadNewFile(index) {
+    var file = selectedFiles[index];
+    var url = URL.createObjectURL(file);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+// 下载全部文件
+function downloadAllFiles() {
+    var allFiles = [];
+
+    // 收集已存在的附件
+    if (existingAttachments && existingAttachments.length > 0) {
+        for (var i = 0; i < existingAttachments.length; i++) {
+            allFiles.push({
+                name: existingAttachments[i].FileName,
+                path: existingAttachments[i].FilePath,
+                isExisting: true
+            });
+        }
+    }
+
+    if (allFiles.length === 0) {
+        layer.msg('没有文件可下载');
+        return;
+    }
+
+    // 调用后端接口下载压缩包
+    var downloadUrl = '/CarDataLibrary/DownloadAllFiles?id=' + $('#Id').val();
+    window.open(downloadUrl, '_blank');
 }
 
 // 保存编辑

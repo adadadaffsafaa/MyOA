@@ -27,13 +27,19 @@
                 <div class="panel-body">
                     <form id="uploadForm" enctype="multipart/form-data">
                         @Html.AntiForgeryToken()
-                        
+
                         <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="CovenantName">车牌号 <span class="text-danger">*</span></label>
-                                    @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", placeholder = "请输入车牌号" })
-                                    @Html.ValidationMessageFor(m => m.CarNum, "", new { @class = "text-danger" })
+                            <div class="col-md-12">
+                                <label class="col-sm-2 control-label">车牌号：<span class="red">*</span></label>
+                                <div class="col-sm-3 input-group">
+                                    <input asp-for="CarNum" id="CarNum" class="form-control" placeholder="输入车牌号..." onblur="checkCar()" />
+                                    <span asp-validation-for="CarNum"></span>
+                                    <div class="input-group-btn">
+                                        <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                            <span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right" role="menu" style="overflow:auto"></ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -41,7 +47,7 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label for="fileInput">附件 <span class="text-danger">*</span></label>
+                                    <label class="col-sm-2 control-label" for="fileInput">附件 <span class="text-danger">*</span></label>
                                     <input type="file" id="fileInput" name="files" multiple accept=".jpg,.jpeg,.png,.gif,.bmp" class="form-control" />
                                     <small class="form-text text-danger">支持上传图片文件(JPG/PNG/GIF/BMP)，可同时选择多个文件</small>
                                     <br>
@@ -62,7 +68,7 @@
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <button type="button" class="btn btn-primary" onclick="saveAdd()">
+                                    <button type="button" id="TJ-box" class="btn btn-primary" onclick="saveAdd()">
                                         <i class="fa fa-save"></i> 保存
                                     </button>
                                     <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">

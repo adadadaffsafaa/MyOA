@@ -210,6 +210,31 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         }
 
         /// <summary>
+        /// 获取车牌下拉框
+        /// </summary>
+        /// <returns></returns>
+        public async Task<PagedResult<BasicInformationDto>> GetBasicInformationCarNumAsync(CarDataLibraryFilters filters)
+        {
+            if (filters == null)
+                return new PagedResult<BasicInformationDto>(1, 0);
+
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted);
+
+            if (filters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+
+
+            return await query.OrderByDescending(x => x.CreateDateTime)
+                .Select(x => new BasicInformationDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                }).PagingAsync(filters.page, filters.rows);
+        }
+
+        /// <summary>
         /// 构建查询条件
         /// </summary>
         /// <param name="filters">过滤条件</param>

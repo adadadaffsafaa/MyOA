@@ -1161,6 +1161,24 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/CarDataLibrary/CarDataLibraryIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryAdd.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/CarDataLibrary/CarDataLibraryAdd.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/CarDataLibrary/CarDataLibraryEdit.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",
