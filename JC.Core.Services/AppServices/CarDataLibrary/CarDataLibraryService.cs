@@ -1,5 +1,6 @@
 using AutoMapper;
 using JC.Core.Data;
+using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.CarDataLibrary;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
@@ -299,10 +300,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         /// <summary>
         /// 根据id上传车辆资料
         /// </summary>
-        /// <param name="attachment">文件</param>
+        /// <param name="file">文件</param>
         /// <param name="id">id</param>
+        /// <param name="userId">操作人</param>
         /// <returns></returns>
-        public async Task<StatusDto> UploadFileAsync(IFormFile file, string id)
+        public async Task<StatusDto> UploadFileAsync(IFormFile file, string id, string userId)
         {
             try
             {
@@ -338,6 +340,12 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 
                 entity.UpdateTime = DateTime.Now;
 
+                if (userId.IsNotBlank())
+                {
+                    var user = await _context.Users.Where(x => x.Id == userId).Select(x=>x.RealName).FirstOrDefaultAsync();
+                    entity.Updater = user;
+                }
+
                 StatusDto dto = new();
                 dto.Success = await _context.SaveChangesAsync() > 0;
                 dto.Message = dto.Success ? "上传成功" : "上传失败";
@@ -351,13 +359,81 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             }
         }
 
+
+        /// <summary>
+        /// 新增车辆资料
+        /// </summary>
+        /// <param name="files">文件</param>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="userId">操作人</param>
+        /// <returns></returns>
+        public async Task<StatusDto> AddCarDataLibrarAsync(List<IFormFile> files, string carNum, string remarks, string userId)
+        {
+            try
+            {
+                if (carNum.IsBlank())
+                {
+                    return new StatusDto { Success = false, Message = "车牌号不能为空" };
+                }
+
+                if (await ExistsByCarNumAsync(carNum))
+                {
+                    return new StatusDto { Success = false, Message = "该车辆已存在资料库，请不要重复添加" };
+                }
+
+                if (files == null || files.Count == 0)
+                {
+                    return new StatusDto { Success = false, Message = "文件不能为空" };
+                }
+
+                List<AttachmentDto> attachmentList = new();
+                foreach (var file in files)
+                {
+                    var attachment = await GetAttachmentDto(file);
+                    attachmentList.Add(attachment);
+                }
+
+                CarDataLibraryEntity entity = new()
+                {
+                    CarNum = carNum,
+                    Remarks = remarks
+                };
+
+                entity.Init();
+                if (attachmentList.Count > 0)
+                {
+                    entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachmentList);
+                }
+                if (userId.IsNotBlank())
+                {
+                    var user = await _context.Users.Where(x => x.Id == userId).Select(x => x.RealName).FirstOrDefaultAsync();
+                    entity.Creator = user;
+                }
+
+                _context.CarDataLibrary.Add(entity);
+
+                StatusDto dto = new();
+                dto.Success = await _context.SaveChangesAsync() > 0;
+                dto.Message = dto.Success ? "保存成功" : "保存失败";
+
+                return dto;
+            }
+            catch (Exception ex)
+            {
+                log.Error($"新增车辆资料库失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
         /// <summary>
         /// 根据id删除车辆资料
         /// </summary>
         /// <param name="filePath">文件名</param>
         /// <param name="id">id</param>
+        /// <param name="userId">操作人</param>
         /// <returns></returns>
-        public async Task<bool> DeleteFileAsync(string filePath, string id)
+        public async Task<bool> DeleteFileAsync(string filePath, string id, string userId)
         {
             try
             {
@@ -377,6 +453,12 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 }
 
                 entity.UpdateTime = DateTime.Now;
+
+                if (userId.IsNotBlank())
+                {
+                    var user = await _context.Users.Where(x => x.Id == userId).Select(x => x.RealName).FirstOrDefaultAsync();
+                    entity.Updater = user;
+                }
 
                 return await _context.SaveChangesAsync() > 0;
             }

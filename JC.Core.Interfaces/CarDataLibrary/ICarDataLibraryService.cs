@@ -70,18 +70,31 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <summary>
         /// 根据id上传车辆资料
         /// </summary>
-        /// <param name="attachment">文件</param>
+        /// <param name="file">文件</param>
         /// <param name="id">id</param>
+        /// <param name="userId">操作人</param>
         /// <returns></returns>
-        Task<StatusDto> UploadFileAsync(IFormFile file, string id);
+        Task<StatusDto> UploadFileAsync(IFormFile file, string id, string userId);
+
+
+        /// <summary>
+        /// 新增车辆资料
+        /// </summary>
+        /// <param name="files">文件</param>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="userId">操作人</param>
+        /// <returns></returns>
+        Task<StatusDto> AddCarDataLibrarAsync(List<IFormFile> files, string carNum, string remarks, string userId);
 
         /// <summary>
         /// 根据id删除车辆资料
         /// </summary>
         /// <param name="filePath">文件名</param>
         /// <param name="id">id</param>
+        /// <param name="userId">操作人</param>
         /// <returns></returns>
-        Task<bool> DeleteFileAsync(string filePath, string id);
+        Task<bool> DeleteFileAsync(string filePath, string id, string userId);
 
         /// <summary>
         /// 处理文件上传并保存新增
