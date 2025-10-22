@@ -108,19 +108,6 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
                 Remarks = dto.Remarks
             };
 
-            // 反序列化Enclosure字段，填充Attachments列表
-            if (!string.IsNullOrEmpty(dto.Enclosure))
-            {
-                try
-                {
-                    updateDto.Attachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(dto.Enclosure);
-                }
-                catch
-                {
-                    updateDto.Attachments = new List<AttachmentDto>();
-                }
-            }
-
             return View(updateDto);
         }
 

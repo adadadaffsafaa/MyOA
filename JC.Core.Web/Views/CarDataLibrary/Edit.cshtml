@@ -27,7 +27,7 @@
                     <form id="uploadForm" enctype="multipart/form-data">
                         @Html.AntiForgeryToken()
                         @Html.HiddenFor(m => m.Id)
-                        <input type="hidden" id="existingAttachments" value="@(Model.Attachments != null ? Newtonsoft.Json.JsonConvert.SerializeObject(Model.Attachments) : "[]")" />
+                        <input type="hidden" id="existingAttachments" value="@(Model.Enclosure)" />
 
                         <div class="row">
                             <div class="col-md-6">

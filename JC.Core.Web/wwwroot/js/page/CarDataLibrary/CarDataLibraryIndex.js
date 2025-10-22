@@ -89,7 +89,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CarDataLibrary/GetListWithPager',
-        colNames: ['操作', '主键', '车牌号', '创建时间', '创建人', '更新时间', '更新人', '备注'],
+        colNames: ['操作', '主键', '车牌号', '创建人', '创建时间', '更新人', '更新时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
@@ -112,7 +112,7 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' },
                 hidden: common.fieldVisible('updateTime')
             },
-            { name: 'remarks', index: 'Remarks', width: 200, hidden: common.fieldVisible('Remarks') },
+            { name: 'remarks', index: 'Remarks', width: 250, hidden: common.fieldVisible('Remarks') },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
