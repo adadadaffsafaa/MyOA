@@ -1,7 +1,10 @@
 using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.CarDataLibrary;
+using JC.Core.Models.Customer;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.CarDataLibrary;
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -18,6 +21,16 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <param name="filters">查询过滤参数</param>
         /// <returns></returns>
         Task<PagedResult<CarDataLibraryDto>> SearchAsync(CarDataLibraryFilters filters);
+
+        /// <summary>
+        /// 获取车辆列表
+        /// </summary>
+        /// <param name="searchValue">前端查询值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<List<CarDataLibraryDto>> GetCarNumListAsync(string searchValue, int pageIndex, int pageSize);
+
 
         /// <summary>
         /// 添加
@@ -53,5 +66,21 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// </summary>
         /// <returns></returns>
         Task<PagedResult<BasicInformationDto>> GetBasicInformationCarNumAsync(CarDataLibraryFilters filters);
+
+        /// <summary>
+        /// 根据id上传车辆资料
+        /// </summary>
+        /// <param name="attachment">文件</param>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        Task<StatusDto> UploadFileAsync(IFormFile file, string id);
+
+        /// <summary>
+        /// 根据id删除车辆资料
+        /// </summary>
+        /// <param name="filePath">文件名</param>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        Task<bool> DeleteFileAsync(string filePath, string id);
     }
 }

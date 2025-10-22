@@ -1,4 +1,5 @@
 ﻿using JC.Core.Models.ExitWebTask;
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 
 namespace JC.Core.Models.Filters.Api
@@ -475,5 +476,10 @@ namespace JC.Core.Models.Filters.Api
         /// 跟进内容
         /// </summary>
         public string ModifiedContent { get; set; }
+
+        /// <summary>
+        /// 文件名
+        /// </summary>
+        public string FilePath { get; set; }
     }
 }

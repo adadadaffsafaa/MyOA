@@ -7,11 +7,15 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.CarDataLibrary;
 using JC.Core.Models;
 using JC.Core.Models.CarDataLibrary;
+using JC.Core.Models.Customer;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.CarDataLibrary;
 using log4net;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -77,6 +81,40 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 log.Error($"查询车辆资料库失败：{ex.Message}", ex);
                 throw;
             }
+        }
+
+        /// <summary>
+        /// 获取车辆列表
+        /// </summary>
+        /// <param name="searchValue">前端查询值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        public async Task<List<CarDataLibraryDto>> GetCarNumListAsync(string searchValue, int pageIndex, int pageSize)
+        {
+            List<CarDataLibraryDto> carNumList = new();
+
+            var queryCarDataLibraries = _context.CarDataLibrary.Where(x => !x.IsDeleted);
+
+            if (searchValue.IsNotBlank())
+            {
+                queryCarDataLibraries = queryCarDataLibraries.Where(x => x.CarNum.Contains(searchValue));
+            }
+
+            if (pageIndex > 0 && pageSize > 0)
+            {
+                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+                queryCarDataLibraries = queryCarDataLibraries.Select(x => x).Skip(skip).Take(pageSize);
+            }
+
+            carNumList = await (from b in queryCarDataLibraries
+                                      select new CarDataLibraryDto
+                                      {
+                                          CarNum = b.CarNum,
+                                          Id = b.Id,
+                                      }).ToListAsync();
+
+            return carNumList;
         }
 
         /// <summary>
@@ -256,6 +294,132 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 page = page,
                 pagesize = pageSize
             };
+        }
+
+        /// <summary>
+        /// 根据id上传车辆资料
+        /// </summary>
+        /// <param name="attachment">文件</param>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        public async Task<StatusDto> UploadFileAsync(IFormFile file, string id)
+        {
+            try
+            {
+                if (file == null || file.Length == 0)
+                {
+                    return new StatusDto { Success = false, Message = "文件不能为空" };
+                }
+
+                if (string.IsNullOrEmpty(id))
+                {
+                    return new StatusDto { Success = false, Message = "ID不能为空" };
+                }
+
+                var attachment =await GetAttachmentDto(file);
+
+                var entity = await _context.CarDataLibrary.FindAsync(id);
+                if (entity == null)
+                    return new StatusDto { Success = false, Message = "查询不到车辆资料" };
+
+                List<AttachmentDto> attachmentList = new();
+                if (entity.Enclosure != null && entity.Enclosure.Length > 0)
+                {
+                    attachmentList = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(entity.Enclosure);
+                }
+
+                attachmentList.Add(attachment);
+
+                // 序列化附件信息
+                if (attachment != null )
+                {
+                    entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachmentList);
+                }
+
+                entity.UpdateTime = DateTime.Now;
+
+                StatusDto dto = new();
+                dto.Success = await _context.SaveChangesAsync() > 0;
+                dto.Message = dto.Success ? "上传成功" : "上传失败";
+
+                return dto;
+            }
+            catch (Exception ex)
+            {
+                log.Error($"更新车辆资料库失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 根据id删除车辆资料
+        /// </summary>
+        /// <param name="filePath">文件名</param>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        public async Task<bool> DeleteFileAsync(string filePath, string id)
+        {
+            try
+            {
+                var entity = await _context.CarDataLibrary.FindAsync(id);
+                if (entity == null || entity.Enclosure == null || entity.Enclosure.Length <= 0)
+                {
+                    return false;
+                }
+
+                List<AttachmentDto> attachmentList = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(entity.Enclosure);
+                attachmentList = attachmentList.Where(x => x.FilePath != filePath).ToList();
+
+                // 序列化附件信息
+                if (attachmentList != null)
+                {
+                    entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachmentList);
+                }
+
+                entity.UpdateTime = DateTime.Now;
+
+                return await _context.SaveChangesAsync() > 0;
+            }
+            catch (Exception ex)
+            {
+                log.Error($"删除车辆资料库失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        private async Task<AttachmentDto> GetAttachmentDto(IFormFile file)
+        {
+
+            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+            var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CarDataLibrary");
+            // 确保目录存在
+            if (!Directory.Exists(uploadPath))
+            {
+                Directory.CreateDirectory(uploadPath);
+            }
+
+            // 生成唯一文件名
+            var fileName = $"{Guid.NewGuid()}{fileExtension}";
+            var filePath = Path.Combine(uploadPath, fileName);
+
+            // 保存文件
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            // 添加到附件列表
+            var attachment = new AttachmentDto
+            {
+                FileName = file.FileName,
+                FilePath = $"/UploadFile/CarDataLibrary/{fileName}",
+                FileSize = file.Length,
+                FileType = fileExtension,
+                UploadTime = DateTime.Now
+            };
+
+            return attachment;
         }
 
         /// <summary>
