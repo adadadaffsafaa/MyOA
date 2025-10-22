@@ -120,79 +120,15 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         [Description("车辆资料库-保存新增")]
         public async Task<IActionResult> SaveAdd(CarDataLibraryAddDto dto)
         {
-            try
+            if (ModelState.IsValid)
             {
-                if (ModelState.IsValid)
-                {
-                    // 处理上传的文件
-                    var files = Request.Form.Files;
-                    if (files != null && files.Count > 0)
-                    {
-                        var attachments = new List<AttachmentDto>();
-                        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CarDataLibrary");
-
-                        // 确保上传目录存在
-                        if (!Directory.Exists(uploadPath))
-                        {
-                            Directory.CreateDirectory(uploadPath);
-                        }
-
-                        foreach (var file in files)
-                        {
-                            // 验证文件类型
-                            var allowedExtensions = new List<string> {
-                                ".jpg", ".jpeg", ".png", ".gif", ".bmp",
-                            };
-                            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-                            if (!allowedExtensions.Contains(fileExtension))
-                            {
-                                return Json(new { success = false, message = "只支持图片(JPG/PNG/GIF/BMP）格式" });
-                            }
-
-
-                            // 生成唯一文件名
-                            var fileName = $"{Guid.NewGuid()}{fileExtension}";
-                            var filePath = Path.Combine(uploadPath, fileName);
-
-                            // 保存文件
-                            using (var stream = new FileStream(filePath, FileMode.Create))
-                            {
-                                await file.CopyToAsync(stream);
-                            }
-
-                            // 添加到附件列表
-                            attachments.Add(new AttachmentDto
-                            {
-                                FileName = file.FileName,
-                                FilePath = $"/UploadFile/CarDataLibrary/{fileName}",
-                                FileSize = file.Length,
-                                FileType = fileExtension,
-                                UploadTime = DateTime.Now
-                            });
-                        }
-
-                        dto.Attachments = attachments;
-                    }
-                    else
-                    {
-                        return Json(new StatusDto { Success = false, Message = "请选择附件" });
-                    }
-
-                    dto.Creator = User.Identity.GetLoginUserName();
-                    var result = await _carDataLibraryService.AddAsync(dto);
-                    if (!string.IsNullOrEmpty(result))
-                    {
-                        return Json(new StatusDto { Success = true, Message = "保存成功" });
-                    }
-                }
-
-                return Json(new StatusDto { Success = false, Message = "保存失败" });
+                var files = Request.Form.Files;
+                var creator = User.Identity.GetLoginUserName();
+                var result = await _carDataLibraryService.SaveAddWithFilesAsync(dto, files, creator);
+                return Json(result);
             }
-            catch (Exception ex)
-            {
-                return Json(new StatusDto { Success = false, Message = ex.Message });
-            }
+
+            return Json(new StatusDto { Success = false, Message = "模型验证失败" });
         }
 
         /// <summary>
@@ -204,96 +140,16 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         [Description("车辆资料库-保存编辑")]
         public async Task<IActionResult> SaveEdit(CarDataLibraryUpdateDto dto)
         {
-            try
+            if (ModelState.IsValid)
             {
-                if (ModelState.IsValid)
-                {
-                    var allAttachments = new List<AttachmentDto>();
-                    
-                    // 处理保留的已存在附件
-                    var existingAttachmentsJson = Request.Form["existingAttachments"].FirstOrDefault();
-                    if (!string.IsNullOrEmpty(existingAttachmentsJson))
-                    {
-                        try
-                        {
-                            var existingAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(existingAttachmentsJson);
-                            if (existingAttachments != null)
-                            {
-                                allAttachments.AddRange(existingAttachments);
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            return Json(new StatusDto { Success = false, Message = "处理已存在附件失败: " + ex.Message });
-                        }
-                    }
-
-                    // 处理新上传的文件
-                    var files = Request.Form.Files;
-                    if (files != null && files.Count > 0)
-                    {
-                        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CarDataLibrary");
-
-                        // 确保上传目录存在
-                        if (!Directory.Exists(uploadPath))
-                        {
-                            Directory.CreateDirectory(uploadPath);
-                        }
-
-                        foreach (var file in files)
-                        {
-                            // 验证文件类型
-                            var allowedExtensions = new List<string> {
-                                ".jpg", ".jpeg", ".png", ".gif", ".bmp",
-                            };
-                            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-                            if (!allowedExtensions.Contains(fileExtension))
-                            {
-                                return Json(new { success = false, message = "只支持图片(JPG/PNG/GIF/BMP）格式" });
-                            }
-
-                            // 生成唯一文件名
-                            var fileName = $"{Guid.NewGuid()}{fileExtension}";
-                            var filePath = Path.Combine(uploadPath, fileName);
-
-                            // 保存文件
-                            using (var stream = new FileStream(filePath, FileMode.Create))
-                            {
-                                await file.CopyToAsync(stream);
-                            }
-
-                            // 添加到附件列表
-                            allAttachments.Add(new AttachmentDto
-                            {
-                                FileName = file.FileName,
-                                FilePath = $"/UploadFile/CarDataLibrary/{fileName}",
-                                FileSize = file.Length,
-                                FileType = fileExtension,
-                                UploadTime = DateTime.Now
-                            });
-                        }
-                    }
-
-                    // 将附件列表序列化为JSON存储到Enclosure字段
-                    dto.Attachments = allAttachments;
-                    dto.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(allAttachments);
-
-                    dto.Updater = User.Identity.GetLoginUserName();
-                    dto.UpdateTime = DateTime.Now;
-                    var result = await _carDataLibraryService.UpdateAsync(dto);
-                    if (result)
-                    {
-                        return Json(new StatusDto { Success = true, Message = "保存成功" });
-                    }
-                }
-
-                return Json(new StatusDto { Success = false, Message = "保存失败" });
+                var files = Request.Form.Files;
+                var existingAttachmentsJson = Request.Form["existingAttachments"].FirstOrDefault();
+                var updater = User.Identity.GetLoginUserName();
+                var result = await _carDataLibraryService.SaveEditWithFilesAsync(dto, files, existingAttachmentsJson, updater);
+                return Json(result);
             }
-            catch (Exception ex)
-            {
-                return Json(new StatusDto { Success = false, Message = ex.Message });
-            }
+
+            return Json(new StatusDto { Success = false, Message = "模型验证失败" });
         }
 
         /// <summary>
@@ -325,60 +181,7 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         {
             try
             {
-                // 获取车辆资料信息
-                var dto = await _carDataLibraryService.FindAsync(id);
-                if (dto == null)
-                {
-                    return NotFound("车辆资料不存在");
-                }
-
-                // 解析附件信息
-                var attachments = new List<AttachmentDto>();
-                if (!string.IsNullOrEmpty(dto.Enclosure))
-                {
-                    try
-                    {
-                        attachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(dto.Enclosure);
-                    }
-                    catch
-                    {
-                        attachments = new List<AttachmentDto>();
-                    }
-                }
-
-                if (attachments == null || attachments.Count == 0)
-                {
-                    return NotFound("没有附件可下载");
-                }
-
-                // 创建临时压缩包
-                var tempZipPath = Path.Combine(Path.GetTempPath(), $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
-                
-                using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
-                {
-                    foreach (var attachment in attachments)
-                    {
-                        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
-                        
-                        if (System.IO.File.Exists(filePath))
-                        {
-                            var entry = zipFile.CreateEntry(attachment.FileName);
-                            using (var entryStream = entry.Open())
-                            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
-                            {
-                                await fileStream.CopyToAsync(entryStream);
-                            }
-                        }
-                    }
-                }
-
-                // 返回文件
-                var fileBytes = await System.IO.File.ReadAllBytesAsync(tempZipPath);
-                var fileName = $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip";
-                
-                // 清理临时文件
-                System.IO.File.Delete(tempZipPath);
-                
+                var (fileBytes, fileName) = await _carDataLibraryService.DownloadAllFilesAsync(id);
                 return File(fileBytes, "application/zip", fileName);
             }
             catch (Exception ex)

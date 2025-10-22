@@ -82,5 +82,38 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <param name="id">id</param>
         /// <returns></returns>
         Task<bool> DeleteFileAsync(string filePath, string id);
+
+        /// <summary>
+        /// 处理文件上传并保存新增
+        /// </summary>
+        /// <param name="dto">新增模型</param>
+        /// <param name="files">上传的文件集合</param>
+        /// <param name="creator">创建者</param>
+        /// <returns></returns>
+        Task<StatusDto> SaveAddWithFilesAsync(CarDataLibraryAddDto dto, IFormFileCollection files, string creator);
+
+        /// <summary>
+        /// 处理文件上传并保存编辑
+        /// </summary>
+        /// <param name="dto">编辑模型</param>
+        /// <param name="files">上传的文件集合</param>
+        /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
+        /// <param name="updater">更新者</param>
+        /// <returns></returns>
+        Task<StatusDto> SaveEditWithFilesAsync(CarDataLibraryUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string updater);
+
+        /// <summary>
+        /// 处理文件上传的公共方法
+        /// </summary>
+        /// <param name="files">文件集合</param>
+        /// <returns></returns>
+        Task<List<AttachmentDto>> ProcessFileUploadAsync(IFormFileCollection files);
+
+        /// <summary>
+        /// 下载所有文件（压缩包）
+        /// </summary>
+        /// <param name="id">车辆资料ID</param>
+        /// <returns></returns>
+        Task<(byte[] fileBytes, string fileName)> DownloadAllFilesAsync(string id);
     }
 }
