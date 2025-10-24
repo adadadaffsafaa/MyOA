@@ -21,12 +21,12 @@
                 <div class="form-group" style="margin-left: 50px;margin-top: 20px">
                     <label class="col-sm-2 control-label">车牌号  :</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled"})
+                        @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled" })
                         @Html.ValidationMessageFor(m => m.CarNum)
                     </div>
                     <label class="col-sm-2 control-label">车载号  :</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control text-background-color", disabled = "disabled"})
+                        @Html.TextBoxFor(m => m.TerminalID, new { @class = "form-control text-background-color", disabled = "disabled" })
                         @Html.ValidationMessageFor(m => m.TerminalID)
                     </div>
                 </div>
@@ -35,7 +35,7 @@
                 <div class="form-group" style="margin-left: 50px;margin-top: 20px">
                     <label class="col-sm-2 control-label">入网时间 :</label>
                     <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.NetworkAccessDate, new { @class = "form-control text-background-color", disabled = "disabled"})
+                        @Html.TextBoxFor(m => m.NetworkAccessDate, new { @class = "form-control text-background-color", disabled = "disabled" })
                     </div>
                 </div>
             </div>
@@ -62,24 +62,20 @@
                             }
                         </select>
                     </div>
-                    <label class="col-sm-2 control-label">是否更改货运时间<span class="red">*</span>：</label>
+
+                    <label class="col-sm-2 control-label">
+                        是否更改货运时间<span class="red">*</span>：
+                    </label>
                     <div class="col-sm-4">
+                        @{
+                            var options = new[] { "是", "否" };
+                            var isFreight = Model?.IsFreightStr;
+                        }
                         <select id="IsFreightStr" name="IsFreightStr" class="form-control">
-                            @if (Model.IsFreightStr != "是" && Model.IsFreightStr != "否")
+                            <option value="" selected="@(string.IsNullOrEmpty(isFreight) || !options.Contains(isFreight))">请选择</option>
+                            @foreach (var option in options)
                             {
-                                <option value="" selected></option>
-                                <option value="是">是</option>
-                                <option value="否">否</option>
-                            }
-                            @if (Model.IsFreightStr == "是")
-                            {
-                                <option value="是" selected>是</option>
-                                <option value="否">否</option>
-                            }
-                            @if (Model.IsFreightStr == "否")
-                            {
-                                <option value="是">是</option>
-                                <option value="否" selected>否</option>
+                                <option value="@option" selected="@(isFreight == option)">@option</option>
                             }
                         </select>
                     </div>
@@ -125,6 +121,44 @@
                     <label class="col-sm-2 control-label">最后上线时间 :</label>
                     <div class="col-sm-4">
                         <input id="LastOnlineDate" name="LastOnlineDate" class="form-control" value="@Model.LastOnlineDateStr" />
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+
+                    <label class="col-sm-2 control-label">
+                        车牌颜色：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var licensePlateColorOptions = new[] { "黄色", "蓝色", "黄绿", "渐变绿", "黑色", "其他" };
+                            var isLicensePlateColorFreight = Model?.LicensePlateColor;
+                        }
+                        <select id="LicensePlateColor" name="LicensePlateColor" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isLicensePlateColorFreight) || !licensePlateColorOptions.Contains(isLicensePlateColorFreight))">请选择</option>
+                            @foreach (var licensePlateColorOption in licensePlateColorOptions)
+                            {
+                                <option value="@licensePlateColorOption" selected="@(isLicensePlateColorFreight == licensePlateColorOption)">@licensePlateColorOption</option>
+                            }
+                        </select>
+                    </div>
+
+                    <label class="col-sm-2 control-label">
+                        卫星定位装置模式<span class="red">*</span>：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var gpsDeviceModeOptions = new[] { "北斗", "GPS", "GPS/北斗双模", "其他" };
+                            var isGpsDeviceModeFreight = Model?.GpsDeviceMode;
+                        }
+                        <select id="GpsDeviceMode" name="GpsDeviceMode" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isGpsDeviceModeFreight) || !gpsDeviceModeOptions.Contains(isGpsDeviceModeFreight))">请选择</option>
+                            @foreach (var gpsDeviceModeOption in gpsDeviceModeOptions)
+                            {
+                                <option value="@gpsDeviceModeOption" selected="@(isGpsDeviceModeFreight == gpsDeviceModeOption)">@gpsDeviceModeOption</option>
+                            }
+                        </select>
                     </div>
                 </div>
             </div>
@@ -265,6 +299,8 @@
                 VehicleTerminalModel: $('#VehicleTerminalModelExt').val(),
                 ProduceFactory: $('#ProduceFactory').val(),
                 AnnouncementBatch: $('#AnnouncementBatch').val(),
+                LicensePlateColor: $('#LicensePlateColor').val(),
+                GpsDeviceMode: $('#GpsDeviceMode').val(),
                 ProveRemarks: $('#ProveRemarks').val(),
                 Remarks: $('#Remarks').val(),
             };

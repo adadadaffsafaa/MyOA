@@ -46,7 +46,7 @@ function editModel(id) {
                 title: "修改GPS入网证明信息",
                 type: 2,
                 area: ['90%', '90%'],
-                content: ['/GpsRenewalProve/EditGPSRenewalPage?CarNum=' + data.carNum + "&TerminalID=" + data.terminalID + "&IsPrintedStr=" + data.isPrintedStr + "&IsFreightStr=" + data.isFreightStr + "&Money=" + data.money + "&EquipmentName=" + data.equipmentName + "&NetworkAccessDate=" + data.networkAccessDate + "&CarOwner=" + data.carOwner + "&VehicleTerminalModel=" + data.vehicleTerminalModel + "&ProduceFactory=" + data.produceFactory + "&AnnouncementBatch=" + data.announcementBatch + "&LastOnlineDate=" + data.lastOnlineDate + "&ServeValidStartDate=" + data.serveValidStartDate + "&ServeValidLastDate=" + data.serveValidLastDate + "&ProveRemarks=" + data.proveRemarks + "&Remarks=" + data.remarks],
+                content: ['/GpsRenewalProve/EditGPSRenewalPage?CarNum=' + data.carNum + "&TerminalID=" + data.terminalID + "&IsPrintedStr=" + data.isPrintedStr + "&IsFreightStr=" + data.isFreightStr + "&Money=" + data.money + "&EquipmentName=" + data.equipmentName + "&NetworkAccessDate=" + data.networkAccessDate + "&CarOwner=" + data.carOwner + "&VehicleTerminalModel=" + data.vehicleTerminalModel + "&ProduceFactory=" + data.produceFactory + "&AnnouncementBatch=" + data.announcementBatch + "&LicensePlateColor=" + data.licensePlateColor + "&GpsDeviceMode=" + data.gpsDeviceMode + "&LastOnlineDate=" + data.lastOnlineDate + "&ServeValidStartDate=" + data.serveValidStartDate + "&ServeValidLastDate=" + data.serveValidLastDate + "&ProveRemarks=" + data.proveRemarks + "&Remarks=" + data.remarks],
                 btn: ['保存', '返回'],
                 yes: function (index) {
                     //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -60,6 +60,8 @@ function editModel(id) {
                     obj.VehicleTerminalModel = res["VehicleTerminalModel"];
                     obj.ProduceFactory = res["ProduceFactory"];
                     obj.AnnouncementBatch = res["AnnouncementBatch"];
+                    obj.LicensePlateColor = res["LicensePlateColor"];
+                    obj.GpsDeviceMode = res["GpsDeviceMode"];
                     obj.LastOnlineDate = res["LastOnlineDate"];
                     obj.ServeValidStartDate = res["ServeValidStartDate"];
                     obj.ServeValidLastDate = res["ServeValidLastDate"];
@@ -88,6 +90,10 @@ function editModel(id) {
                     }
                     if (common.isEmpty(obj.VehicleTerminalModel)) {
                         layer.msg("车载终端型号不能为空");
+                        return false;
+                    }
+                    if (common.isEmpty(obj.GpsDeviceMode)) {
+                        layer.msg("卫星定位装置模式不能为空");
                         return false;
                     }
 
@@ -142,7 +148,7 @@ $("#BatchEdit").click(function () {
                             //当点击‘确定’按钮的时候，获取弹出层返回的值
                             const res = window["layui-layer-iframe" + index].callbackdata();
 
-                            if (res["IsPrintedStr"] == "" && res["IsFreightStr"] == "" && res["Money"] == "" && res["CarOwner"] == "" && res["LastOnlineDate"] == "" && res["ServeValidStartDate"] == "" && res["ServeValidLastDate"] == "" && res["VehicleTerminalModel"] == "" && res["ProveRemarks"] == "" && res["Remarks"] == "") {
+                            if (res["IsPrintedStr"] == "" && res["IsFreightStr"] == "" && res["Money"] == "" && res["CarOwner"] == "" && res["LastOnlineDate"] == "" && res["ServeValidStartDate"] == "" && res["ServeValidLastDate"] == "" && res["VehicleTerminalModel"] == "" && res["ProveRemarks"] == "" && res["Remarks"] == "" && res["LicensePlateColor"] == "" && res["GpsDeviceMode"] == "") {
                                 layer.msg("不能全都为空");
                                 return false;
                             } else {
@@ -194,6 +200,12 @@ $("#BatchEdit").click(function () {
                                 }
                                 if (res["Remarks"] != "") {
                                     obj.Remarks = res["Remarks"];
+                                }
+                                if (res["GpsDeviceMode"] != "") {
+                                    obj.GpsDeviceMode = res["GpsDeviceMode"];
+                                }
+                                if (res["LicensePlateColor"] != "") {
+                                    obj.LicensePlateColor = res["LicensePlateColor"];
                                 }
                                 layer.close(index);
 
@@ -626,7 +638,7 @@ $(document).ready(function () {
         rownumWidth: 60,　　//序号列宽
         rowList: [10, 15, 25, 50, 100, 500],
         url: '/GpsRenewalProve/GetGpsRenewalProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '是否作废', '回款状态', '申请作废状态', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '交通运输部公告批次', '生产厂家', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
+        colNames: ['操作', '是否作废', '回款状态', '申请作废状态', '是否需要打印', '打印处理状态', '是否需要修改货运', '货运处理状态', '电子档生成状态', '回款状态', '证明编号', '金额', '车牌号', '车载号', '业主/车主', '车载终端型号', '生产厂家', '交通运输部公告批次', '车牌颜色', '卫星定位装置模式', '入网时间', '最后上线时间', '服务有效期开始时间', '服务有效期结束时间', '备注（证明打印）', '备注（系统展示）'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 300, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
@@ -646,6 +658,8 @@ $(document).ready(function () {
             { name: 'vehicleTerminalModel', index: 'vehicleTerminalModel', width: 120, hidden: common.fieldVisible('VehicleTerminalModel') },
             { name: 'produceFactory', index: 'produceFactory', width: 250, hidden: common.fieldVisible('ProduceFactory') },
             { name: 'announcementBatch', index: 'announcementBatch', width: 150, hidden: common.fieldVisible('AnnouncementBatch') },
+            { name: 'licensePlateColor', index: 'licensePlateColor', width: 150, hidden: common.fieldVisible('LicensePlateColor') },
+            { name: 'gpsDeviceMode', index: 'gpsDeviceMode', width: 150, hidden: common.fieldVisible('GpsDeviceMode') },
             {
                 name: 'networkAccessDate',
                 index: 'networkAccessDate',

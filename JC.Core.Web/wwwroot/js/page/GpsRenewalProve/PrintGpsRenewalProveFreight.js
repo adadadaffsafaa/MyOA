@@ -136,7 +136,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/PrintGpsRenewalProveDataList',
-        colNames: ['操作', '打印处理状态', '证明编号', '车牌号', '服务有效期开始时间', '服务有效期结束时间', '车载号', '业主/车主', '所属业务员', '下单业务员', '下单时间'],
+        colNames: ['操作', '打印处理状态', '证明编号', '车牌号', '服务有效期开始时间', '服务有效期结束时间', '车牌颜色', '卫星定位装置模式', '车载号', '业主/车主', '所属业务员', '下单业务员', '下单时间'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'printedHandleState', index: 'printedHandleState', width: 120, hidden: common.fieldVisible('PrintedHandleState') },
@@ -158,6 +158,8 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('ServeValidLastDate')
             },
+            { name: 'licensePlateColor', index: 'licensePlateColor', width: 120, hidden: common.fieldVisible('LicensePlateColor') },
+            { name: 'gpsDeviceMode', index: 'gpsDeviceMode', width: 150, hidden: common.fieldVisible('GpsDeviceMode') },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
             { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },{ name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 100, hidden: common.fieldVisible('Creator') },

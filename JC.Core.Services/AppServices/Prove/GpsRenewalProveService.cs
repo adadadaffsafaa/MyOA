@@ -389,6 +389,8 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.VehicleTerminalModel = "";
                     dto.ProduceFactory = "";
                     dto.AnnouncementBatch = "";
+                    dto.LicensePlateColor = "";
+                    dto.GpsDeviceMode = "";
                     dto.LastOnlineDate = null;
                     dto.ServeValidStartDate = item.NextTimePayDate;
                     dto.ServeValidLastDate = item.NextTimePayDate.Value.AddYears(1);
@@ -440,6 +442,8 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.TerminalID = item.TerminalID;
                 entity.VehicleTerminalModel = item.VehicleTerminalModel;
                 entity.AnnouncementBatch = item.AnnouncementBatch;
+                entity.LicensePlateColor = item.LicensePlateColor;
+                entity.GpsDeviceMode = item.GpsDeviceMode;
                 entity.ProduceFactory = item.ProduceFactory;
                 entity.NetworkAccessDate = item.NetworkAccessDate;
                 entity.LastOnlineDate = item.LastOnlineDate;
@@ -530,6 +534,8 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.TerminalID = query.TerminalID;
                 dto.VehicleTerminalModel = query.VehicleTerminalModel;
                 dto.AnnouncementBatch = query.AnnouncementBatch;
+                dto.LicensePlateColor = query.LicensePlateColor;
+                dto.GpsDeviceMode = query.GpsDeviceMode;
                 dto.ProduceFactory = query.ProduceFactory;
                 dto.NetworkAccessDate = query.NetworkAccessDate;
                 dto.LastOnlineDate = query.LastOnlineDate;
@@ -989,6 +995,8 @@ namespace JC.Core.Services.AppServices.Prove
                 TerminalID = x.TerminalID,
                 VehicleTerminalModel = x.VehicleTerminalModel,
                 AnnouncementBatch = x.AnnouncementBatch,
+                LicensePlateColor = x.LicensePlateColor,
+                GpsDeviceMode = x.GpsDeviceMode,
                 ProduceFactory = x.ProduceFactory,
                 NetworkAccessDate = x.NetworkAccessDate,
                 LastOnlineDate = x.LastOnlineDate,
@@ -1035,6 +1043,8 @@ namespace JC.Core.Services.AppServices.Prove
                 query.VehicleTerminalModel = data.VehicleTerminalModel;
                 query.ProduceFactory = data.ProduceFactory;
                 query.AnnouncementBatch = data.AnnouncementBatch;
+                query.LicensePlateColor = data.LicensePlateColor;
+                query.GpsDeviceMode = data.GpsDeviceMode;
                 query.LastOnlineDate = data.LastOnlineDate;
                 query.ServeValidStartDate = data.ServeValidStartDate;
                 query.ServeValidLastDate = data.ServeValidLastDate;
@@ -1086,6 +1096,8 @@ namespace JC.Core.Services.AppServices.Prove
                     query.ServeValidLastDate = data.ServeValidLastDate != null ? data.ServeValidLastDate : query.ServeValidLastDate;
                     query.ProveRemarks = data.ProveRemarks.IsNotBlank() ? data.ProveRemarks : query.ProveRemarks;
                     query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
+                    query.LicensePlateColor = data.LicensePlateColor.IsNotBlank() ? data.LicensePlateColor : query.LicensePlateColor;
+                    query.GpsDeviceMode = data.GpsDeviceMode.IsNotBlank() ? data.GpsDeviceMode : query.GpsDeviceMode;
                 }
 
                 return await _context.SaveChangesAsync() > 0;
@@ -1141,13 +1153,31 @@ namespace JC.Core.Services.AppServices.Prove
                                 // 获取 PDF 表单对象
                                 var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
 
+                                var colorsExportValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "黄色", "Yellow" },
+                                                         { "蓝色", "Blue" },
+                                                         { "黄绿", "YellowGreen" },
+                                                         { "渐变绿", "GradientGreen" },
+                                                         { "黑色", "Black" },
+                                                         { "其他", "OtherColors" }
+                                                     };
+
+                                var modesExportValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "北斗", "BeiDou" },
+                                                         { "GPS", "GPS" },
+                                                         { "GPS/北斗双模", "BeiDouAndGps" },
+                                                         { "其他", "OtherModes" },
+                                                     };
+
+
                                 //表单域集合，左边为表单域名称，右边为填充的内容
                                 var fieldsToUpdate = new List<(string fieldName, string propertyValue)>{
                                     ("ProveNumber", proveNumber.ToString()),
                                     ("CarOwner", item.CarOwner),
                                     ("CarNum", item.CarNum),
                                     ("VehicleTerminalModel", item.VehicleTerminalModel),
-                                    ("AnnouncementBatch", item.AnnouncementBatch),
                                     ("ProduceFactory", item.ProduceFactory),
                                     ("InstallDateYear", (item.NetworkAccessDate?.Year).ToString()),
                                     ("InstallDateMonth", (item.NetworkAccessDate?.Month).ToString()),
@@ -1161,6 +1191,8 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("NextPaymentDateYear", (item.ServeValidLastDate?.Year).ToString()),
                                     ("NextPaymentDateMonth", (item.ServeValidLastDate?.Month).ToString()),
                                     ("NextPaymentDateDay", (item.ServeValidLastDate?.Day).ToString()),
+                                    ("Colors", colorsExportValueMap.ContainsKey(item.LicensePlateColor) ? colorsExportValueMap[item.LicensePlateColor] : ""),
+                                    ("Modes", modesExportValueMap.ContainsKey(item.GpsDeviceMode) ? modesExportValueMap[item.GpsDeviceMode] : ""),
                                     ("Remark", item.ProveRemarks),
                                     ("FillingName", item.Creator),
                                     ("FillingDateYear", DateTime.Now.Year.ToString()),
@@ -1614,6 +1646,8 @@ namespace JC.Core.Services.AppServices.Prove
                                        CarOwner = g.CarOwner,
                                        ServeValidStartDate = g.ServeValidStartDate,
                                        ServeValidLastDate = g.ServeValidLastDate,
+                                       LicensePlateColor = g.LicensePlateColor,
+                                       GpsDeviceMode = g.GpsDeviceMode,
                                        BelongingBusiness = g.BelongingBusiness,
                                        Creator = g.Creator,
                                        CreateDateTime = g.CreateDateTime,

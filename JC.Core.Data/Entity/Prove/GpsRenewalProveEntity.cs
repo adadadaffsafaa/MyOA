@@ -178,6 +178,18 @@ namespace JC.Core.Data.Entity.Prove
         public string ProduceFactory { get; set; }
 
         /// <summary>
+        /// 车牌颜色
+        /// </summary>
+        [Description("车牌颜色")]
+        public string LicensePlateColor { get; set; }
+
+        /// <summary>
+        /// 卫星定位装置模式
+        /// </summary>
+        [Description("卫星定位装置模式")]
+        public string GpsDeviceMode { get; set; }
+
+        /// <summary>
         /// 入网时间
         /// </summary>
         [Description("入网时间")]

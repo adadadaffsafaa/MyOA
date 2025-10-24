@@ -165,7 +165,7 @@ function Edit(id) {
         title: "修改GPS入网证明信息",
         type: 2,
         area: ['90%', '90%'],
-        content: ['/GpsRenewalProve/EditGPSRenewalPage?CarNum=' + data.CarNum + "&TerminalID=" + data.TerminalID + "&IsPrintedStr=" + data.IsPrintedStr + "&IsFreightStr=" + data.IsFreightStr + "&Money=" + data.Money + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&VehicleTerminalModel=" + data.VehicleTerminalModel + "&ProduceFactory=" + data.ProduceFactory + "&AnnouncementBatch=" + data.AnnouncementBatch + "&LastOnlineDate=" + data.LastOnlineDate + "&ServeValidStartDate=" + data.ServeValidStartDate + "&ServeValidLastDate=" + data.ServeValidLastDate + "&ProveRemarks=" + data.ProveRemarks + "&Remarks=" + data.Remarks],
+        content: ['/GpsRenewalProve/EditGPSRenewalPage?CarNum=' + data.CarNum + "&TerminalID=" + data.TerminalID + "&IsPrintedStr=" + data.IsPrintedStr + "&IsFreightStr=" + data.IsFreightStr + "&Money=" + data.Money + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&VehicleTerminalModel=" + data.VehicleTerminalModel + "&ProduceFactory=" + data.ProduceFactory + "&AnnouncementBatch=" + data.AnnouncementBatch + "&LicensePlateColor=" + data.LicensePlateColor + "&GpsDeviceMode=" + data.GpsDeviceMode + "&LastOnlineDate=" + data.LastOnlineDate + "&ServeValidStartDate=" + data.ServeValidStartDate + "&ServeValidLastDate=" + data.ServeValidLastDate + "&ProveRemarks=" + data.ProveRemarks + "&Remarks=" + data.Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {
             //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -179,6 +179,8 @@ function Edit(id) {
                     item.VehicleTerminalModel = res["VehicleTerminalModel"];
                     item.ProduceFactory = res["ProduceFactory"];
                     item.AnnouncementBatch = res["AnnouncementBatch"];
+                    item.LicensePlateColor = res["LicensePlateColor"];
+                    item.GpsDeviceMode = res["GpsDeviceMode"];
                     item.LastOnlineDate = res["LastOnlineDate"];
                     item.ServeValidStartDate = res["ServeValidStartDate"];
                     item.ServeValidLastDate = res["ServeValidLastDate"];
@@ -240,7 +242,7 @@ $("#BatchEdit").click(function (e) {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
                 const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["IsPrintedStr"] == "" && res["IsFreightStr"] == "" && res["Money"] == "" && res["CarOwner"] == "" && res["LastOnlineDate"] == "" && res["ServeValidStartDate"] == "" && res["ServeValidLastDate"] == "" && res["VehicleTerminalModel"] == "" && res["ProveRemarks"] == "" && res["Remarks"] == "") {
+                if (res["IsPrintedStr"] == "" && res["IsFreightStr"] == "" && res["Money"] == "" && res["CarOwner"] == "" && res["LastOnlineDate"] == "" && res["ServeValidStartDate"] == "" && res["ServeValidLastDate"] == "" && res["VehicleTerminalModel"] == "" && res["ProveRemarks"] == "" && res["Remarks"] == "" && res["LicensePlateColor"] == "" && res["GpsDeviceMode"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -277,6 +279,12 @@ $("#BatchEdit").click(function (e) {
                             }
                             if (res["Remarks"] != "") {
                                 item.Remarks = res["Remarks"];
+                            }
+                            if (res["LicensePlateColor"] != "") {
+                                item.LicensePlateColor = res["LicensePlateColor"];
+                            }
+                            if (res["GpsDeviceMode"] != "") {
+                                item.GpsDeviceMode = res["GpsDeviceMode"];
                             }
                         }
                     })
@@ -360,35 +368,35 @@ $("#BatchPlaceAnOrder").click(function (e) {
         gpsRenewalProveAddData.forEach((item, index) => {
             if (common.isEmpty(item.IsPrintedStr)) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，是否打印实体证明为空");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，是否打印实体证明不能为空");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
             }
             if (common.isEmpty(item.IsFreightStr)) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，是否更改货运时间为空");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，是否更改货运时间不能为空");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
             }
             if (common.isEmpty(item.Money)) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，金额为空");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，金额不能为空");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
             }
             if (item.Money < 100) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，金额小于100");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，金额不能小于100");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
             }
             if ((item.Money.toString().split('.')[1] || '').length > 2) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，金额大于两位小数");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，金额不能大于两位小数");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
@@ -402,7 +410,7 @@ $("#BatchPlaceAnOrder").click(function (e) {
             }
             if (common.isEmpty(item.ServeValidLastDate)) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，服务有效期结束时间为空");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，服务有效期结束时间不能为空");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
@@ -416,7 +424,14 @@ $("#BatchPlaceAnOrder").click(function (e) {
             }
             if (common.isEmpty(item.VehicleTerminalModel)) {
                 var sum = index + 1;
-                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，车载终端型号为空");
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，车载终端型号不能为空");
+                $('#loading').hide();
+                isFinite = false;
+                return false; // 提前结束循环
+            }
+            if (common.isEmpty(item.GpsDeviceMode)) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，车牌号为" + item.CarNum + "的数据，卫星定位装置模式不能为空");
                 $('#loading').hide();
                 isFinite = false;
                 return false; // 提前结束循环
@@ -485,6 +500,8 @@ function GetGpsRenewalProveDataArray(idArrayStr) {
                 obj.VehicleTerminalModel = element.vehicleTerminalModel;
                 obj.ProduceFactory = element.produceFactory;
                 obj.AnnouncementBatch = element.announcementBatch;
+                obj.LicensePlateColor = element.licensePlateColor;
+                obj.GpsDeviceMode = element.gpsDeviceMode;
                 obj.LastOnlineDate = element.lastOnlineDate;
 
                 //对服务有效期开始时间进行格式化只保留年月日
@@ -524,7 +541,7 @@ function GetStr(gpsRenewalProveAddData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "CarNum" || key == "TerminalID" || key == "IsPrintedStr" || key == "IsFreightStr" || key == "Money" || key == "EquipmentName" || key == "NetworkAccessDate" || key == "CarOwner" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "LastOnlineDate" || key == "ServeValidStartDate" || key == "ServeValidLastDate" || key == "ProveRemarks" || key == "Remarks") {
+            if (key == "CarNum" || key == "TerminalID" || key == "IsPrintedStr" || key == "IsFreightStr" || key == "Money" || key == "EquipmentName" || key == "NetworkAccessDate" || key == "CarOwner" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "LicensePlateColor" || key == "GpsDeviceMode" || key == "LastOnlineDate" || key == "ServeValidStartDate" || key == "ServeValidLastDate" || key == "ProveRemarks" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }

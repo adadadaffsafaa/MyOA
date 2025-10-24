@@ -340,6 +340,18 @@ namespace JC.Core.Models.Prove
         public String AnnouncementBatch { get; set; }
 
         /// <summary>
+        /// 车牌颜色  
+        /// </summary>
+        [Display(Name = "车牌颜色")]
+        public String LicensePlateColor { get; set; }
+
+        /// <summary>
+        /// 卫星定位装置模式   
+        /// </summary>
+        [Display(Name = "卫星定位装置模式")]
+        public String GpsDeviceMode { get; set; }
+
+        /// <summary>
         /// 入网时间
         /// </summary>
         [Display(Name = "入网时间")]

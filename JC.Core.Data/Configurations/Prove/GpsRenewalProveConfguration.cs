@@ -43,6 +43,8 @@ namespace JC.Core.Data.Configurations.Prove
             builder.Property(e => e.VehicleTerminalModel);
             builder.Property(e => e.AnnouncementBatch);
             builder.Property(e => e.ProduceFactory);
+            builder.Property(e => e.LicensePlateColor);
+            builder.Property(e => e.GpsDeviceMode);
             builder.Property(e => e.NetworkAccessDate);
             builder.Property(e => e.LastOnlineDate);
             builder.Property(e => e.ServeValidStartDate);

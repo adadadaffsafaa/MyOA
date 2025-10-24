@@ -331,6 +331,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 entity.TerminalID = dto.TerminalID;
                 entity.VehicleTerminalModel = dto.VehicleTerminalModel;
                 entity.AnnouncementBatch = dto.AnnouncementBatch;
+                entity.LicensePlateColor = dto.LicensePlateColor;
+                entity.GpsDeviceMode = dto.GpsDeviceMode;
                 entity.ProduceFactory = dto.ProduceFactory;
                 entity.NetworkAccessDate = dto.NetworkAccessDate;
                 entity.LastOnlineDate = dto.LastOnlineDate;
@@ -427,39 +429,58 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                             // 获取 PDF 表单对象
                             var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
 
+                            var colorsExportValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "黄色", "Yellow" },
+                                                         { "蓝色", "Blue" },
+                                                         { "黄绿", "YellowGreen" },
+                                                         { "渐变绿", "GradientGreen" },
+                                                         { "黑色", "Black" },
+                                                         { "其他", "OtherColors" }
+                                                     };
+
+                            var modesExportValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "北斗", "BeiDou" },
+                                                         { "GPS", "GPS" },
+                                                         { "GPS/北斗双模", "BeiDouAndGps" },
+                                                         { "其他", "OtherModes" },
+                                                     };
+
                             //表单域集合，左边为表单域名称，右边为填充的内容
                             var fieldsToUpdate = new List<(string fieldName, string propertyValue)>{
-                            ("ProveNumber", proveNumber.ToString()),
-                            ("CarOwner", entity.CarOwner),
-                            ("CarNum", entity.CarNum),
-                            ("VehicleTerminalModel", entity.VehicleTerminalModel),
-                            ("AnnouncementBatch", entity.AnnouncementBatch),
-                            ("ProduceFactory", entity.ProduceFactory),
-                            ("InstallDateYear", (entity.NetworkAccessDate?.Year).ToString()),
-                            ("InstallDateMonth", (entity.NetworkAccessDate?.Month).ToString()),
-                            ("InstallDateDay", (entity.NetworkAccessDate?.Day).ToString()),
-                            ("LastUplineDateYear", (entity.LastOnlineDate?.Year).ToString()),
-                            ("LastUplineDateMonth", (entity.LastOnlineDate?.Month).ToString()),
-                            ("LastUplineDateDay", (entity.LastOnlineDate?.Day).ToString()),
-                            ("ThisPaymentDateYear", (entity.ServeValidStartDate?.Year).ToString()),
-                            ("ThisPaymentDateMonth", (entity.ServeValidStartDate?.Month).ToString()),
-                            ("ThisPaymentDateDay", (entity.ServeValidStartDate?.Day).ToString()),
-                            ("NextPaymentDateYear", (entity.ServeValidLastDate?.Year).ToString()),
-                            ("NextPaymentDateMonth", (entity.ServeValidLastDate?.Month).ToString()),
-                            ("NextPaymentDateDay", (entity.ServeValidLastDate?.Day).ToString()),
-                            ("Remark", entity.ProveRemarks),
-                            ("FillingName", entity.Creator),
-                            ("FillingDateYear", DateTime.Now.Year.ToString()),
-                            ("FillingDateMonth", DateTime.Now.Month.ToString()),
-                            ("FillingDateDay", DateTime.Now.Day.ToString())
-                        };
+                                ("ProveNumber", proveNumber.ToString()),
+                                ("CarOwner", entity.CarOwner),
+                                ("CarNum", entity.CarNum),
+                                ("VehicleTerminalModel", entity.VehicleTerminalModel),
+                                ("ProduceFactory", entity.ProduceFactory),
+                                ("InstallDateYear", (entity.NetworkAccessDate?.Year).ToString()),
+                                ("InstallDateMonth", (entity.NetworkAccessDate?.Month).ToString()),
+                                ("InstallDateDay", (entity.NetworkAccessDate?.Day).ToString()),
+                                ("LastUplineDateYear", (entity.LastOnlineDate?.Year).ToString()),
+                                ("LastUplineDateMonth", (entity.LastOnlineDate?.Month).ToString()),
+                                ("LastUplineDateDay", (entity.LastOnlineDate?.Day).ToString()),
+                                ("ThisPaymentDateYear", (entity.ServeValidStartDate?.Year).ToString()),
+                                ("ThisPaymentDateMonth", (entity.ServeValidStartDate?.Month).ToString()),
+                                ("ThisPaymentDateDay", (entity.ServeValidStartDate?.Day).ToString()),
+                                ("NextPaymentDateYear", (entity.ServeValidLastDate?.Year).ToString()),
+                                ("NextPaymentDateMonth", (entity.ServeValidLastDate?.Month).ToString()),
+                                ("NextPaymentDateDay", (entity.ServeValidLastDate?.Day).ToString()),
+                                ("Colors", colorsExportValueMap.ContainsKey(entity.LicensePlateColor) ? colorsExportValueMap[entity.LicensePlateColor] : ""),
+                                ("Modes", modesExportValueMap.ContainsKey(entity.GpsDeviceMode) ? modesExportValueMap[entity.GpsDeviceMode] : ""),
+                                ("Remark", entity.ProveRemarks),
+                                ("FillingName", entity.Creator),
+                                ("FillingDateYear", DateTime.Now.Year.ToString()),
+                                ("FillingDateMonth", DateTime.Now.Month.ToString()),
+                                ("FillingDateDay", DateTime.Now.Day.ToString())
+                            };
 
                             //windons
-                            //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                            String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
                             //liux 服务器
                             //String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
                             //测试获取配置文件
-                            String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+                            //String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
 
                             //使用系统字体
                             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
@@ -1035,6 +1056,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 dto.TerminalID = query.TerminalID;
                 dto.VehicleTerminalModel = query.VehicleTerminalModel;
                 dto.AnnouncementBatch = query.AnnouncementBatch;
+                dto.LicensePlateColor = query.LicensePlateColor;
+                dto.GpsDeviceMode = query.GpsDeviceMode;
                 dto.ProduceFactory = query.ProduceFactory;
                 dto.NetworkAccessDate = query.NetworkAccessDate;
                 dto.LastOnlineDate = query.LastOnlineDate;
@@ -1083,6 +1106,8 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 query.VehicleTerminalModel = dto.VehicleTerminalModel;
                 query.ProduceFactory = dto.ProduceFactory;
                 query.AnnouncementBatch = dto.AnnouncementBatch;
+                query.LicensePlateColor = dto.LicensePlateColor;
+                query.GpsDeviceMode = dto.GpsDeviceMode;
                 query.LastOnlineDate = dto.LastOnlineDate;
                 query.ServeValidStartDate = DateTime.Parse(dto.ServeValidStartDateStr);
                 query.ServeValidLastDate = DateTime.Parse(dto.ServeValidLastDateStr);
