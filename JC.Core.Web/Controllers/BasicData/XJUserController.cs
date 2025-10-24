@@ -291,14 +291,15 @@ namespace JC.Core.Web.Controllers
                 if (!dic.ContainsKey(itemOA.CBLId))
                 {
                     //----【删除车队】----
-
-                    _context.MotorCadeInfo.Remove(itemOA);
+                    itemOA.IsDeleted = true;
+                    _context.MotorCadeInfo.Update(itemOA);
 
                     //----【同时删掉xjdata中的车队数据】-----
                     var Delete_XJData = _context.XJData.Where(u => !u.IsDeleted && u.MotorCadeid == itemOA.Id).ToList();
                     foreach (var item_XJData in Delete_XJData)
                     {
-                        _context.XJData.Remove(item_XJData);
+                        item_XJData.IsDeleted = true;
+                        _context.XJData.Update(item_XJData);
                     }
 
 
