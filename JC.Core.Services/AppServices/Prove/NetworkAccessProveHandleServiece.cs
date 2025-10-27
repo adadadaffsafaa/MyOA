@@ -239,7 +239,7 @@ namespace JC.Core.Services.AppServices.Prove
                     //最大的证明编号
                     var gpsRenewalProve = _context.GpsNetworkAccessProve
                                         .AsEnumerable()
-                                        .Where(x => x.Id != id && long.TryParse(x.ProveNumber, out _))
+                                        .Where(x => long.TryParse(x.ProveNumber, out _))
                                         .OrderByDescending(x => Convert.ToInt64(x.ProveNumber))
                                         .FirstOrDefault();
                     long maxProveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435051000;
@@ -338,7 +338,7 @@ namespace JC.Core.Services.AppServices.Prove
                     //最大的证明编号
                     var gpsRenewalProve = _context.IntelligentVideoNetworkAccessProve
                                         .AsEnumerable()
-                                        .Where(x => x.Id != id && long.TryParse(x.ProveNumber, out _))
+                                        .Where(x => long.TryParse(x.ProveNumber, out _))
                                         .OrderByDescending(x => Convert.ToInt64(x.ProveNumber))
                                         .FirstOrDefault();
                     long maxProveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435051000;

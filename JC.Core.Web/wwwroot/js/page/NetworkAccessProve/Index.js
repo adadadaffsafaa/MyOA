@@ -120,7 +120,6 @@ $("#btnBlankAdd").click(function () {
                 obj.VehicleTerminalModel = res["VehicleTerminalModel"];
                 obj.ProduceFactory = res["ProduceFactory"];
                 obj.AnnouncementBatch = res["AnnouncementBatch"];
-                obj.ProveNumber = res["ProveNumber"];
                 obj.ProveNum = res["ProveNum"];
                 obj.PrintedTime = res["PrintedTime"];
                 obj.Printed = res["Printed"];
@@ -128,11 +127,6 @@ $("#btnBlankAdd").click(function () {
 
                 if (obj.BelongingBusiness == "") {
                     layer.msg("所属人不能为空");
-                    return false;
-                }
-
-                if (obj.ProveNumber == "") {
-                    layer.msg("初始编号不能为空");
                     return false;
                 }
 
@@ -186,7 +180,6 @@ $("#btnIntelligentBlankAdd").click(function () {
                 let obj = Object.create(null);
                 obj.BelongingBusiness = res["BelongingBusiness"];
                 obj.BelongingBusinessId = res["BelongingBusinessId"];
-                obj.ProveNumber = res["ProveNumber"];
                 obj.ProveNum = res["ProveNum"];
                 obj.PrintedTime = res["PrintedTime"];
                 obj.Printed = res["Printed"];
@@ -194,11 +187,6 @@ $("#btnIntelligentBlankAdd").click(function () {
 
                 if (obj.BelongingBusiness == "") {
                     layer.msg("所属人不能为空");
-                    return false;
-                }
-
-                if (obj.ProveNumber == "") {
-                    layer.msg("初始编号不能为空");
                     return false;
                 }
 

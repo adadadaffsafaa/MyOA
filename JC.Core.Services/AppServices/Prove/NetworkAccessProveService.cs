@@ -170,7 +170,14 @@ namespace JC.Core.Services.AppServices.Prove
 
             List<GpsNetworkAccessProveEntity> gpsList = new();
 
-            var math = Convert.ToInt64(data.ProveNumber);
+            //最大的证明编号
+            var gpsRenewalProve = _context.GpsNetworkAccessProve
+                                .AsEnumerable()
+                                .Where(x => long.TryParse(x.ProveNumber, out _))
+                                .OrderByDescending(x => Convert.ToInt64(x.ProveNumber))
+                                .FirstOrDefault();
+            long maxProveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435051000;
+            var math = maxProveNumber + 1;
             for (var i = 0; i < data.ProveNum; i++)
             {
                 GpsNetworkAccessProveEntity gps = new();
@@ -209,7 +216,15 @@ namespace JC.Core.Services.AppServices.Prove
 
             List<IntelligentVideoNetworkAccessProveEntity> list = new();
 
-            var math = Convert.ToInt64(data.ProveNumber);
+            //最大的证明编号
+            var gpsRenewalProve = _context.IntelligentVideoNetworkAccessProve
+                                .AsEnumerable()
+                                .Where(x => long.TryParse(x.ProveNumber, out _))
+                                .OrderByDescending(x => Convert.ToInt64(x.ProveNumber))
+                                .FirstOrDefault();
+            long maxProveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435051000;
+            var math = maxProveNumber + 1;
+
             for (var i = 0; i < data.ProveNum; i++)
             {
                 IntelligentVideoNetworkAccessProveEntity entity = new();

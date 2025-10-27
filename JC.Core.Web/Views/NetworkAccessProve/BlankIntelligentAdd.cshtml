@@ -30,13 +30,6 @@
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">初始证明编号<span class="red">*</span>:</label>
-                    <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.ProveNumber, new { @class = "form-control", placeholder = "初始证明编号" })
-                        @Html.ValidationMessageFor(m => m.ProveNumber)
-                    </div>
-                </div>
-                <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">证明数量<span class="red">*</span>:</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.ProveNum, new { @class = "form-control", placeholder = "只填数字" })
@@ -150,7 +143,6 @@
             var data = {
                 BelongingBusiness: $('#BelongingBusinessExt').val(),
                 BelongingBusinessId: $('#BelongingBusinessId').val(),
-                ProveNumber: $('#ProveNumber').val(),
                 ProveNum: $('#ProveNum').val(),
                 PrintedTime: $('#PrintedTime').val(),
                 Printed: $('#PrintedExt').val(),
