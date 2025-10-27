@@ -476,11 +476,11 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                             };
 
                             //windons
-                            String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                            //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
                             //liux 服务器
                             //String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
                             //测试获取配置文件
-                            //String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+                            String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
 
                             //使用系统字体
                             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
