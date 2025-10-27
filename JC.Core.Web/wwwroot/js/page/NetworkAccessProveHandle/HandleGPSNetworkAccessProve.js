@@ -20,7 +20,7 @@ function searchData() {
     document.getElementById("Select").click();
 }
 
-//打印操作
+//打印操作(需要填写编号)
 function printModel(id, carNum, finalProveNumber) {
     //弹窗提示信息框
     layer.prompt({
@@ -75,6 +75,63 @@ function printModel(id, carNum, finalProveNumber) {
         });
     });
 }
+
+//打印操作(不需要填写编号)
+function printModelOne(id, carNum) {
+
+    //弹窗提示信息框
+    parent.layer.confirm("是否打印车牌号为" + carNum + "的入网证明", {
+        title: ['处理操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
+        area: ['400px', '200px'],
+        btn: ['确认', '取消']
+    }, function (index) {
+        parent.layer.close(index);
+        $('#loading').show();
+        layer.msg("正在打印中...");
+
+        $.ajax({
+            url: '/NetworkAccessProveHandle/PrintGPSNetworkAccessProve?id=' + id,
+            dataType: "json",
+            async: true,
+            type: "Get",
+            success: function (result) {
+                $('#loading').hide();
+
+                if (result.success) {
+                    // 新文件名
+                    const newFileName = carNum + "入网证明";
+
+                    // 发起fetch请求获取文件
+                    fetch(result.fileUrl)
+                        .then(response => response.blob())
+                        .then(blob => {
+                            // 创建一个下载链接
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = newFileName;
+
+                            // 模拟点击下载链接
+                            a.click();
+
+                            // 释放URL对象
+                            window.URL.revokeObjectURL(url);
+                        })
+                        .catch(error => {
+                            console.error('下载文件时出错:', error);
+                        });
+                } else {
+                    layer.msg(result.message);
+                }
+                $("#table_list").trigger("reloadGrid");
+            },
+            error: function (error) {
+                console.error('发生错误:', error);
+            }
+        });
+    });
+}
+
 
 //编辑证明编号
 function editProveNumberModel(id, proveNumber) {
@@ -251,9 +308,10 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "','" + finalProveNumber + "')\" style='color:#337ab7'>打印</a>";
+                /*auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "','" + finalProveNumber + "')\" style='color:#337ab7'>打印</a>";*/
+                auditAction += "<a onclick=\"printModelOne('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7'>打印</a>";
 
-                auditAction += "<a onclick=\"editProveNumberModel('" + dataIDs[i] + "','" + proveNumber + "')\" style='color:#337ab7; margin-left:15px'>编辑证明编号</a>";
+                /*auditAction += "<a onclick=\"editProveNumberModel('" + dataIDs[i] + "','" + proveNumber + "')\" style='color:#337ab7; margin-left:15px'>编辑证明编号</a>";*/
 
                 auditAction += "<a onclick=\"unlockModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px'>解锁</a>";
 

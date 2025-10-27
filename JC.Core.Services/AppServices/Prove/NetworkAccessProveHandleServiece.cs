@@ -229,11 +229,27 @@ namespace JC.Core.Services.AppServices.Prove
         /// <param name="proveNumbe">证明编号</param>
         /// <param name="userName">操作人</param>
         /// <returns></returns>
-        public async Task<string> PrintGPSNetworkAccessProveAsync(string id, string proveNumbe, string userName)
+        public async Task<string> PrintGPSNetworkAccessProveAsync(string id, string proveNumber, string userName)
         {
             var query = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
+                if (query.ProveNumber.IsBlank())
+                {
+                    //最大的证明编号
+                    var gpsRenewalProve = _context.GpsNetworkAccessProve
+                                        .AsEnumerable()
+                                        .Where(x => x.Id != id && long.TryParse(x.ProveNumber, out _))
+                                        .OrderByDescending(x => Convert.ToInt64(x.ProveNumber))
+                                        .FirstOrDefault();
+                    long maxProveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435051000;
+                    proveNumber = (maxProveNumber + 1).ToString();
+                }
+                else
+                {
+                    proveNumber = query.ProveNumber;
+                }
+
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GPSNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
                 var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + query.CarNum + "-" + guid + ".xlsx";
@@ -276,7 +292,7 @@ namespace JC.Core.Services.AppServices.Prove
                         query.Printed = userName;
                         query.PrintedTime = DateTime.Now;
                         query.HandleState = "已处理";
-                        query.ProveNumber = proveNumbe;
+                        query.ProveNumber = proveNumber;
                         var updataBool = await _context.SaveChangesAsync() > 0;
 
                         if (updataBool)
@@ -317,6 +333,22 @@ namespace JC.Core.Services.AppServices.Prove
             var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
+                if (query.ProveNumber.IsBlank())
+                {
+                    //最大的证明编号
+                    var gpsRenewalProve = _context.IntelligentVideoNetworkAccessProve
+                                        .AsEnumerable()
+                                        .Where(x => x.Id != id && long.TryParse(x.ProveNumber, out _))
+                                        .OrderByDescending(x => Convert.ToInt64(x.ProveNumber))
+                                        .FirstOrDefault();
+                    long maxProveNumber = (gpsRenewalProve != null && gpsRenewalProve.ProveNumber != null) ? long.Parse(gpsRenewalProve.ProveNumber) : 50435051000;
+                    proveNumber = (maxProveNumber + 1).ToString();
+                }
+                else
+                {
+                    proveNumber = query.ProveNumber;
+                }
+
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideoNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
                 var psiFileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "NetworkAccessProve" + Path.DirectorySeparatorChar + "IntelligentVideo-" + query.CarNum + "-" + guid + ".xlsx";
