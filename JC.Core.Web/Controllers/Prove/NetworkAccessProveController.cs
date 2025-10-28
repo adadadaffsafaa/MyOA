@@ -770,7 +770,16 @@ namespace JC.Core.Web.Controllers.Prove
             var result = await _networkAccessProveService.GetNetworkAccessProveEquipmentMessageDataAsync( q);
             var depts = new
             {
-                results = result.Select(x => new { Id = x.Id, text = x.EquipmentModelAndBatch, equipmentModel = x.EquipmentModel, manufacturer = x.Manufacturer, batch = x.Batch })
+                results = result.Select(x =>
+                new { 
+                    Id = x.Id, 
+                    text = x.EquipmentModelAndBatch, 
+                    equipmentModel = x.EquipmentModel, 
+                    manufacturer = x.Manufacturer, 
+                    batch = x.Batch, 
+                    gpsDeviceType = x.GpsDeviceType, 
+                    gpsDeviceMode = x.GpsDeviceMode 
+                })
             };
             return Json(depts);
         }

@@ -1269,6 +1269,8 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.EquipmentModel = item.EquipmentModel;
                 dto.Manufacturer = item.Manufacturer;
                 dto.Batch = item.Batch;
+                dto.GpsDeviceType = item.GpsDeviceType;
+                dto.GpsDeviceMode = item.GpsDeviceMode;
 
                 dtoList.Add(dto);
             }

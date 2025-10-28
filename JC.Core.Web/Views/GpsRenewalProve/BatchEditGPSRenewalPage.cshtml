@@ -74,14 +74,20 @@
                         @Html.TextBoxFor(m => m.AnnouncementBatch, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "交通运输部公共批号" })
                         @Html.ValidationMessageFor(m => m.AnnouncementBatch)
                     </div>
-                    <label class="col-sm-2 control-label">最后上线时间 :</label>
+                    
+                    <label class="col-sm-2 control-label">卫星定位装置模式 :</label>
                     <div class="col-sm-4">
-                        <input id="LastOnlineDate" name="LastOnlineDate" class="form-control" value="@Model.LastOnlineDateStr" />
+                        @Html.TextBoxFor(m => m.GpsDeviceMode, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "卫星定位装置模式" })
+                        @Html.ValidationMessageFor(m => m.GpsDeviceMode)
                     </div>
                 </div>
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">最后上线时间 :</label>
+                    <div class="col-sm-4">
+                        <input id="LastOnlineDate" name="LastOnlineDate" class="form-control" value="@Model.LastOnlineDateStr" />
+                    </div>
 
                     <label class="col-sm-2 control-label">
                         车牌颜色：
@@ -96,23 +102,6 @@
                             @foreach (var licensePlateColorOption in licensePlateColorOptions)
                             {
                                 <option value="@licensePlateColorOption">@licensePlateColorOption</option>
-                            }
-                        </select>
-                    </div>
-
-                    <label class="col-sm-2 control-label">
-                        卫星定位装置模式：
-                    </label>
-                    <div class="col-sm-4">
-                        @{
-                            var gpsDeviceModeOptions = new[] { "北斗", "GPS", "GPS/北斗双模", "其他" };
-                            var isGpsDeviceModeFreight = Model?.GpsDeviceMode;
-                        }
-                        <select id="GpsDeviceMode" name="GpsDeviceMode" class="form-control">
-                            <option value="" selected>请选择</option>
-                            @foreach (var gpsDeviceModeOption in gpsDeviceModeOptions)
-                            {
-                                <option value="@gpsDeviceModeOption" >@gpsDeviceModeOption</option>
                             }
                         </select>
                     </div>
@@ -227,11 +216,13 @@
                 $("#VehicleTerminalModelExt").val($("#VehicleTerminalModel").select2("data")[0].equipmentModel);
                 $("#ProduceFactory").val($("#VehicleTerminalModel").select2("data")[0].manufacturer);
                 $("#AnnouncementBatch").val($("#VehicleTerminalModel").select2("data")[0].batch);
+                $("#GpsDeviceMode").val($("#VehicleTerminalModel").select2("data")[0].gpsDeviceMode);
             }
             else {
                 $("#VehicleTerminalModelExt").val("");
                 $("#ProduceFactory").val("");
                 $("#AnnouncementBatch").val("");
+                $("#GpsDeviceMode").val("");
             }
         });
 
