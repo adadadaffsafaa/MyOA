@@ -29,6 +29,8 @@ using JC.Core.Models.SMS;
 using JC.Core.Data.Entity.SMS;
 using JC.Core.Models.CarDataLibrary;
 using JC.Core.Data.Entity.CarDataLibrary;
+using JC.Core.Models.Prove;
+using JC.Core.Data.Entity.Prove;
 
 namespace JC.CoreServices
 {
@@ -383,6 +385,9 @@ namespace JC.CoreServices
 
             //车辆资料
             config.CreateMap<CarDataLibraryAddDto, CarDataLibraryEntity>().ReverseMap();
+
+            //退网证明
+            config.CreateMap<ExitWebProveDto, ExitWebProveEntity>().ReverseMap();
         }
     }
 }

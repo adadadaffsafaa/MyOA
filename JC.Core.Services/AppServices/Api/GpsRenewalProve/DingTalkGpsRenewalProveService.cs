@@ -267,6 +267,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                        VehicleTerminalModel = i.EquipmentModel,
                                        ProduceFactory = i.Manufacturer,
                                        AnnouncementBatch = i.Batch,
+                                       GpsDeviceMode = i.GpsDeviceMode,
                                    }).ToListAsync();
 
             return queryList;

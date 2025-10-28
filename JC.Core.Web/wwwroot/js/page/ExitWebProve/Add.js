@@ -1,0 +1,90 @@
+﻿var selectedFile = null;
+
+//获取车牌号
+$("#CarNum").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { carNum: "车牌号" },
+    effectiveFields: ["carNum"],
+    getDataMethod: "url",
+    url: "/ExitWebProve/GetExitWebCarNum?CarName=",
+    idField: "typeCode",
+    keyField: "carNum"
+}).on('onSetSelectValue', function (e, data) {
+    if (data.id != null) {
+        $.ajax({
+            url: "/ExitWebProve/GetExitWebCarNumDate?id=" + data.id,    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+            type: "POST",   //请求方式
+            success: function (data) {
+                $("#NetworkAccessDate").val(data.networkAccessDate);
+                $("#LastOnlineDate").val(data.lastOnlineDate);
+                $("#CarOwner").val(data.carOwner);
+            },
+        });
+    }
+
+}).on('onUnsetSelectValue', function () {
+});
+
+$('#NetworkAccessDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$('#LastOnlineDate').datetimepicker({
+    format: 'yyyy-mm-dd',
+    language: 'zh-CN',
+    weekStart: 1,
+    todayBtn: 1,
+    autoclose: 1,
+    todayHighlight: 1,
+    startView: 2,
+    minView: 2,
+    forceParse: 0
+});
+
+$("#btnAddSave").click(function (e) {
+    var carNum = $("#CarNum").val();
+    if (common.isEmpty(carNum)) {
+        layer.msg("车牌号不能为空");
+        return false;
+    }
+
+    var fillingName = $("#FillingName").val();
+    if (common.isEmpty(fillingName)) {
+        layer.msg("填表人不能为空");
+        return false;
+    }
+
+    $.ajax({
+        url: '/ExitWebProve/AddDate',
+        dataType: "json",
+        async: true,
+        type: "POST",
+        data: $('#FromAdd').serialize(),
+        success: function (result) {
+            if (result.success) {
+                parent.layer.msg('添加成功！');
+                var index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+            } else {
+                parent.layer.msg('添加失败！');
+            }
+        },
+    });
+});
+
+$("#btnBack").bind("click", function (e) {
+    var index = parent.layer.getFrameIndex(window.name);
+    parent.layer.close(index);
+});
