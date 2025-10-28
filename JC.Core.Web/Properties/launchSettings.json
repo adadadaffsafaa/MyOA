@@ -1,24 +1,5 @@
 {
-  "iisSettings": {
-    "windowsAuthentication": false,
-    "anonymousAuthentication": true,
-    //"iis": {
-    //  "applicationUrl": "http://localhost/JC.Core.Web",
-    //  "sslPort": 0
-    //},
-    "iisExpress": {
-      "applicationUrl": "http://localhost:11235/",
-      "sslPort": 0
-    }
-  },
   "profiles": {
-    "IIS Express": {
-      "commandName": "Project",
-      "launchBrowser": true,
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      }
-    },
     "JuCheap.Core.Web": {
       "commandName": "Project",
       "launchBrowser": true,
@@ -26,6 +7,14 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "applicationUrl": "http://localhost:11236/"
+    }
+  },
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:11235/",
+      "sslPort": 0
     }
   }
 }

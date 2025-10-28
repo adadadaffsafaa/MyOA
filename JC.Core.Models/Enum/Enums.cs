@@ -68,6 +68,18 @@ namespace JC.Core.Models.Enum
         个人车主车辆服务到期通知 = 6,
 
         /// <summary>
+        /// 司机疲劳驾驶提醒
+        /// </summary>
+        [Description("司机疲劳驾驶提醒")]
+        司机疲劳驾驶提醒 = 7,
+
+        /// <summary>
+        /// 车辆超速提醒
+        /// </summary>
+        [Description("车辆超速提醒")]
+        车辆超速提醒 = 8,
+
+        /// <summary>
         /// 自定义短信
         /// </summary>
         [Description("自定义短信")]
