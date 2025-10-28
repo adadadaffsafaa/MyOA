@@ -1703,19 +1703,18 @@ namespace JC.Core.Services.AppServices.Prove
                         var worksheet = package.Workbook.Worksheets[0];
 
                         // 将数据填充到指定单元格中
-                        //worksheet.Cells["E1"].Value = query.ProveNumber;
-                        worksheet.Cells["A2"].Value = query.CarOwner;
-                        worksheet.Cells["B4"].Value = "    " + query.CarNum;
-                        worksheet.Cells["B5"].Value = "    " + query.VehicleTerminalModel;
-                        worksheet.Cells["F5"].Value = " " + query.AnnouncementBatch;
-                        worksheet.Cells["B6"].Value = "   " + query.ProduceFactory;
-                        worksheet.Cells["B7"].Value = query.NetworkAccessDate?.Year + "  " + query.NetworkAccessDate?.Month.ToString("D2") + "  " + query.NetworkAccessDate?.Day.ToString("D2");
-                        worksheet.Cells["F7"].Value = query.LastOnlineDate?.Year + "   " + query.LastOnlineDate?.Month.ToString("D2") + "  " + query.LastOnlineDate?.Day.ToString("D2");
-                        worksheet.Cells["B8"].Value = "    " + query.ServeValidStartDate?.Year + "  " + query.ServeValidStartDate?.Month.ToString("D2") + "  " + query.ServeValidStartDate?.Day.ToString("D2") + "    " + query.ServeValidLastDate?.Year + "  " + query.ServeValidLastDate?.Month.ToString("D2") + "   " + query.ServeValidLastDate?.Day.ToString("D2");
-                        worksheet.Cells["A12"].Value = "            " + query.BelongingBusiness + "                    " + DateTime.Now.Year + " " + DateTime.Now.Month.ToString("D2") + "  " + DateTime.Now.Day.ToString("D2");
+                        worksheet.Cells["E2"].Value = query.ProveNumber;
+                        worksheet.Cells["A3"].Value = query.CarOwner;
+                        worksheet.Cells["B5"].Value = "    " + query.CarNum;
+                        worksheet.Cells["B6"].Value = "    " + query.VehicleTerminalModel;
+                        worksheet.Cells["B7"].Value = "   " + query.ProduceFactory;
+                        worksheet.Cells["B8"].Value = query.NetworkAccessDate?.Year + "  " + query.NetworkAccessDate?.Month.ToString("D2") + "  " + query.NetworkAccessDate?.Day.ToString("D2");
+                        worksheet.Cells["F8"].Value = query.LastOnlineDate?.Year + "   " + query.LastOnlineDate?.Month.ToString("D2") + "  " + query.LastOnlineDate?.Day.ToString("D2");
+                        worksheet.Cells["B9"].Value = "    " + query.ServeValidStartDate?.Year + "  " + query.ServeValidStartDate?.Month.ToString("D2") + "  " + query.ServeValidStartDate?.Day.ToString("D2") + "    " + query.ServeValidLastDate?.Year + "  " + query.ServeValidLastDate?.Month.ToString("D2") + "   " + query.ServeValidLastDate?.Day.ToString("D2");
+                        worksheet.Cells["A13"].Value = "            " + query.BelongingBusiness + "                    " + DateTime.Now.Year + " " + DateTime.Now.Month.ToString("D2") + "  " + DateTime.Now.Day.ToString("D2");
                         if(printType == "1")
                         {
-                            worksheet.Cells["B9"].Value = "    主动安全系统视频设备   该车在线运行正常";
+                            worksheet.Cells["B10"].Value = "    主动安全系统视频设备   该车在线运行正常";
                         }
 
                         // 保存为新文件
