@@ -345,3 +345,8 @@ healthchecksdb
 
 /JC.Core.Web/appsettings.json
 /JC.Core.Web/wwwroot/UploadFile
+*.min.css
+*.min.js
+/JC.Core.Web/wwwroot/js/content.min.js
+/JC.Core.Web/wwwroot/js/grid.min.js
+/JC.Core.Web/wwwroot/js/menu.min.js
