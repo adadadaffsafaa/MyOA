@@ -45,6 +45,18 @@ namespace JC.Core.Models.Prove
         public String Batch { get; set; }
 
 		/// <summary>
+		/// 卫星定位模块型号
+		/// </summary>
+		[Display(Name = "卫星定位模块型号")]
+		public String GpsDeviceType { get; set; }
+
+		/// <summary>
+		/// 卫星定位装置模式
+		/// </summary>
+		[Display(Name = "卫星定位装置模式")]
+		public String GpsDeviceMode { get; set; }
+
+		/// <summary>
 		/// 创建者
 		/// </summary>
 		[Display(Name = "创建者")]

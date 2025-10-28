@@ -12,14 +12,16 @@
     }
 
     var batch = $("#Batch").val();
+    var gpsDeviceType = $("#GpsDeviceType").val();
+    var gpsDeviceMode = $("#GpsDeviceMode").val();
 
-   Add(equipmentModel, manufacturer, batch);
+    Add(equipmentModel, manufacturer, batch, gpsDeviceType, gpsDeviceMode);
 });
 
 
-function Add(equipmentModel, manufacturer, batch) {
+function Add(equipmentModel, manufacturer, batch, gpsDeviceType, gpsDeviceMode) {
     $.ajax({
-        url: '/NetworkAccessProveEquipmentMessage/IsExistEquipmentModel?equipmentModel=' + equipmentModel + "&manufacturer=" + manufacturer + "&batch=" + batch,
+        url: '/NetworkAccessProveEquipmentMessage/IsExistEquipmentModel?equipmentModel=' + equipmentModel + "&manufacturer=" + manufacturer + "&batch=" + batch + "&gpsDeviceType=" + gpsDeviceType + "&gpsDeviceMode=" + gpsDeviceMode,
         dataType: "json",
         async: true,
         type: "Get",

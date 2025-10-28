@@ -18,6 +18,8 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.EquipmentModel);
 			builder.Property(e => e.Manufacturer);
 			builder.Property(e => e.Batch);
+			builder.Property(e => e.GpsDeviceType);
+			builder.Property(e => e.GpsDeviceMode);
 
 			builder.ToTable("NetworkAccessProveEquipmentMessage");
 		}

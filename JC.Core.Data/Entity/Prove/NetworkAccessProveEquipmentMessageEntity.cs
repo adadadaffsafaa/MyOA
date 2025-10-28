@@ -29,5 +29,17 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("批次")]
         public string Batch { get; set; }
+
+        /// <summary>
+        /// 卫星定位模块型号
+        /// </summary>
+        [Description("卫星定位模块型号")]
+        public string GpsDeviceType { get; set; }
+
+        /// <summary>
+        /// 卫星定位装置模式
+        /// </summary>
+        [Description("卫星定位装置模式")]
+        public string GpsDeviceMode { get; set; }
     }
 }

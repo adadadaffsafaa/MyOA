@@ -52,6 +52,21 @@
                             @Html.TextBoxFor(m => m.Batch, new { @class = "form-control", placeholder = "批次" })
                             @Html.ValidationMessageFor(m => m.Batch)
                         </div>
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.GpsDeviceType)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control", placeholder = "卫星定位模块型号" })
+                            @Html.ValidationMessageFor(m => m.GpsDeviceType)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.GpsDeviceMode)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.GpsDeviceMode, new { @class = "form-control", placeholder = "卫星定位装置模式" })
+                            @Html.ValidationMessageFor(m => m.GpsDeviceMode)
+                        </div>
                     </div>
                 </div>
 

@@ -91,12 +91,14 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProveEquipmentMessage/GetListWithPager',
-        colNames: ['操作', '设备型号', '生产厂家', '批次', '创建人', '修改人'],
+        colNames: ['操作', '设备型号', '生产厂家', '批次', '卫星定位模块型号', '卫星定位装置模式', '创建人', '修改人'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
             { name: 'equipmentModel', index: 'equipmentModel', width: 200, hidden: common.fieldVisible('EquipmentModel') },
             { name: 'manufacturer', index: 'manufacturer', width: 280, hidden: common.fieldVisible('Manufacturer') },
             { name: 'batch', index: 'batch', width: 120, hidden: common.fieldVisible('Batch') },
+            { name: 'gpsDeviceType', index: 'gpsDeviceType', width: 150, hidden: common.fieldVisible('GpsDeviceType') },
+            { name: 'gpsDeviceMode', index: 'gpsDeviceMode', width: 150, hidden: common.fieldVisible('GpsDeviceMode') },
             { name: 'creator', index: 'creator', width: 120, hidden: common.fieldVisible('Creator') },
             { name: 'updater', index: 'updater', width: 120, hidden: common.fieldVisible('Updater') },
         ], gridComplete: function () {

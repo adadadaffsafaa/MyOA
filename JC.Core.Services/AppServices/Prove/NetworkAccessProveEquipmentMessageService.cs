@@ -58,6 +58,8 @@ namespace JC.Core.Services.AppServices.Prove
                                        EquipmentModel = q.EquipmentModel,
                                        Manufacturer = q.Manufacturer,
                                        Batch = q.Batch,
+                                       GpsDeviceType = q.GpsDeviceType,
+                                       GpsDeviceMode = q.GpsDeviceMode,
                                        Id = q.Id
                                    }).OrderByDescending(x=>x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
 
@@ -100,6 +102,8 @@ namespace JC.Core.Services.AppServices.Prove
             entity.EquipmentModel = filters.EquipmentModel;
             entity.Manufacturer = filters.Manufacturer;
             entity.Batch = filters.Batch;
+            entity.GpsDeviceType = filters.GpsDeviceType;
+            entity.GpsDeviceMode = filters.GpsDeviceMode;
 
             await _context.NetworkAccessProveEquipmentMessage.AddAsync(entity);
 
@@ -143,6 +147,8 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.EquipmentModel = query.EquipmentModel;
                 dto.Manufacturer = query.Manufacturer;
                 dto.Batch = query.Batch;
+                dto.GpsDeviceType = query.GpsDeviceType;
+                dto.GpsDeviceMode = query.GpsDeviceMode;
             }
 
             return dto;
@@ -162,6 +168,8 @@ namespace JC.Core.Services.AppServices.Prove
                 query.EquipmentModel = filters.EquipmentModel;
                 query.Manufacturer = filters.Manufacturer;
                 query.Batch = filters.Batch;
+                query.GpsDeviceType = filters.GpsDeviceType;
+                query.GpsDeviceMode = filters.GpsDeviceMode;
                 query.Updater = filters.UserName;
                 query.UpdateTime = DateTime.Now;
             }

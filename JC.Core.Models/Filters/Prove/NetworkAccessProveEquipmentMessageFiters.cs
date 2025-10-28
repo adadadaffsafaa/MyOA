@@ -36,5 +36,15 @@ namespace JC.Core.Models.Filters.Prove
         /// </summary>
         public string Batch { get; set; }
 
+        /// <summary>
+        /// 卫星定位模块型号
+        /// </summary>
+        public string GpsDeviceType { get; set; }
+
+        /// <summary>
+        /// 卫星定位装置模式
+        /// </summary>
+        public string GpsDeviceMode { get; set; }
+
     }
 }
