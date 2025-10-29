@@ -475,7 +475,9 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                 ("FillingName", entity.Creator),
                                 ("FillingDateYear", DateTime.Now.Year.ToString()),
                                 ("FillingDateMonth", DateTime.Now.Month.ToString()),
-                                ("FillingDateDay", DateTime.Now.Day.ToString())
+                                ("FillingDateDay", DateTime.Now.Day.ToString()),
+                                ("PlatformName", "佳创天狮GPS智能管理平台"),
+                                ("CarrierName", "海南佳创天狮科技有限公司"),
                             };
 
                             //windons

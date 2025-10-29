@@ -403,6 +403,8 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("FillingDateYear",  prove.CreateDateTime.Year.ToString()),
                                     ("FillingDateMonth", prove.CreateDateTime.Month.ToString()),
                                     ("FillingDateDay", prove.CreateDateTime.Day.ToString()),
+                                    ("PlatformName", "佳创天狮GPS智能管理平台"),
+                                    ("CarrierName", "海南佳创天狮科技有限公司"),
                                 };
 
             foreach (var ally in allyArray)
