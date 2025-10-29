@@ -32,6 +32,7 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.VehicleTerminalModel);
 			builder.Property(e => e.ProduceFactory);
 			builder.Property(e => e.AnnouncementBatch);
+			builder.Property(e => e.GpsDeviceType);
 			builder.Property(e => e.SimCardNumber);
 			builder.Property(e => e.EquipmentName);
 			builder.Property(e => e.NetworkAccessDate);
