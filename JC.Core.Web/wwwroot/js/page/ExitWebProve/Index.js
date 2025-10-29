@@ -88,6 +88,22 @@ function selectModel(id) {
     });
 }
 
+//下载证明操作方法
+function downloadMode(id) {
+    parent.layer.open({
+        title: "下载证明",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/ExitWebProve/DownloadProve?id=' + id],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 //编辑操作方法
 function editModel(id) {
     parent.layer.open({
@@ -320,13 +336,13 @@ $(document).ready(function () {
                 let btns = [];
                 let id = dataIDs[i];
 
-                btns.push( "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>");
+                btns.push("<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>");
 
                 if (editRight == "'True'" && auditState != "已审核" && isInvalidated == "否") {
                     btns.push("<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>");
                 }
                 if (deleteRight == "'True'" && auditState != "已审核" && isInvalidated == "否") {
-                    btns.push( "<a onclick=\"deleteModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>删除</a>");
+                    btns.push("<a onclick=\"deleteModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>删除</a>");
                 }
                 if (invalidatedRight == "'True'" && auditState == "已审核" && isInvalidated == "否") {
                     btns.push("<a onclick=\"invalidatedModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>作废</a>");
@@ -334,11 +350,11 @@ $(document).ready(function () {
                 if (printedRight == "'True'" && auditState == "已审核" && isInvalidated == "否") {
                     btns.push("<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>打印</a>");
                 }
-                if ( auditState == "已审核" && isInvalidated == "否") {
-                    btns.push("<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>下载</a>");
+                if (auditState == "已审核" && isInvalidated == "否") {
+                    btns.push("<a onclick=\"downloadMode('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>下载</a>");
                 }
                 if (auditRight == "'True'" && auditState == "待审核" && isInvalidated == "否") {
-                    btns.push( "<a onclick=\"auditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>审核</a>");
+                    btns.push("<a onclick=\"auditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>审核</a>");
                     btns.push("<a onclick=\"returnModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>退回</a>");
                 }
 

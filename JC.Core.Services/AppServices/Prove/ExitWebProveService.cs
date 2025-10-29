@@ -335,6 +335,7 @@ namespace JC.Core.Services.AppServices.Prove
         private StatusDto GenerateExitWebProveFiles(ExitWebProveEntity prove)
         {
             var status = new StatusDto();
+            status.Success = true;
             string[] allyArray = new string[3] { "①联: 业户（车主）", "②联：运营商", "③联：运管机构" };
 
             var template = prove.ElectronicSealUse == "使用" ? "ExitWebProveTemplate.pdf" : "ExitWebProveNoSealTemplate.pdf";
@@ -556,6 +557,149 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             return dto;
+        }
+
+        /// <summary>
+        /// 下载选中的文件
+        /// </summary>
+        /// <param name="id">证明ID</param>
+        /// <param name="fileFields">选中的文件字段，逗号分隔</param>
+        /// <returns></returns>
+        public async Task<(byte[] fileBytes, string fileName)> DownloadSelectedFilesAsync(string id, string fileFields)
+        {
+            try
+            {
+                // 获取证明信息
+                var dto = await GetDataByIdAsync(id);
+                if (dto == null)
+                {
+                    throw new Exception("证明不存在");
+                }
+
+                var selectedFields = fileFields.Split(',');
+                var filesToDownload = new List<(string fileName, string filePath)>();
+
+                // 根据选中的字段收集文件
+                foreach (var field in selectedFields)
+                {
+                    var fileUrl = GetFileUrlByField(dto, field);
+                    if (!string.IsNullOrEmpty(fileUrl))
+                    {
+                        var fileName = GetFileNameByField(field, fileUrl);
+                        filesToDownload.Add((fileName, fileUrl));
+                    }
+                }
+
+                if (filesToDownload.Count == 0)
+                {
+                    throw new Exception("没有文件可下载");
+                }
+
+                if (filesToDownload.Count == 1)
+                {
+                    // 单个文件直接返回
+                    var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filesToDownload[0].filePath.TrimStart('/'));
+                    log.Info($"单文件下载路径: {filePath}");
+                    
+                    if (!System.IO.File.Exists(filePath))
+                    {
+                        throw new Exception($"文件不存在: {filePath}");
+                    }
+                    
+                    var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
+                    return (fileBytes, filesToDownload[0].fileName);
+                }
+                else
+                {
+                    // 创建临时压缩包
+                    var tempZipPath = Path.Combine(Path.GetTempPath(), $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
+                    var filesAdded = 0;
+
+                    using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
+                    {
+                        foreach (var attachment in filesToDownload)
+                        {
+                            var filePath = Path.Combine(
+                                               Directory.GetCurrentDirectory(),
+                                               "wwwroot",
+                                               attachment.filePath.TrimStart('/', '\\')
+                                           );
+
+                            if (System.IO.File.Exists(filePath))
+                            {
+                                var entry = zipFile.CreateEntry(attachment.fileName);
+                                using (var entryStream = entry.Open())
+                                using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                {
+                                    await fileStream.CopyToAsync(entryStream);
+                                }
+                                filesAdded++;
+                            }
+                        }
+                    }
+
+                    // 读取文件字节
+                    var fileBytes = await System.IO.File.ReadAllBytesAsync(tempZipPath);
+                    var fileName = $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip";
+
+                    // 清理临时文件
+                    System.IO.File.Delete(tempZipPath);
+
+                    if (filesAdded == 0)
+                    {
+                        throw new Exception("没有文件被添加到压缩包中");
+                    }
+                    
+                    return (fileBytes, fileName);
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error($"下载证明文件失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 根据字段名获取文件URL
+        /// </summary>
+        private string GetFileUrlByField(ExitWebProveDto dto, string field)
+        {
+            var url = field switch
+            {
+                "CarOwnerAllyProveUrlAddress" => dto.CarOwnerAllyProveUrlAddress,
+                "CarrierAllyProveUrlAddress" => dto.CarrierAllyProveUrlAddress,
+                "CarrierManageAllyProveUrlAddress" => dto.CarrierManageAllyProveUrlAddress,
+                "CarOwnerAllyImageUrlAddress" => dto.CarOwnerAllyImageUrlAddress,
+                "CarrierAllyImageUrlAddress" => dto.CarrierAllyImageUrlAddress,
+                "CarrierManageAllyImageUrlAddress" => dto.CarrierManageAllyImageUrlAddress,
+                _ => string.Empty
+            };
+            
+            log.Info($"字段 {field} 对应的URL: {url}");
+            return url;
+        }
+
+        /// <summary>
+        /// 根据字段名和URL生成文件名
+        /// </summary>
+        private string GetFileNameByField(string field, string fileUrl)
+        {
+            var fileExtension = Path.GetExtension(fileUrl);
+            var fieldName = field switch
+            {
+                "CarOwnerAllyProveUrlAddress" => "车主联PDF证明",
+                "CarrierAllyProveUrlAddress" => "运营商联PDF证明",
+                "CarrierManageAllyProveUrlAddress" => "运管机构联PDF证明",
+                "CarOwnerAllyImageUrlAddress" => "车主联图片",
+                "CarrierAllyImageUrlAddress" => "运营商联图片",
+                "CarrierManageAllyImageUrlAddress" => "运管机构联图片",
+                _ => "文件"
+            };
+            
+            var fileName = $"{fieldName}{fileExtension}";
+            log.Info($"生成文件名: {fileName}");
+            return fileName;
         }
     }
 }

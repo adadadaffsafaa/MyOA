@@ -90,5 +90,13 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="id">id</param>
         /// <returns></returns>
         Task<ExitWebProveDto> GetExitWebCarNumDateAsync(string id);
+
+        /// <summary>
+        /// 下载选中的文件
+        /// </summary>
+        /// <param name="id">证明ID</param>
+        /// <param name="fileFields">选中的文件字段，逗号分隔</param>
+        /// <returns></returns>
+        Task<(byte[] fileBytes, string fileName)> DownloadSelectedFilesAsync(string id, string fileFields);
     }
 }

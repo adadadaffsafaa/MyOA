@@ -233,6 +233,40 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 下载证明页面
+        /// </summary>
+        /// <param name="id">证明ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网证明-下载证明页面")]
+        public async Task<IActionResult> DownloadProve(string id)
+        {
+            var result = await _exitWebProveService.GetDataByIdAsync(id).ConfigureAwait(false);
+            return View(result);
+        }
+
+        /// <summary>
+        /// 下载选中的文件
+        /// </summary>
+        /// <param name="id">证明ID</param>
+        /// <param name="fileFields">选中的文件字段，逗号分隔</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网证明-下载选中文件")]
+        public async Task<IActionResult> DownloadSelectedFiles(string id, string fileFields)
+        {
+            try
+            {
+                var (fileBytes, fileName) = await _exitWebProveService.DownloadSelectedFilesAsync(id, fileFields);
+                return File(fileBytes, "application/zip", fileName);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "下载失败: " + ex.Message });
+            }
+        }
+
+        /// <summary>
         /// 初始化查询参数类
         /// </summary>
         /// <param name="filters">查询参数</param>
