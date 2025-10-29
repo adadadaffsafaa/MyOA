@@ -53,6 +53,14 @@ namespace JC.Core.Interfaces.Prove
         Task<StatusDto> DeleteAsync(string id, string userName);
 
         /// <summary>
+        /// 保存打印信息
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<StatusDto> SavePrintFilesAsync(string id, string userName);
+
+        /// <summary>
         /// 作废操作
         /// </summary>
         /// <param name="id">id</param>

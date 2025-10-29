@@ -158,6 +158,22 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 保存打印信息
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("保存打印信息")]
+        public async Task<IActionResult> SavePrintFiles(string id)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _exitWebProveService.SavePrintFilesAsync(id, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 作废操作
         /// </summary>
         /// <param name="id">id</param>
@@ -264,6 +280,19 @@ namespace JC.Core.Web.Controllers.Prove
             {
                 return Json(new { success = false, message = "下载失败: " + ex.Message });
             }
+        }
+
+        /// <summary>
+        /// 打印证明页面
+        /// </summary>
+        /// <param name="id">证明ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网证明-打印证明页面")]
+        public async Task<IActionResult> PrintedProve(string id)
+        {
+            var result = await _exitWebProveService.GetDataByIdAsync(id).ConfigureAwait(false);
+            return View(result);
         }
 
         /// <summary>

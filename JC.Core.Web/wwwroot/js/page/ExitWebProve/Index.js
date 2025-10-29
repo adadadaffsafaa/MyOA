@@ -56,7 +56,7 @@ function searchData() {
         CarOwner: $("#CarOwner").val(),
         CarNum: $("#CarNum").val(),
         ProveNumber: $("#ProveNumber").val(),
-        FreightHandleState: $("#FreightHandleState").val(),
+        AuditState: $("#AuditState").val(),
         PrintedHandleState: $("#PrintedHandleState").val(),
         IsInvalidatedStr: $("#IsInvalidatedStr").val(),
         CreatorId: $("#CreatorId").val(),
@@ -96,6 +96,22 @@ function downloadMode(id) {
         skin: 'demo-class',
         type: 2,
         content: ['/ExitWebProve/DownloadProve?id=' + id],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+//打印证明操作方法
+function printedModel(id) {
+    parent.layer.open({
+        title: "打印证明",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/ExitWebProve/PrintedProve?id=' + id],
         area: ['90%', '95%'],
         closeBtn: 1,
         end: function () {
@@ -348,7 +364,7 @@ $(document).ready(function () {
                     btns.push("<a onclick=\"invalidatedModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>作废</a>");
                 }
                 if (printedRight == "'True'" && auditState == "已审核" && isInvalidated == "否") {
-                    btns.push("<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>打印</a>");
+                    btns.push("<a onclick=\"printedModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>打印</a>");
                 }
                 if (auditState == "已审核" && isInvalidated == "否") {
                     btns.push("<a onclick=\"downloadMode('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>下载</a>");

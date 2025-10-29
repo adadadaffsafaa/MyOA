@@ -255,6 +255,21 @@ namespace JC.Core.Services.AppServices.Prove
             return statusDto;
         }
 
+        public async Task<StatusDto> SavePrintFilesAsync(string id, string userName)
+        {
+            StatusDto statusDto = new();
+
+            var prove = await _context.ExitWebProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            prove.PrintedHandleState = "已打印";
+            prove.Printed = userName;
+            prove.PrintedTime = DateTime.Now;
+
+            _context.ExitWebProve.Update(prove);
+            statusDto.Success = await _context.SaveChangesAsync() > 0;
+            return statusDto;
+        }
+
         public async Task<StatusDto> InvalidatedAsync(string id, string invalidatedRemarks, string userName)
         {
             StatusDto statusDto = new();
@@ -421,8 +436,8 @@ namespace JC.Core.Services.AppServices.Prove
 
                         fieldsToUpdate.Add(linkName);
 
-                        String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-                        //String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+                        //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                        String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
 
                         //使用系统字体
                         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
