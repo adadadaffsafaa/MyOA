@@ -321,6 +321,7 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.ApprovedPassengerCapacity = query.ApprovedPassengerCapacity;
                 dto.ProduceFactory = query.ProduceFactory;
                 dto.AnnouncementBatch = query.AnnouncementBatch;
+                dto.GpsDeviceType = query.GpsDeviceType;
                 dto.SimCardNumber = query.SimCardNumber;
                 dto.EquipmentName = query.EquipmentName;
                 dto.NetworkAccessDate = query.NetworkAccessDate;
@@ -409,6 +410,7 @@ namespace JC.Core.Services.AppServices.Prove
                 query.VehicleTerminalModel = data.VehicleTerminalModel;
                 query.ProduceFactory = data.ProduceFactory;
                 query.AnnouncementBatch = data.AnnouncementBatch;
+                query.GpsDeviceType = data.GpsDeviceType;
                 query.HandledBy = data.HandledBy;
                 query.HandledByPhone = data.HandledByPhone;
                 query.Remarks = data.Remarks;

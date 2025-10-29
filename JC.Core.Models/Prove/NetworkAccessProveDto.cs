@@ -237,6 +237,12 @@ namespace JC.Core.Models.Prove
         public string AnnouncementBatch { get; set; }
 
         /// <summary>
+        /// 卫星定位模块型号   
+        /// </summary>
+        [Display(Name = "卫星定位模块型号")]
+        public string GpsDeviceType { get; set; }
+
+        /// <summary>
         /// Sim卡号
         /// </summary>
         [Display(Name = "Sim卡号")]

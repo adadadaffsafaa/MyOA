@@ -120,6 +120,7 @@ $("#btnBlankAdd").click(function () {
                 obj.VehicleTerminalModel = res["VehicleTerminalModel"];
                 obj.ProduceFactory = res["ProduceFactory"];
                 obj.AnnouncementBatch = res["AnnouncementBatch"];
+                obj.GpsDeviceType = res["GpsDeviceType"];
                 obj.ProveNum = res["ProveNum"];
                 obj.PrintedTime = res["PrintedTime"];
                 obj.Printed = res["Printed"];

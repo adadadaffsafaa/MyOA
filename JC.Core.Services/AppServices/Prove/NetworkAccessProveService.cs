@@ -188,6 +188,7 @@ namespace JC.Core.Services.AppServices.Prove
                 gps.VehicleTerminalModel = data.VehicleTerminalModel;
                 gps.ProduceFactory = data.ProduceFactory;
                 gps.AnnouncementBatch = data.AnnouncementBatch;
+                gps.GpsDeviceType = data.GpsDeviceType;
                 gps.ProveNumber = (math + i).ToString();
                 gps.PrintedTime = data.PrintedTime;
                 gps.Printed = data.Printed;
@@ -267,6 +268,7 @@ namespace JC.Core.Services.AppServices.Prove
                 gps.BelongingBusinessId = data.BelongingBusinessId;
                 gps.VehicleTerminalModel = data.VehicleTerminalModel;
                 gps.AnnouncementBatch = data.AnnouncementBatch;
+                gps.GpsDeviceType = data.GpsDeviceType;
                 gps.ProduceFactory = data.ProduceFactory;
                 gps.ProveNumber = (Convert.ToInt64(data.ProveNumber)).ToString();
                 gps.PrintedTime = data.PrintedTime;
@@ -453,6 +455,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.CarModel = "";
                     dto.ProduceFactory = "";
                     dto.AnnouncementBatch = "";
+                    dto.GpsDeviceType = "";
                     dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为0898-66669549，后续发生变化请在此处更改
                     dto.HandledByPhone = "0898-66669549";
                     dto.Remarks = "";
@@ -545,6 +548,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.CarModel = "";
                     dto.ProduceFactory = "";
                     dto.AnnouncementBatch = "";
+                    dto.GpsDeviceType = "";
                     dto.CameraNum = 0;
                     dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为0898-66669549，后续发生变化请在此处更改
                     dto.HandledByPhone = "0898-66669549";
@@ -595,6 +599,7 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.VehicleTerminalModel = item.VehicleTerminalModel;
                 entity.ProduceFactory = item.ProduceFactory;
                 entity.AnnouncementBatch = item.AnnouncementBatch;
+                entity.GpsDeviceType = item.GpsDeviceType;
                 entity.HandledBy = item.HandledBy;
                 entity.HandledByPhone = item.HandledByPhone;
                 entity.HandleState = "已下单,未处理";
@@ -697,6 +702,7 @@ namespace JC.Core.Services.AppServices.Prove
                     gpsEntity.VehicleTerminalModel = item.VehicleTerminalModel;
                     gpsEntity.ProduceFactory = item.ProduceFactory;
                     gpsEntity.AnnouncementBatch = item.AnnouncementBatch;
+                    gpsEntity.GpsDeviceType = item.GpsDeviceType;
                     gpsEntity.HandledBy = item.HandledBy;
                     gpsEntity.HandledByPhone = item.HandledByPhone;
                     gpsEntity.HandleState = "已下单,未处理";
@@ -802,6 +808,7 @@ namespace JC.Core.Services.AppServices.Prove
                 VehicleTerminalModel = x.VehicleTerminalModel,
                 ProduceFactory = x.ProduceFactory,
                 AnnouncementBatch = x.AnnouncementBatch,
+                GpsDeviceType = x.GpsDeviceType,
                 HandledBy = x.HandledBy,
                 HandledByPhone = x.HandledByPhone,
                 PrintedTime = x.PrintedTime,
@@ -921,6 +928,7 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.VehicleTerminalModel = query.VehicleTerminalModel;
                 dto.ProduceFactory = query.ProduceFactory;
                 dto.AnnouncementBatch = query.AnnouncementBatch;
+                dto.GpsDeviceType = query.GpsDeviceType;
                 dto.HandledBy = query.HandledBy;
                 dto.HandledByPhone = query.HandledByPhone;
                 dto.Printed = query.Printed;
@@ -999,6 +1007,7 @@ namespace JC.Core.Services.AppServices.Prove
                 query.VehicleTerminalModel = data.VehicleTerminalModel;
                 query.ProduceFactory = data.ProduceFactory;
                 query.AnnouncementBatch = data.AnnouncementBatch;
+                query.GpsDeviceType = data.GpsDeviceType;
                 query.HandledBy = data.HandledBy;
                 query.HandledByPhone = data.HandledByPhone;
                 query.Remarks = data.Remarks;
@@ -1076,6 +1085,7 @@ namespace JC.Core.Services.AppServices.Prove
                         query.VehicleTerminalModel = data.VehicleTerminalModel;
                         query.ProduceFactory = data.ProduceFactory;
                         query.AnnouncementBatch = data.AnnouncementBatch;
+                        query.GpsDeviceType = data.GpsDeviceType;
                     }
                     if (data.BelongingBusiness.IsNotBlank())
                     {
@@ -1291,7 +1301,7 @@ namespace JC.Core.Services.AppServices.Prove
             bool isAddBool = false; //用于判断是否存储成功
 
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,经办人,经办人手机,备注";
+            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,卫星定位模块型号,经办人,经办人手机,备注";
             try
             {
                 if (files.Length > 0)
@@ -1479,7 +1489,7 @@ namespace JC.Core.Services.AppServices.Prove
             bool isAddBool = false; //用于判断是否存储成功
 
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,摄像头数量,经办人,经办人手机,备注";
+            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,卫星定位模块型号,摄像头数量,经办人,经办人手机,备注";
             try
             {
                 if (files.Length > 0)
@@ -1640,6 +1650,7 @@ namespace JC.Core.Services.AppServices.Prove
                 var vehicleTerminalModel = rows["车载终端型号"].ToString().Replace(" ", "");
                 var produceFactory = rows["生产厂家"].ToString().Replace(" ", "");
                 var announcementBatch = rows["交通运输部公告批次"].ToString().Replace(" ", "");
+                var gpsDeviceType = rows["卫星定位模块型号"].ToString().Replace(" ", "");
 
                 var queryNetworkAccessProveEquipmentMessage = queryNetworkAccessProveEquipmentMessageList.FirstOrDefault(x => !x.IsDeleted && x.EquipmentModel == vehicleTerminalModel);
                 if (queryNetworkAccessProveEquipmentMessage != null)
@@ -1651,6 +1662,7 @@ namespace JC.Core.Services.AppServices.Prove
                         entity.VehicleTerminalModel = vehicleTerminalModel;
                         entity.ProduceFactory = produceFactory;
                         entity.AnnouncementBatch = announcementBatch;
+                        entity.GpsDeviceType = gpsDeviceType;
                     }
                     else
                     {
