@@ -75,11 +75,27 @@ function searchData() {
 //查看详情操作方法
 function selectModel(id) {
     parent.layer.open({
-        title: "查看GPS入网证明详情",
+        title: "查看退网证明详情",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/GpsRenewalProve/SelectDetail?id=' + id],
+        content: ['/ExitWebProve/SelectDetail?id=' + id],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+//编辑操作方法
+function editModel(id) {
+    parent.layer.open({
+        title: "编辑退网证明",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/ExitWebProve/Edit?id=' + id],
         area: ['90%', '95%'],
         closeBtn: 1,
         end: function () {
@@ -179,7 +195,7 @@ function invalidatedModel(id) {
         layer.prompt({
             formType: 2,
             value: "",
-            title: "是否对该怎么进行作废",
+            title: "是否对该证明进行作废",
             area: ['400px', '200px'],
             btn: ['确定', '取消'],
             btnAlign: 'c',
@@ -212,6 +228,44 @@ function invalidatedModel(id) {
     }
 }
 
+function returnModel(id) {
+    if (id != null) {
+        layer.prompt({
+            formType: 2,
+            value: "",
+            title: "是否对该证明进行退回",
+            area: ['400px', '200px'],
+            btn: ['确定', '取消'],
+            btnAlign: 'c',
+            success: function (layero) {
+                // 设置占位符文本颜色
+                layero.find(".layui-layer-input").attr("placeholder", "请输入退回原因(必填)");
+            }
+        }, function (value, index) {
+            layer.close(index);
+            $('#loading').show();
+            layer.msg("正在处理中...");
+            $.ajax({
+                type: 'POST',
+                url: '/ExitWebProve/ReturnProve',	//这是后端接口的url
+                data: { id: id, auditRemarks: value },
+                dataType: 'json',
+                success: function (res) {
+                    $('#loading').hide();
+                    if (res.success) {
+                        layer.msg("退回完成");
+                    } else {
+                        layer.msg(res.message);
+                    }
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+        });
+    } else {
+        parent.layer.alert("请选择要作废的数据");
+    }
+}
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -221,12 +275,13 @@ $(document).ready(function () {
         frozen: true,
         rowList: [10, 15, 50, 100, 200, 500],
         url: '/ExitWebProve/GetListWithPager',
-        colNames: ['操作', '是否作废', '审核状态', '打印状态', '证明编号', '车牌号', '业主/车主', '入网时间', '退网时间', '下单业务员', '下单时间', '备注'],
+        colNames: ['操作', '是否作废', '审核状态', '打印状态', '电子章', '证明编号', '车牌号', '业主/车主', '入网时间', '退网时间', '下单业务员', '下单时间', '备注'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 230, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
             { name: 'auditState', index: 'auditState', width: 100, hidden: common.fieldVisible('AuditState') },
             { name: 'printedHandleState', index: 'printedHandleState', width: 100, hidden: common.fieldVisible('PrintedHandleState') },
+            { name: 'electronicSealUse', index: 'electronicSealUse', width: 100, hidden: common.fieldVisible('ElectronicSealUse') },
             { name: 'proveNumber', index: 'proveNumber', width: 120, hidden: common.fieldVisible('ProveNumber') },
             { name: 'carNum', index: 'carNum', width: 100, hidden: common.fieldVisible('CarNum') },
             { name: 'carOwner', index: 'carOwner', width: 250, hidden: common.fieldVisible('CarOwner') },
@@ -268,7 +323,7 @@ $(document).ready(function () {
                 btns.push( "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>");
 
                 if (editRight == "'True'" && auditState != "已审核" && isInvalidated == "否") {
-                    btns.push("<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>");
+                    btns.push("<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>");
                 }
                 if (deleteRight == "'True'" && auditState != "已审核" && isInvalidated == "否") {
                     btns.push( "<a onclick=\"deleteModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>删除</a>");
@@ -284,6 +339,7 @@ $(document).ready(function () {
                 }
                 if (auditRight == "'True'" && auditState == "待审核" && isInvalidated == "否") {
                     btns.push( "<a onclick=\"auditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>审核</a>");
+                    btns.push("<a onclick=\"returnModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>退回</a>");
                 }
 
                 let auditAction = `<div style="text-align:center;">${btns.join("")}</div>`;

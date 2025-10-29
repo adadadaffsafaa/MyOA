@@ -111,6 +111,7 @@ namespace JC.Core.Services.AppServices.Prove
                 Creator = x.Creator,
                 CreateDateTime = x.CreateDateTime,
                 CarNum = x.CarNum,
+                ElectronicSealUse = x.ElectronicSealUse,
                 ProveNumber = x.ProveNumber,
                 LicensePlateColor = x.LicensePlateColor,
                 NetworkAccessDate = x.NetworkAccessDate,
@@ -149,6 +150,14 @@ namespace JC.Core.Services.AppServices.Prove
             };
         }
 
+        public async Task<ExitWebProveDto> GetDataByIdAsync(string id)
+        {
+            var exitWebProve = await _context.ExitWebProve.FirstOrDefaultAsync(x => x.Id == id);
+            var dto = _mapper.Map<ExitWebProveEntity, ExitWebProveDto>(exitWebProve);
+            dto.IsInvalidatedStr = dto.IsInvalidated ? "是" : "否";
+            return dto;
+        }
+
         public async Task<StatusDto> AddDateAsync(ExitWebProveDto dto)
         {
             StatusDto statusDto = new();
@@ -162,6 +171,52 @@ namespace JC.Core.Services.AppServices.Prove
             _context.ExitWebProve.Add(entity);
             statusDto.Success = await _context.SaveChangesAsync() > 0;
 
+            return statusDto;
+        }
+
+
+        public async Task<StatusDto> EditDateAsync(ExitWebProveDto dto)
+        {
+            StatusDto statusDto = new();
+
+            var prove = await _context.ExitWebProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == dto.Id);
+            if (prove == null)
+            {
+                statusDto.Success = false;
+                statusDto.Message = "未找到该证明，编辑失败。";
+                return statusDto;
+            }
+
+            if (prove.IsInvalidated)
+            {
+                statusDto.Success = false;
+                statusDto.Message = "该证明已作废，编辑失败";
+                return statusDto;
+            }
+
+            if (prove.AuditState == "已审核")
+            {
+                statusDto.Success = false;
+                statusDto.Message = "该证明已审核，编辑失败";
+                return statusDto;
+            }
+
+            prove.ElectronicSealUse = dto.ElectronicSealUse;
+            prove.CarOwner = dto.CarOwner;
+            prove.CarNum = dto.CarNum;
+            prove.NetworkAccessDate = dto.NetworkAccessDate;
+            prove.LastOnlineDate = dto.LastOnlineDate;
+            prove.FillingName = dto.FillingName;
+            prove.LicensePlateColor = dto.LicensePlateColor;
+            prove.Remarks = dto.Remarks;
+            prove.ProveRemarks = dto.ProveRemarks;
+            prove.AuditState = "待审核";
+            prove.UpdateTime = DateTime.Now;
+            prove.AuditRemarks = null;
+
+            _context.ExitWebProve.Update(prove);
+            statusDto.Success = await _context.SaveChangesAsync() > 0;
+            statusDto.Message = statusDto.Success ? "编辑成功" : "编辑失败";
             return statusDto;
         }
 
@@ -219,8 +274,6 @@ namespace JC.Core.Services.AppServices.Prove
                 return statusDto;
             }
 
-            prove.Updater = userName;
-            prove.UpdateTime = DateTime.Now;
             prove.IsInvalidated = true;
             prove.InvalidatedRemarks = invalidatedRemarks;
             prove.InvalidatedTime = DateTime.Now;
@@ -241,8 +294,6 @@ namespace JC.Core.Services.AppServices.Prove
             if (prove.IsInvalidated)
                 return Fail("该证明已作废，不能进行审核");
 
-            prove.Updater = userName;
-            prove.UpdateTime = DateTime.Now;
             prove.AuditState = "已审核";
             prove.AuditTime = DateTime.Now;
             prove.AuditName = userName;
@@ -255,6 +306,26 @@ namespace JC.Core.Services.AppServices.Prove
             var generateResult = GenerateExitWebProveFiles(prove);
             if (!generateResult.Success)
                 return generateResult;
+
+            _context.ExitWebProve.Update(prove);
+            statusDto.Success = await _context.SaveChangesAsync() > 0;
+            return statusDto;
+        }
+
+        public async Task<StatusDto> ReturnProveAsync(string id, string auditRemarks, string userName)
+        {
+            StatusDto statusDto = new();
+            var prove = await _context.ExitWebProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            if (prove == null)
+                return Fail("未找到该证明，退回失败。");
+
+            if (prove.IsInvalidated)
+                return Fail("该证明已作废，不能进行退回");
+
+            prove.AuditState = "退回";
+            prove.AuditTime = DateTime.Now;
+            prove.AuditName = userName;
+            prove.AuditRemarks = auditRemarks;
 
             _context.ExitWebProve.Update(prove);
             statusDto.Success = await _context.SaveChangesAsync() > 0;
@@ -349,11 +420,7 @@ namespace JC.Core.Services.AppServices.Prove
 
                         fieldsToUpdate.Add(linkName);
 
-                        //windons
                         String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-                        //liux 服务器
-                        //String fontPath = Path.DirectorySeparatorChar + "usr" + Path.DirectorySeparatorChar + "share" + Path.DirectorySeparatorChar + "fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-                        //测试获取配置文件
                         //String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
 
                         //使用系统字体

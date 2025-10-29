@@ -92,12 +92,51 @@ namespace JC.Core.Web.Controllers.Prove
         /// <param name="dto">前端参数</param>
         /// <returns></returns>
         [IgnoreRightFilter]
-        [Description("设备添加操作")]
+        [Description("下单操作")]
         public async Task<IActionResult> AddDate(ExitWebProveDto dto)
         {
             dto.Creator = User.Identity.GetLoginUserName();
 
             var result = await _exitWebProveService.AddDateAsync(dto).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 查看详情页面
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网证明-查看详情页面")]
+        public async Task<IActionResult> SelectDetail(string id)
+        {
+            var result = await _exitWebProveService.GetDataByIdAsync(id).ConfigureAwait(false);
+            return View(result);
+        }
+
+
+        /// <summary>
+        /// 编辑页面
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退网证明-编辑页面")]
+        public async Task<IActionResult> Edit(string id)
+        {
+            var result = await _exitWebProveService.GetDataByIdAsync(id).ConfigureAwait(false);
+            return View(result);
+        }
+
+        /// <summary>
+        /// 编辑操作
+        /// </summary>
+        /// <param name="dto">前端参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("下单操作")]
+        public async Task<IActionResult> EditDate(ExitWebProveDto dto)
+        {
+            dto.Updater = User.Identity.GetLoginUserName();
+
+            var result = await _exitWebProveService.EditDateAsync(dto).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -147,6 +186,23 @@ namespace JC.Core.Web.Controllers.Prove
             var userName = User.Identity.GetLoginUserName();
 
             var result = await _exitWebProveService.AuditAsync(id, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 退回操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="auditRemarks">审核备注</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("退回操作")]
+        public async Task<IActionResult> ReturnProve(string id, string auditRemarks)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _exitWebProveService.ReturnProveAsync(id, auditRemarks, userName).ConfigureAwait(false);
 
             return Json(result);
         }

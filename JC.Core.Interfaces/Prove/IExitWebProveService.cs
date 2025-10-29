@@ -31,6 +31,20 @@ namespace JC.Core.Interfaces.Prove
         Task<StatusDto> AddDateAsync(ExitWebProveDto dto);
 
         /// <summary>
+        /// 根据id查询退网证明数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        Task<ExitWebProveDto> GetDataByIdAsync(string id);
+
+        /// <summary>
+        /// 编辑操作
+        /// </summary>
+        /// <param name="dto">查询参数</param>
+        /// <returns></returns>
+        Task<StatusDto> EditDateAsync(ExitWebProveDto dto);
+
+        /// <summary>
         /// 删除操作
         /// </summary>
         /// <param name="id">id</param>
@@ -54,6 +68,15 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         Task<StatusDto> AuditAsync(string id, string userName);
+
+        /// <summary>
+        /// 退回操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="auditRemarks">审核备注</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<StatusDto> ReturnProveAsync(string id, string auditRemarks, string userName);
 
         /// <summary>
         /// 获取退网任务车牌
