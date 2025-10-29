@@ -1191,7 +1191,9 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("NextPaymentDateYear", (item.ServeValidLastDate?.Year).ToString()),
                                     ("NextPaymentDateMonth", (item.ServeValidLastDate?.Month).ToString()),
                                     ("NextPaymentDateDay", (item.ServeValidLastDate?.Day).ToString()),
-                                    ("Colors", colorsExportValueMap.ContainsKey(item.LicensePlateColor) ? colorsExportValueMap[item.LicensePlateColor] : ""),
+                                    ("Colors", !string.IsNullOrEmpty(item.LicensePlateColor) && colorsExportValueMap.ContainsKey(item.LicensePlateColor)
+                                    ? colorsExportValueMap[item.LicensePlateColor]
+                                    : ""),
                                     ("Modes", modesExportValueMap.ContainsKey(item.GpsDeviceMode) ? modesExportValueMap[item.GpsDeviceMode] : ""),
                                     ("Remark", item.ProveRemarks),
                                     ("FillingName", item.Creator),
@@ -1711,7 +1713,7 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["B8"].Value = query.NetworkAccessDate?.Year + "  " + query.NetworkAccessDate?.Month.ToString("D2") + "  " + query.NetworkAccessDate?.Day.ToString("D2");
                         worksheet.Cells["F8"].Value = query.LastOnlineDate?.Year + "   " + query.LastOnlineDate?.Month.ToString("D2") + "  " + query.LastOnlineDate?.Day.ToString("D2");
                         worksheet.Cells["B9"].Value = "    " + query.ServeValidStartDate?.Year + "  " + query.ServeValidStartDate?.Month.ToString("D2") + "  " + query.ServeValidStartDate?.Day.ToString("D2") + "    " + query.ServeValidLastDate?.Year + "  " + query.ServeValidLastDate?.Month.ToString("D2") + "   " + query.ServeValidLastDate?.Day.ToString("D2");
-                        worksheet.Cells["A13"].Value = "            " + query.BelongingBusiness + "                    " + DateTime.Now.Year + " " + DateTime.Now.Month.ToString("D2") + "  " + DateTime.Now.Day.ToString("D2");
+                        worksheet.Cells["A13"].Value = "            " + query.BelongingBusiness + "               " + DateTime.Now.Year + "  " + DateTime.Now.Month.ToString("D2") + "  " + DateTime.Now.Day.ToString("D2");
                         if(printType == "1")
                         {
                             worksheet.Cells["B10"].Value = "    主动安全系统视频设备   该车在线运行正常";

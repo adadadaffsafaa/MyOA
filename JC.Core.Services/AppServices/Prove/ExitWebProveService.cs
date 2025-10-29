@@ -389,7 +389,9 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("ProveNumber",prove.ProveNumber),
                                     ("CarOwner", prove.CarOwner),
                                     ("CarNum", prove.CarNum),
-                                    ("Colors", colorsExportValueMap.ContainsKey(prove.LicensePlateColor) ? colorsExportValueMap[prove.LicensePlateColor] : ""),
+                                    ("Colors", !string.IsNullOrEmpty(prove.LicensePlateColor) && colorsExportValueMap.ContainsKey(prove.LicensePlateColor)
+                                    ? colorsExportValueMap[prove.LicensePlateColor]
+                                    : ""),
                                     ("InstallDateYear",  prove.NetworkAccessDate?.Year.ToString()),
                                     ("InstallDateMonth", prove.NetworkAccessDate?.Month.ToString()),
                                     ("InstallDateDay", prove.NetworkAccessDate?.Day.ToString()),

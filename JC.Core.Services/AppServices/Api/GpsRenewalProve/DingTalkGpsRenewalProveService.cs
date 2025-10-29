@@ -467,7 +467,9 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                                 ("NextPaymentDateYear", (entity.ServeValidLastDate?.Year).ToString()),
                                 ("NextPaymentDateMonth", (entity.ServeValidLastDate?.Month).ToString()),
                                 ("NextPaymentDateDay", (entity.ServeValidLastDate?.Day).ToString()),
-                                ("Colors", colorsExportValueMap.ContainsKey(entity.LicensePlateColor) ? colorsExportValueMap[entity.LicensePlateColor] : ""),
+                                ("Colors", !string.IsNullOrEmpty(entity.LicensePlateColor) && colorsExportValueMap.ContainsKey(entity.LicensePlateColor)
+                                    ? colorsExportValueMap[entity.LicensePlateColor]
+                                    : ""),
                                 ("Modes", modesExportValueMap.ContainsKey(entity.GpsDeviceMode) ? modesExportValueMap[entity.GpsDeviceMode] : ""),
                                 ("Remark", entity.ProveRemarks),
                                 ("FillingName", entity.Creator),
