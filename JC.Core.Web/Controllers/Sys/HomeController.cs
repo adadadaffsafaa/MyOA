@@ -221,23 +221,31 @@ namespace JC.Core.Web.Controllers
             var auth = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             var idToken = auth?.Properties?.GetTokenValue("id_token");
 
-            // 构造 “绝对”回跳
-            string absoluteReturnUrl;
-            if (Uri.TryCreate(returnUrl, UriKind.Absolute, out _))
-                absoluteReturnUrl = returnUrl;
+            if (idToken != null)
+            {
+                // 构造 “绝对”回跳
+                string absoluteReturnUrl;
+                if (Uri.TryCreate(returnUrl, UriKind.Absolute, out _))
+                    absoluteReturnUrl = returnUrl;
+                else
+                    absoluteReturnUrl = new Uri(new Uri($"{Request.Scheme}://{Request.Host}"), returnUrl).ToString();
+
+                // 清 Session & 本地 Cookie
+                HttpContext.Session?.Clear();
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+                // 触发 OIDC 登出，带上 id_token 给事件去拼 logout 参数
+                var props = new AuthenticationProperties { RedirectUri = absoluteReturnUrl };
+                if (!string.IsNullOrEmpty(idToken))
+                    props.StoreTokens(new[] { new AuthenticationToken { Name = "id_token", Value = idToken } });
+
+                return SignOut(props, OpenIdConnectDefaults.AuthenticationScheme);
+            }
             else
-                absoluteReturnUrl = new Uri(new Uri($"{Request.Scheme}://{Request.Host}"), returnUrl).ToString();
-
-            // 清 Session & 本地 Cookie
-            HttpContext.Session?.Clear();
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-
-            // 触发 OIDC 登出，带上 id_token 给事件去拼 logout 参数
-            var props = new AuthenticationProperties { RedirectUri = absoluteReturnUrl };
-            if (!string.IsNullOrEmpty(idToken))
-                props.StoreTokens(new[] { new AuthenticationToken { Name = "id_token", Value = idToken } });
-
-            return SignOut(props, OpenIdConnectDefaults.AuthenticationScheme);
+            {
+                await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return RedirectToAction("Login");
+            }
         }
 
         [HttpGet, AllowAnonymous]

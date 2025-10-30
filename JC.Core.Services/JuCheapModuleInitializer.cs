@@ -389,6 +389,9 @@ namespace JC.CoreServices
             //退网证明
             config.CreateMap<ExitWebProveDto, ExitWebProveEntity>().ReverseMap();
 
+            //外部用户绑定
+            config.CreateMap<ExtUserBindingEntity, ExtUserBindingDto>().ReverseMap();
+
         }
     }
 }

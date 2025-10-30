@@ -246,6 +246,45 @@ namespace JC.Core.Web
                 {
                     OnTokenValidated = async ctx =>
                     {
+                        // === 1) ID Token（唯一可从 SecurityToken 兜底）===
+                        var idToken =
+                            ctx.ProtocolMessage.IdToken
+                            ?? (ctx.SecurityToken as System.IdentityModel.Tokens.Jwt.JwtSecurityToken)?.RawData;
+
+                        // === 2) 优先从 TokenEndpointResponse 取其它 token ===
+                        // 说明：这是 OIDC handler 兑换完 code 后的正式响应；Keycloak 会把 access/refresh 都放在这里
+                        var accessToken = ctx.TokenEndpointResponse?.AccessToken ?? ctx.ProtocolMessage.AccessToken;
+                        var refreshToken = ctx.TokenEndpointResponse?.RefreshToken ?? ctx.ProtocolMessage.RefreshToken;
+                        var tokenType = ctx.TokenEndpointResponse?.TokenType ?? ctx.ProtocolMessage.TokenType;
+
+                        // 过期时间（秒），优先取 TokenEndpointResponse
+                        var expiresInStr = ctx.TokenEndpointResponse?.ExpiresIn ?? ctx.ProtocolMessage.ExpiresIn;
+                        DateTimeOffset? expiresAt = null;
+                        if (!string.IsNullOrEmpty(expiresInStr) && int.TryParse(expiresInStr, out var seconds))
+                        {
+                            expiresAt = DateTimeOffset.UtcNow.AddSeconds(seconds);
+                        }
+
+                        // === 3) 统一存入 AuthenticationProperties（写进 Cookie）===
+                        var tokens = new List<AuthenticationToken>();
+                        if (!string.IsNullOrEmpty(idToken))
+                            tokens.Add(new AuthenticationToken { Name = "id_token", Value = idToken });
+                        if (!string.IsNullOrEmpty(accessToken))
+                            tokens.Add(new AuthenticationToken { Name = "access_token", Value = accessToken });
+                        if (!string.IsNullOrEmpty(refreshToken))
+                            tokens.Add(new AuthenticationToken { Name = "refresh_token", Value = refreshToken });
+                        if (!string.IsNullOrEmpty(tokenType))
+                            tokens.Add(new AuthenticationToken { Name = "token_type", Value = tokenType });
+                        if (expiresAt.HasValue)
+                            tokens.Add(new AuthenticationToken { Name = "expires_at", Value = expiresAt.Value.ToString("o") });
+
+                        ctx.Properties.StoreTokens(tokens);
+
+                        // 额外兜底：把 id_token 放 Session，登出再取也有
+                        if (!string.IsNullOrEmpty(idToken))
+                            ctx.HttpContext.Session.SetString("oidc.id_token", idToken);
+
+
                         var claims = ctx.Principal.Claims.ToDictionary(c => c.Type, c => c.Value);
                         var sub = claims.TryGetValue("sub", out var s) ? s : null;                    // Keycloak唯一ID
                         var username = claims.TryGetValue("preferred_username", out var u) ? u : null;
@@ -298,44 +337,6 @@ namespace JC.Core.Web
                         identity.AddClaim(new Claim("OrgName", localUser.DepartmentName ?? ""));
                         // 用我们构造的身份替换当前主体
                         ctx.Principal = new ClaimsPrincipal(identity);
-
-                        // === 1) ID Token（唯一可从 SecurityToken 兜底）===
-                        var idToken =
-                            ctx.ProtocolMessage.IdToken
-                            ?? (ctx.SecurityToken as System.IdentityModel.Tokens.Jwt.JwtSecurityToken)?.RawData;
-
-                        // === 2) 优先从 TokenEndpointResponse 取其它 token ===
-                        // 说明：这是 OIDC handler 兑换完 code 后的正式响应；Keycloak 会把 access/refresh 都放在这里
-                        var accessToken = ctx.TokenEndpointResponse?.AccessToken ?? ctx.ProtocolMessage.AccessToken;
-                        var refreshToken = ctx.TokenEndpointResponse?.RefreshToken ?? ctx.ProtocolMessage.RefreshToken;
-                        var tokenType = ctx.TokenEndpointResponse?.TokenType ?? ctx.ProtocolMessage.TokenType;
-
-                        // 过期时间（秒），优先取 TokenEndpointResponse
-                        var expiresInStr = ctx.TokenEndpointResponse?.ExpiresIn ?? ctx.ProtocolMessage.ExpiresIn;
-                        DateTimeOffset? expiresAt = null;
-                        if (!string.IsNullOrEmpty(expiresInStr) && int.TryParse(expiresInStr, out var seconds))
-                        {
-                            expiresAt = DateTimeOffset.UtcNow.AddSeconds(seconds);
-                        }
-
-                        // === 3) 统一存入 AuthenticationProperties（写进 Cookie）===
-                        var tokens = new List<AuthenticationToken>();
-                        if (!string.IsNullOrEmpty(idToken))
-                            tokens.Add(new AuthenticationToken { Name = "id_token", Value = idToken });
-                        if (!string.IsNullOrEmpty(accessToken))
-                            tokens.Add(new AuthenticationToken { Name = "access_token", Value = accessToken });
-                        if (!string.IsNullOrEmpty(refreshToken))
-                            tokens.Add(new AuthenticationToken { Name = "refresh_token", Value = refreshToken });
-                        if (!string.IsNullOrEmpty(tokenType))
-                            tokens.Add(new AuthenticationToken { Name = "token_type", Value = tokenType });
-                        if (expiresAt.HasValue)
-                            tokens.Add(new AuthenticationToken { Name = "expires_at", Value = expiresAt.Value.ToString("o") });
-
-                        ctx.Properties.StoreTokens(tokens);
-
-                        // 额外兜底：把 id_token 放 Session，登出再取也有
-                        if (!string.IsNullOrEmpty(idToken))
-                            ctx.HttpContext.Session.SetString("oidc.id_token", idToken);
 
                         // 可选：持久化
                         ctx.Properties.IsPersistent = true;
