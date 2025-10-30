@@ -797,7 +797,9 @@ namespace JC.Core.Web
             //logger.LogInformation($"ThreadPool.ThreadCount: {ThreadPool.ThreadCount}");
             app.UseForwardedHeaders(new ForwardedHeadersOptions
             {
-                ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost,
+                ForwardedHeaders = ForwardedHeaders.XForwardedProto
+                     | ForwardedHeaders.XForwardedFor
+                     | ForwardedHeaders.XForwardedHost,
                 // 如果代理和应用同机或在 docker 网段，建议显式信任；示例二选一或都加：
                 KnownProxies = { IPAddress.Parse("127.0.0.1") },           // 反向代理在本机
                 //KnownNetworks = { new IPNetwork(IPAddress.Parse("172.18.0.0"), 16) } // 你的 docker 网段
