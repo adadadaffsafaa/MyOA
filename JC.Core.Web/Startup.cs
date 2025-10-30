@@ -158,8 +158,8 @@ namespace JC.Core.Web
                 }
                 else
                 {
-                    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;        // ← 只在 https 传输
-                    o.Cookie.SameSite = SameSiteMode.None;                    // ← 跨站需要 None
+                    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;        // ← 只在 https 传输
+                    o.Cookie.SameSite = SameSiteMode.Lax;                    // ← 跨站需要 None
                 }
 
                 o.Cookie.Name = ".JC.CoreIdentity";
@@ -199,13 +199,13 @@ namespace JC.Core.Web
                 options.ResponseMode = "query";
 
                 // ★ 关键：把关联/nonce Cookie 的 SameSite 与上面一致
-                options.CorrelationCookie.SameSite = isDev ? SameSiteMode.Lax : SameSiteMode.None;
-                options.NonceCookie.SameSite = isDev ? SameSiteMode.Lax : SameSiteMode.None;
+                options.CorrelationCookie.SameSite = isDev ? SameSiteMode.Lax : SameSiteMode.Lax;
+                options.NonceCookie.SameSite = isDev ? SameSiteMode.Lax : SameSiteMode.Lax;
 
                 if (!isDev)
                 {
-                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
-                    options.NonceCookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                    options.NonceCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                 }
                 options.SaveTokens = true;
 
@@ -378,6 +378,30 @@ namespace JC.Core.Web
                         context.ProtocolMessage.PostLogoutRedirectUri = redirect;
 
                         return System.Threading.Tasks.Task.CompletedTask;
+                    },
+                    // 1) OIDC 验证阶段失败（例如令牌校验失败）
+                    OnAuthenticationFailed = async ctx =>
+                    {
+                        // 告诉中间件“我自己处理响应了”，避免再抛异常页面
+                        ctx.HandleResponse();
+
+                        ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                        ctx.Response.ContentType = "text/plain; charset=utf-8";
+
+                        await ctx.Response.WriteAsync("OIDC AuthenticationFailed:\n\n");
+                        await ctx.Response.WriteAsync(ctx.Exception?.ToString() ?? "(no exception)");
+                    },
+
+                    // 2) 远端失败（例如 correlation failed、回调不带 cookie 等）
+                    OnRemoteFailure = async ctx =>
+                    {
+                        ctx.HandleResponse();
+
+                        ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                        ctx.Response.ContentType = "text/plain; charset=utf-8";
+
+                        await ctx.Response.WriteAsync("OIDC RemoteFailure:\n\n");
+                        await ctx.Response.WriteAsync(ctx.Failure?.ToString() ?? "(no failure)");
                     }
                 };
             });
