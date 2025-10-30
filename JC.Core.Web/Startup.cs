@@ -740,6 +740,9 @@ namespace JC.Core.Web
             //退网证明
             services.AddScoped<IExitWebProveService, ExitWebProveService>();
 
+            //维修证明
+            services.AddScoped<IMaintainProveService, MaintainProveService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {
