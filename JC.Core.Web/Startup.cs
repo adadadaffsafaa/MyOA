@@ -137,7 +137,6 @@ namespace JC.Core.Web
             //services.AddDataProtection()
             //.PersistKeysToFileSystem(new System.IO.DirectoryInfo(@"./"))
             //.ProtectKeysWithCertificate(GetCertificate());
-            services.AddMvc();
             services.AddSession();//使用Session
             services.AddSignalR();//使用 SignalR
             services.AddAuthentication(options =>
@@ -227,8 +226,6 @@ namespace JC.Core.Web
                 // 如需长期无感刷新，向 Keycloak 要 refresh_token
                 // 需要在 Keycloak 客户端允许 "Direct Access Grants" 或默认即可
                 options.Scope.Add("offline_access");
-
-                options.GetClaimsFromUserInfoEndpoint = true;
 
                 // 不把JWT claim名转换成微软默认名，便于直接拿到 sub / preferred_username 等
                 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
@@ -350,8 +347,6 @@ namespace JC.Core.Web
                         // 明确告诉管道“校验成功”
                         ctx.Success();
                         //await ctx.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,new ClaimsPrincipal(identity));
-
-                        await bindingService.TouchLoginAsync(binding.Id);
 
                         // 然后让管道继续走（不要 Redirect），此时 HttpContext.User 已是你 OA 的本地用户
                     },
@@ -804,9 +799,10 @@ namespace JC.Core.Web
                      | ForwardedHeaders.XForwardedFor
                      | ForwardedHeaders.XForwardedHost,
                 // 如果代理和应用同机或在 docker 网段，建议显式信任；示例二选一或都加：
-                KnownProxies = { IPAddress.Parse("127.0.0.1") },           // 反向代理在本机
+                //KnownProxies = { IPAddress.Parse("127.0.0.1") },           // 反向代理在本机
                 //KnownNetworks = { new IPNetwork(IPAddress.Parse("172.18.0.0"), 16) } // 你的 docker 网段
-                ForwardLimit = 2
+                ForwardLimit = null,
+                RequireHeaderSymmetry = false
             });
             app.UseSession();
             // 全局 Cookie Policy 必须在 UseAuthentication 之前
