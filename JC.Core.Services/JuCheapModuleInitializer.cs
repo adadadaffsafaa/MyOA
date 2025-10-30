@@ -383,6 +383,9 @@ namespace JC.CoreServices
 
             //车辆资料
             config.CreateMap<CarDataLibraryAddDto, CarDataLibraryEntity>().ReverseMap();
+
+            //外部用户绑定
+            config.CreateMap<ExtUserBindingEntity, ExtUserBindingDto>().ReverseMap();
         }
     }
 }

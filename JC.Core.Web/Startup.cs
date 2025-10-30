@@ -1,117 +1,126 @@
 using Hangfire;
 using Hangfire.MySql;
+using JC.Core.Code.Code;
 using JC.Core.Data;
 using JC.Core.Infrastructure.Reflection;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces;
+using JC.Core.Interfaces.Api.ChangeTask;
+using JC.Core.Interfaces.Api.Cost;
+using JC.Core.Interfaces.Api.CustomerArchives;
+using JC.Core.Interfaces.Api.DingTalk;
+using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
+using JC.Core.Interfaces.Api.FollowUp;
+using JC.Core.Interfaces.Api.GpsRenewalProve;
+using JC.Core.Interfaces.Api.Harmonize;
+using JC.Core.Interfaces.Api.InstallManage;
+using JC.Core.Interfaces.Api.Rrcorded;
+using JC.Core.Interfaces.Api.SelectCarNumMessage;
+using JC.Core.Interfaces.CarDataLibrary;
+using JC.Core.Interfaces.CKSIMInfo;
+using JC.Core.Interfaces.Customer;
+using JC.Core.Interfaces.DingTalkConfiguration;
+using JC.Core.Interfaces.ExceptionHandling;
+using JC.Core.Interfaces.ExitWebTask;
+using JC.Core.Interfaces.Finance;
+using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
+using JC.Core.Interfaces.FinanceExportRecord;
+using JC.Core.Interfaces.FinanceOtherTask;
+using JC.Core.Interfaces.install;
+using JC.Core.Interfaces.Install;
+using JC.Core.Interfaces.InSurance;
+using JC.Core.Interfaces.Logging;
+using JC.Core.Interfaces.OneStop;
+using JC.Core.Interfaces.PrivateTruckDataAnalysis;
+using JC.Core.Interfaces.Prove;
+using JC.Core.Interfaces.RoutineTask;
+using JC.Core.Interfaces.SMS;
+using JC.Core.Interfaces.Sys;
+using JC.Core.Interfaces.TechnicalServiceCommission;
+using JC.Core.Interfaces.TimingStorageTask;
+using JC.Core.Interfaces.XJData;
+using JC.Core.Interfaces.YjCar;
+using JC.Core.Interfaces.YJData;
+using JC.Core.Models;
+using JC.Core.Services.AppServices;
+using JC.Core.Services.AppServices.Api.ChangeTask;
+using JC.Core.Services.AppServices.Api.Cost;
+using JC.Core.Services.AppServices.Api.CustomerArchives;
+using JC.Core.Services.AppServices.Api.DingTalk;
+using JC.Core.Services.AppServices.Api.DingTalkDataAnalyse;
+using JC.Core.Services.AppServices.Api.GpsRenewalProve;
+using JC.Core.Services.AppServices.Api.Harmonize;
+using JC.Core.Services.AppServices.Api.InstallManage;
+using JC.Core.Services.AppServices.Api.Rrcorded;
+using JC.Core.Services.AppServices.Api.SelectCarNumMessage;
+using JC.Core.Services.AppServices.CarDataLibrary;
+using JC.Core.Services.AppServices.CKSIMInfo;
+using JC.Core.Services.AppServices.Customer;
+using JC.Core.Services.AppServices.DingTalkConfiguration;
+using JC.Core.Services.AppServices.ExitWebTask;
+using JC.Core.Services.AppServices.Finance;
+using JC.Core.Services.AppServices.Finance.FinancialVehicleManagement;
+using JC.Core.Services.AppServices.FinanceExportRecord;
+using JC.Core.Services.AppServices.install;
+using JC.Core.Services.AppServices.Install;
+using JC.Core.Services.AppServices.InSurance;
+using JC.Core.Services.AppServices.Logging;
+using JC.Core.Services.AppServices.OneStop;
+using JC.Core.Services.AppServices.PrivateTruckDataAnalysis;
+using JC.Core.Services.AppServices.Prove;
+using JC.Core.Services.AppServices.RoutineTask;
+using JC.Core.Services.AppServices.SMS;
+using JC.Core.Services.AppServices.Sys;
+using JC.Core.Services.AppServices.TechnicalServiceCommission;
+using JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse;
+using JC.Core.Services.AppServices.XJData;
+using JC.Core.Services.AppServices.YjCar;
+using JC.Core.Services.AppServices.YJData;
+using JC.Core.Services.ExceptionHandling;
+using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using JC.CoreInterfaces.Logging;
 using JC.CoreServices;
 using JC.CoreServices.AppServices;
 using JC.CoreServices.AppServices.Logging;
-using JC.Core.Web.Filters;
 using log4net;
 using log4net.Config;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Tokens;
 using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Security.Claims;
+using System.Security.Cryptography.X509Certificates;
 using System.Security.Principal;
 using System.Threading.Tasks;
-using JC.Core.Interfaces.Sys;
-using JC.Core.Services.AppServices.Sys;
-using JC.Core.Interfaces.XJData;
-using JC.Core.Services.AppServices.XJData;
-using JC.Core.Code.Code;
-using JC.Core.Interfaces.YjCar;
-using JC.Core.Services.AppServices.YjCar;
-using JC.Core.Services.AppServices.YJData;
-using JC.Core.Interfaces.YJData;
-using Microsoft.AspNetCore.StaticFiles;
-using JC.Core.Interfaces.Logging;
-using JC.Core.Services.AppServices.Logging;
-using System.Reflection;
-using System.Linq;
-using JC.Core.Interfaces.Install;
-using JC.Core.Services.AppServices.Install;
-using JC.Core.Interfaces.CKSIMInfo;
-using JC.Core.Services.AppServices.CKSIMInfo;
-using JC.Core.Interfaces;
-using JC.Core.Services.AppServices;
-using JC.Core.Interfaces.FinanceOtherTask;
-using JC.Core.Interfaces.FinanceExportRecord;
-using JC.Core.Services.AppServices.FinanceExportRecord;
-using JC.Core.Services.AppServices.RoutineTask;
-using JC.Core.Interfaces.RoutineTask;
-using JC.Core.Interfaces.Finance;
-using JC.Core.Services.AppServices.Finance;
-using Microsoft.AspNetCore.Mvc;
-using JC.Core.Interfaces.SMS;
-using JC.Core.Services.AppServices.SMS;
-using System.Security.Cryptography.X509Certificates;
-using JC.Core.Interfaces.install;
-using JC.Core.Services.AppServices.install;
-using JC.Core.Interfaces.Finance.FinancialVehicleManagement;
-using JC.Core.Services.AppServices.Finance.FinancialVehicleManagement;
-using JC.Core.Interfaces.Customer;
-using JC.Core.Services.AppServices.Customer;
-using JC.Core.Interfaces.Api.DingTalk;
-using JC.Core.Services.AppServices.Api.DingTalk;
-using JC.Core.Interfaces.Api.Cost;
-using JC.Core.Services.AppServices.Api.Cost;
-using JC.Core.Interfaces.Api.FollowUp;
-using JC.Core.Services.AppServices.Api.Rrcorded;
-using JC.Core.Interfaces.Api.Rrcorded;
-using JC.Core.Interfaces.Api.InstallManage;
-using JC.Core.Services.AppServices.Api.InstallManage;
-using JC.Core.Services.AppServices.OneStop;
-using JC.Core.Interfaces.OneStop;
-using JC.Core.Interfaces.PrivateTruckDataAnalysis;
-using JC.Core.Services.AppServices.PrivateTruckDataAnalysis;
-using JC.Core.Interfaces.TechnicalServiceCommission;
-using JC.Core.Services.AppServices.TechnicalServiceCommission;
-using JC.Core.Interfaces.DingTalkConfiguration;
-using JC.Core.Services.AppServices.DingTalkConfiguration;
-using JC.Core.Interfaces.ExitWebTask;
-using JC.Core.Services.AppServices.ExitWebTask;
-using JC.Core.Services.AppServices.Api.Harmonize;
-using JC.Core.Interfaces.Api.Harmonize;
-using JC.Core.Interfaces.InSurance;
-using JC.Core.Services.AppServices.InSurance;
-using JC.Core.Interfaces.Prove;
-using JC.Core.Services.AppServices.Prove;
-using JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse;
-using JC.Core.Interfaces.TimingStorageTask;
-using JC.Core.Interfaces.Api.DingTalkDataAnalyse;
-using JC.Core.Services.AppServices.Api.DingTalkDataAnalyse;
-using JC.Core.Interfaces.Api.ChangeTask;
-using JC.Core.Services.AppServices.Api.ChangeTask;
-using JC.Core.Interfaces.Api.GpsRenewalProve;
-using JC.Core.Services.AppServices.Api.GpsRenewalProve;
-using JC.Core.Interfaces.Api.CustomerArchives;
-using JC.Core.Services.AppServices.Api.CustomerArchives;
-using JC.Core.Services.AppServices.Api.SelectCarNumMessage;
-using JC.Core.Interfaces.Api.SelectCarNumMessage;
-using JC.Core.Interfaces.ExceptionHandling;
-using JC.Core.Services.ExceptionHandling;
-using JC.Core.Interfaces.CarDataLibrary;
-using JC.Core.Services.AppServices.CarDataLibrary;
 
 namespace JC.Core.Web
 {
     public class Startup
     {
-        public Startup(IConfiguration configuration)
+        private readonly IWebHostEnvironment _env;   // ← 新增
+        public Startup(IConfiguration configuration, IWebHostEnvironment env)
         {
             Configuration = configuration;
 
             var repository = LogManager.CreateRepository(Constants.Log4net.RepositoryName);
             XmlConfigurator.Configure(repository, new FileInfo("log4net.config"));
+            _env = env;
         }
 
         public IConfiguration Configuration { get; }
@@ -129,20 +138,246 @@ namespace JC.Core.Web
             services.AddMvc();
             services.AddSession();//使用Session
             services.AddSignalR();//使用 SignalR
-            services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-                .AddCookie(o =>
+            services.AddAuthentication(options =>
+            {
+                // 本地会话仍用 Cookie
+                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                // 需要登录时，引导到 OIDC（Keycloak）
+                //options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+            })
+            .AddCookie(o =>
+            {
+                // 开发：允许 http，避免 Secure 导致 Cookie 丢失
+                // 生产：强制 Secure + SameSite=None 以支持跨站
+                if (_env.IsDevelopment())
                 {
-                    o.ExpireTimeSpan = TimeSpan.FromMinutes(43200);
-                    o.LoginPath = new PathString("/Home/Login");
-                    o.LogoutPath = new PathString("/Home/Logout");
-                    o.Cookie = new CookieBuilder
+                    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // ← 允许 http
+                    o.Cookie.SameSite = SameSiteMode.Lax;                     // 同站(localhost:11236 与 :8080 视为同站)
+                }
+                else
+                {
+                    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;        // ← 只在 https 传输
+                    o.Cookie.SameSite = SameSiteMode.None;                    // ← 跨站需要 None
+                }
+
+                o.Cookie.Name = ".JC.CoreIdentity";
+                o.Cookie.HttpOnly = true;
+                o.Cookie.Path = "/";
+                o.ExpireTimeSpan = TimeSpan.FromDays(43200);
+                o.LoginPath = "/Home/Login";
+                o.LogoutPath = "/Home/Logout";
+                //o.DataProtectionProvider = null;//如果需要做负载均衡，就需要提供一个Key
+            })
+            .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>
+            {
+                var isDev = _env.IsDevelopment(); 
+                if (isDev)
+                {
+                    // 本地跑 Keycloak（http）
+                    options.RequireHttpsMetadata = false; // ← 允许 http 元数据
+                    options.Authority = "http://localhost:8080/realms/traffic";
+                    options.MetadataAddress = "http://localhost:8080/realms/traffic/.well-known/openid-configuration";
+                    options.ClientSecret = "VC02TJ1rqjn7xRI9d2u1nCkCEzWohVox";    // 机密客户端时需要
+                }
+                else
+                {
+                    // 线上必须 https
+                    options.RequireHttpsMetadata = true;
+                    options.Authority = "https://sso.jcts.xyz/realms/traffic";
+                    options.MetadataAddress = "https://sso.jcts.xyz/realms/traffic/.well-known/openid-configuration";
+                    options.ClientSecret = "juESMhCIkrp7jNADJLmhM9LUylrIJ4tN";    // 机密客户端时需要
+                }
+
+                // ==== Keycloak 基本信息（按你的实际域和 realm 改）====
+                
+                options.ClientId = "oa-web";                 // 你在 Keycloak 配的 client
+                options.ResponseType = "code";
+
+                // ★ 关键：把回调改 GET（query），配合 SameSite=Lax
+                options.ResponseMode = "query";
+
+                // ★ 关键：把关联/nonce Cookie 的 SameSite 与上面一致
+                options.CorrelationCookie.SameSite = isDev ? SameSiteMode.Lax : SameSiteMode.None;
+                options.NonceCookie.SameSite = isDev ? SameSiteMode.Lax : SameSiteMode.None;
+
+                if (!isDev)
+                {
+                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.NonceCookie.SecurePolicy = CookieSecurePolicy.Always;
+                }
+                options.SaveTokens = true;
+
+                options.CallbackPath = "/signin-oidc";        // 登录回调
+                                                              // 登出后回调（Keycloak 前端登出完成后回跳）
+                options.SignedOutCallbackPath = "/Home/SignoutCallbackOidc";
+
+                options.GetClaimsFromUserInfoEndpoint = true;
+
+                // 关键：保存 tokens 到认证属性（会被加密放进你的 Cookie 里）
+                options.SaveTokens = true;
+
+                // ==== Scope ====
+                options.Scope.Clear();
+                options.Scope.Add("openid");
+                options.Scope.Add("profile");
+                options.Scope.Add("email");
+
+                // 如需长期无感刷新，向 Keycloak 要 refresh_token
+                // 需要在 Keycloak 客户端允许 "Direct Access Grants" 或默认即可
+                options.Scope.Add("offline_access");
+
+                options.GetClaimsFromUserInfoEndpoint = true;
+
+                // 不把JWT claim名转换成微软默认名，便于直接拿到 sub / preferred_username 等
+                JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+                options.MapInboundClaims = false;
+
+                // === 角色映射（可选，若你需要 Keycloak 角色）===
+                // Keycloak 常见位置：realm_access.roles 或 resource_access[client].roles
+                // 简化方式：把 "roles" 当作 RoleClaimType（你也可做自定义映射）
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    NameClaimType = "preferred_username",       // 或 "email" / "name"
+                    RoleClaimType = "roles"
+                };
+
+                // ==== 登录成功后的钩子：这里决定“已绑定/去绑定” ====
+                options.Events = new OpenIdConnectEvents
+                {
+                    OnTokenValidated = async ctx =>
                     {
-                        HttpOnly = true,
-                        Name = ".JC.CoreIdentity",
-                        Path = "/"
-                    };
-                    //o.DataProtectionProvider = null;//如果需要做负载均衡，就需要提供一个Key
-                });
+                        var claims = ctx.Principal.Claims.ToDictionary(c => c.Type, c => c.Value);
+                        var sub = claims.TryGetValue("sub", out var s) ? s : null;                    // Keycloak唯一ID
+                        var username = claims.TryGetValue("preferred_username", out var u) ? u : null;
+                        var email = claims.TryGetValue("email", out var e) ? e : null;
+
+                        if (string.IsNullOrEmpty(sub))
+                        {
+                            // 没有sub 视为异常
+                            ctx.Fail("OIDC token missing 'sub'.");
+                            return;
+                        }
+
+                        // 通过 DI 取你自己的绑定服务 / 用户服务
+                        var bindingService = ctx.HttpContext.RequestServices.GetRequiredService<IExternalBindingService>();
+                        var userService = ctx.HttpContext.RequestServices.GetRequiredService<IUserService>(); // 你已有的
+
+                        var binding = await bindingService.FindByProviderSubjectAsync("keycloak", sub);
+                        if (binding == null) {
+                            // 把外部登录信息放进 Session，供绑定页显示与提交
+                            ctx.HttpContext.Session.SetString("ext.provider", "keycloak");
+                            ctx.HttpContext.Session.SetString("ext.sub", sub);
+                            if (!string.IsNullOrEmpty(username))
+                                ctx.HttpContext.Session.SetString("ext.username", username);
+                            if (!string.IsNullOrEmpty(email))
+                                ctx.HttpContext.Session.SetString("ext.email", email);
+
+                            // 绑定成功后要回到的地址（OIDC 中间件里带的原始跳转地址）
+                            var returnUrl = ctx.Properties?.RedirectUri ?? "/";
+
+                            // 跳转到绑定页（就是你新增的 AccountController.Bind）
+                            var bindUrl = $"/Account/Bind?returnUrl={Uri.EscapeDataString(returnUrl)}";
+                            ctx.Response.Redirect(bindUrl);
+
+                            // 告诉中间件这里我们已经处理了响应，别再走默认流程
+                            ctx.HandleResponse();
+                            return;
+                        }
+
+                        // 用 string 主键获取本地用户
+                        var localUser = await userService.FindAsync(binding.LocalUserId);
+
+                        // 签入 Cookie
+                        var identity = new ClaimsIdentity(
+                                                            CookieAuthenticationDefaults.AuthenticationScheme,
+                                                            ClaimTypes.Name, ClaimTypes.Role);
+                        identity.AddClaim(new Claim(ClaimTypes.Name, localUser.LoginName));
+                        identity.AddClaim(new Claim("LoginUserId", localUser.Id));            // ← string
+                        identity.AddClaim(new Claim("UserName", localUser.LoginName ?? ""));
+                        identity.AddClaim(new Claim("OrgId", localUser.DepartmentId ?? ""));
+                        identity.AddClaim(new Claim("OrgName", localUser.DepartmentName ?? ""));
+                        // 用我们构造的身份替换当前主体
+                        ctx.Principal = new ClaimsPrincipal(identity);
+
+                        // === 1) ID Token（唯一可从 SecurityToken 兜底）===
+                        var idToken =
+                            ctx.ProtocolMessage.IdToken
+                            ?? (ctx.SecurityToken as System.IdentityModel.Tokens.Jwt.JwtSecurityToken)?.RawData;
+
+                        // === 2) 优先从 TokenEndpointResponse 取其它 token ===
+                        // 说明：这是 OIDC handler 兑换完 code 后的正式响应；Keycloak 会把 access/refresh 都放在这里
+                        var accessToken = ctx.TokenEndpointResponse?.AccessToken ?? ctx.ProtocolMessage.AccessToken;
+                        var refreshToken = ctx.TokenEndpointResponse?.RefreshToken ?? ctx.ProtocolMessage.RefreshToken;
+                        var tokenType = ctx.TokenEndpointResponse?.TokenType ?? ctx.ProtocolMessage.TokenType;
+
+                        // 过期时间（秒），优先取 TokenEndpointResponse
+                        var expiresInStr = ctx.TokenEndpointResponse?.ExpiresIn ?? ctx.ProtocolMessage.ExpiresIn;
+                        DateTimeOffset? expiresAt = null;
+                        if (!string.IsNullOrEmpty(expiresInStr) && int.TryParse(expiresInStr, out var seconds))
+                        {
+                            expiresAt = DateTimeOffset.UtcNow.AddSeconds(seconds);
+                        }
+
+                        // === 3) 统一存入 AuthenticationProperties（写进 Cookie）===
+                        var tokens = new List<AuthenticationToken>();
+                        if (!string.IsNullOrEmpty(idToken))
+                            tokens.Add(new AuthenticationToken { Name = "id_token", Value = idToken });
+                        if (!string.IsNullOrEmpty(accessToken))
+                            tokens.Add(new AuthenticationToken { Name = "access_token", Value = accessToken });
+                        if (!string.IsNullOrEmpty(refreshToken))
+                            tokens.Add(new AuthenticationToken { Name = "refresh_token", Value = refreshToken });
+                        if (!string.IsNullOrEmpty(tokenType))
+                            tokens.Add(new AuthenticationToken { Name = "token_type", Value = tokenType });
+                        if (expiresAt.HasValue)
+                            tokens.Add(new AuthenticationToken { Name = "expires_at", Value = expiresAt.Value.ToString("o") });
+
+                        ctx.Properties.StoreTokens(tokens);
+
+                        // 额外兜底：把 id_token 放 Session，登出再取也有
+                        if (!string.IsNullOrEmpty(idToken))
+                            ctx.HttpContext.Session.SetString("oidc.id_token", idToken);
+
+                        // 可选：持久化
+                        ctx.Properties.IsPersistent = true;
+
+                        // 记录最后登录等
+                        await bindingService.TouchLoginAsync(binding.Id);
+
+
+                        // 明确告诉管道“校验成功”
+                        ctx.Success();
+                        //await ctx.HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,new ClaimsPrincipal(identity));
+
+                        await bindingService.TouchLoginAsync(binding.Id);
+
+                        // 然后让管道继续走（不要 Redirect），此时 HttpContext.User 已是你 OA 的本地用户
+                    },
+
+                    // 单点登出（可选，示例）
+                    OnRedirectToIdentityProviderForSignOut = context =>
+                    {
+                        // 传 id_token_hint（依赖 SaveTokens=true）
+                        var idToken = context.Properties.GetTokenValue("id_token");
+                        if (!string.IsNullOrEmpty(idToken))
+                            context.ProtocolMessage.IdTokenHint = idToken;
+
+                        // —— 关键：构造“绝对”回跳地址 —— 
+                        var redirect = context.Properties.RedirectUri;
+                        if (string.IsNullOrWhiteSpace(redirect))
+                        {
+                            redirect = $"{context.Request.Scheme}://{context.Request.Host}/";
+                        }
+                        else if (Uri.TryCreate(redirect, UriKind.Relative, out _))
+                        {
+                            // 如果上游给的是相对路径（比如 "/"），拼成绝对
+                            redirect = new Uri(new Uri($"{context.Request.Scheme}://{context.Request.Host}"), redirect).ToString();
+                        }
+                        context.ProtocolMessage.PostLogoutRedirectUri = redirect;
+
+                        return System.Threading.Tasks.Task.CompletedTask;
+                    }
+                };
+            });
 
             services.AddSingleton(new Appsettings(AppContext.BaseDirectory));
 
@@ -515,6 +750,10 @@ namespace JC.Core.Web
 
             services.AddScoped<ISelectCarNumMessageService, SelectCarNumMessageService>();
 
+            services.AddScoped<IExternalBindingService, ExternalBindingService>();
+            services.AddHttpClient();
+            services.AddScoped<ITokenRefreshService, TokenRefreshService>();
+
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
             services.AddApplicationInsightsTelemetry();
@@ -523,11 +762,20 @@ namespace JC.Core.Web
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             //logger.LogInformation($"ThreadPool.ThreadCount: {ThreadPool.ThreadCount}");
 
             app.UseSession();
+            // 全局 Cookie Policy 必须在 UseAuthentication 之前
+            app.UseCookiePolicy(new CookiePolicyOptions
+            {
+                // 不要全局强行覆盖 SameSite；由各认证中间件自己控制
+                MinimumSameSitePolicy = SameSiteMode.Unspecified,
+                Secure = env.IsDevelopment()
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always
+            });
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -543,8 +791,15 @@ namespace JC.Core.Web
             {
                 ContentTypeProvider = provider
             });
+            //app.UseCookiePolicy(new CookiePolicyOptions
+            //{
+            //    MinimumSameSitePolicy = SameSiteMode.Lax,
+            //    Secure = env.IsDevelopment()
+            //    ? CookieSecurePolicy.SameAsRequest   // 本地 http 也传 Cookie
+            //    : CookieSecurePolicy.Always          // 生产强制 https
+            //});
             app.UseAuthentication();
-
+            app.UseAuthorization();
 
             //在Configure中使用或者是在Controller中配置，这两种方法都可以
             app.UseCors("any");

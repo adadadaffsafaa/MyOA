@@ -1,43 +1,43 @@
-﻿using System.Security.Claims;
-using System.Threading.Tasks;
-using JC.CoreInterfaces;
+﻿using AutoMapper;
+using HanSa.Core.Infrastructure.Utilities;
+using JC.Core.Code.Code;
+using JC.Core.Data;
+using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces;
+using JC.Core.Interfaces.CKSIMInfo;
+using JC.Core.Interfaces.Install;
 using JC.Core.Models;
 using JC.Core.Models.Enum;
+using JC.Core.Models.Filters.CKSIMInfo;
+using JC.Core.Services.AppServices.Logging.ESContext;
 using JC.Core.Web.Filters;
+using JC.CoreInterfaces;
+using JctsSafe.Core.Infrastructure.Utilities;
+using JctsSafe.Core.Models.Sys;
+using log4net;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
-using JC.Core.Infrastructure.Extentions;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Hosting;
-using log4net;
-using JC.Core.Infrastructure.Utilities;
-using Microsoft.AspNetCore.Authentication;
-using JctsSafe.Core.Infrastructure.Utilities;
-using System.Collections.Generic;
-using JctsSafe.Core.Models.Sys;
-using System;
-using System.IO;
-using JC.Core.Code.Code;
-using JC.Core.Services.AppServices.Logging.ESContext;
-using System.ComponentModel;
-using JC.Core.Interfaces.Install;
-using JC.Core.Interfaces.CKSIMInfo;
-using AutoMapper;
-using JC.Core.Data;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
 using System.Linq;
-using JC.Core.Models.Filters.CKSIMInfo;
-using JC.Core.Interfaces;
-using HanSa.Core.Infrastructure.Utilities;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers
 {
     /// <summary>
     /// 首页
     /// </summary>
-    [IgnoreRightFilter]
     [Authorize]
     public class HomeController : Controller
     {
@@ -73,19 +73,32 @@ namespace JC.Core.Web.Controllers
         /// 首页
         /// </summary>
         /// <returns></returns>
+        [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
+            var userid = User.Identity.GetLoginUserId();
+            if (userid.IsBlank())
+            {
+                return RedirectToAction("Login");
+            }
             var myMenus = await _menuService.GetMyMenusAsync(User.Identity.GetLoginUserId());
             ViewBag.Menus = myMenus;
             return View();
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Main()
         {
             //_codeGenertor.GenerateSingle<FaultDescriptionEntity, string>();//代码生成器专用1
             //_codeGenertor.GenerateSingle<SMSDataEntity2, string>();//代码生成器专用2
-           // _codeGenertor.GenerateSingle<RoutineTaskEntity, string>();//代码生成器专用3
+            // _codeGenertor.GenerateSingle<RoutineTaskEntity, string>();//代码生成器专用3
             //log.Info("进入首页");
+
+            var userid = User.Identity.GetLoginUserId();
+            if (userid.IsBlank())
+            {
+                return RedirectToAction("Login");
+            }
 
             var userName = User.Identity.GetLoginUserName();
             var orgName = User.Identity.GetLoginUserOrgName();
@@ -99,11 +112,15 @@ namespace JC.Core.Web.Controllers
 
         }
 
+        [AllowAnonymous]
         public IActionResult Home()
         {
             //将首页进行权限控制,在菜单处进行权限配置
             var userid = User.Identity.GetLoginUserId();
-
+            if (userid.IsBlank())
+            {
+                return RedirectToAction("Login");
+            }
 
             //-----------------首页模块授权-----------
             //维护模块
@@ -197,9 +214,36 @@ namespace JC.Core.Web.Controllers
         /// 退出登录
         /// </summary>
         /// <returns></returns>
-        public async Task<IActionResult> Logout()
+        [AllowAnonymous]
+        public async Task<IActionResult> Logout(string returnUrl = "/")
         {
+            // 从当前票据读取 id_token（依赖 SaveTokens=true）
+            var auth = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            var idToken = auth?.Properties?.GetTokenValue("id_token");
+
+            // 构造 “绝对”回跳
+            string absoluteReturnUrl;
+            if (Uri.TryCreate(returnUrl, UriKind.Absolute, out _))
+                absoluteReturnUrl = returnUrl;
+            else
+                absoluteReturnUrl = new Uri(new Uri($"{Request.Scheme}://{Request.Host}"), returnUrl).ToString();
+
+            // 清 Session & 本地 Cookie
+            HttpContext.Session?.Clear();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            // 触发 OIDC 登出，带上 id_token 给事件去拼 logout 参数
+            var props = new AuthenticationProperties { RedirectUri = absoluteReturnUrl };
+            if (!string.IsNullOrEmpty(idToken))
+                props.StoreTokens(new[] { new AuthenticationToken { Name = "id_token", Value = idToken } });
+
+            return SignOut(props, OpenIdConnectDefaults.AuthenticationScheme);
+        }
+
+        [HttpGet, AllowAnonymous]
+        public IActionResult SignoutCallbackOidc()
+        {
+            // Keycloak 前端登出回调，可回首页或登录页
             return RedirectToAction("Login");
         }
 

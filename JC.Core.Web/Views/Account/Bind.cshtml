@@ -1,0 +1,313 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model JC.Core.Models.LoginDto
+@{
+    Layout = null;
+    var returnUrl = ViewBag.ReturnUrl as string ?? "/";
+    var extUserName = ViewBag.ExtUsername as string ?? "";
+    var extEmail = ViewBag.ExtEmail as string ?? "";
+    var provider = ViewBag.Provider as string ?? "keycloak";
+    var sub = ViewBag.Sub as string ?? "";
+}
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+
+    <link href="~/css/bksystem.css" rel="stylesheet" />
+    <link href="~/skin/black/skin.css" rel="stylesheet" id="skin" />
+    <link href="~/css/module.css" rel="stylesheet" />
+    <link href="~/css/font-awesome.css" rel="stylesheet" />
+
+    <title>佳创OA管理系统 - 账号绑定</title>
+
+    <script src="~/js/jquery.js"></script>
+    <script src="~/js/jquery.cookie.js"></script>
+    <script src="~/js/jquery.nicescroll.js"></script>
+    <script src="~/js/BKframe.js"></script>
+
+    <style>
+        /* ================= 仅在绑定页作用域内覆盖 ================= */
+        #bindScope {
+            --brand: #438EB9;
+            --cardw: 520px;
+        }
+
+            #bindScope .container-centered {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: calc(100vh - 140px);
+            }
+
+            /* 卡片：强制白底、阴影、去所有背景层与装饰 */
+            #bindScope .login-box {
+                width: var(--cardw) !important;
+                max-width: 92vw;
+                margin: 0 auto;
+                background: #fff !important;
+                border: 1px solid rgba(0,0,0,.06);
+                border-radius: 12px;
+                box-shadow: 0 10px 28px rgba(0,0,0,.12);
+                position: relative;
+                z-index: 3;
+                overflow: hidden;
+            }
+
+            #bindScope .login-main {
+                padding: 18px 22px 20px;
+                background: none !important;
+            }
+
+            #bindScope .login_icon {
+                display: none !important;
+            }
+
+            #bindScope .login-box::before, #bindScope .login-box::after,
+            #bindScope .login-main::before, #bindScope .login-main::after {
+                display: none !important;
+                content: none !important;
+            }
+
+            /* 标题条 */
+            #bindScope .titlebar {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 2px 12px;
+                margin-bottom: 10px;
+                border-bottom: 1px solid #e9eef3;
+            }
+
+                #bindScope .titlebar h4 {
+                    margin: 0;
+                    font-size: 18px;
+                    font-weight: 700;
+                    color: #2b2f33;
+                }
+
+            /* 外部账号信息条 */
+            #bindScope .ext-info {
+                background: #f6fbff;
+                border-left: 3px solid var(--brand);
+                border-radius: 8px;
+                padding: 10px 12px;
+                color: #5b6570;
+                margin: 8px 0 16px;
+            }
+
+                #bindScope .ext-info div {
+                    line-height: 22px;
+                }
+
+                #bindScope .ext-info b {
+                    color: #2b2f33;
+                }
+
+            /* ===== 输入区：完全重置老模板干扰，确保两框一致 ===== */
+            #bindScope .ul_top {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+            }
+
+                #bindScope .ul_top li {
+                    margin: 0 0 14px 0;
+                    padding: 0 !important;
+                    border: 0 !important;
+                    background: transparent !important;
+                    position: relative;
+                }
+
+                    #bindScope .ul_top li label.fa {
+                        position: absolute;
+                        left: 12px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        color: #9aa4af;
+                        width: auto;
+                        height: auto;
+                        line-height: 1;
+                        border: 0;
+                        background: none;
+                    }
+
+                    #bindScope .ul_top li input {
+                        display: block;
+                        width: 100%;
+                        height: 42px;
+                        line-height: 42px;
+                        padding: 0 12px 0 38px;
+                        font-size: 14px;
+                        background: #fff !important;
+                        color: #2b2f33;
+                        border: 1px solid #d8dee6 !important;
+                        border-radius: 6px !important;
+                        outline: none;
+                        box-shadow: none;
+                        box-sizing: border-box;
+                    }
+
+                        #bindScope .ul_top li input:focus {
+                            border-color: var(--brand) !important;
+                            box-shadow: 0 0 0 3px rgba(67,142,185,.12);
+                        }
+
+                    #bindScope .ul_top li i {
+                        display: none !important;
+                    }
+            /* 关闭旧模板提示位 */
+
+            /* ===== 按钮区：等宽不裁切 ===== */
+            #bindScope .actions {
+                display: flex;
+                gap: 12px;
+                margin-top: 8px;
+                flex-wrap: nowrap;
+            }
+
+            #bindScope .login_btn {
+                flex: 1 1 auto;
+                min-width: 120px;
+                height: 42px;
+                line-height: 42px;
+                padding: 0 16px;
+                border-radius: 6px;
+                color: #fff;
+                border: none;
+                cursor: pointer;
+                white-space: nowrap;
+                overflow: visible;
+                box-sizing: border-box;
+            }
+
+            #bindScope .btn-primary {
+                background: var(--brand);
+            }
+
+            #bindScope .btn-secondary {
+                background: #6b6f77;
+            }
+
+            #bindScope .btn-primary:disabled {
+                opacity: .75;
+                cursor: not-allowed;
+            }
+
+            #bindScope .tips {
+                font-size: 12px;
+                color: #9aa4af;
+                margin-top: 8px;
+            }
+
+        /* 顶部大标题略加阴影（可留可去） */
+        .center font {
+            text-shadow: 0 2px 6px rgba(0,0,0,.25);
+        }
+    </style>
+</head>
+
+<body class="login-layout Reg_log_style" id="loginstyle">
+    <div class="logintop">
+        <span></span>
+        <ul><li><a></a></li><li><a></a></li><li><a></a></li></ul>
+    </div>
+
+    <div id="bindScope" class="loginbody">
+        <div class="container-centered">
+            <div class="center" style="margin-bottom:16px;">
+                <font size="7" color="white"> &nbsp;海&nbsp;南&nbsp;佳&nbsp;创&nbsp;办&nbsp;公&nbsp;O&nbsp;A&nbsp;系&nbsp;统 </font>
+            </div>
+
+            <div id="login-box" class="login-box widget-box no-border visible">
+                <div class="login-main">
+                    <div class="titlebar">
+                        <i class="fa fa-lock fa-lg" style="color:#7d8a99"></i>
+                        <h4>首次统一登录 · 绑定本地账号</h4>
+                    </div>
+
+                    <div class="ext-info">
+                        <div><i class="fa fa-id-card"></i> 外部账号：<b>@(string.IsNullOrWhiteSpace(extUserName) ? "(未提供)" : extUserName)</b></div>
+                        @if (!string.IsNullOrWhiteSpace(extEmail))
+                        {
+                            <div><i class="fa fa-envelope"></i> 邮箱：@extEmail</div>
+                        }
+                        <div><i class="fa fa-shield"></i> 身份提供方：佳创统一登录平台</div>
+                    </div>
+
+                    <form class="fm" action="/Account/Bind" id="bindFrm" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ReturnUrl" value="@returnUrl" />
+                        <input type="hidden" name="Provider" value="@provider" />
+                        <input type="hidden" name="Subject" value="@sub" />
+
+                        <fieldset>
+                            <ul class="ul_top">
+                                <li class="frame_style">
+                                    <label class="fa fa-user"></label>
+                                    <input name="LoginName" type="text" id="LoginName" placeholder="OA用户名" autocomplete="username" />
+                                </li>
+                                <li class="frame_style">
+                                    <label class="fa fa-lock"></label>
+                                    <input name="Password" type="password" id="Password" placeholder="OA密码" autocomplete="current-password" />
+                                </li>
+                            </ul>
+                            <div class="space">
+                                @Html.ValidationMessageFor(m => m.LoginName)
+                                @Html.ValidationMessageFor(m => m.Password)
+                            </div>
+                            <div class="actions">
+                                <button type="submit" class="login_btn btn-primary" id="bind_btn">绑定并登录</button>
+                                <button type="button" class="login_btn btn-secondary" onclick="location.href='@returnUrl'">取消</button>
+                            </div>
+                            <div class="tips">提示：绑定后下次统一登录将自动进入系统，无需再次绑定。</div>
+                        </fieldset>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loginbm" style="line-height:23px;">
+        <div style="width:320px;margin:0 auto;padding:3px 0;">
+            © @DateTime.Now.Year 海南佳创天狮科技有限公司 保留所有权利
+            <a target="_blank" href="https://beian.miit.gov.cn" style="color:#ffffff;text-decoration:none;height:20px;line-height:20px;">琼ICP备17001924号-1</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+          var $form = $('#bindFrm');
+          var $btn  = $('#bind_btn');
+
+          // 表单提交时统一处理
+          $form.on('submit', function (e) {
+            // 基础校验
+            var ln = $('#LoginName').val().trim();
+            var pw = $('#Password').val();
+            if (!ln) { $('#LoginName').focus(); e.preventDefault(); return; }
+            if (!pw) { $('#Password').focus(); e.preventDefault(); return; }
+
+            // 防重复提交
+            $btn.prop('disabled', true).text('绑定中……');
+
+            // 兜底：10秒后若仍在同页（多半是验证失败/服务器返回同页），恢复按钮
+            setTimeout(function () {
+              $btn.prop('disabled', false).text('绑定并登录');
+            }, 10000);
+            // 不 e.preventDefault(); 让浏览器正常提交
+          });
+
+          // 回车键：让浏览器走原生提交（不要手动 trigger）
+          $(document).on('keyup', function (e) {
+            if (e.key === 'Enter') {
+              $form.trigger('submit');
+            }
+          });
+        })();
+    </script>
+</body>
+</html>
