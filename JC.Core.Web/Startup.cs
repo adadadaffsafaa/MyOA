@@ -710,6 +710,9 @@ namespace JC.Core.Web
             //车辆资料库
             services.AddScoped<ICarDataLibraryService, CarDataLibraryService>();
 
+            //退网证明
+            services.AddScoped<IExitWebProveService, ExitWebProveService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {

@@ -266,6 +266,7 @@ namespace JC.Core.Services.AppServices.Prove
                         var worksheet = package.Workbook.Worksheets[0];
 
                         // 将数据填充到指定单元格中
+                        worksheet.Cells["D2"].Value = proveNumber;
                         worksheet.Cells["A4"].Value = query.CarOwner;
                         worksheet.Cells["A5"].Value = query.Contacts;
                         worksheet.Cells["D5"].Value = query.ContactPhone;
@@ -277,9 +278,9 @@ namespace JC.Core.Services.AppServices.Prove
                         worksheet.Cells["A8"].Value = query.QuasiTractionTotalMass;
                         worksheet.Cells["B8"].Value = query.ApprovedLoadCapacity;
                         worksheet.Cells["D8"].Value = query.ApprovedPassengerCapacity;
-                        worksheet.Cells["A10"].Value = query.VehicleTerminalModel;
-                        worksheet.Cells["C10"].Value = query.ProduceFactory;
-                        worksheet.Cells["A11"].Value = query.AnnouncementBatch;
+                        worksheet.Cells["A10"].Value = query.ProduceFactory;
+                        worksheet.Cells["C10"].Value = query.VehicleTerminalModel;
+                        worksheet.Cells["E10"].Value = query.GpsDeviceType;
                         worksheet.Cells["E11"].Value = query.SimCardNumber;
                         worksheet.Cells["A12"].Value = query.NetworkAccessDate == null ? "" : query.NetworkAccessDate.Value.Year + "  " + query.NetworkAccessDate.Value.Month +  "  " + query.NetworkAccessDate.Value.Day;
                         worksheet.Cells["C12"].Value = query.HandledBy;

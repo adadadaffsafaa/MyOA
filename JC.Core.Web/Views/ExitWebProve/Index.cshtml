@@ -1,0 +1,193 @@
+@{
+    ViewBag.Title = "退网证明首页";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    .a {
+        text-decoration: none;
+        font-size: 20px;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="batchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
+                <button id="btnAdd" type="button" class="btn btn-info"><img src="/images/tianjia.png">&nbsp;下单</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            车主
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarOwner" name="CarOwner" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            证明编号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="ProveNumber" name="ProveNumber" type="text" class="input form-control" placeholder="" />
+                        </td>
+                         <td align="right">
+                            审核处理状态
+                        </td>
+                        <td>
+                            <select style="width: 200px;" id="AuditState" name="AuditState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="待审核">待审核</option>
+                                <option value="已审核">已审核</option>
+                                <option value="退回">退回</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            打印处理状态
+                        </td>
+                        <td>
+                            <select style="width: 200px;" id="PrintedHandleState" name="PrintedHandleState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="未打印">未打印</option>
+                                <option value="已打印">已打印</option>
+                            </select>
+                        </td>
+                        <td align="right">
+                            是否作废
+                        </td>
+                        <td>
+                            <select style="width: 200px;" id="IsInvalidatedStr" name="IsInvalidatedStr" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="是">是</option>
+                                <option value="否">否</option>
+                            </select>
+                        </td>
+                        <td align="right">
+                            下单人
+                        </td>
+                        <td>
+                            <select id="CreatorId" style="width:200px" name="CreatorId" class="form-control" placeholder=""></select>
+                        </td>
+                         <td align="right">
+                            备注
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="Remarks" name="Remarks" type="text" class="input form-control" placeholder="" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            下单日期
+                        </td>
+                        <td>
+                            <input id="StartCreateDateTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndCreateDateTime" type="text" style="width:200px" class="input form-control" />
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+                <input id="BatchQueryId" name="BatchQueryId" hidden="hidden" value="" />
+                <input id="Field" name="Field" hidden="hidden" value="" />
+                <input id="Separator" name="Separator" hidden="hidden" value="" />
+                <input id="Content" name="Content" hidden="hidden" value="" />
+
+                <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
+                <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
+                <input id="AuditRight" name="AuditRight" hidden="hidden" value="'@ViewBag.AuditRight'" />
+                <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+                <input id="InvalidatedRight" name="InvalidatedRight" hidden="hidden" value="'@ViewBag.InvalidatedRight'" />
+                <input id="PrintedRight" name="PrintedRight" hidden="hidden" value="'@ViewBag.PrintedRight'" />
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebProve/Index.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebProve/Index.min.js" asp-append-version="true"></script>
+    </environment>
+}

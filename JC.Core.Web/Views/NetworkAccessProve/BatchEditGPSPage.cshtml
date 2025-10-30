@@ -93,6 +93,15 @@
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">卫星定位模块型号 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control text-background-color", disabled = "disabled", placeholder = "卫星定位模块型号" })
+                        @Html.ValidationMessageFor(m => m.GpsDeviceType)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">准牵引总质量(Kg) :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.QuasiTractionTotalMass, new { @class = "form-control", placeholder = "准牵引总质量" })
@@ -205,11 +214,13 @@
                 $("#VehicleTerminalModelExt").val($("#VehicleTerminalModel").select2("data")[0].equipmentModel);
                 $("#ProduceFactory").val($("#VehicleTerminalModel").select2("data")[0].manufacturer);
                 $("#AnnouncementBatch").val($("#VehicleTerminalModel").select2("data")[0].batch);
+                $("#GpsDeviceType").val($("#VehicleTerminalModel").select2("data")[0].gpsDeviceType);
             }
             else {
                 $("#VehicleTerminalModelExt").val("");
                 $("#ProduceFactory").val("");
                 $("#AnnouncementBatch").val("");
+                $("#GpsDeviceType").val("");
             }
         });
 
@@ -272,6 +283,7 @@
                 VehicleTerminalModel: $('#VehicleTerminalModelExt').val(),
                 ProduceFactory: $('#ProduceFactory').val(),
                 AnnouncementBatch: $('#AnnouncementBatch').val(),
+                GpsDeviceType: $('#GpsDeviceType').val(),
                 HandledBy: $('#HandledBy').val(),
                 HandledByPhone: $('#HandledByPhone').val(),
                 Remarks: $('#Remarks').val(),

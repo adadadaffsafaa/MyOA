@@ -101,6 +101,7 @@ function editModel(id) {
             obj.VehicleTerminalModel = res["VehicleTerminalModel"];
             obj.ProduceFactory = res["ProduceFactory"];
             obj.AnnouncementBatch = res["AnnouncementBatch"];
+            obj.GpsDeviceType = res["GpsDeviceType"];
             obj.HandledBy = res["HandledBy"];
             obj.HandledByPhone = res["HandledByPhone"];
             obj.Remarks = res["Remarks"];

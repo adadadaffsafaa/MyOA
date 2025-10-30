@@ -1,0 +1,155 @@
+﻿@model JC.Core.Models.Prove.ExitWebProveDto
+
+@{
+    ViewBag.Title = "退网证明下单";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            @using (Html.BeginForm("AddDate", "ExitWebProve", FormMethod.Post, new { @class = "form-horizontal", id = "FromAdd" }))
+            {
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">车牌号：<span class="red">*</span></label>
+                        <div class="input-group">
+                             <input asp-for="CarNum" id="CarNum" class="form-control" placeholder="输入车牌号..." />
+                             <span asp-validation-for="CarNum"></span>
+                             <div class="input-group-btn">
+                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                     <span class="caret"></span>
+                                 </button>
+                                 <ul class="dropdown-menu dropdown-menu-right" role="menu" style="overflow:auto"></ul>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">
+                            电子章：
+                        </label>
+                        <div class="col-sm-4">
+                            @{
+                                var electronicSealUseOptions = new[] { "使用", "不使用"};
+                                var isElectronicSealUseFreight = Model?.ElectronicSealUse;
+                            }
+                            <select id="ElectronicSealUse" name="ElectronicSealUse" class="form-control">
+                                @foreach (var electronicSealUseOption in electronicSealUseOptions)
+                                {
+                                    <option value="@electronicSealUseOption" selected="@(isElectronicSealUseFreight == electronicSealUseOption)">@electronicSealUseOption</option>
+                                }
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label">车主 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control ", placeholder = "车主" })
+                            @Html.ValidationMessageFor(m => m.CarOwner)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                         <label class="col-sm-2 control-label">入网时间 :</label>
+                        <div class="col-sm-4">
+                            <input id="NetworkAccessDate" name="NetworkAccessDate" class="form-control" value="@Model.NetworkAccessDate" />
+                        </div>
+
+                        <label class="col-sm-2 control-label">最后上线时间 :</label>
+                        <div class="col-sm-4">
+                            <input id="LastOnlineDate" name="LastOnlineDate" class="form-control" value="@Model.LastOnlineDate" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FillingName)</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.FillingName, new { @class = "form-control", placeholder = "填表人" })
+                            @Html.ValidationMessageFor(m => m.FillingName)
+                        </div>
+                        
+                        <label class="col-sm-2 control-label">
+                            车牌颜色：
+                        </label>
+                        <div class="col-sm-4">
+                            @{
+                                var licensePlateColorOptions = new[] { "黄色", "蓝色", "黑色", "其他" };
+                                var isLicensePlateColorFreight = Model?.LicensePlateColor;
+                            }
+                            <select id="LicensePlateColor" name="LicensePlateColor" class="form-control">
+                                <option value="" selected="@(string.IsNullOrEmpty(isLicensePlateColorFreight) || !licensePlateColorOptions.Contains(isLicensePlateColorFreight))">请选择</option>
+                                @foreach (var licensePlateColorOption in licensePlateColorOptions)
+                                {
+                                    <option value="@licensePlateColorOption" selected="@(isLicensePlateColorFreight == licensePlateColorOption)">@licensePlateColorOption</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group" >
+                        <label class="col-sm-2 control-label">备注（证明打印） :</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.ProveRemarks, new { @class = "form-control", placeholder = "备注（证明打印）", rows = "3" })
+                            @Html.ValidationMessageFor(m => m.ProveRemarks)
+                        </div>
+                    </div>
+                </div>
+                <div class="row" >
+                    <div class="form-group" >
+                        <label class="col-sm-2 control-label">备注（系统展示） :</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注（系统展示）", rows = "3" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/page/ExitWebProve/Add.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/ExitWebProve/Add.min.js" asp-append-version="true"></script>
+    </environment>
+}
