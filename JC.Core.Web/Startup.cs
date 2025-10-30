@@ -187,7 +187,7 @@ namespace JC.Core.Web
                     options.RequireHttpsMetadata = true;
                     options.Authority = "https://sso.jcts.xyz/realms/traffic";
                     options.MetadataAddress = "https://sso.jcts.xyz/realms/traffic/.well-known/openid-configuration";
-                    options.ClientSecret = "juESMhCIkrp7jNADJLmhM9LUylrIJ4tN";    // 机密客户端时需要
+                    options.ClientSecret = "66b8ow04dabGpDI86cLIvTFE32xeigGe";    // 机密客户端时需要
                 }
 
                 // ==== Keycloak 基本信息（按你的实际域和 realm 改）====
