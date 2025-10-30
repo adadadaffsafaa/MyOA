@@ -812,7 +812,7 @@ namespace JC.Core.Web
                 MinimumSameSitePolicy = SameSiteMode.Unspecified,
                 Secure = env.IsDevelopment()
                     ? CookieSecurePolicy.SameAsRequest
-                    : CookieSecurePolicy.Always
+                    : CookieSecurePolicy.SameAsRequest
             });
             if (env.IsDevelopment())
             {
