@@ -91,6 +91,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -103,6 +104,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
@@ -769,7 +771,14 @@ namespace JC.Core.Web
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             //logger.LogInformation($"ThreadPool.ThreadCount: {ThreadPool.ThreadCount}");
-
+            app.UseForwardedHeaders(new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost,
+                // 如果代理和应用同机或在 docker 网段，建议显式信任；示例二选一或都加：
+                KnownProxies = { IPAddress.Parse("127.0.0.1") },           // 反向代理在本机
+                //KnownNetworks = { new IPNetwork(IPAddress.Parse("172.18.0.0"), 16) } // 你的 docker 网段
+                ForwardLimit = 2
+            });
             app.UseSession();
             // 全局 Cookie Policy 必须在 UseAuthentication 之前
             app.UseCookiePolicy(new CookiePolicyOptions
