@@ -392,6 +392,8 @@ namespace JC.CoreServices
             //外部用户绑定
             config.CreateMap<ExtUserBindingEntity, ExtUserBindingDto>().ReverseMap();
 
+            //维修证明
+            config.CreateMap<MaintainProveDto, MaintainProveEntity>().ReverseMap();
         }
     }
 }

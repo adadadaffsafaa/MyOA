@@ -899,6 +899,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<ExitWebProveEntity> ExitWebProve { get; set; }
 
+        /// <summary>
+        /// 实体类--维修证明实体
+        /// </summary>
+        public DbSet<MaintainProveEntity> MaintainProve { get; set; }
+
         #endregion
     }
 }

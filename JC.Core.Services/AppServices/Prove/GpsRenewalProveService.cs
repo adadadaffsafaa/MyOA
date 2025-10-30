@@ -35,6 +35,7 @@ using JctsSafe.Core.Infrastructure.Utilities;
 using JC.Core.Models.Filters;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Models.XJData;
+using Aspose.Pdf;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -1284,24 +1285,25 @@ namespace JC.Core.Services.AppServices.Prove
             // 打开 PDF 文档
             Aspose.Pdf.Document pdfDocument = new(pdfPath);
 
-            // 设置页码
+            // 设置页码（示例：只转第一页，可扩展循环）
             int pageNumber = 1;
 
-            // 为输出图像创建 FileStream
-            using FileStream imageStream = new(string.Format(imagePath, pageNumber), FileMode.Create);
+            // 获取页面对象
+            Page page = pdfDocument.Pages[pageNumber];
 
-            // 创建分辨率对象
-            Resolution resolution = new(300);
+            // 分辨率（建议 300 以保持清晰）
+            Resolution resolution = new Resolution(300);
 
-            // 创建具有指定属性的 Jpeg 设备
-            // 宽度、高度、分辨率
-            JpegDevice JpgDevice = new(1150, 800, resolution);
+            // 使用 AsByteArray 渲染整页为图片（包含底层印章）
+            byte[] imageBytes = page.AsByteArray(resolution);
 
-            // 转换特定页面并将图像保存到流
-            JpgDevice.Process(pdfDocument.Pages[pageNumber], imageStream);
+            // 输出图片文件（按路径格式）
+            string outPath = string.Format(imagePath, pageNumber);
 
-            // 关闭流
-            imageStream.Close();
+            using (FileStream fs = new FileStream(outPath, FileMode.Create, FileAccess.Write))
+            {
+                fs.Write(imageBytes, 0, imageBytes.Length);
+            }
         }
 
         /// <summary>
