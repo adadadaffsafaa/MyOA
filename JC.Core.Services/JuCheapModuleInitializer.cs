@@ -385,6 +385,10 @@ namespace JC.CoreServices
 
             //车辆资料
             config.CreateMap<CarDataLibraryAddDto, CarDataLibraryEntity>().ReverseMap();
+
+            //退网证明
+            config.CreateMap<ExitWebProveDto, ExitWebProveEntity>().ReverseMap();
+
         }
     }
 }

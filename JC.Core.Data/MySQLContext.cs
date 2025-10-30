@@ -888,6 +888,17 @@ namespace JC.Core.Data
         /// 实体类--联系电话实体
         /// </summary>
         public DbSet<CustomerarCarNumTelephoneEntity> CustomerarCarNumTelephone { get; set; }
+
+        /// <summary>
+        ///  统一用户外部绑定表
+        /// </summary>
+        public DbSet<ExtUserBindingEntity> ExtUserBindings { get; set; }
+
+        /// <summary>
+        /// 实体类--退网证明实体
+        /// </summary>
+        public DbSet<ExitWebProveEntity> ExitWebProve { get; set; }
+
         #endregion
     }
 }
