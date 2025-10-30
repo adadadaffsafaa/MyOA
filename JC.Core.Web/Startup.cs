@@ -150,21 +150,15 @@ namespace JC.Core.Web
             {
                 // 开发：允许 http，避免 Secure 导致 Cookie 丢失
                 // 生产：强制 Secure + SameSite=None 以支持跨站
-                if (_env.IsDevelopment())
-                {
-                    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // ← 允许 http
-                    o.Cookie.SameSite = SameSiteMode.Lax;                     // 同站(localhost:11236 与 :8080 视为同站)
-                }
-                else
-                {
-                    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;        // ← 只在 https 传输
-                    o.Cookie.SameSite = SameSiteMode.Lax;                    // ← 跨站需要 None
-                }
+
+                o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // ← 允许 http
+                o.Cookie.SameSite = SameSiteMode.Lax;                     
+
 
                 o.Cookie.Name = ".JC.CoreIdentity";
                 o.Cookie.HttpOnly = true;
                 o.Cookie.Path = "/";
-                o.ExpireTimeSpan = TimeSpan.FromDays(43200);
+                o.ExpireTimeSpan = TimeSpan.FromDays(7);
                 o.LoginPath = "/Home/Login";
                 o.LogoutPath = "/Home/Logout";
                 //o.DataProtectionProvider = null;//如果需要做负载均衡，就需要提供一个Key
@@ -810,9 +804,7 @@ namespace JC.Core.Web
             {
                 // 不要全局强行覆盖 SameSite；由各认证中间件自己控制
                 MinimumSameSitePolicy = SameSiteMode.Unspecified,
-                Secure = env.IsDevelopment()
-                    ? CookieSecurePolicy.SameAsRequest
-                    : CookieSecurePolicy.SameAsRequest
+                Secure = CookieSecurePolicy.SameAsRequest
             });
             if (env.IsDevelopment())
             {
