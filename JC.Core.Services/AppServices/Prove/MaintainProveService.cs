@@ -699,8 +699,8 @@ namespace JC.Core.Services.AppServices.Prove
 
                         fieldsToUpdate.Add(linkName);
 
-                        String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-                        //String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+                        //String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+                        String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
 
                         //使用系统字体
                         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
