@@ -1,0 +1,161 @@
+@model JC.Core.Models.Prove.ReplaceGpsDeviceModeProveDto
+
+@{
+	ViewBag.Title = "编辑更换证明";
+	Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+    .business-type-section {
+        margin-top: 10px;
+    }
+    .conditional-fields {
+        display: none;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+	<div class="ibox float-e-margins">
+		<div class="ibox-content" style="width:98%">
+			@using (Html.BeginForm("EditDate", "ReplaceGpsDeviceModeProve", FormMethod.Post, new { @class = "form-horizontal", id = "FromEdit" }))
+			{
+				@Html.HiddenFor(m => m.Id)
+				<div class="form-group">
+					<label class="col-sm-2 control-label">车牌号</label>
+					<div class="col-sm-4">@Html.TextBoxFor(m => m.CarNum, new { @class = "form-control" })</div>
+				</div>
+				<div class="form-group">
+                    <label class="col-sm-2 control-label">车主 :</label>
+                    <div class="col-sm-4">
+                        @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control", placeholder = "车主" })
+                        @Html.ValidationMessageFor(m => m.CarOwner)
+                    </div>
+
+                    <label class="col-sm-2 control-label">
+                        电子章：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var electronicSealUseOptions = new[] { "使用", "不使用"};
+                            var isElectronicSealUseFreight = Model?.ElectronicSealUse;
+                        }
+                        <select id="ElectronicSealUse" name="ElectronicSealUse" class="form-control">
+                            @foreach (var electronicSealUseOption in electronicSealUseOptions)
+                            {
+                                <option value="@electronicSealUseOption" selected="@(isElectronicSealUseFreight == electronicSealUseOption)">@electronicSealUseOption</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+				<div class="form-group">
+					 <label class="col-sm-2 control-label">
+                         车牌颜色：
+                     </label>
+                     <div class="col-sm-4">
+                         @{
+                             var licensePlateColorOptions = new[] { "黄色", "蓝色", "黄绿", "渐变绿", "黑色", "其他" };
+                             var isLicensePlateColorFreight = Model?.LicensePlateColor;
+                         }
+                         <select id="LicensePlateColor" name="LicensePlateColor" class="form-control">
+                             <option value="" selected="@(string.IsNullOrEmpty(isLicensePlateColorFreight) || !licensePlateColorOptions.Contains(isLicensePlateColorFreight))">请选择</option>
+                             @foreach (var licensePlateColorOption in licensePlateColorOptions)
+                             {
+                                 <option value="@licensePlateColorOption" selected="@(isLicensePlateColorFreight == licensePlateColorOption)">@licensePlateColorOption</option>
+                             }
+                         </select>
+                     </div>
+
+					<label class="col-sm-2 control-label">更换时间</label>
+					<div class="col-sm-4">@Html.TextBoxFor(m => m.ReplaceDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2 control-label">原终端型号</label>
+					<div class="col-sm-4">
+						<select id="OldVehicleTerminalTypeSelect" style="width:100%"></select>
+						@Html.TextBoxFor(m => m.OldVehicleTerminalType, new { @class = "form-control", style = "display:none;" })
+					</div>
+					<label class="col-sm-2 control-label">新终端型号</label>
+					<div class="col-sm-4">
+						<select id="NewVehicleTerminalTypeSelect" style="width:100%"></select>
+						@Html.TextBoxFor(m => m.NewVehicleTerminalType, new { @class = "form-control", style = "display:none;" })
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2 control-label">卫星定位模块型号</label>
+					<div class="col-sm-4">@Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control text-background-color" })</div>
+					<label class="col-sm-2 control-label">生产厂家</label>
+					<div class="col-sm-4">@Html.TextBoxFor(m => m.ProduceFactory, new { @class = "form-control text-background-color" })</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-2 control-label">卫星定位装置模式：<span class="red">*</span></label>
+                    <div class="col-sm-4">
+                        @{
+                            var gpsDeviceModeOptions = new[] { "北斗", "GPS", "GPS/北斗双模", "其他" };
+                            var isGpsDeviceModeFreight = Model?.GpsDeviceModel;
+                        }
+                        <select id="GpsDeviceModel" name="GpsDeviceModel" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isGpsDeviceModeFreight) || !gpsDeviceModeOptions.Contains(isGpsDeviceModeFreight))">请选择</option>
+                            @foreach (var gpsDeviceModeOption in gpsDeviceModeOptions)
+                            {
+                                <option value="@gpsDeviceModeOption" selected="@(isGpsDeviceModeFreight == gpsDeviceModeOption)">@gpsDeviceModeOption</option>
+                            }
+                        </select>
+                    </div>
+					<label class="col-sm-2 control-label">填表人</label>
+					<div class="col-sm-4">@Html.TextBoxFor(m => m.FillingName, new { @class = "form-control" })</div>
+				</div>
+				<div class="form-group">
+                    <label class="col-sm-2 control-label">备注（证明打印） :</label>
+                    <div class="col-sm-10">
+                        @Html.TextAreaFor(m => m.ProveRemarks, new { @class = "form-control", placeholder = "备注（证明打印）", rows = "3" })
+                        @Html.ValidationMessageFor(m => m.ProveRemarks)
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">备注（系统展示） :</label>
+                    <div class="col-sm-10">
+                        @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", placeholder = "备注（系统展示）", rows = "3" })
+                        @Html.ValidationMessageFor(m => m.Remarks)
+                    </div>
+                </div>
+				<div style="margin-bottom:165px;"></div>
+                <div class="box_btm" style="margin-top:100px">
+                    <button class="btn btn-info" type="button" id="btnAddSave"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+			}
+		</div>
+	</div>
+</div>
+
+@section Scripts{
+	<environment names="Development">
+		 <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+		<script src="~/js/page/ReplaceGpsDeviceModeProve/Edit.js"></script>
+	</environment>
+	<environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+		<script src="~/js/page/ReplaceGpsDeviceModeProve/Edit.min.js" asp-append-version="true"></script>
+	</environment>
+}
+
+

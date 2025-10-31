@@ -394,6 +394,9 @@ namespace JC.CoreServices
 
             //维修证明
             config.CreateMap<MaintainProveDto, MaintainProveEntity>().ReverseMap();
+
+            //更换卫星定位装置模式证明
+            config.CreateMap<ReplaceGpsDeviceModeProveDto, ReplaceGpsDeviceModeProveEntity>().ReverseMap();
         }
     }
 }

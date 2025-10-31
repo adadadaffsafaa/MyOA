@@ -1,0 +1,74 @@
+@model JC.Core.Models.Prove.ReplaceGpsDeviceModeProveDto
+
+@{
+	ViewBag.Title = "查看更换证明";
+	Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+	.replace-gps-detail p { margin: 8px 0; }
+	.replace-gps-detail hr { margin: 16px 0; }
+</style>
+
+<div class="wrapper wrapper-content">
+	<div class="ibox float-e-margins">
+		<div class="ibox-content replace-gps-detail" style="width:98%">
+			<div class="row">
+				<div class="col-sm-6">
+					<p><strong>证明编号：</strong>@Model.ProveNumber</p> 
+					<p><strong>车主：</strong>@Model.CarOwner</p> 
+					<p><strong>车牌号：</strong>@Model.CarNum</p> 
+					<p><strong>车牌颜色：</strong>@Model.LicensePlateColor</p> 
+					<p><strong>更换时间：</strong>@Model.ReplaceDate?.ToString("yyyy-MM-dd")</p> 
+					<p><strong>下单时间：</strong>@Model.CreateDateTime.ToString("yyyy-MM-dd")</p>
+					<p><strong>电子章：</strong>@Model.ElectronicSealUse</p> 
+				</div>
+				<div class="col-sm-6">
+					<p><strong>原终端型号：</strong>@Model.OldVehicleTerminalType</p> 
+					<p><strong>新终端型号：</strong>@Model.NewVehicleTerminalType</p> 
+					<p><strong>模块型号：</strong>@Model.GpsDeviceType</p> 
+					<p><strong>生产厂家：</strong>@Model.ProduceFactory</p> 
+					<p><strong>装置模式：</strong>@Model.GpsDeviceModel</p> 
+					<p><strong>下单人：</strong>@Model.Creator</p> 
+				</div>
+			</div>
+			<hr />
+			<div class="row">
+				<div class="col-sm-6">
+					<p><strong>是否作废：</strong>@Model.IsInvalidatedStr</p> 
+					@if (Model.InvalidatedTime.HasValue) { <p><strong>作废时间：</strong>@Model.InvalidatedTime?.ToString("yyyy-MM-dd")</p> }
+				</div>
+				<div class="col-sm-6">
+					@if (!string.IsNullOrWhiteSpace(Model.InvalidatedName)) { <p><strong>作废人：</strong>@Model.InvalidatedName</p> }
+				</div>
+			</div>
+			<hr />
+			<div class="row">
+				<div class="col-sm-6">
+					<p><strong>打印处理状态：</strong>@Model.PrintedHandleState</p> 
+					@if (Model.PrintedTime.HasValue) { <p><strong>打印时间：</strong>@Model.PrintedTime?.ToString("yyyy-MM-dd")</p> }
+				</div>
+				<div class="col-sm-6">
+					@if (!string.IsNullOrWhiteSpace(Model.Printed)) { <p><strong>打印人：</strong>@Model.Printed</p> }
+				</div>
+			</div>
+			<hr />
+			<div class="row">
+				<div class="col-sm-6">
+					<p><strong>审核状态：</strong>@Model.AuditState</p> 
+					@if (Model.AuditTime.HasValue) { <p><strong>审核时间：</strong>@Model.AuditTime?.ToString("yyyy-MM-dd")</p> }
+				</div>
+				<div class="col-sm-6">
+					@if (!string.IsNullOrWhiteSpace(Model.AuditName)) { <p><strong>审核人：</strong>@Model.AuditName</p> }
+				</div>
+			</div>
+			<hr />
+			@if (!string.IsNullOrWhiteSpace(Model.Remarks)) { <p><strong>备注：</strong>@Model.Remarks</p> }
+			@if (!string.IsNullOrWhiteSpace(Model.ProveRemarks)) { <p><strong>证明备注：</strong>@Model.ProveRemarks</p> }
+			@if (!string.IsNullOrWhiteSpace(Model.InvalidatedRemarks)) { <p><strong>作废备注：</strong>@Model.InvalidatedRemarks</p> }
+			@if (!string.IsNullOrWhiteSpace(Model.AuditRemarks)) { <p><strong>审核备注：</strong>@Model.AuditRemarks</p> }
+		</div>
+	</div>
+</div>
+
+

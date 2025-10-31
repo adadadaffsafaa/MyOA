@@ -904,6 +904,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<MaintainProveEntity> MaintainProve { get; set; }
 
+        /// <summary>
+        /// 实体类--更换证明实体
+        /// </summary>
+        public DbSet<ReplaceGpsDeviceModeProveEntity> ReplaceGpsDeviceModeProve { get; set; }
+
         #endregion
     }
 }

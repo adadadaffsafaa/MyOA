@@ -732,6 +732,9 @@ namespace JC.Core.Web
             //维修证明
             services.AddScoped<IMaintainProveService, MaintainProveService>();
 
+            //更换卫星定位装置模式证明
+            services.AddScoped<IReplaceGpsDeviceModeProveService, ReplaceGpsDeviceModeProveService>();
+
             //ElasticSearch
             services.Configure<EsConfig>(options =>
             {

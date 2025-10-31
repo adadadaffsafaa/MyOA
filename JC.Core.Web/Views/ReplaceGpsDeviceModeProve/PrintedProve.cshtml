@@ -1,0 +1,108 @@
+@model JC.Core.Models.Prove.ReplaceGpsDeviceModeProveDto
+@{
+    ViewBag.Title = "打印证明";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group { padding-left: 15px; padding-right: 15px; }
+    .form-control, input[type="text"] { background-color: #e5e6e7; }
+    .file-checkbox { margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px; background-color: #f9f9f9; }
+    .file-checkbox label { font-weight: normal; margin-bottom: 0; cursor: pointer; }
+    .file-preview { margin-top: 10px; padding: 10px; background-color: #f0f0f0; border-radius: 3px; display: none; }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content" style="width:98%">
+            <div class="form-horizontal">
+                <!-- 基本信息 -->
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">车牌号 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                        <label class="col-sm-2 control-label">业主/车主 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">证明编号 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.ProveNumber, new { @class = "form-control text-background-color", disabled = "disabled" })
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 选择打印PDF -->
+                <div class="row">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">选择打印PDF :</label>
+                        <div class="col-sm-10">
+                            <div class="file-checkbox">
+                                <label>
+                                    <input type="checkbox" id="carOwnerPdf" value="CarOwnerAllyProveUrlAddress" />
+                                    车主联PDF证明
+                                </label>
+                                <div class="file-preview" id="carOwnerPdfPreview"></div>
+                            </div>
+
+                            <div class="file-checkbox">
+                                <label>
+                                    <input type="checkbox" id="carrierPdf" value="CarrierAllyProveUrlAddress" />
+                                    运营商联PDF证明
+                                </label>
+                                <div class="file-preview" id="carrierPdfPreview"></div>
+                            </div>
+
+                            <div class="file-checkbox">
+                                <label>
+                                    <input type="checkbox" id="regulatoryAuthorityPdf" value="RegulatoryAuthorityAllyProveUrlAddress" />
+                                    主管部门联PDF证明
+                                </label>
+                                <div class="file-preview" id="regulatoryAuthorityPdfPreview"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-sm-offset-2 col-sm-10">
+                            <button type="button" class="btn btn-primary" onclick="printSelectedPdfs()">
+                                <i class="fa fa-print"></i> 打印选中PDF
+                            </button>
+                            <button type="button" class="btn btn-default" onclick="selectAllFiles()">
+                                <i class="fa fa-check-square-o"></i> 全选
+                            </button>
+                            <button type="button" class="btn btn-default" onclick="clearAllFiles()">
+                                <i class="fa fa-square-o"></i> 全不选
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> 
+</div>
+
+@Html.HiddenFor(m => m.Id)
+@Html.HiddenFor(m => m.CarOwnerAllyProveUrlAddress)
+@Html.HiddenFor(m => m.CarrierAllyProveUrlAddress)
+@Html.HiddenFor(m => m.RegulatoryAuthorityAllyProveUrlAddress)
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/base.js"></script>
+        <script src="~/js/page/ReplaceGpsDeviceModeProve/PrintedProve.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/ReplaceGpsDeviceModeProve/PrintedProve.min.js" asp-append-version="true"></script>
+    </environment>
+}
