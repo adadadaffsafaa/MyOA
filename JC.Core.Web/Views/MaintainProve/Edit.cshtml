@@ -38,19 +38,26 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">车牌号：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", placeholder = "输入车牌号..." })
-                            @Html.ValidationMessageFor(m => m.CarNum)
-                        </div>
-                        <label class="col-sm-2 control-label">车主 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control", placeholder = "车主" })
-                            @Html.ValidationMessageFor(m => m.CarOwner)
+                        <div class="input-group">
+                             <input asp-for="CarNum" id="CarNum" class="form-control" placeholder="输入车牌号..." />
+                             <span asp-validation-for="CarNum"></span>
+                             <div class="input-group-btn">
+                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                     <span class="caret"></span>
+                                 </button>
+                                 <ul class="dropdown-menu dropdown-menu-right" role="menu" style="overflow:auto"></ul>
+                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">车主 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control", placeholder = "车主" })
+                            @Html.ValidationMessageFor(m => m.CarOwner)
+                        </div>
+
                          <label class="col-sm-2 control-label">
                             电子章：
                         </label>
@@ -66,6 +73,11 @@
                                 }
                             </select>
                         </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
 
                         <label class="col-sm-2 control-label">
                             车牌颜色：
@@ -138,19 +150,16 @@
                 <!-- 更换车载终端相关字段 -->
                  <div class="row conditional-fields" id="terminalFields">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.OldVehicleTerminalType) ：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            <select id="OldVehicleTerminalTypeSelect" name="OldVehicleTerminalTypeSelect" class="form-control">
-                            </select>
-                        </div>
-                        @Html.HiddenFor(m => m.OldVehicleTerminalType)
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NewVehicleTerminalType) ：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            <select id="NewVehicleTerminalTypeSelect" name="NewVehicleTerminalTypeSelect" class="form-control">
-                            </select>
-                        </div>
-                        @Html.HiddenFor(m => m.NewVehicleTerminalType)
+                        <label class="col-sm-2 control-label">原终端型号<span class="red">*</span></label>
+					    <div class="col-sm-4">
+					    	<select id="OldVehicleTerminalTypeSelect" style="width:100%"></select>
+					    	@Html.TextBoxFor(m => m.OldVehicleTerminalType, new { @class = "form-control", style = "display:none;" })
+					    </div>
+					    <label class="col-sm-2 control-label">新终端型号<span class="red">*</span></label>
+					    <div class="col-sm-4">
+					    	<select id="NewVehicleTerminalTypeSelect" style="width:100%"></select>
+					    	@Html.TextBoxFor(m => m.NewVehicleTerminalType, new { @class = "form-control", style = "display:none;" })
+					    </div>
                     </div>
                 </div>
                 <div class="row conditional-fields" id="terminalFields2">
@@ -259,6 +268,7 @@
         <script src="~/js/jquery.validate.js"></script>
         <script src="~/js/jquery.validate.unobtrusive.js"></script>
         <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
         <script src="~/js/page/MaintainProve/Edit.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">

@@ -134,19 +134,16 @@
                 <!-- 更换车载终端相关字段 -->
                 <div class="row conditional-fields" id="terminalFields">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.OldVehicleTerminalType) ：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            <select id="OldVehicleTerminalTypeSelect" name="OldVehicleTerminalTypeSelect" class="form-control">
-                            </select>
-                        </div>
-                        @Html.HiddenFor(m => m.OldVehicleTerminalType)
-
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NewVehicleTerminalType) ：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            <select id="NewVehicleTerminalTypeSelect" name="NewVehicleTerminalTypeSelect" class="form-control">
-                            </select>
-                        </div>
-                        @Html.HiddenFor(m => m.NewVehicleTerminalType)
+                        <label class="col-sm-2 control-label">原终端型号<span class="red">*</span></label>
+					    <div class="col-sm-4">
+					    	<select id="OldVehicleTerminalTypeSelect" style="width:100%"></select>
+					    	@Html.TextBoxFor(m => m.OldVehicleTerminalType, new { @class = "form-control", style = "display:none;" })
+					    </div>
+					    <label class="col-sm-2 control-label">新终端型号<span class="red">*</span></label>
+					    <div class="col-sm-4">
+					    	<select id="NewVehicleTerminalTypeSelect" style="width:100%"></select>
+					    	@Html.TextBoxFor(m => m.NewVehicleTerminalType, new { @class = "form-control", style = "display:none;" })
+					    </div>
                     </div>
                 </div>
                 <div class="row conditional-fields" id="terminalFields2">
