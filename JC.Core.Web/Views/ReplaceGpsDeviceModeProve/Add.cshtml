@@ -35,7 +35,7 @@
 			@using (Html.BeginForm("AddDate", "ReplaceGpsDeviceModeProve", FormMethod.Post, new { @class = "form-horizontal", id = "FromAdd" }))
 			{
 				<div class="form-group">
-					<label class="col-sm-2 control-label">车牌号</label>
+					<label class="col-sm-2 control-label">车牌号 :<span class="red">*</span></label>
 					<div class="col-sm-4">@Html.TextBoxFor(m => m.CarNum, new { @class = "form-control" })</div>
 				</div>
 				<div class="form-group">
