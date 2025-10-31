@@ -55,6 +55,11 @@ $("#btnAddSave").click(function (e) {
         return false;
     }
 
+    if (common.isEmpty($("#GpsDeviceModel").val())) {
+        layer.msg("卫星定位装置模式不能为空");
+        return false;
+    }
+
     $.ajax({
         url: '/ReplaceGpsDeviceModeProve/AddDate',
         dataType: "json",

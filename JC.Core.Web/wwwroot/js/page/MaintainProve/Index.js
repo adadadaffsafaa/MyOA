@@ -75,7 +75,7 @@ function selectModel(id) {
         skin: 'demo-class',
         type: 2,
         content: ['/MaintainProve/SelectDetail?id=' + id],
-        area: ['90%', '95%'],
+        area: ['60%', '95%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");

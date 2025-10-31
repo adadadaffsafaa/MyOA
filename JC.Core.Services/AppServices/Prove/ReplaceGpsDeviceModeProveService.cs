@@ -437,8 +437,8 @@ namespace JC.Core.Services.AppServices.Prove
 
 						fieldsToUpdate.Add(linkName);
 
-						String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
-						//String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+						//String fontPath = "C:" + Path.DirectorySeparatorChar + "Windows" + Path.DirectorySeparatorChar + "Fonts" + Path.DirectorySeparatorChar + "simhei.ttf";
+						String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
 
 						System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 						iText.Kernel.Font.PdfFont systemfont = CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
