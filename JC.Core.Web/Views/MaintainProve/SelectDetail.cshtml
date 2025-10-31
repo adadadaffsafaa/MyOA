@@ -6,260 +6,107 @@
 }
 
 <style>
-    .form-group .input-group {
-        padding-left: 15px;
-        padding-right: 15px;
-    }
-    .form-control, input[type="text"] {
-        background-color: #e5e6e7;
-    }
+    .replace-gps-detail p { margin: 8px 0; }
+    .replace-gps-detail hr { margin: 16px 0; }
+    .break-all { word-break: break-all; }
 </style>
 
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
-        <div class="ibox-content" style="width:98%">
-            <div class="form-horizontal">
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">车牌号 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">车主 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
+        <div class="ibox-content replace-gps-detail" style="width:98%">
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>证明编号：</strong>@Model.ProveNumber</p>
+                    <p><strong>车主：</strong>@Model.CarOwner</p>
+                    <p><strong>车牌号：</strong>@Model.CarNum</p>
+                    <p><strong>车牌颜色：</strong>@Model.LicensePlateColor</p>
+                    <p><strong>报修时间：</strong>@Model.RepairDate?.ToString("yyyy-MM-dd")</p>
+                    <p><strong>修复时间：</strong>@Model.MaintainDate?.ToString("yyyy-MM-dd")</p>
                 </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">下单人 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.Creator, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">下单时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CreateDateTime, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">证明编号 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.ProveNumber, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">车牌颜色 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.LicensePlateColor, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">业务类别 :</label>
-                        <div class="col-sm-10">
-                             @Html.TextBoxFor(m => m.BusinessTypeStr, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">报修时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.RepairDate, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">修复时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.MaintainDate, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">业务经办人 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.HandleName, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">经办人联系手机 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.HandleDriverTel, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">经办时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.HandleDate, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">维修人员 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.WorkMan, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">维修人员联系手机 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.WorkManDriverTel, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">维修时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.WorkDate, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                
-                @if (Model != null && (Model.IsReplaceSim || Model.IsReplaceVehicleTerminal))
-                {
-                    if (Model.IsReplaceSim)
-                    {
-                        <div class="row">
-                            <div class="form-group">
-                                <label class="col-sm-2 control-label">原卡号 :</label>
-                                <div class="col-sm-4">
-                                    @Html.TextBoxFor(m => m.OldSImCardNumber, new { @class = "form-control text-background-color", disabled = "disabled" })
-                                </div>
-                                <label class="col-sm-2 control-label">新卡号 :</label>
-                                <div class="col-sm-4">
-                                    @Html.TextBoxFor(m => m.NewSImCardNumber, new { @class = "form-control text-background-color", disabled = "disabled" })
-                                </div>
-                            </div>
-                        </div>
-                    }
-                    
-                    if (Model.IsReplaceVehicleTerminal)
-                    {
-                        <div class="row">
-                            <div class="form-group">
-                                <label class="col-sm-2 control-label">原终端型号 :</label>
-                                <div class="col-sm-4">
-                                    @Html.TextBoxFor(m => m.OldVehicleTerminalType, new { @class = "form-control text-background-color", disabled = "disabled" })
-                                </div>
-                                <label class="col-sm-2 control-label">新终端型号 :</label>
-                                <div class="col-sm-4">
-                                    @Html.TextBoxFor(m => m.NewVehicleTerminalType, new { @class = "form-control text-background-color", disabled = "disabled" })
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="form-group">
-                                <label class="col-sm-2 control-label">卫星定位模块型号 :</label>
-                                <div class="col-sm-4">
-                                    @Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control text-background-color", disabled = "disabled" })
-                                </div>
-                                <label class="col-sm-2 control-label">生产厂家 :</label>
-                                <div class="col-sm-4">
-                                    @Html.TextBoxFor(m => m.ProduceFactory, new { @class = "form-control text-background-color", disabled = "disabled" })
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="form-group">
-                                <label class="col-sm-2 control-label">卫星定位装置模式 :</label>
-                                <div class="col-sm-4">
-                                    @Html.TextBoxFor(m => m.GpsDeviceModel, new { @class = "form-control text-background-color", disabled = "disabled" })
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">是否作废 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.IsInvalidatedStr, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">作废人 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.InvalidatedName, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">作废时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.InvalidatedTime, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">打印处理状态 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.PrintedHandleState, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">打印人 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.Printed, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">打印时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.PrintedTime, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">审核状态 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.AuditState, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">审核人 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.AuditName, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">审核时间 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.AuditTime, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                        <label class="col-sm-2 control-label">电子章 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.ElectronicSealUse, new { @class = "form-control text-background-color", disabled = "disabled" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">备注（证明打印） :</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.ProveRemarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">备注（系统展示） :</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">作废备注 :</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.InvalidatedRemarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">审核备注 :</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.AuditRemarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
-                        </div>
-                    </div>
+                <div class="col-sm-6">
+                    <p><strong>下单人：</strong>@Model.Creator</p>
+                    <p><strong>下单时间：</strong>@Model.CreateDateTime.ToString("yyyy-MM-dd")</p>
+                    <p><strong>业务类别：</strong>@Model.BusinessTypeStr</p>
                 </div>
             </div>
+            <hr />
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>业务经办人：</strong>@Model.HandleName</p>
+                    <p><strong>经办时间：</strong>@Model.HandleDate?.ToString("yyyy-MM-dd")</p>
+                    <p><strong>经办人联系手机：</strong>@Model.HandleDriverTel</p>
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>维修人员：</strong>@Model.WorkMan</p>
+                    <p><strong>维修人员联系手机：</strong>@Model.WorkManDriverTel</p>
+                    <p><strong>维修时间：</strong>@Model.WorkDate?.ToString("yyyy-MM-dd")</p>
+                </div>
+            </div>
+            @if (Model != null && (Model.IsReplaceSim || Model.IsReplaceVehicleTerminal))
+            {
+                <hr />
+                @if (Model.IsReplaceSim)
+                {
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <p><strong>原卡号：</strong>@Model.OldSImCardNumber</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p><strong>新卡号：</strong>@Model.NewSImCardNumber</p>
+                        </div>
+                    </div>
+                }
+                @if (Model.IsReplaceVehicleTerminal)
+                {
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <p><strong>原终端型号：</strong>@Model.OldVehicleTerminalType</p>
+                            <p><strong>卫星定位模块型号：</strong>@Model.GpsDeviceType</p>
+                            <p><strong>卫星定位装置模式：</strong>@Model.GpsDeviceModel</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p><strong>新终端型号：</strong>@Model.NewVehicleTerminalType</p>
+                            <p><strong>生产厂家：</strong>@Model.ProduceFactory</p>
+                        </div>
+                    </div>
+                }
+            }
+            <hr />
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>是否作废：</strong>@Model.IsInvalidatedStr</p>
+                    @if (Model.InvalidatedTime.HasValue) { <p><strong>作废时间：</strong>@Model.InvalidatedTime?.ToString("yyyy-MM-dd")</p> }
+                </div>
+                <div class="col-sm-6">
+                    @if (!string.IsNullOrWhiteSpace(Model.InvalidatedName)) { <p><strong>作废人：</strong>@Model.InvalidatedName</p> }
+                </div>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>打印处理状态：</strong>@Model.PrintedHandleState</p>
+                    @if (Model.PrintedTime.HasValue) { <p><strong>打印时间：</strong>@Model.PrintedTime?.ToString("yyyy-MM-dd")</p> }
+                </div>
+                <div class="col-sm-6">
+                    @if (!string.IsNullOrWhiteSpace(Model.Printed)) { <p><strong>打印人：</strong>@Model.Printed</p> }
+                </div>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>审核状态：</strong>@Model.AuditState</p>
+                    @if (Model.AuditTime.HasValue) { <p><strong>审核时间：</strong>@Model.AuditTime?.ToString("yyyy-MM-dd")</p> }
+                </div>
+                <div class="col-sm-6">
+                    @if (!string.IsNullOrWhiteSpace(Model.AuditName)) { <p><strong>审核人：</strong>@Model.AuditName</p> }
+                    <p><strong>电子章：</strong>@Model.ElectronicSealUse</p>
+                </div>
+            </div>
+            <hr />
+            @if (!string.IsNullOrWhiteSpace(Model.ProveRemarks)) { <p class="break-all"><strong>备注（证明打印）：</strong>@Model.ProveRemarks</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.Remarks)) { <p class="break-all"><strong>备注（系统展示）：</strong>@Model.Remarks</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.InvalidatedRemarks)) { <p class="break-all"><strong>作废备注：</strong>@Model.InvalidatedRemarks</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.AuditRemarks)) { <p class="break-all"><strong>审核备注：</strong>@Model.AuditRemarks</p> }
         </div>
     </div>
 </div>
