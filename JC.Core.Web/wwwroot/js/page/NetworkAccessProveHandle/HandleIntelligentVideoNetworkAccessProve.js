@@ -298,11 +298,11 @@ $(document).ready(function () {
 
                 auditAction += "<div style='text-align: center;'>";
 
-                /*auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "','" + finalProveNumber + "')\" style='color:#337ab7'>打印</a>";*/
+                auditAction += "<a onclick=\"printModel('" + dataIDs[i] + "','" + carNum + "','" + finalProveNumber + "')\" style='color:#337ab7'>打印</a>";
 
-                auditAction += "<a onclick=\"printModelOne('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7'>打印</a>";
+               /* auditAction += "<a onclick=\"printModelOne('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7'>打印</a>";*/
 
-                /*auditAction += "<a onclick=\"editProveNumberModel('" + dataIDs[i] + "','" + proveNumber + "')\" style='color:#337ab7; margin-left:15px'>编辑证明编号</a>";*/
+                auditAction += "<a onclick=\"editProveNumberModel('" + dataIDs[i] + "','" + proveNumber + "')\" style='color:#337ab7; margin-left:15px'>编辑证明编号</a>";
 
                 auditAction += "<a onclick=\"unlockModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px'>解锁</a>";
 

@@ -334,7 +334,7 @@ namespace JC.Core.Services.AppServices.Prove
             var query = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => x.Id == id);
             if (query != null)
             {
-                if (query.ProveNumber.IsBlank())
+                /*if (query.ProveNumber.IsBlank())
                 {
                     //最大的证明编号
                     var gpsRenewalProve = _context.IntelligentVideoNetworkAccessProve
@@ -348,7 +348,7 @@ namespace JC.Core.Services.AppServices.Prove
                 else
                 {
                     proveNumber = query.ProveNumber;
-                }
+                }*/
 
                 var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "IntelligentVideoNetworkAccessProveTemplate.xlsx";
                 string guid = Guid.NewGuid().ToString("N");
