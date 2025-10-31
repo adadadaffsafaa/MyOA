@@ -80,6 +80,12 @@ namespace JC.Core.Models.Enum
         车辆超速提醒 = 8,
 
         /// <summary>
+        /// 升级单北斗
+        /// </summary>
+        [Description("升级单北斗")]
+        升级单北斗 = 9,
+
+        /// <summary>
         /// 自定义短信
         /// </summary>
         [Description("自定义短信")]
