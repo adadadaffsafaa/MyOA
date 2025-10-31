@@ -509,7 +509,16 @@ function downloadModel(id, carNum, type) {
             // 新文件名
             const newFileName = carNum + 'GPS续费证明';
 
-            // 发起fetch请求获取文件
+            var fileUrl = res;
+            var fullUrl = window.location.origin + fileUrl;
+            var link = document.createElement('a');
+            link.href = fullUrl;
+            link.download = newFileName + '.' + fileUrl.split('.').pop();
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            /*// 发起fetch请求获取文件
             fetch(res)
                 .then(response => response.blob())
                 .then(blob => {
@@ -527,7 +536,7 @@ function downloadModel(id, carNum, type) {
                 })
                 .catch(error => {
                     console.error('下载文件时出错:', error);
-                });
+                });*/
         }
     });
 }
