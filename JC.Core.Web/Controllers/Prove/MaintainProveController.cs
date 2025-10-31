@@ -73,7 +73,8 @@ namespace JC.Core.Web.Controllers.Prove
         {
             MaintainProveDto dto = new()
             {
-                HandleName = User.Identity.GetLoginUserName(),
+                WorkManDriverTel = "0898-66669549",
+                HandleDate = DateTime.Now,
                 ElectronicSealUse = "使用"
             };
             return View(dto);
@@ -182,6 +183,31 @@ namespace JC.Core.Web.Controllers.Prove
         {
             var userName = User.Identity.GetLoginUserName();
             var result = await _maintainProveService.ReturnProveAsync(id, auditRemarks, userName).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取维护车辆
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetMaintainCarNum(MaintainProveFiters filters, string CarName)
+        {
+            filters.page = 1;
+            filters.rows = 50;
+            filters.CarNum = CarName;
+            var result = await _maintainProveService.GetMaintainCarNumAsync(filters);
+            return Json(new { value = result.rows });
+        }
+
+        /// <summary>
+        /// 获取维护车辆数据
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> GetMaintainCarNumDate(string id)
+        {
+            var result = await _maintainProveService.GetMaintainCarNumDateAsync(id);
             return Json(result);
         }
 

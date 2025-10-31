@@ -12,6 +12,81 @@ $('.business-type').click(function () {
     }
 });
 
+$('#NewVehicleTerminalTypeSelect').select2({
+    placeholder: "请选择车载终端型号",
+    allowClear: true,
+    ajax: {
+        url: '/NetworkAccessProve/GetNetworkAccessProveEquipmentMessageData',
+        dataType: 'json'
+    }
+});
+
+$("#NewVehicleTerminalTypeSelect").on("change", function (e) {
+    var id = $(this).val();
+    if (!common.isEmpty(id)) {
+        $("#NewVehicleTerminalType").val($("#NewVehicleTerminalTypeSelect").select2("data")[0].equipmentModel);
+        $("#ProduceFactory").val($("#NewVehicleTerminalTypeSelect").select2("data")[0].manufacturer);
+        $("#GpsDeviceType").val($("#NewVehicleTerminalTypeSelect").select2("data")[0].gpsDeviceType);
+    }
+    else {
+        $("#NewVehicleTerminalType").val("");
+        $("#ProduceFactory").val("");
+        $("#GpsDeviceType").val("");
+    }
+});
+
+$('#OldVehicleTerminalTypeSelect').select2({
+    placeholder: "请选择车载终端型号",
+    allowClear: true,
+    ajax: {
+        url: '/NetworkAccessProve/GetNetworkAccessProveEquipmentMessageData',
+        dataType: 'json'
+    }
+});
+
+$("#OldVehicleTerminalTypeSelect").on("change", function (e) {
+    var id = $(this).val();
+    if (!common.isEmpty(id)) {
+        $("#OldVehicleTerminalType").val($("#OldVehicleTerminalTypeSelect").select2("data")[0].equipmentModel);
+    }
+    else {
+        $("#OldVehicleTerminalType").val("");
+    }
+});
+
+//获取车牌号
+$("#CarNum").bsSuggest({
+    allowNoKeyword: true,
+    multiWord: true,
+    showHeader: true,
+    effectiveFieldsAlias: { carNum: "车牌号" },
+    effectiveFields: ["carNum"],
+    getDataMethod: "url",
+    url: "/MaintainProve/GetMaintainCarNum?CarName=",
+    idField: "typeCode",
+    keyField: "carNum"
+}).on('onSetSelectValue', function (e, data) {
+    if (data.id != null) {
+        $.ajax({
+            url: "/MaintainProve/GetMaintainCarNumDate?id=" + data.id,    //请求的url地址
+            dataType: "json",   //返回格式为json
+            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+            type: "POST",   //请求方式
+            success: function (data) {
+                $("#RepairDate").val(data.repairDate);
+                $("#MaintainDate").val(data.maintainDate);
+                $("#WorkMan").val(data.workMan);
+                $("#WorkDate").val(data.workDate);
+                $("#HandleName").val(data.handleName);
+                $("#HandleDriverTel").val(data.handleDriverTel);
+                $("#HandleDate").val(data.handleDate);
+            },
+        });
+    }
+
+}).on('onUnsetSelectValue', function () {
+});
+
 $('#RepairDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',

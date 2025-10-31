@@ -36,19 +36,26 @@
                 <div class="row">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">车牌号：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", placeholder = "输入车牌号..." })
-                            @Html.ValidationMessageFor(m => m.CarNum)
-                        </div>
-                        <label class="col-sm-2 control-label">车主 :</label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control", placeholder = "车主" })
-                            @Html.ValidationMessageFor(m => m.CarOwner)
+                        <div class="input-group">
+                             <input asp-for="CarNum" id="CarNum" class="form-control" placeholder="输入车牌号..." />
+                             <span asp-validation-for="CarNum"></span>
+                             <div class="input-group-btn">
+                                 <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                     <span class="caret"></span>
+                                 </button>
+                                 <ul class="dropdown-menu dropdown-menu-right" role="menu" style="overflow:auto"></ul>
+                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">车主 :</label>
+                        <div class="col-sm-4">
+                            @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control", placeholder = "车主" })
+                            @Html.ValidationMessageFor(m => m.CarOwner)
+                        </div>
+
                         <label class="col-sm-2 control-label">电子章：</label>
                         <div class="col-sm-4">
                             <select id="ElectronicSealUse" name="ElectronicSealUse" class="form-control">
@@ -56,6 +63,10 @@
                                 <option value="不使用">不使用</option>
                             </select>
                         </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">车牌颜色：</label>
                         <div class="col-sm-4">
                             <select id="LicensePlateColor" name="LicensePlateColor" class="form-control">
@@ -123,39 +134,52 @@
                 <!-- 更换车载终端相关字段 -->
                 <div class="row conditional-fields" id="terminalFields">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">原终端型号：<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.OldVehicleTerminalType) ：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.OldVehicleTerminalType, new { @class = "form-control", placeholder = "原终端型号" })
-                            @Html.ValidationMessageFor(m => m.OldVehicleTerminalType)
+                            <select id="OldVehicleTerminalTypeSelect" name="OldVehicleTerminalTypeSelect" class="form-control">
+                            </select>
                         </div>
-                        <label class="col-sm-2 control-label">新终端型号：<span class="red">*</span></label>
+                        @Html.HiddenFor(m => m.OldVehicleTerminalType)
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NewVehicleTerminalType) ：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.NewVehicleTerminalType, new { @class = "form-control", placeholder = "新终端型号" })
-                            @Html.ValidationMessageFor(m => m.NewVehicleTerminalType)
+                            <select id="NewVehicleTerminalTypeSelect" name="NewVehicleTerminalTypeSelect" class="form-control">
+                            </select>
                         </div>
+                        @Html.HiddenFor(m => m.NewVehicleTerminalType)
                     </div>
                 </div>
                 <div class="row conditional-fields" id="terminalFields2">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">卫星定位模块型号：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control", placeholder = "卫星定位模块型号" })
+                            @Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control text-background-color", placeholder = "卫星定位模块型号" })
                             @Html.ValidationMessageFor(m => m.GpsDeviceType)
                         </div>
                         <label class="col-sm-2 control-label">生产厂家：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.ProduceFactory, new { @class = "form-control", placeholder = "生产厂家" })
+                            @Html.TextBoxFor(m => m.ProduceFactory, new { @class = "form-control text-background-color", placeholder = "生产厂家" })
                             @Html.ValidationMessageFor(m => m.ProduceFactory)
                         </div>
                     </div>
                 </div>
+
                 <div class="row conditional-fields" id="terminalFields3">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">卫星定位装置模式：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.GpsDeviceModel, new { @class = "form-control", placeholder = "卫星定位装置模式" })
-                            @Html.ValidationMessageFor(m => m.GpsDeviceModel)
-                        </div>
+                    <div class="col-sm-4">
+                        @{
+                            var gpsDeviceModeOptions = new[] { "北斗", "GPS", "GPS/北斗双模", "其他" };
+                            var isGpsDeviceModeFreight = Model?.GpsDeviceModel;
+                        }
+                        <select id="GpsDeviceModel" name="GpsDeviceModel" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isGpsDeviceModeFreight) || !gpsDeviceModeOptions.Contains(isGpsDeviceModeFreight))">请选择</option>
+                            @foreach (var gpsDeviceModeOption in gpsDeviceModeOptions)
+                            {
+                                <option value="@gpsDeviceModeOption" selected="@(isGpsDeviceModeFreight == gpsDeviceModeOption)">@gpsDeviceModeOption</option>
+                            }
+                        </select>
+                    </div>
                     </div>
                 </div>
 
@@ -232,6 +256,7 @@
         <script src="~/js/jquery.validate.js"></script>
         <script src="~/js/jquery.validate.unobtrusive.js"></script>
         <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
         <script src="~/js/page/MaintainProve/Add.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">

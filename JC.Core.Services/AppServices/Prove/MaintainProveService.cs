@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using static iText.Kernel.Font.PdfFontFactory;
 
@@ -307,6 +308,216 @@ namespace JC.Core.Services.AppServices.Prove
 
             _context.MaintainProve.Update(prove);
             return new StatusDto { Success = await _context.SaveChangesAsync() > 0 };
+        }
+
+        public async Task<PagedResult<MaintainDataDto>> GetMaintainCarNumAsync(MaintainProveFiters filters)
+        {
+            if (filters == null)
+                return new PagedResult<MaintainDataDto>(1, 0);
+
+            int page = Math.Max(filters.page, 1);
+            int pageSize = Math.Max(filters.rows, 1);
+
+            var queryMaintainData = _context.MaintainData
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted && x.IsOver == "已完成");
+
+            var queryHistoryMaintainData = _context.HistoryMaintainData
+                        .AsNoTracking()
+                        .Where(x => !x.IsDeleted);
+
+            if (!string.IsNullOrWhiteSpace(filters.CarNum))
+            {
+                queryMaintainData = queryMaintainData.Where(x => x.CarNum.Contains(filters.CarNum));
+                queryHistoryMaintainData = queryHistoryMaintainData.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+
+            var maintainData = await queryMaintainData
+                .OrderByDescending(x => x.CreateDateTime)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => new MaintainDataDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CreateTime = x.CreateDateTime
+                })
+                .ToListAsync();
+
+            var historyMaintainData = await queryHistoryMaintainData
+               .OrderByDescending(x => x.CreateDateTime)
+               .Skip((page - 1) * pageSize)
+               .Take(pageSize)
+               .Select(x => new MaintainDataDto
+               {
+                   Id = x.Id,
+                   CarNum = x.CarNum,
+                   CreateTime = x.CreateDateTime
+               })
+               .ToListAsync();
+
+            var allData = maintainData.Concat(historyMaintainData);
+
+            var distinctData = allData
+                .GroupBy(x => x.CarNum)
+                .Select(g => g.OrderByDescending(x => x.CreateTime).First())
+                .OrderByDescending(x => x.CreateTime)
+                .ToList();
+
+            var pagedData = distinctData
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return new PagedResult<MaintainDataDto>
+            {
+                rows = pagedData,
+                records = distinctData.Count,
+                page = page,
+                pagesize = pageSize
+            };
+        }
+
+        /// <summary>
+        /// 获取维护车辆数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        public async Task<MaintainProveDto> GetMaintainCarNumDateAsync(string id)
+        {
+            MaintainProveDto dto = new();
+            dto.HandleDate = DateTime.Now;
+
+            var maintainData = await _context.MaintainData.FirstOrDefaultAsync(x => x.Id == id);
+            var historyMaintainData = await _context.HistoryMaintainData.FirstOrDefaultAsync(x => x.Id == id);
+
+            if (maintainData == null && historyMaintainData == null) return dto;
+
+            if(maintainData != null)
+            {
+                dto.RepairDate = maintainData.AbnormalTime?.Date;
+                dto.MaintainDate = maintainData.MaintainDate?.Date;
+                if (maintainData.DutyMan.IsNotBlank())
+                {
+                    dto.WorkMan = maintainData.DutyMan;
+                }
+                else if (maintainData.DutyMan.IsNotBlank())
+                {
+                    dto.WorkMan = maintainData.WorkMan;
+                }
+                else if (maintainData.WorkMan1.IsNotBlank())
+                {
+                    dto.WorkMan = maintainData.WorkMan1;
+                }
+                dto.WorkDate = maintainData.MaintainDate?.Date;
+                string text = maintainData.MotorCadeTel;
+
+                // 检查空值或空字符串
+                if (string.IsNullOrEmpty(text))
+                {
+                    dto.HandleName = "";
+                    dto.HandleDriverTel = "";
+                }
+                else
+                {
+                    // 正则匹配中文和数字部分
+                    Regex regex = new Regex(@"([\u4e00-\u9fa5]+)(\d+)?");
+
+                    Match match = regex.Match(text);
+
+                    if (match.Success)
+                    {
+                        // 如果匹配到中文和数字
+                        dto.HandleName = match.Groups[1].Value; // 中文部分
+                        dto.HandleDriverTel = match.Groups[2].Value; // 数字部分
+                    }
+                    else
+                    {
+                        // 如果没有数字部分，说明是纯中文
+                        if (Regex.IsMatch(text, @"^[\u4e00-\u9fa5]+$"))
+                        {
+                            dto.HandleName = text;
+                            dto.HandleDriverTel = "";
+                        }
+                        // 如果是纯数字
+                        else if (Regex.IsMatch(text, @"^\d+$"))
+                        {
+                            dto.HandleName = "";
+                            dto.HandleDriverTel = text;
+                        }
+                        else
+                        {
+                            // 处理其他情况，如包含特殊字符等
+                            dto.HandleName = text;
+                            dto.HandleDriverTel = "";
+                        }
+                    }
+                }
+            }
+
+            if (historyMaintainData != null)
+            {
+                dto.RepairDate = historyMaintainData.AbnormalTime?.Date;
+                dto.MaintainDate = historyMaintainData.MaintainDate?.Date;
+                if (historyMaintainData.DutyMan.IsNotBlank())
+                {
+                    dto.WorkMan = historyMaintainData.DutyMan;
+                }
+                else if (historyMaintainData.DutyMan.IsNotBlank())
+                {
+                    dto.WorkMan = historyMaintainData.WorkMan;
+                }
+                else if (historyMaintainData.WorkMan1.IsNotBlank())
+                {
+                    dto.WorkMan = historyMaintainData.WorkMan1;
+                }
+                dto.WorkDate = historyMaintainData.MaintainDate?.Date;
+                string text = historyMaintainData.MotorCadeTel;
+
+                // 检查空值或空字符串
+                if (string.IsNullOrEmpty(text))
+                {
+                    dto.HandleName = "";
+                    dto.HandleDriverTel = "";
+                }
+                else
+                {
+                    // 正则匹配中文和数字部分
+                    Regex regex = new Regex(@"([\u4e00-\u9fa5]+)(\d+)?");
+
+                    Match match = regex.Match(text);
+
+                    if (match.Success)
+                    {
+                        // 如果匹配到中文和数字
+                        dto.HandleName = match.Groups[1].Value; // 中文部分
+                        dto.HandleDriverTel = match.Groups[2].Value; // 数字部分
+                    }
+                    else
+                    {
+                        // 如果没有数字部分，说明是纯中文
+                        if (Regex.IsMatch(text, @"^[\u4e00-\u9fa5]+$"))
+                        {
+                            dto.HandleName = text;
+                            dto.HandleDriverTel = "";
+                        }
+                        // 如果是纯数字
+                        else if (Regex.IsMatch(text, @"^\d+$"))
+                        {
+                            dto.HandleName = "";
+                            dto.HandleDriverTel = text;
+                        }
+                        else
+                        {
+                            // 处理其他情况，如包含特殊字符等
+                            dto.HandleName = text;
+                            dto.HandleDriverTel = "";
+                        }
+                    }
+                }
+            }
+
+            return dto;
         }
 
         public async Task<(byte[] fileBytes, string fileName)> DownloadSelectedFilesAsync(string id, string fileFields)

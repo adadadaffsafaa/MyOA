@@ -1,4 +1,5 @@
 using JC.Core.Infrastructure;
+using JC.Core.Models;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
@@ -80,6 +81,19 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="userName">操作人</param>
         /// <returns></returns>
         Task<StatusDto> ReturnProveAsync(string id, string auditRemarks, string userName);
+
+        /// <summary>
+        /// 获取维护车牌
+        /// </summary>
+        /// <returns></returns>
+        Task<PagedResult<MaintainDataDto>> GetMaintainCarNumAsync(MaintainProveFiters filters);
+
+        /// <summary>
+        /// 获取维护车辆数据
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <returns></returns>
+        Task<MaintainProveDto> GetMaintainCarNumDateAsync(string id);
 
         /// <summary>
         /// 下载选中的文件

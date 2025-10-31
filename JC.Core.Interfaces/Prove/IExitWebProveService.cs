@@ -87,13 +87,13 @@ namespace JC.Core.Interfaces.Prove
         Task<StatusDto> ReturnProveAsync(string id, string auditRemarks, string userName);
 
         /// <summary>
-        /// 获取退网任务车牌
+        /// 获取退网车辆
         /// </summary>
         /// <returns></returns>
         Task<PagedResult<ExitWebTaskDto>> GetExitWebCarNumAsync(ExitWebProveFiters filters);
 
         /// <summary>
-        /// 获取退网任务数据
+        /// 获取退网车辆数据
         /// </summary>
         /// <param name="id">id</param>
         /// <returns></returns>

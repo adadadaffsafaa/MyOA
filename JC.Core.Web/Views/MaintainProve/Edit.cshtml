@@ -136,30 +136,33 @@
                 </div>
 
                 <!-- 更换车载终端相关字段 -->
-                <div class="row conditional-fields" id="terminalFields">
+                 <div class="row conditional-fields" id="terminalFields">
                     <div class="form-group">
-                        <label class="col-sm-2 control-label">原终端型号：<span class="red">*</span></label>
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.OldVehicleTerminalType) ：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.OldVehicleTerminalType, new { @class = "form-control", placeholder = "原终端型号" })
-                            @Html.ValidationMessageFor(m => m.OldVehicleTerminalType)
+                            <select id="OldVehicleTerminalTypeSelect" name="OldVehicleTerminalTypeSelect" class="form-control">
+                            </select>
                         </div>
-                        <label class="col-sm-2 control-label">新终端型号：<span class="red">*</span></label>
+                        @Html.HiddenFor(m => m.OldVehicleTerminalType)
+
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.NewVehicleTerminalType) ：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.NewVehicleTerminalType, new { @class = "form-control", placeholder = "新终端型号" })
-                            @Html.ValidationMessageFor(m => m.NewVehicleTerminalType)
+                            <select id="NewVehicleTerminalTypeSelect" name="NewVehicleTerminalTypeSelect" class="form-control">
+                            </select>
                         </div>
+                        @Html.HiddenFor(m => m.NewVehicleTerminalType)
                     </div>
                 </div>
                 <div class="row conditional-fields" id="terminalFields2">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">卫星定位模块型号：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control", placeholder = "卫星定位模块型号" })
+                            @Html.TextBoxFor(m => m.GpsDeviceType, new { @class = "form-control text-background-color", placeholder = "卫星定位模块型号" })
                             @Html.ValidationMessageFor(m => m.GpsDeviceType)
                         </div>
                         <label class="col-sm-2 control-label">生产厂家：<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.ProduceFactory, new { @class = "form-control", placeholder = "生产厂家" })
+                            @Html.TextBoxFor(m => m.ProduceFactory, new { @class = "form-control text-background-color", placeholder = "生产厂家" })
                             @Html.ValidationMessageFor(m => m.ProduceFactory)
                         </div>
                     </div>
@@ -167,10 +170,19 @@
                 <div class="row conditional-fields" id="terminalFields3">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">卫星定位装置模式：<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.GpsDeviceModel, new { @class = "form-control", placeholder = "卫星定位装置模式" })
-                            @Html.ValidationMessageFor(m => m.GpsDeviceModel)
-                        </div>
+                    <div class="col-sm-4">
+                        @{
+                            var gpsDeviceModeOptions = new[] { "北斗", "GPS", "GPS/北斗双模", "其他" };
+                            var isGpsDeviceModeFreight = Model?.GpsDeviceModel;
+                        }
+                        <select id="GpsDeviceModel" name="GpsDeviceModel" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isGpsDeviceModeFreight) || !gpsDeviceModeOptions.Contains(isGpsDeviceModeFreight))">请选择</option>
+                            @foreach (var gpsDeviceModeOption in gpsDeviceModeOptions)
+                            {
+                                <option value="@gpsDeviceModeOption" selected="@(isGpsDeviceModeFreight == gpsDeviceModeOption)">@gpsDeviceModeOption</option>
+                            }
+                        </select>
+                    </div>
                     </div>
                 </div>
 

@@ -24,6 +24,60 @@ $('.business-type').click(function () {
     }
 });
 
+$('#NewVehicleTerminalTypeSelect').select2({
+    placeholder: "请选择车载终端型号",
+    allowClear: true,
+    ajax: {
+        url: '/NetworkAccessProve/GetNetworkAccessProveEquipmentMessageData',
+        dataType: 'json'
+    }
+});
+
+$("#NewVehicleTerminalTypeSelect").on("change", function (e) {
+    var id = $(this).val();
+    if (!common.isEmpty(id)) {
+        $("#NewVehicleTerminalType").val($("#NewVehicleTerminalTypeSelect").select2("data")[0].equipmentModel);
+        $("#ProduceFactory").val($("#NewVehicleTerminalTypeSelect").select2("data")[0].manufacturer);
+        $("#GpsDeviceType").val($("#NewVehicleTerminalTypeSelect").select2("data")[0].gpsDeviceType);
+    }
+    else {
+        $("#NewVehicleTerminalType").val("");
+        $("#ProduceFactory").val("");
+        $("#GpsDeviceType").val("");
+    }
+});
+
+$('#OldVehicleTerminalTypeSelect').select2({
+    placeholder: "请选择车载终端型号",
+    allowClear: true,
+    ajax: {
+        url: '/NetworkAccessProve/GetNetworkAccessProveEquipmentMessageData',
+        dataType: 'json'
+    }
+});
+
+$("#OldVehicleTerminalTypeSelect").on("change", function (e) {
+    var id = $(this).val();
+    if (!common.isEmpty(id)) {
+        $("#OldVehicleTerminalType").val($("#OldVehicleTerminalTypeSelect").select2("data")[0].equipmentModel);
+    }
+    else {
+        $("#OldVehicleTerminalType").val("");
+    }
+});
+
+var oldVehicleTerminalType = $("#OldVehicleTerminalType").val();
+if (!common.isEmpty(oldVehicleTerminalType)) {
+    var oldVehicleTerminalTypeOption = new Option(oldVehicleTerminalType, oldVehicleTerminalType, true, true);
+    $("#OldVehicleTerminalTypeSelect").append(oldVehicleTerminalTypeOption);
+}
+
+var newVehicleTerminalType = $("#NewVehicleTerminalType").val();
+if (!common.isEmpty(newVehicleTerminalType)) {
+    var newVehicleTerminalTypeOption = new Option(newVehicleTerminalType, newVehicleTerminalType, true, true);
+    $("#NewVehicleTerminalTypeSelect").append(newVehicleTerminalTypeOption);
+}
+
 $('#RepairDate').datetimepicker({
     format: 'yyyy-mm-dd',
     language: 'zh-CN',
