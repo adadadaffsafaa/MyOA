@@ -16,19 +16,21 @@
 			<div class="row">
 				<div class="col-sm-6">
 					<p><strong>证明编号：</strong>@Model.ProveNumber</p> 
-					<p><strong>车主：</strong>@Model.CarOwner</p> 
+					<p><strong>车主联系人：</strong>@Model.ContactName</p> 
 					<p><strong>车牌号：</strong>@Model.CarNum</p> 
-					<p><strong>车牌颜色：</strong>@Model.LicensePlateColor</p> 
+					<p><strong>原终端型号：</strong>@Model.OldVehicleTerminalType</p> 
+					<p><strong>装置模式：</strong>@Model.GpsDeviceModel</p> 
+					<p><strong>生产厂家：</strong>@Model.ProduceFactory</p> 
 					<p><strong>更换时间：</strong>@Model.ReplaceDate?.ToString("yyyy-MM-dd")</p> 
 					<p><strong>下单时间：</strong>@Model.CreateDateTime.ToString("yyyy-MM-dd")</p>
-					<p><strong>电子章：</strong>@Model.ElectronicSealUse</p> 
 				</div>
 				<div class="col-sm-6">
-					<p><strong>原终端型号：</strong>@Model.OldVehicleTerminalType</p> 
+					<p><strong>车主：</strong>@Model.CarOwner</p> 
+					<p><strong>车主联系电话：</strong>@Model.ContactTel</p> 
+					<p><strong>车牌颜色：</strong>@Model.LicensePlateColor</p> 
 					<p><strong>新终端型号：</strong>@Model.NewVehicleTerminalType</p> 
 					<p><strong>模块型号：</strong>@Model.GpsDeviceType</p> 
-					<p><strong>生产厂家：</strong>@Model.ProduceFactory</p> 
-					<p><strong>装置模式：</strong>@Model.GpsDeviceModel</p> 
+					<p><strong>电子章：</strong>@Model.ElectronicSealUse</p> 
 					<p><strong>下单人：</strong>@Model.Creator</p> 
 				</div>
 			</div>

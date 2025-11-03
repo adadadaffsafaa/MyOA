@@ -77,6 +77,8 @@ namespace JC.Core.Services.AppServices.Prove
 				CarOwner = x.CarOwner,
 				Creator = x.Creator,
 				CreateDateTime = x.CreateDateTime,
+				ContactName = x.ContactName,
+				ContactTel = x.ContactTel,
 				CarNum = x.CarNum,
 				ElectronicSealUse = x.ElectronicSealUse,
 				ProveNumber = x.ProveNumber,
@@ -156,6 +158,8 @@ namespace JC.Core.Services.AppServices.Prove
 
 			prove.ElectronicSealUse = dto.ElectronicSealUse;
 			prove.CarOwner = dto.CarOwner;
+			prove.ContactName = dto.ContactName;
+			prove.ContactTel = dto.ContactTel;
 			prove.CarNum = dto.CarNum;
 			prove.LicensePlateColor = dto.LicensePlateColor;
 			prove.ReplaceDate = dto.ReplaceDate;
@@ -384,6 +388,8 @@ namespace JC.Core.Services.AppServices.Prove
 			var fieldsToUpdate = new List<(string fieldName, string propertyValue)>{
 				("ProveNumber",prove.ProveNumber),
 				("CarOwner", prove.CarOwner),
+				("Contact", prove.ContactName),
+				("CarContactNumber", prove.ContactTel),
 				("CarNum", prove.CarNum),
 				("Colors", !string.IsNullOrEmpty(prove.LicensePlateColor) && colorsExportValueMap.ContainsKey(prove.LicensePlateColor)
 									? colorsExportValueMap[prove.LicensePlateColor]

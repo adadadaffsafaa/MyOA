@@ -405,6 +405,7 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("FillingDateDay", prove.CreateDateTime.Day.ToString()),
                                     ("PlatformName", "佳创天狮GPS智能管理平台"),
                                     ("CarrierName", "海南佳创天狮科技有限公司"),
+                                    ("ContactNumber", "0898-66669549"),
                                 };
 
             foreach (var ally in allyArray)
