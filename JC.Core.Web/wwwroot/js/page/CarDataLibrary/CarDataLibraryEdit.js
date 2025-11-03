@@ -165,7 +165,30 @@ function updateFileList() {
 // 查看已存在的文件
 function viewFile(filePath, fileName) {
     var fullPath = window.location.origin + filePath;
-    window.open(fullPath, '_blank');
+
+    // 使用 layer 弹窗显示图片，不跳转新页面
+    parent.layer.open({
+        type: 1,
+        title: '查看图片 - ' + fileName,
+        shadeClose: true,
+        shade: 0.3,
+        maxmin: true,
+        area: ['90%', '90%'],
+        content: '<div style="text-align:center;padding:20px;"><img src="' + fullPath + '" style="max-width:100%;max-height:100%;" alt="' + fileName + '" /></div>',
+        btn: ['关闭'],
+        yes: function (index) {
+            parent.layer.close(index);
+        },
+        success: function (layero, index) {
+            // 图片加载失败提示
+            var img = layero.find('img')[0];
+            if (img) {
+                img.onerror = function () {
+                    layero.find('div').html('<div style="padding:40px;text-align:center;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;color:#666;">图片加载失败</p></div>');
+                };
+            }
+        }
+    });
 }
 
 // 下载已存在的文件
@@ -183,7 +206,34 @@ function downloadFile(filePath, fileName) {
 function viewNewFile(index) {
     var file = selectedFiles[index];
     var url = URL.createObjectURL(file);
-    window.open(url, '_blank');
+
+    // 使用 layer 弹窗显示图片，不跳转新页面
+    parent.layer.open({
+        type: 1,
+        title: '查看图片 - ' + file.name,
+        shadeClose: true,
+        shade: 0.3,
+        maxmin: true,
+        area: ['90%', '90%'],
+        content: '<div style="text-align:center;padding:20px;"><img src="' + url + '" style="max-width:100%;max-height:100%;" alt="' + file.name + '" /></div>',
+        btn: ['关闭'],
+        yes: function (index) {
+            parent.layer.close(index);
+        },
+        success: function (layero, index) {
+            // 图片加载失败提示
+            var img = layero.find('img')[0];
+            if (img) {
+                img.onerror = function () {
+                    layero.find('div').html('<div style="padding:40px;text-align:center;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;color:#666;">图片加载失败</p></div>');
+                };
+            }
+        },
+        end: function () {
+            // 清理 Blob URL，释放内存
+            URL.revokeObjectURL(url);
+        }
+    });
 }
 
 // 下载新选择的文件
