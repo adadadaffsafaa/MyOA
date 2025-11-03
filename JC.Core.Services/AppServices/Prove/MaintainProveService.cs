@@ -396,6 +396,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             if(maintainData != null)
             {
+                dto.CarOwner = maintainData.CostomerName;
                 dto.RepairDate = maintainData.AbnormalTime?.Date;
                 dto.MaintainDate = maintainData.MaintainDate?.Date;
                 if (maintainData.DutyMan.IsNotBlank())
@@ -458,6 +459,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             if (historyMaintainData != null)
             {
+                dto.CarOwner = historyMaintainData.CostomerName;
                 dto.RepairDate = historyMaintainData.AbnormalTime?.Date;
                 dto.MaintainDate = historyMaintainData.MaintainDate?.Date;
                 if (historyMaintainData.DutyMan.IsNotBlank())

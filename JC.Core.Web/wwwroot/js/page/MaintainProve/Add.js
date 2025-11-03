@@ -73,6 +73,7 @@ $("#CarNum").bsSuggest({
             async: true,//请求是否异步，默认为异步，这也是ajax重要特性
             type: "POST",   //请求方式
             success: function (data) {
+                $("#CarOwner").val(data.carOwner);
                 $("#RepairDate").val(data.repairDate);
                 $("#MaintainDate").val(data.maintainDate);
                 $("#WorkMan").val(data.workMan);
