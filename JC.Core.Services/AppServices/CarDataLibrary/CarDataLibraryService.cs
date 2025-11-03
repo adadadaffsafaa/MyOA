@@ -212,10 +212,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     // 如果没有新的附件，保持原有的Enclosure值
                     entity.Enclosure = dto.Enclosure;
                 }
-
-                dto.NewRemarks = dto.Updater + "-" + DateTime.Now + "-" + dto.NewRemarks;
-
-                entity.Remarks = dto.NewRemarks + "\n" + entity.Remarks;
+                if (dto.NewRemarks.IsNotBlank())
+                {
+                    dto.NewRemarks = dto.Updater + "-" + DateTime.Now + "-" + dto.NewRemarks;
+                    entity.Remarks = dto.NewRemarks + "\n" + entity.Remarks;
+                }
                 entity.Updater = dto.Updater;
                 entity.UpdateTime = dto.UpdateTime;
 

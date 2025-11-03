@@ -14,11 +14,15 @@ $(document).ready(function () {
         }
     }
 
+    // 点击拖拽区域触发文件选择
+    $('#dropArea').click(function () {
+        $('#fileInput').click();
+    });
+
     // 文件选择事件
     $('#fileInput').change(function () {
         var files = this.files;
-        selectedFiles = [];
-        $('#selectedFiles').empty();
+        var beforeCount = selectedFiles.length;
 
         for (var i = 0; i < files.length; i++) {
             var file = files[i];
@@ -32,18 +36,68 @@ $(document).ready(function () {
             }
 
             selectedFiles.push(file);
-
-            var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
-                '<span class="file-name">' + file.name + '</span> ' +
-                '<span class="file-size">(' + formatFileSize(file.size) + ')</span> ' +
-                '<button type="button" class="btn btn-xs btn-danger" onclick="removeFile(' + i + ')">删除</button>' +
-                '</div>');
-            $('#selectedFiles').append(fileItem);
         }
 
         // 更新文件列表显示
         updateFileList();
     });
+
+    // 拖拽文件/文件夹到自定义区域
+    var $drop = $('#dropArea');
+    if ($drop.length) {
+        $drop.on('dragenter dragover', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $drop.css({ borderColor: '#409eff', color: '#409eff', background: '#f7fbff' });
+        });
+        $drop.on('dragleave', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $drop.css({ borderColor: '#ccc', color: '#666', background: '#fafafa' });
+        });
+        $drop.on('drop', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $drop.css({ borderColor: '#ccc', color: '#666', background: '#fafafa' });
+
+            var dt = e.originalEvent.dataTransfer;
+            if (!dt) return;
+
+            var items = dt.items;
+            if (items && items.length) {
+                var pending = 0;
+                var collected = [];
+                var done = function () {
+                    if (pending === 0) {
+                        addFilesToSelection(collected);
+                    }
+                };
+
+                for (var i = 0; i < items.length; i++) {
+                    var item = items[i];
+                    if (item.kind === 'file') {
+                        var entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+                        if (entry && entry.isDirectory) {
+                            pending++;
+                            traverseDirectory(entry, function (file) {
+                                collected.push(file);
+                            }, function () {
+                                pending--;
+                                done();
+                            });
+                        } else {
+                            var f = item.getAsFile ? item.getAsFile() : null;
+                            if (f) collected.push(f);
+                        }
+                    }
+                }
+                // 若全是文件而无目录，立即汇总
+                done();
+            } else if (dt.files && dt.files.length) {
+                addFilesToSelection(Array.prototype.slice.call(dt.files));
+            }
+        });
+    }
 });
 
 // 显示已存在的附件
@@ -234,4 +288,69 @@ function validateForm() {
     }
 
     return true;
+}
+
+// 递归遍历目录，收集文件
+function traverseDirectory(directoryEntry, onFile, onComplete) {
+    var reader = directoryEntry.createReader();
+    var readEntries = function () {
+        reader.readEntries(function (entries) {
+            if (!entries.length) {
+                onComplete();
+                return;
+            }
+            var pending = entries.length;
+            entries.forEach(function (entry) {
+                if (entry.isFile) {
+                    entry.file(function (file) {
+                        onFile(file);
+                        if (--pending === 0) readEntries();
+                    }, function () {
+                        if (--pending === 0) readEntries();
+                    });
+                } else if (entry.isDirectory) {
+                    traverseDirectory(entry, onFile, function () {
+                        if (--pending === 0) readEntries();
+                    });
+                } else {
+                    if (--pending === 0) readEntries();
+                }
+            });
+        }, function () {
+            onComplete();
+        });
+    };
+    readEntries();
+}
+
+// 将文件加入选中集合（过滤类型、去重）
+function addFilesToSelection(files) {
+    var allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
+    var beforeCount = selectedFiles.length;
+
+    for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (!f || !f.name) continue;
+        var ext = f.name.split('.').pop().toLowerCase();
+        if (allowedTypes.indexOf(ext) === -1) {
+            continue;
+        }
+        // 简单去重：按 名称+大小
+        var exists = false;
+        for (var j = 0; j < selectedFiles.length; j++) {
+            var sf = selectedFiles[j];
+            if (sf.name === f.name && sf.size === f.size) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) {
+            selectedFiles.push(f);
+        }
+    }
+
+    if (selectedFiles.length === beforeCount) {
+        layer.msg('未发现新的可用图片文件');
+    }
+    updateFileList();
 }
