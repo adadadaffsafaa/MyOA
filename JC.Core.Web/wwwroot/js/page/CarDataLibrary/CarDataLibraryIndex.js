@@ -59,7 +59,7 @@ function editModel(id) {
         skin: 'demo-class',
         type: 2,
         content: ['/CarDataLibrary/Edit?id=' + id],
-        area: ['60%', '70%'],
+        area: ['60%', '90%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");
@@ -91,7 +91,7 @@ $(document).ready(function () {
         url: '/CarDataLibrary/GetListWithPager',
         colNames: ['操作', '主键', '车牌号', '创建人', '创建时间', '更新人', '更新时间', '备注'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
             { name: 'carNum', index: 'CarNum', width: 120, hidden: common.fieldVisible('CarNum') },
             { name: 'creator', index: 'Creator', width: 120, hidden: common.fieldVisible('Creator') },
@@ -112,7 +112,26 @@ $(document).ready(function () {
                 formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' },
                 hidden: common.fieldVisible('updateTime')
             },
-            { name: 'remarks', index: 'Remarks', width: 250, hidden: common.fieldVisible('Remarks') },
+            {
+                name: 'remarks',
+                index: 'Remarks',
+                width: 250,
+                hidden: common.fieldVisible('Remarks'),
+                formatter: function (cellValue) {
+                    if (!cellValue) return '';
+                    var full = String(cellValue);
+                    var firstLine = full.split(/\r?\n/)[0];
+                    var escapeHtml = function (s) {
+                        return String(s)
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/"/g, '&quot;')
+                            .replace(/'/g, '&#39;');
+                    };
+                    return '<span title="' + escapeHtml(full) + '">' + escapeHtml(firstLine) + '</span>';
+                }
+            },
         ],
         gridComplete: function () {
             var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');

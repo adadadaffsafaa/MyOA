@@ -141,6 +141,8 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(dto.Attachments);
                 }
 
+                entity.Remarks = dto.Creator + "-" + DateTime.Now + "-" + entity.Remarks;
+
                 _context.CarDataLibrary.Add(entity);
                 await _context.SaveChangesAsync();
                 return entity.Id;
@@ -211,7 +213,9 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     entity.Enclosure = dto.Enclosure;
                 }
 
-                entity.Remarks = dto.Remarks;
+                dto.NewRemarks = dto.Updater + "-" + DateTime.Now + "-" + dto.NewRemarks;
+
+                entity.Remarks = dto.NewRemarks + "\n" + entity.Remarks;
                 entity.Updater = dto.Updater;
                 entity.UpdateTime = dto.UpdateTime;
 

@@ -17,6 +17,10 @@
         width: 18px;
         height: 18px;
     }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
 </style>
 
 <div class="container-fluid">
@@ -41,9 +45,19 @@
                          <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="CovenantName">备注：</label>
-                                    @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control"})
+                                    <label for="CovenantName">历史备注：</label>
+                                    @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control text-background-color", disabled = "disabled" , rows = "5"})
                                     @Html.ValidationMessageFor(m => m.Remarks)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CovenantName">备注：</label>
+                                    @Html.TextAreaFor(m => m.NewRemarks, new { @class = "form-control", rows = "2"})
+                                    @Html.ValidationMessageFor(m => m.NewRemarks)
                                 </div>
                             </div>
                         </div>

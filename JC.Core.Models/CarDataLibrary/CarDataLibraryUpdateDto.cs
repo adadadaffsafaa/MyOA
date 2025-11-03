@@ -36,6 +36,12 @@ namespace JC.Core.Models.CarDataLibrary
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 备注
+        /// </summary>
+        [Display(Name = "备注")]
+        public string NewRemarks { get; set; }
+
+        /// <summary>
         /// 更新人
         /// </summary>
         [Display(Name = "更新人")]

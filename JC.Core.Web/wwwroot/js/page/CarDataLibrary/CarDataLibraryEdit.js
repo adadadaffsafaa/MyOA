@@ -187,8 +187,8 @@ function saveEdit() {
     formData.append('Id', $('#Id').val());
     formData.append('CarNum', $('#CarNum').val());
 
-    var remarks = $("#Remarks").val();
-    formData.append('Remarks', remarks);
+    var newRemarks = $("#NewRemarks").val();
+    formData.append('NewRemarks', newRemarks);
 
     // 添加新上传的文件
     for (var i = 0; i < selectedFiles.length; i++) {
