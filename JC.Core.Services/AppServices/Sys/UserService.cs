@@ -147,6 +147,7 @@ namespace JC.CoreServices.AppServices
                     entity.PostName = userUpdateDto.PostName;
                     entity.XJArea = userUpdateDto.XJArea;
                     entity.JFArea = userUpdateDto.JFArea;
+                    entity.DataPermission = userUpdateDto.DataPermission;
                     if (entity.UserState != userUpdateDto.UserState)
                     {
                         entity.UserState = userUpdateDto.UserState;
@@ -746,7 +747,8 @@ namespace JC.CoreServices.AppServices
                     DepartmentName = x.Department.FullName,
                     UserStateTimeStr = x.CreateDateTime.ToString("yyyy-MM-dd") + " - " + (x.DimissionTime != null ? x.DimissionTime.Value.ToString("yyyy-MM-dd") : "至今"),
                     PostName = x.PostName,
-                    IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
+                    IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否",
+                    DataPermission = x.DataPermission,
                 }).PagingAsync(filters.page, filters.rows);
             }
             else
@@ -763,7 +765,8 @@ namespace JC.CoreServices.AppServices
                         DepartmentName = x.Department.FullName,
                         UserStateTimeStr = x.CreateDateTime.ToString("yyyy-MM-dd") + "-" + (x.DimissionTime != null ? x.DimissionTime.Value.ToString("yyyy-MM-dd") : ""),
                         PostName = x.PostName,
-                        IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
+                        IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否",
+                        DataPermission = x.DataPermission,
                     }).PagingAsync(filters.page, filters.rows);
                 }
                 else
@@ -777,7 +780,8 @@ namespace JC.CoreServices.AppServices
                         DepartmentName = x.Department.FullName,
                         UserStateTimeStr = x.CreateDateTime.ToString("yyyy-MM-dd") + "-" + (x.DimissionTime != null ? x.DimissionTime.Value.ToString("yyyy-MM-dd") : ""),
                         PostName = x.PostName,
-                        IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否"
+                        IsParticipateStatsStr = x.IsParticipateStats ? "是" : "否",
+                        DataPermission = x.DataPermission,
                     }).PagingAsync(filters.page, filters.rows);
                 }
             }

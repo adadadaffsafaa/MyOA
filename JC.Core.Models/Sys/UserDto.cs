@@ -63,6 +63,10 @@ namespace JC.Core.Models
         /// </summary>
         public virtual IList<UserRoleDto> UserRoles { get; set; }
 
+        /// <summary>
+        /// 数据权限（个人权限/组权限/管理权限）
+        /// </summary>
+        public string DataPermission { get; set; }
 
 
         /// <summary>

@@ -78,6 +78,12 @@ namespace JC.Core.Models
         public bool IsAuthorizer { get; set; }
 
         /// <summary>
+        /// 数据权限（个人权限/组权限/管理权限）
+        /// </summary>
+        [Display(Name = "数据权限")]
+        public string DataPermission { get; set; }
+
+        /// <summary>
         /// 所属大客户经理
         /// </summary>
         [Display(Name = "所属大客户经理")]

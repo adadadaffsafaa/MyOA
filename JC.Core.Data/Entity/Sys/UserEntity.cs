@@ -123,6 +123,12 @@ namespace JC.Core.Data.Entity
         /// </summary>
         public bool IsParticipateStats { get; set; }
 
+        /// <summary>
+        /// 数据权限（个人权限/组权限/管理权限）
+        /// </summary>
+        [Description("数据权限（个人权限/组权限/管理权限）")]
+        public string DataPermission { get; set; }
+
         ///_____________关联的表________________________
         /// <summary>
         /// 关联技术心得表：一对多双向关联：子

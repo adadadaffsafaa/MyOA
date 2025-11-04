@@ -14,6 +14,7 @@
         height: 100%;
         background: rgba(0, 0, 0, 0.7);
         z-index: 15000;
+        display: none; /* 默认隐藏，避免覆盖页面造成无法操作 */
     }
 
         #loading img {
@@ -90,6 +91,17 @@
                             <option value="true">是</option>
                         </select>
                         <span asp-validation-for="IsAuthorizer"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="DataPermission">数据权限：</label>
+                    <div class="col-sm-8">
+                        <select asp-for="DataPermission" class="form-control">
+                            <option value="个人权限">个人权限</option>
+                            <option value="组权限">组权限</option>
+                            <option value="管理权限">管理权限</option>
+                        </select>
+                        <span asp-validation-for="DataPermission"></span>
                     </div>
                 </div>
                 <div class="form-group">
