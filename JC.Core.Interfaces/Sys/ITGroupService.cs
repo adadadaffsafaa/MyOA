@@ -57,5 +57,12 @@ namespace JC.Core.Interfaces
         /// <param name="groupId">组ID</param>
         /// <returns></returns>
         Task<string[]> FindGroupIdByParentGroupId(string[] groupId);
+       
+        /// <summary>
+        /// 获取全部组ID
+        /// </summary>
+        /// <param name="groupId">组ID</param>
+        /// <returns></returns>
+        Task<string[]> GetAllGroupIdsAsync();
     }
 }

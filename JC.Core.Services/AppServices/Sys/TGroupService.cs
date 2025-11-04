@@ -227,5 +227,13 @@ namespace JC.Core.Services.AppServices
 
             return null;
         }
+
+        public async Task<string[]> GetAllGroupIdsAsync()
+        {
+            return await _context.TGroup
+                .Where(x => !x.IsDeleted)
+                .Select(x => x.Id)
+                .ToArrayAsync();
+        }
     }
 }

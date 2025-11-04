@@ -933,24 +933,39 @@ namespace JC.CoreServices.AppServices
         /// <returns></returns>
         public async Task<string[]> FindGroupUsersByUserId(string userId)
         {
-            string[] groupId0;
-            string[] groupId1;
-            string[] groupId2;
-            groupId0 = await _usersGroupRelationService.FindGroupIdByUserId(userId);
-            if (null != groupId0 && !groupId0.Any(x => string.IsNullOrEmpty(x)))
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+            if (user != null && user.DataPermission.IsNotBlank())
             {
-                groupId1 = await _tGroupService.FindGroupIdByParentGroupId(groupId0);
-                if (null != groupId1 && !groupId1.Any(x => string.IsNullOrEmpty(x)))
+                var dataPermission = user.DataPermission;
+                switch (dataPermission)
                 {
-                    groupId0 = groupId0.Concat(groupId1).ToArray();
-                    groupId2 = await _tGroupService.FindGroupIdByParentGroupId(groupId1);
-                    if (null != groupId2 && !groupId2.Any(x => string.IsNullOrEmpty(x)))
-                    {
-                        groupId0 = groupId0.Concat(groupId2).ToArray();
-                    }
-                }
+                    case "个人权限":
+                        return new[] { userId };
+                    case "组权限":
+                        var groupId0 = await _usersGroupRelationService.FindGroupIdByUserId(userId);
+                        if (groupId0 == null || groupId0.All(string.IsNullOrEmpty))
+                            return null;
 
-                return await _usersGroupRelationService.FindUserIdByGroupId(groupId0);
+                        // 查找子组
+                        var groupId1 = await _tGroupService.FindGroupIdByParentGroupId(groupId0);
+                        if (groupId1 != null && groupId1.Any(x => !string.IsNullOrEmpty(x)))
+                            groupId0 = groupId0.Concat(groupId1).ToArray();
+
+                        var groupId2 = await _tGroupService.FindGroupIdByParentGroupId(groupId1);
+                        if (groupId2 != null && groupId2.Any(x => !string.IsNullOrEmpty(x)))
+                            groupId0 = groupId0.Concat(groupId2).ToArray();
+
+                        // 查找所有组下的用户
+                        return await _usersGroupRelationService.FindUserIdByGroupId(groupId0);
+                    case "管理权限":
+                        var allGroupIds = await _tGroupService.GetAllGroupIdsAsync();
+                        // 2️⃣ 查找所有组成员
+                        return await _usersGroupRelationService.FindUserIdByGroupId(allGroupIds);
+
+                    default:
+                        return null;
+                }
+                
             }
 
             return null;
