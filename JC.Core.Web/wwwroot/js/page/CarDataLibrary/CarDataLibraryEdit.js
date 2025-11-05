@@ -107,8 +107,18 @@ function displayExistingAttachments() {
 
 // 删除已存在的文件
 function removeExistingFile(index) {
-    existingAttachments.splice(index, 1);
-    updateFileList();
+    var attachment = existingAttachments[index];
+    var fileName = attachment ? (attachment.FileName || '') : '';
+    var fileIndex = index; // 保存文件索引，避免被回调参数覆盖
+
+    layer.confirm('确定要删除附件"' + fileName + '"吗？', {
+        icon: 3,
+        title: '确认删除'
+    }, function (confirmIndex) {
+        existingAttachments.splice(fileIndex, 1);
+        updateFileList();
+        layer.close(confirmIndex);
+    });
 }
 
 // 格式化文件大小
@@ -122,8 +132,18 @@ function formatFileSize(bytes) {
 
 // 移除文件
 function removeFile(index) {
-    selectedFiles.splice(index, 1);
-    updateFileList();
+    var file = selectedFiles[index];
+    var fileName = file ? file.name : '';
+    var fileIndex = index; // 保存文件索引，避免被回调参数覆盖
+
+    layer.confirm('确定要删除附件"' + fileName + '"吗？', {
+        icon: 3,
+        title: '确认删除'
+    }, function (confirmIndex) {
+        selectedFiles.splice(fileIndex, 1);
+        updateFileList();
+        layer.close(confirmIndex);
+    });
 }
 
 // 更新文件列表显示
