@@ -43,7 +43,7 @@ function addModel() {
         skin: 'demo-class',
         type: 2,
         content: ['/CarDataLibrary/Add'],
-        area: ['60%', '90%'],
+        area: ['60%', '95%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");

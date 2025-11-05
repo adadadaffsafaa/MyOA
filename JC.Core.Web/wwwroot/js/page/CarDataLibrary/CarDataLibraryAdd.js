@@ -42,31 +42,29 @@ $(document).ready(function () {
         $('#fileInput').click();
     });
 
+    // 点击选择文件按钮
+    $('#selectFileBtn').click(function () {
+        $('#fileInput').click();
+    });
+
+    // 点击选择文件夹按钮
+    $('#selectFolderBtn').click(function () {
+        $('#folderInput').click();
+    });
+
     // 文件选择事件
     $('#fileInput').change(function () {
         var files = this.files;
-        selectedFiles = [];
-        $('#selectedFiles').empty();
+        handleFilesSelection(Array.prototype.slice.call(files));
+    });
 
-        for (var i = 0; i < files.length; i++) {
-            var file = files[i];
-            var fileType = file.name.split('.').pop().toLowerCase();
-
-            // 检查文件类型 - 支持PDF、Word、图片和Excel文件
-            var allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
-            if (allowedTypes.indexOf(fileType) === -1) {
-                layer.msg('只支持图片文件(JPG/PNG/GIF/BMP)格式！');
-                continue;
-            }
-
-            selectedFiles.push(file);
-
-            var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
-                '<span class="file-name">' + file.name + '</span> ' +
-                '<span class="file-size">(' + formatFileSize(file.size) + ')</span> ' +
-                '<button type="button" class="btn btn-xs btn-danger" onclick="removeFile(' + i + ')">删除</button>' +
-                '</div>');
-            $('#selectedFiles').append(fileItem);
+    // 文件夹选择事件
+    $('#folderInput').change(function () {
+        var files = this.files;
+        if (files.length > 0) {
+            handleFilesSelection(Array.prototype.slice.call(files));
+            // 清空输入框，允许重复选择同一文件夹
+            $(this).val('');
         }
     });
 
@@ -191,10 +189,11 @@ function traverseDirectory(directoryEntry, onFile, onComplete) {
     readEntries();
 }
 
-// 将文件加入选中集合（过滤类型、去重）
-function addFilesToSelection(files) {
+// 处理文件选择（文件或文件夹）
+function handleFilesSelection(files) {
     var allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
     var beforeCount = selectedFiles.length;
+    var addedCount = 0;
 
     for (var i = 0; i < files.length; i++) {
         var f = files[i];
@@ -214,13 +213,21 @@ function addFilesToSelection(files) {
         }
         if (!exists) {
             selectedFiles.push(f);
+            addedCount++;
         }
     }
 
-    if (selectedFiles.length === beforeCount) {
-        layer.msg('未发现新的可用图片文件');
+    if (addedCount > 0) {
+        layer.msg('已添加 ' + addedCount + ' 个文件');
+    } else if (files.length > 0) {
+        layer.msg('未发现新的可用图片文件（可能已存在或格式不支持）');
     }
     updateFileList();
+}
+
+// 将文件加入选中集合（过滤类型、去重）
+function addFilesToSelection(files) {
+    handleFilesSelection(files);
 }
 
 // 保存
