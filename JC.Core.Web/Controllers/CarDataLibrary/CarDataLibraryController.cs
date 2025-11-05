@@ -46,8 +46,8 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         public IActionResult Index()
         {
             var userid = User.Identity.GetLoginUserId();
-            var addRight = _userService.HasRightAsync(userid, "/CustomerArchives/Add").Result;
-            var editRight = _userService.HasRightAsync(userid, "/CustomerArchives/Edit").Result;
+            var addRight = _userService.HasRightAsync(userid, "/CarDataLibrary/Add").Result;
+            var editRight = _userService.HasRightAsync(userid, "/CarDataLibrary/Edit").Result;
 
             @ViewBag.EditRight = editRight;
             @ViewBag.AddRight = addRight;

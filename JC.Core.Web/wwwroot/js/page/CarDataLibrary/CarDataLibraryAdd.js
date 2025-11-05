@@ -62,6 +62,26 @@ $(document).ready(function () {
     $('#folderInput').change(function () {
         var files = this.files;
         if (files.length > 0) {
+            // 提取文件夹名称
+            var folderName = '';
+            // 从第一个文件的webkitRelativePath中提取文件夹名称
+            if (files[0] && files[0].webkitRelativePath) {
+                var relativePath = files[0].webkitRelativePath;
+                // 处理不同操作系统的路径分隔符（/ 或 \）
+                var pathParts = relativePath.split(/[/\\]/);
+                if (pathParts.length > 0) {
+                    folderName = pathParts[0];
+                }
+            }
+
+            // 如果CarNum为空，将文件夹名称赋值给CarNum
+            var currentCarNum = $('#CarNum').val();
+            if ((!currentCarNum || currentCarNum.trim() === '') && folderName) {
+                $('#CarNum').val(folderName);
+                // 触发change事件，以触发车牌号验证等逻辑
+                $('#CarNum').trigger('change');
+            }
+
             handleFilesSelection(Array.prototype.slice.call(files));
             // 清空输入框，允许重复选择同一文件夹
             $(this).val('');
@@ -104,6 +124,17 @@ $(document).ready(function () {
                     if (item.kind === 'file') {
                         var entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
                         if (entry && entry.isDirectory) {
+                            // 获取文件夹名称
+                            var folderName = entry.name || '';
+
+                            // 如果CarNum为空，将文件夹名称赋值给CarNum
+                            var currentCarNum = $('#CarNum').val();
+                            if ((!currentCarNum || currentCarNum.trim() === '') && folderName) {
+                                $('#CarNum').val(folderName);
+                                // 触发change事件，以触发车牌号验证等逻辑
+                                $('#CarNum').trigger('change');
+                            }
+
                             pending++;
                             traverseDirectory(entry, function (file) {
                                 collected.push(file);
