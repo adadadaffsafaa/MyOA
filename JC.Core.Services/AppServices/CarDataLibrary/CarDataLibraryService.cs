@@ -141,7 +141,10 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(dto.Attachments);
                 }
 
-                entity.Remarks = dto.Creator + "-" + DateTime.Now + "-" + entity.Remarks;
+                if (entity.Remarks.IsNotBlank())
+                {
+                    entity.Remarks = dto.Creator + "-" + DateTime.Now + "-" + entity.Remarks;
+                }
 
                 _context.CarDataLibrary.Add(entity);
                 await _context.SaveChangesAsync();
@@ -240,6 +243,12 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         {
             try
             {
+                // 清理车牌号（去除空格和tab键）
+                if (carNum.IsNotBlank())
+                {
+                    carNum = CleanCarNum(carNum);
+                }
+
                 var query = _context.CarDataLibrary.Where(x => x.CarNum == carNum);
                 
                 if (!string.IsNullOrEmpty(id))
@@ -380,6 +389,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 if (carNum.IsBlank())
                 {
                     return new StatusDto { Success = false, Message = "车牌号不能为空" };
+                }
+
+                if (carNum.IsNotBlank())
+                {
+                    carNum = CleanCarNum(carNum);
                 }
 
                 if (await ExistsByCarNumAsync(carNum))
@@ -524,6 +538,12 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 if (files == null || files.Count == 0)
                 {
                     return new StatusDto { Success = false, Message = "请选择附件" };
+                }
+
+                // 清理车牌号（去除空格和tab键）
+                if (dto.CarNum.IsNotBlank())
+                {
+                    dto.CarNum = CleanCarNum(dto.CarNum);
                 }
 
                 // 处理文件上传
@@ -730,6 +750,22 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 log.Error($"下载车辆资料文件失败：{ex.Message}", ex);
                 throw;
             }
+        }
+
+        /// <summary>
+        /// 清理车牌号（去除空格和tab键）
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        private string CleanCarNum(string carNum)
+        {
+            if (string.IsNullOrEmpty(carNum))
+            {
+                return carNum;
+            }
+
+            // 去除所有空格和tab键
+            return carNum.Replace(" ", "").Replace("\t", "");
         }
 
         /// <summary>
