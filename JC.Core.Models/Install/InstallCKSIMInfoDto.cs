@@ -467,6 +467,12 @@ namespace JC.Core.Models
 		public DateTime CreateDateTime { get; set; }
 
 		/// <summary>
+		/// 创建日期
+		/// </summary>
+		[Display(Name = "创建日期")]
+		public String CreateDateTimeStr { get; set; }
+
+		/// <summary>
 		/// 创建者
 		/// </summary>
 		[Display(Name = "创建者")]

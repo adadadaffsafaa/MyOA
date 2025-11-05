@@ -383,13 +383,14 @@
             var config = {
                 title: '安装数据列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '查看', '补齐车辆信息', '操作记录', '佳创号/车牌', 'ID', 'SIM', '车架号', '下单业务员', '客户单位', '负责人/职务', '设备', '设备数量', '常规配件', '常规配件数量', '摄像头', '摄像头数量', '存储设备', '存储设备数量', '项目负责人', '项目组员', '安装人', '安装区域', '项目负责人结单时间'],
+                colNames: ['主键', '查看', '补齐车辆信息', '操作记录', '佳创号/车牌', '下单时间', 'ID', 'SIM', '车架号', '下单业务员', '客户单位', '负责人/职务', '设备', '设备数量', '常规配件', '常规配件数量', '摄像头', '摄像头数量', '存储设备', '存储设备数量', '项目负责人', '项目组员', '安装人', '安装区域', '项目负责人结单时间'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'Select', index: 'Select', width: 50, sortable: false },
                     { name: 'CompletionCarInfo', index: 'CompletionCarInfo', width: 120, sortable: false },
                     { name: 'DataLog', index: 'DataLog', width: 80, sortable: false },
                     { name: 'carNum', index: 'carNum', width: 120 },
+                    { name: 'createDateTimeStr', index: 'createDateTimeStr', width: 120, sortable: false },
                     { name: 'equipmentID', index: 'equipmentID', width: 120 },
                     { name: 'simNumber', index: 'simNumber', width: 120 },
                     { name: 'frameNumber', index: 'frameNumber', width: 120 },

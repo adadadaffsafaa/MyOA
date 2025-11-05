@@ -165,6 +165,7 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
             {
                 Id = x.Id,
                 CreateDateTime = x.CreateDateTime,
+                CreateDateTimeStr = Convert.ToDateTime(x.CreateDateTime).ToString("yyyy-MM-dd"),
                 Ordertime = x.Ordertime,
                 OaOperator = x.OaOperator,
                 CarNum = x.CarNum,
