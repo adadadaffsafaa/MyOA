@@ -185,7 +185,7 @@ function updateFileList() {
     }
 }
 
-// 查看已存在的文件
+// 查看已存在的文件（优化版 - 支持鼠标滚轮缩放）
 function viewFile(filePath, fileName) {
     var fullPath = window.location.origin + filePath;
 
@@ -197,18 +197,150 @@ function viewFile(filePath, fileName) {
         shade: 0.3,
         maxmin: true,
         area: ['90%', '90%'],
-        content: '<div style="text-align:center;padding:20px;"><img src="' + fullPath + '" style="max-width:100%;max-height:100%;" alt="' + fileName + '" /></div>',
+        content: '<div id="imageViewerContainer" style="position:relative;width:100%;height:100%;overflow:hidden;background:#000;cursor:grab;">' +
+            '<div id="imageViewerWrapper" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 0.1s;">' +
+            '<img id="viewerImage" src="' + fullPath + '" style="display:block;max-width:none;user-select:none;-webkit-user-drag:none;" alt="' + fileName + '" />' +
+            '</div>' +
+            '<div id="zoomIndicator" style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">100%</div>' +
+            '<div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">滚轮缩放 | 双击重置 | 拖拽移动</div>' +
+            '</div>',
         btn: ['关闭'],
         yes: function (index) {
             parent.layer.close(index);
         },
         success: function (layero, index) {
+            var container = layero.find('#imageViewerContainer')[0];
+            var wrapper = layero.find('#imageViewerWrapper')[0];
+            var img = layero.find('#viewerImage')[0];
+            var zoomIndicator = layero.find('#zoomIndicator')[0];
+
+            if (!img || !container || !wrapper) return;
+
             // 图片加载失败提示
-            var img = layero.find('img')[0];
-            if (img) {
-                img.onerror = function () {
-                    layero.find('div').html('<div style="padding:40px;text-align:center;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;color:#666;">图片加载失败</p></div>');
-                };
+            img.onerror = function () {
+                layero.find('#imageViewerContainer').html('<div style="padding:40px;text-align:center;color:#fff;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;">图片加载失败</p></div>');
+            };
+
+            // 初始化缩放和拖拽变量
+            var scale = 1;
+            var minScale = 0.1;
+            var maxScale = 5;
+            var translateX = 0;
+            var translateY = 0;
+            var isDragging = false;
+            var startX = 0;
+            var startY = 0;
+            var lastTranslateX = 0;
+            var lastTranslateY = 0;
+
+            // 更新图片显示
+            function updateTransform() {
+                var transform = 'translate(' + (translateX + (-50)) + '%, ' + (translateY + (-50)) + '%) scale(' + scale + ')';
+                wrapper.style.transform = transform;
+                zoomIndicator.textContent = Math.round(scale * 100) + '%';
+            }
+
+            // 限制缩放值
+            function clampScale(value) {
+                return Math.max(minScale, Math.min(maxScale, value));
+            }
+
+            // 限制平移范围（防止图片移动过远）
+            function clampTranslate(value, containerSize, imgSize, currentScale) {
+                var maxTranslate = (imgSize * currentScale - containerSize) / (2 * containerSize) * 100;
+                if (maxTranslate < 0) return 0;
+                return Math.max(-maxTranslate, Math.min(maxTranslate, value));
+            }
+
+            // 鼠标滚轮缩放
+            container.addEventListener('wheel', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var delta = e.deltaY > 0 ? -0.1 : 0.1;
+                var oldScale = scale;
+                scale = clampScale(scale + delta);
+
+                // 以鼠标位置为中心缩放
+                var rect = container.getBoundingClientRect();
+                var mouseX = e.clientX - rect.left;
+                var mouseY = e.clientY - rect.top;
+
+                // 计算鼠标在容器中的百分比位置
+                var mouseXPercent = (mouseX / rect.width - 0.5) * 100;
+                var mouseYPercent = (mouseY / rect.height - 0.5) * 100;
+
+                // 调整平移以保持鼠标位置不变
+                var scaleDiff = scale - oldScale;
+                translateX -= mouseXPercent * scaleDiff;
+                translateY -= mouseYPercent * scaleDiff;
+
+                // 限制平移范围
+                var containerWidth = rect.width;
+                var containerHeight = rect.height;
+                var imgWidth = img.naturalWidth || img.width;
+                var imgHeight = img.naturalHeight || img.height;
+
+                translateX = clampTranslate(translateX, containerWidth, imgWidth, scale);
+                translateY = clampTranslate(translateY, containerHeight, imgHeight, scale);
+
+                updateTransform();
+            }, { passive: false });
+
+            // 双击重置
+            container.addEventListener('dblclick', function (e) {
+                e.preventDefault();
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                updateTransform();
+            });
+
+            // 拖拽移动
+            container.addEventListener('mousedown', function (e) {
+                if (scale > 1) {
+                    isDragging = true;
+                    startX = e.clientX - translateX;
+                    startY = e.clientY - translateY;
+                    container.style.cursor = 'grabbing';
+                }
+            });
+
+            container.addEventListener('mousemove', function (e) {
+                if (isDragging && scale > 1) {
+                    translateX = e.clientX - startX;
+                    translateY = e.clientY - startY;
+
+                    // 限制平移范围
+                    var rect = container.getBoundingClientRect();
+                    var imgWidth = img.naturalWidth || img.width;
+                    var imgHeight = img.naturalHeight || img.height;
+
+                    translateX = clampTranslate(translateX, rect.width, imgWidth, scale);
+                    translateY = clampTranslate(translateY, rect.height, imgHeight, scale);
+
+                    updateTransform();
+                }
+            });
+
+            container.addEventListener('mouseup', function () {
+                isDragging = false;
+                container.style.cursor = scale > 1 ? 'grab' : 'default';
+            });
+
+            container.addEventListener('mouseleave', function () {
+                isDragging = false;
+                container.style.cursor = scale > 1 ? 'grab' : 'default';
+            });
+
+            // 图片加载完成后初始化
+            img.onload = function () {
+                updateTransform();
+            };
+
+            // 如果图片已经加载完成
+            if (img.complete) {
+                updateTransform();
             }
         }
     });
@@ -225,7 +357,7 @@ function downloadFile(filePath, fileName) {
     document.body.removeChild(link);
 }
 
-// 查看新选择的文件
+// 查看新选择的文件（优化版 - 支持鼠标滚轮缩放）
 function viewNewFile(index) {
     var file = selectedFiles[index];
     var url = URL.createObjectURL(file);
@@ -238,18 +370,150 @@ function viewNewFile(index) {
         shade: 0.3,
         maxmin: true,
         area: ['90%', '90%'],
-        content: '<div style="text-align:center;padding:20px;"><img src="' + url + '" style="max-width:100%;max-height:100%;" alt="' + file.name + '" /></div>',
+        content: '<div id="imageViewerContainer" style="position:relative;width:100%;height:100%;overflow:hidden;background:#000;cursor:grab;">' +
+            '<div id="imageViewerWrapper" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 0.1s;">' +
+            '<img id="viewerImage" src="' + url + '" style="display:block;max-width:none;user-select:none;-webkit-user-drag:none;" alt="' + file.name + '" />' +
+            '</div>' +
+            '<div id="zoomIndicator" style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">100%</div>' +
+            '<div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">滚轮缩放 | 双击重置 | 拖拽移动</div>' +
+            '</div>',
         btn: ['关闭'],
         yes: function (index) {
             parent.layer.close(index);
         },
         success: function (layero, index) {
+            var container = layero.find('#imageViewerContainer')[0];
+            var wrapper = layero.find('#imageViewerWrapper')[0];
+            var img = layero.find('#viewerImage')[0];
+            var zoomIndicator = layero.find('#zoomIndicator')[0];
+
+            if (!img || !container || !wrapper) return;
+
             // 图片加载失败提示
-            var img = layero.find('img')[0];
-            if (img) {
-                img.onerror = function () {
-                    layero.find('div').html('<div style="padding:40px;text-align:center;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;color:#666;">图片加载失败</p></div>');
-                };
+            img.onerror = function () {
+                layero.find('#imageViewerContainer').html('<div style="padding:40px;text-align:center;color:#fff;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;">图片加载失败</p></div>');
+            };
+
+            // 初始化缩放和拖拽变量
+            var scale = 1;
+            var minScale = 0.1;
+            var maxScale = 5;
+            var translateX = 0;
+            var translateY = 0;
+            var isDragging = false;
+            var startX = 0;
+            var startY = 0;
+            var lastTranslateX = 0;
+            var lastTranslateY = 0;
+
+            // 更新图片显示
+            function updateTransform() {
+                var transform = 'translate(' + (translateX + (-50)) + '%, ' + (translateY + (-50)) + '%) scale(' + scale + ')';
+                wrapper.style.transform = transform;
+                zoomIndicator.textContent = Math.round(scale * 100) + '%';
+            }
+
+            // 限制缩放值
+            function clampScale(value) {
+                return Math.max(minScale, Math.min(maxScale, value));
+            }
+
+            // 限制平移范围（防止图片移动过远）
+            function clampTranslate(value, containerSize, imgSize, currentScale) {
+                var maxTranslate = (imgSize * currentScale - containerSize) / (2 * containerSize) * 100;
+                if (maxTranslate < 0) return 0;
+                return Math.max(-maxTranslate, Math.min(maxTranslate, value));
+            }
+
+            // 鼠标滚轮缩放
+            container.addEventListener('wheel', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                var delta = e.deltaY > 0 ? -0.1 : 0.1;
+                var oldScale = scale;
+                scale = clampScale(scale + delta);
+
+                // 以鼠标位置为中心缩放
+                var rect = container.getBoundingClientRect();
+                var mouseX = e.clientX - rect.left;
+                var mouseY = e.clientY - rect.top;
+
+                // 计算鼠标在容器中的百分比位置
+                var mouseXPercent = (mouseX / rect.width - 0.5) * 100;
+                var mouseYPercent = (mouseY / rect.height - 0.5) * 100;
+
+                // 调整平移以保持鼠标位置不变
+                var scaleDiff = scale - oldScale;
+                translateX -= mouseXPercent * scaleDiff;
+                translateY -= mouseYPercent * scaleDiff;
+
+                // 限制平移范围
+                var containerWidth = rect.width;
+                var containerHeight = rect.height;
+                var imgWidth = img.naturalWidth || img.width;
+                var imgHeight = img.naturalHeight || img.height;
+
+                translateX = clampTranslate(translateX, containerWidth, imgWidth, scale);
+                translateY = clampTranslate(translateY, containerHeight, imgHeight, scale);
+
+                updateTransform();
+            }, { passive: false });
+
+            // 双击重置
+            container.addEventListener('dblclick', function (e) {
+                e.preventDefault();
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                updateTransform();
+            });
+
+            // 拖拽移动
+            container.addEventListener('mousedown', function (e) {
+                if (scale > 1) {
+                    isDragging = true;
+                    startX = e.clientX - translateX;
+                    startY = e.clientY - translateY;
+                    container.style.cursor = 'grabbing';
+                }
+            });
+
+            container.addEventListener('mousemove', function (e) {
+                if (isDragging && scale > 1) {
+                    translateX = e.clientX - startX;
+                    translateY = e.clientY - startY;
+
+                    // 限制平移范围
+                    var rect = container.getBoundingClientRect();
+                    var imgWidth = img.naturalWidth || img.width;
+                    var imgHeight = img.naturalHeight || img.height;
+
+                    translateX = clampTranslate(translateX, rect.width, imgWidth, scale);
+                    translateY = clampTranslate(translateY, rect.height, imgHeight, scale);
+
+                    updateTransform();
+                }
+            });
+
+            container.addEventListener('mouseup', function () {
+                isDragging = false;
+                container.style.cursor = scale > 1 ? 'grab' : 'default';
+            });
+
+            container.addEventListener('mouseleave', function () {
+                isDragging = false;
+                container.style.cursor = scale > 1 ? 'grab' : 'default';
+            });
+
+            // 图片加载完成后初始化
+            img.onload = function () {
+                updateTransform();
+            };
+
+            // 如果图片已经加载完成
+            if (img.complete) {
+                updateTransform();
             }
         },
         end: function () {
