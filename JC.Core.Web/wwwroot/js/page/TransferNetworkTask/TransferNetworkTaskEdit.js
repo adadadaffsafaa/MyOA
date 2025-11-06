@@ -521,8 +521,11 @@ function downloadAllFiles() {
         layer.msg('获取任务ID失败');
         return;
     }
+
+    $('#loading').show();
     var downloadUrl = '/TransferNetworkTask/DownloadAllFiles?id=' + id;
     window.open(downloadUrl, '_blank');
+    $('#loading').hide();
 }
 
 // 保存编辑
@@ -553,6 +556,8 @@ function saveEdit() {
         formData.append('existingAttachments', JSON.stringify(existingAttachments));
     }
 
+    $('#loading').show();
+
     $.ajax({
         type: 'POST',
         traditional: true,
@@ -561,6 +566,7 @@ function saveEdit() {
         processData: false,
         contentType: false,
         success: function (data) {
+            $('#loading').hide();
             if (data.success) {
                 layer.msg("编辑成功");
                 var index = parent.layer.getFrameIndex(window.name);
@@ -570,6 +576,7 @@ function saveEdit() {
             }
         },
         error: function () {
+            $('#loading').hide();
             parent.layer.msg('编辑失败');
         }
     });

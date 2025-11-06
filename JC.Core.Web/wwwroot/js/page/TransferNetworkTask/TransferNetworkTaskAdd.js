@@ -604,6 +604,8 @@ function saveAdd() {
         formData.append('carDataLibraryAttachments', JSON.stringify(carDataLibraryAttachments));
     }
 
+    $('#loading').show();
+
     $.ajax({
         type: 'POST',
         traditional: true,
@@ -612,6 +614,7 @@ function saveAdd() {
         processData: false,
         contentType: false,
         success: function (data) {
+            $('#loading').hide();
             if (data.success) {
                 layer.msg("保存成功");
                 var index = parent.layer.getFrameIndex(window.name);
@@ -621,6 +624,7 @@ function saveAdd() {
             }
         },
         error: function () {
+            $('#loading').hide();
             parent.layer.msg('保存失败');
         }
     });

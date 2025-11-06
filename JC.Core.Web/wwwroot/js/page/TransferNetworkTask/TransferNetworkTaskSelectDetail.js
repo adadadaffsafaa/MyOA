@@ -182,8 +182,10 @@ function downloadAllFiles() {
         layer.msg('获取任务ID失败');
         return;
     }
+    $('#loading').show();
     var downloadUrl = '/TransferNetworkTask/DownloadAllFiles?id=' + id;
     window.open(downloadUrl, '_blank');
+    $('#loading').hide();
 }
 
 // 页面初始化

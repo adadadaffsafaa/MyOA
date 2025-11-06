@@ -95,11 +95,13 @@ function processTask(id) {
     layer.confirm('确定要处理该转网任务吗？', {
         btn: ['确定', '取消']
     }, function (index) {
+        $('#loading').show();
         $.ajax({
             url: '/TransferNetworkTask/Process',
             type: 'POST',
             data: { id: id },
             success: function (data) {
+                $('#loading').hide();
                 if (data.success) {
                     layer.msg('处理成功', { icon: 1 });
                     $("#table_list").trigger("reloadGrid");
@@ -108,6 +110,7 @@ function processTask(id) {
                 }
             },
             error: function () {
+                $('#loading').hide();
                 layer.msg('处理失败', { icon: 2 });
             }
         });
@@ -149,20 +152,29 @@ function backTask(id) {
                 layer.msg('请输入退回原因', { icon: 2 });
                 return;
             }
+
+            var $dlg = $('#layui-layer' + index);
+            var $yesBtn = $dlg.find('.layui-layer-btn0');
+            $yesBtn.prop('disabled', true).addClass('layui-btn-disabled');
+            var loadingIdx = layer.load(1, { shade: [0.3, '#000'] });
             $.ajax({
                 url: '/TransferNetworkTask/Back',
                 type: 'POST',
                 data: { id: id, backType: backType, backRemarks: backRemarks },
                 success: function (data) {
+                    layer.close(loadingIdx);
                     if (data.success) {
                         layer.msg('退回成功', { icon: 1 });
                         $("#table_list").trigger("reloadGrid");
                         layer.close(index);
                     } else {
+                        $yesBtn.prop('disabled', false).removeClass('layui-btn-disabled');
                         layer.msg(data.message, { icon: 2 });
                     }
                 },
                 error: function () {
+                    layer.close(loadingIdx);
+                    $yesBtn.prop('disabled', false).removeClass('layui-btn-disabled');
                     layer.msg('退回失败', { icon: 2 });
                 }
             });
