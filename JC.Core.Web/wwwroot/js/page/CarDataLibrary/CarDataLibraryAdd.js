@@ -169,20 +169,59 @@ function formatFileSize(bytes) {
 
 // 移除文件
 function removeFile(index) {
+    // 清理之前为该文件创建的预览 URL
+    $('#selectedFiles .file-item').each(function () {
+        var $item = $(this);
+        var previewUrl = $item.data('preview-url');
+        // 检查是否是当前要删除的文件项（通过索引匹配）
+        var itemIndex = $item.find('button[onclick*="removeFile(' + index + ')"]').length > 0;
+        if (itemIndex && previewUrl) {
+            try {
+                URL.revokeObjectURL(previewUrl);
+            } catch (e) {
+                console.warn('清理预览 URL 失败:', e);
+            }
+        }
+    });
+
     selectedFiles.splice(index, 1);
     updateFileList();
 }
 
 // 更新文件列表显示
 function updateFileList() {
+    // 清理所有之前的预览 URL，避免内存泄漏
+    $('#selectedFiles .file-item').each(function () {
+        var previewUrl = $(this).data('preview-url');
+        if (previewUrl) {
+            try {
+                URL.revokeObjectURL(previewUrl);
+            } catch (e) {
+                console.warn('清理预览 URL 失败:', e);
+            }
+        }
+    });
+
     $('#selectedFiles').empty();
+
     for (var i = 0; i < selectedFiles.length; i++) {
         var file = selectedFiles[i];
-        var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
-            '<span class="file-name">' + file.name + '</span> ' +
-            '<span class="file-size">(' + formatFileSize(file.size) + ')</span> ' +
+        var previewUrl = URL.createObjectURL(file);
+
+        var fileItem = $('<div class="file-item" style="display:flex;align-items:center;margin-bottom:10px;padding:8px;border:1px solid #e0e0e0;border-radius:4px;background:#fff;">' +
+            '<img src="' + previewUrl + '" style="width:80px;height:80px;object-fit:cover;border-radius:4px;margin-right:12px;border:1px solid #e0e0e0;" ' +
+            'onerror="this.src=\'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik00MCAyNUMzMy45MjQ5IDI1IDI5IDI5LjkyNDkgMjkgMzZDMjkgNDIuMDc1MSAzMy45MjQ5IDQ3IDQwIDQ3QzQ2LjA3NTEgNDcgNTEgNDIuMDc1MSA1MSAzNkM1MSAyOS45MjQ5IDQ2LjA3NTEgMjUgNDAgMjVaTTUwIDUwSDEwQzguODk1NDMgNTAgOCA1MC44OTU0IDggNTJWNzBDOCA3MS4xMDQ2IDguODk1NDMgNzIgMTAgNzJINDBDNTEuMDQ1NyA3MiA2MCA2My4wNDU3IDYwIDUyVjUwQzYwIDUwLjg5NTQgNTkuMTA0NiA1MCA1MCA1MFoiIGZpbGw9IiNEREQiLz4KPC9zdmc+\';" alt="' + file.name.replace(/'/g, "\\'") + '">' +
+            '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:500;color:#333;margin-bottom:4px;word-break:break-all;">' + file.name + '</div>' +
+            '<div style="font-size:12px;color:#999;">' + formatFileSize(file.size) + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;margin-left:12px;">' +
             '<button type="button" class="btn btn-xs btn-danger" onclick="removeFile(' + i + ')">删除</button>' +
+            '</div>' +
             '</div>');
+
+        // 存储 previewUrl，以便在删除文件时清理
+        fileItem.data('preview-url', previewUrl);
         $('#selectedFiles').append(fileItem);
     }
 }

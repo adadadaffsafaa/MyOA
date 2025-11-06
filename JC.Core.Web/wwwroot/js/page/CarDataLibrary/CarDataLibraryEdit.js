@@ -139,6 +139,21 @@ function removeFile(index) {
     var fileName = file ? file.name : '';
     var fileIndex = index; // 保存文件索引，避免被回调参数覆盖
 
+    // 清理之前为该文件创建的预览 URL
+    $('#selectedFiles .file-item').each(function () {
+        var $item = $(this);
+        var previewUrl = $item.data('preview-url');
+        // 检查是否是当前要删除的文件项（通过索引匹配）
+        var itemIndex = $item.find('button[onclick*="removeFile(' + fileIndex + ')"]').length > 0;
+        if (itemIndex && previewUrl) {
+            try {
+                URL.revokeObjectURL(previewUrl);
+            } catch (e) {
+                console.warn('清理预览 URL 失败:', e);
+            }
+        }
+    });
+
     layer.confirm('确定要删除附件"' + fileName + '"吗？', {
         icon: 3,
         title: '确认删除'
@@ -151,6 +166,18 @@ function removeFile(index) {
 
 // 更新文件列表显示
 function updateFileList() {
+    // 清理所有之前的预览 URL，避免内存泄漏
+    $('#selectedFiles .file-item').each(function () {
+        var previewUrl = $(this).data('preview-url');
+        if (previewUrl) {
+            try {
+                URL.revokeObjectURL(previewUrl);
+            } catch (e) {
+                console.warn('清理预览 URL 失败:', e);
+            }
+        }
+    });
+
     $('#selectedFiles').empty();
 
     // 显示已存在的附件
@@ -159,13 +186,22 @@ function updateFileList() {
             var attachment = existingAttachments[i];
             var displayName = attachment.FileName || '';
             var displaySize = attachment.FileSize || 0;
-            var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
-                '<span class="file-name">' + displayName + '</span> ' +
-                '<span class="file-size">(' + formatFileSize(displaySize) + ')</span> ' +
-                '<span class="text-muted">(已存在)</span> ' +
-                '<button type="button" class="btn btn-xs btn-info" onclick="viewFile(\'' + attachment.FilePath + '\', \'' + attachment.FileName + '\')">查看</button> ' +
-                '<button type="button" class="btn btn-xs btn-success" onclick="downloadFile(\'' + attachment.FilePath + '\', \'' + attachment.FileName + '\')">下载</button> ' +
+            var filePath = attachment.FilePath || '';
+            var fullPath = window.location.origin + filePath;
+
+            var fileItem = $('<div class="file-item" style="display:flex;align-items:center;margin-bottom:10px;padding:8px;border:1px solid #e0e0e0;border-radius:4px;background:#fff;">' +
+                '<img src="' + fullPath + '" style="width:80px;height:80px;object-fit:cover;border-radius:4px;margin-right:12px;border:1px solid #e0e0e0;" ' +
+                'onerror="this.src=\'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik00MCAyNUMzMy45MjQ5IDI1IDI5IDI5LjkyNDkgMjkgMzZDMjkgNDIuMDc1MSAzMy45MjQ5IDQ3IDQwIDQ3QzQ2LjA3NTEgNDcgNTEgNDIuMDc1MSA1MSAzNkM1MSAyOS45MjQ5IDQ2LjA3NTEgMjUgNDAgMjVaTTUwIDUwSDEwQzguODk1NDMgNTAgOCA1MC44OTU0IDggNTJWNzBDOCA3MS4xMDQ2IDguODk1NDMgNzIgMTAgNzJINDBDNTEuMDQ1NyA3MiA2MCA2My4wNDU3IDYwIDUyVjUwQzYwIDUwLjg5NTQgNTkuMTA0NiA1MCA1MCA1MFoiIGZpbGw9IiNEREQiLz4KPC9zdmc+\';" alt="' + displayName + '">' +
+                '<div style="flex:1;min-width:0;">' +
+                '<div style="font-weight:500;color:#333;margin-bottom:4px;word-break:break-all;">' + displayName + '</div>' +
+                '<div style="font-size:12px;color:#999;margin-bottom:4px;">' + formatFileSize(displaySize) + '</div>' +
+                '<div style="font-size:12px;color:#409eff;">(已存在)</div>' +
+                '</div>' +
+                '<div style="display:flex;gap:6px;margin-left:12px;">' +
+                '<button type="button" class="btn btn-xs btn-info" onclick="viewFile(\'' + filePath.replace(/'/g, "\\'") + '\', \'' + displayName.replace(/'/g, "\\'") + '\')">查看</button> ' +
+                '<button type="button" class="btn btn-xs btn-success" onclick="downloadFile(\'' + filePath.replace(/'/g, "\\'") + '\', \'' + displayName.replace(/'/g, "\\'") + '\')">下载</button> ' +
                 '<button type="button" class="btn btn-xs btn-danger" onclick="removeExistingFile(' + i + ')">删除</button>' +
+                '</div>' +
                 '</div>');
             $('#selectedFiles').append(fileItem);
         }
@@ -174,13 +210,24 @@ function updateFileList() {
     // 显示新选择的文件
     for (var i = 0; i < selectedFiles.length; i++) {
         var file = selectedFiles[i];
-        var fileItem = $('<div class="file-item" style="margin-bottom: 5px;">' +
-            '<span class="file-name">' + file.name + '</span> ' +
-            '<span class="file-size">(' + formatFileSize(file.size) + ')</span> ' +
+        var previewUrl = URL.createObjectURL(file);
+
+        var fileItem = $('<div class="file-item" style="display:flex;align-items:center;margin-bottom:10px;padding:8px;border:1px solid #e0e0e0;border-radius:4px;background:#fff;">' +
+            '<img src="' + previewUrl + '" style="width:80px;height:80px;object-fit:cover;border-radius:4px;margin-right:12px;border:1px solid #e0e0e0;" ' +
+            'onerror="this.src=\'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik00MCAyNUMzMy45MjQ5IDI1IDI5IDI5LjkyNDkgMjkgMzZDMjkgNDIuMDc1MSAzMy45MjQ5IDQ3IDQwIDQ3QzQ2LjA3NTEgNDcgNTEgNDIuMDc1MSA1MSAzNkM1MSAyOS45MjQ5IDQ2LjA3NTEgMjUgNDAgMjVaTTUwIDUwSDEwQzguODk1NDMgNTAgOCA1MC44OTU0IDggNTJWNzBDOCA3MS4xMDQ2IDguODk1NDMgNzIgMTAgNzJINDBDNTEuMDQ1NyA3MiA2MCA2My4wNDU3IDYwIDUyVjUwQzYwIDUwLjg5NTQgNTkuMTA0NiA1MCA1MCA1MFoiIGZpbGw9IiNEREQiLz4KPC9zdmc+\';" alt="' + file.name.replace(/'/g, "\\'") + '">' +
+            '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:500;color:#333;margin-bottom:4px;word-break:break-all;">' + file.name + '</div>' +
+            '<div style="font-size:12px;color:#999;">' + formatFileSize(file.size) + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;margin-left:12px;">' +
             '<button type="button" class="btn btn-xs btn-info" onclick="viewNewFile(' + i + ')">查看</button> ' +
             '<button type="button" class="btn btn-xs btn-success" onclick="downloadNewFile(' + i + ')">下载</button> ' +
             '<button type="button" class="btn btn-xs btn-danger" onclick="removeFile(' + i + ')">删除</button>' +
+            '</div>' +
             '</div>');
+
+        // 存储 previewUrl，以便在删除文件时清理
+        fileItem.data('preview-url', previewUrl);
         $('#selectedFiles').append(fileItem);
     }
 }
