@@ -323,6 +323,8 @@ function saveAdd() {
         formData.append('files', selectedFiles[i]);
     }
 
+    $('#loading').show();
+
     $.ajax({
         type: 'POST',
         traditional: true,
@@ -331,6 +333,7 @@ function saveAdd() {
         processData: false,
         contentType: false,
         success: function (data) {
+            $('#loading').hide();
             if (data.success) {
                 layer.msg("保存成功");
                 //入账完成后关闭当前页面
@@ -341,6 +344,7 @@ function saveAdd() {
             }
         },
         error: function () {
+            $('#loading').hide();
             parent.layer.msg('保存失败');
         }
     });

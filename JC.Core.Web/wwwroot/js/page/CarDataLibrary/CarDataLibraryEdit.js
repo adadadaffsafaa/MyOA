@@ -678,9 +678,13 @@ function downloadAllFiles() {
         return;
     }
 
+    $('#loading').show();
+
     // 调用后端接口下载压缩包
     var downloadUrl = '/CarDataLibrary/DownloadAllFiles?id=' + $('#Id').val();
     window.open(downloadUrl, '_blank');
+
+    $('#loading').hide();
 }
 
 // 保存编辑
@@ -713,6 +717,8 @@ function saveEdit() {
         formData.append('existingAttachments', JSON.stringify(existingAttachments));
     }
 
+    $('#loading').show();
+
     $.ajax({
         type: 'POST',
         traditional: true,
@@ -721,6 +727,7 @@ function saveEdit() {
         processData: false,
         contentType: false,
         success: function (data) {
+            $('#loading').hide();
             if (data.success) {
                 layer.msg("编辑成功");
                 // 编辑完成后关闭当前页面
@@ -731,6 +738,7 @@ function saveEdit() {
             }
         },
         error: function () {
+            $('#loading').hide();
             parent.layer.msg('编辑失败');
         }
     });
