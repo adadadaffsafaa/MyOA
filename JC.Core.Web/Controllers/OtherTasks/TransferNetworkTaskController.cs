@@ -110,7 +110,10 @@ namespace JC.Core.Web.Controllers.OtherTasks
             {
                 Id = dto.Id,
                 CarNum = dto.CarNum,
-                Remarks = dto.Remarks
+                Remarks = dto.Remarks,
+                ProcessState = dto.ProcessState,
+                BackRemarks = dto.BackRemarks,
+                BackType = dto.BackType,
             };
 
             return View(updateDto);

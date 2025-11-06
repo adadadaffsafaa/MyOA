@@ -3,6 +3,7 @@ using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.CarDataLibrary;
 using JC.Core.Infrastructure;
+using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.CarDataLibrary;
@@ -146,6 +147,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     entity.Remarks = dto.Creator + "-" + DateTime.Now + "-" + entity.Remarks;
                 }
 
+                entity.DataSource = DataSourceType.PC;
                 _context.CarDataLibrary.Add(entity);
                 await _context.SaveChangesAsync();
                 return entity.Id;
@@ -430,6 +432,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     entity.Creator = user;
                 }
 
+                entity.DataSource = DataSourceType.DingTalk;
                 _context.CarDataLibrary.Add(entity);
 
                 StatusDto dto = new();

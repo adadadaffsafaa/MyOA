@@ -36,6 +36,24 @@ namespace JC.Core.Models.OtherTasks
         public string NewRemarks { get; set; }
 
         /// <summary>
+        /// 处理状态
+        /// </summary>
+        [Display(Name = "处理状态")]
+        public string ProcessState { get; set; }
+
+        /// <summary>
+        /// 退回类型
+        /// </summary>
+        [Display(Name = "退回类型")]
+        public string BackType { get; set; }
+
+        /// <summary>
+        /// 退回备注
+        /// </summary>
+        [Display(Name = "退回备注")]
+        public string BackRemarks { get; set; }
+
+        /// <summary>
         /// 更新人
         /// </summary>
         [Display(Name = "更新人")]

@@ -22,6 +22,7 @@ namespace JC.Core.Data.Configurations.CarDataLibrary
             builder.Property(e => e.CarNum);
             builder.Property(e => e.Enclosure);
             builder.Property(e => e.Remarks);
+            builder.Property(e => e.DataSource);
         }
     }
 }

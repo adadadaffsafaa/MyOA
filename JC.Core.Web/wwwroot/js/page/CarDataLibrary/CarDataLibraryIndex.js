@@ -76,11 +76,14 @@ function downloadAllAttachments(id) {
     layer.confirm('确定要下载该车辆的所有附件吗？', {
         btn: ['确定', '取消']
     }, function (index) {
+        $('#loading').show();
         // 调用后端接口下载压缩包
         var downloadUrl = '/CarDataLibrary/DownloadAllFiles?id=' + id;
         window.open(downloadUrl, '_blank');
 
         layer.msg('开始下载附件...');
+
+        $('#loading').hide();
     });
 }
 
@@ -98,19 +101,9 @@ function batchDownload() {
 
             // 调用后端接口下载压缩包
             var downloadUrl = '/CarDataLibrary/BatchDownloadFiles?ids=' + idsArray;
+            window.open(downloadUrl, '_blank');
 
-            // 创建隐藏的iframe来触发下载
-            var iframe = document.createElement('iframe');
-            iframe.style.display = 'none';
-            iframe.src = downloadUrl;
-            document.body.appendChild(iframe);
-
-            // 下载完成后移除iframe
-            setTimeout(function () {
-                document.body.removeChild(iframe);
-                layer.close(loadIndex);
-                layer.msg('开始下载附件...', { icon: 1 });
-            }, 1000);
+            layer.msg('开始下载附件...');
 
             $('#loading').hide();
         });

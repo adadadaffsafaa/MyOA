@@ -72,6 +72,27 @@
                             </div>
                         </div>
 
+                        @if (Model.ProcessState == "已退回")
+                        {
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>退回类型：</label>
+                                        <div class="form-control text-background-color">@Model.BackType</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>退回原因：</label>
+                                        <div class="form-control text-background-color" style="min-height:100px;">@Model.BackRemarks</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="form-group">

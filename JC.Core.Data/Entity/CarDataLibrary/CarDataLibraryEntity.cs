@@ -1,4 +1,5 @@
 ﻿using JC.Core.Data.Entity;
+using JC.Core.Infrastructure.Enums;
 using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -29,5 +30,11 @@ namespace JC.Core.Data.Entity.CarDataLibrary
         /// </summary>
         [Description("备注")]
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 数据来源
+        /// </summary>
+        [Description("数据来源")]
+        public DataSourceType DataSource { get; set; }
     }
 }

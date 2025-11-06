@@ -201,10 +201,14 @@ function downloadAllAttachments(id) {
     layer.confirm('确定要下载该转网任务的所有附件吗？', {
         btn: ['确定', '取消']
     }, function (index) {
+        $('#loading').show();
+
         // 调用后端接口下载压缩包
         var downloadUrl = '/TransferNetworkTask/DownloadAllFiles?id=' + id;
         window.open(downloadUrl, '_blank');
         layer.msg('开始下载附件...');
+        $('#loading').hide();
+
         layer.close(index);
     });
 }
@@ -217,24 +221,15 @@ function batchDownload() {
         layer.confirm('确定要下载选中的 ' + idsArray.length + ' 个转网任务的所有附件吗？', {
             btn: ['确定', '取消']
         }, function (index) {
-            layer.close(index);
             $('#loading').show();
 
             // 调用后端接口下载压缩包
             var downloadUrl = '/TransferNetworkTask/BatchDownloadFiles?ids=' + idsArray;
+            window.open(downloadUrl, '_blank');
+            layer.msg('开始下载附件...');
+            $('#loading').hide();
 
-            // 创建隐藏的iframe来触发下载
-            var iframe = document.createElement('iframe');
-            iframe.style.display = 'none';
-            iframe.src = downloadUrl;
-            document.body.appendChild(iframe);
-
-            // 下载完成后移除iframe
-            setTimeout(function () {
-                document.body.removeChild(iframe);
-                layer.msg('开始下载附件...', { icon: 1 });
-                $('#loading').hide();
-            }, 1000);
+            layer.close(index);
         });
     } else {
         parent.layer.alert("请选择要下载的数据");
