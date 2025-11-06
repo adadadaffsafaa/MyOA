@@ -128,5 +128,12 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <param name="id">车辆资料ID</param>
         /// <returns></returns>
         Task<(byte[] fileBytes, string fileName)> DownloadAllFilesAsync(string id);
+
+        /// <summary>
+        /// 批量下载多个车辆的文件（压缩包，每个车牌一个文件夹）
+        /// </summary>
+        /// <param name="ids">车辆资料ID列表</param>
+        /// <returns></returns>
+        Task<(byte[] fileBytes, string fileName)> BatchDownloadFilesAsync(List<string> ids);
     }
 }

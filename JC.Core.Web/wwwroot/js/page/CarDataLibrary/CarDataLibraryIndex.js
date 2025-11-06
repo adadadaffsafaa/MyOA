@@ -30,6 +30,10 @@ function searchData() {
         CarNum: $("#CarNum").val(),
         CreatorId: $("#CreatorId").val(),
         Remarks: $("#Remarks").val(),
+        BatchQueryId: "",
+        Field: "",
+        Separator: "",
+        Content: ""
     };
     XPage.Search(json);
     document.getElementById("Select").click();
@@ -78,6 +82,41 @@ function downloadAllAttachments(id) {
 
         layer.msg('开始下载附件...');
     });
+}
+
+// 批量下载
+function batchDownload() {
+
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        layer.confirm('确定要下载选中的 ' + idsArray.length + ' 个车辆的所有附件吗？', {
+            btn: ['确定', '取消']
+        }, function (index) {
+            layer.close(index);
+            $('#loading').show();
+
+            // 调用后端接口下载压缩包
+            var downloadUrl = '/CarDataLibrary/BatchDownloadFiles?ids=' + idsArray;
+
+            // 创建隐藏的iframe来触发下载
+            var iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = downloadUrl;
+            document.body.appendChild(iframe);
+
+            // 下载完成后移除iframe
+            setTimeout(function () {
+                document.body.removeChild(iframe);
+                layer.close(loadIndex);
+                layer.msg('开始下载附件...', { icon: 1 });
+            }, 1000);
+
+            $('#loading').hide();
+        });
+    } else {
+        parent.layer.alert("请选择要下载的数据");
+    }
 }
 
 

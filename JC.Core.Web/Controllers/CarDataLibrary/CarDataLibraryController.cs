@@ -66,6 +66,8 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         {
             try
             {
+                InitFilters(filters);
+
                 var result = await _carDataLibraryService.SearchAsync(filters);
                 return Json(result);
             }
@@ -190,6 +192,37 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             }
         }
 
+        /// <summary>
+        /// 批量下载多个车辆的文件（压缩包，每个车牌一个文件夹）
+        /// </summary>
+        /// <param name="ids">车辆资料ID列表，用逗号分隔</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("车辆资料库-批量下载文件")]
+        public async Task<IActionResult> BatchDownloadFiles(string ids)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(ids))
+                {
+                    return Json(new { success = false, message = "请选择至少一个车辆资料" });
+                }
+
+                var idList = ids.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                if (idList.Count == 0)
+                {
+                    return Json(new { success = false, message = "请选择至少一个车辆资料" });
+                }
+
+                var (fileBytes, fileName) = await _carDataLibraryService.BatchDownloadFilesAsync(idList);
+                return File(fileBytes, "application/zip", fileName);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "下载失败: " + ex.Message });
+            }
+        }
+
 
         /// <summary>
         /// 获取车牌号
@@ -203,6 +236,37 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             filters.CarNum = CarName;
             var result = await _carDataLibraryService.GetBasicInformationCarNumAsync(filters);
             return Json(new { value = result.rows });
+        }
+
+        /// <summary>
+        /// 初始化查询参数类
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        private static void InitFilters(CarDataLibraryFilters filters)
+        {
+            if (!string.IsNullOrEmpty(filters.Separator) && !string.IsNullOrEmpty(filters.Content))
+            {
+                var field = filters.Field;
+                var separator = filters.Separator;
+                var content = filters.Content;
+                if (field == "车牌")
+                {
+                    content = content.Substring(1, content.Length - 1);
+                    string[] sArray = content.Split(separator);
+                    filters.CarNumArray = new string[sArray.Length];
+                    for (int i = 0; i < sArray.Length; i++)
+                    {
+                        filters.CarNumArray[i] = separator + sArray[i];
+                    }
+                }
+                else
+                {
+                    int n = Convert.ToInt32(separator);
+                    if (n > 0)
+                        filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
+                }
+            }
         }
     }
 }

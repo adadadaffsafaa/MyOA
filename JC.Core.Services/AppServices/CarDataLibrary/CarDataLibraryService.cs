@@ -753,7 +753,98 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         }
 
         /// <summary>
-        /// 清理车牌号（去除空格和tab键）
+        /// 批量下载多个车辆的文件（压缩包，每个车牌一个文件夹）
+        /// </summary>
+        /// <param name="ids">车辆资料ID列表</param>
+        /// <returns></returns>
+        public async Task<(byte[] fileBytes, string fileName)> BatchDownloadFilesAsync(List<string> ids)
+        {
+            try
+            {
+                if (ids == null || ids.Count == 0)
+                {
+                    throw new Exception("请选择至少一个车辆资料");
+                }
+
+                // 创建临时压缩包
+                var tempZipPath = Path.Combine(Path.GetTempPath(), $"批量车辆附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
+                
+                using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
+                {
+                    var carDataLibraries = await _context.CarDataLibrary.Where(x => ids.Contains(x.Id)).ToListAsync();
+                    foreach (var dto in carDataLibraries)
+                    {
+                        // 解析附件信息
+                        var attachments = new List<AttachmentDto>();
+                        if (!string.IsNullOrEmpty(dto.Enclosure))
+                        {
+                            try
+                            {
+                                attachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(dto.Enclosure);
+                            }
+                            catch
+                            {
+                                attachments = new List<AttachmentDto>();
+                            }
+                        }
+
+                        if (attachments == null || attachments.Count == 0)
+                        {
+                            continue; // 跳过没有附件的记录
+                        }
+
+                        // 清理车牌号，用于文件夹名称（去除非法字符）
+                        var folderName = CleanCarNum(dto.CarNum);
+                        if (string.IsNullOrEmpty(folderName))
+                        {
+                            folderName = $"车辆_{dto.Id}";
+                        }
+
+                        // 为每个车牌创建文件夹，并将文件放入对应文件夹
+                        foreach (var attachment in attachments)
+                        {
+                            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+                            
+                            if (System.IO.File.Exists(filePath))
+                            {
+                                // 在压缩包中创建以车牌号命名的文件夹，文件放在该文件夹下
+                                var entryName = $"{folderName}/{attachment.FileName}";
+                                var entry = zipFile.CreateEntry(entryName);
+                                using (var entryStream = entry.Open())
+                                using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                {
+                                    await fileStream.CopyToAsync(entryStream);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 检查压缩包是否有内容
+                if (new FileInfo(tempZipPath).Length == 0)
+                {
+                    System.IO.File.Delete(tempZipPath);
+                    throw new Exception("选中的车辆资料中没有附件可下载");
+                }
+
+                // 读取文件字节
+                var fileBytes = await System.IO.File.ReadAllBytesAsync(tempZipPath);
+                var fileName = $"批量车辆附件_{DateTime.Now:yyyyMMddHHmmss}.zip";
+                
+                // 清理临时文件
+                System.IO.File.Delete(tempZipPath);
+                
+                return (fileBytes, fileName);
+            }
+            catch (Exception ex)
+            {
+                log.Error($"批量下载车辆资料文件失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 清理车牌号（去除空格、tab键和文件名非法字符）
         /// </summary>
         /// <param name="carNum">车牌号</param>
         /// <returns></returns>
@@ -765,7 +856,16 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             }
 
             // 去除所有空格和tab键
-            return carNum.Replace(" ", "").Replace("\t", "");
+            var cleaned = carNum.Replace(" ", "").Replace("\t", "");
+            
+            // 去除文件名中的非法字符（Windows文件系统不允许的字符）
+            var invalidChars = new[] { "<", ">", ":", "\"", "/", "\\", "|", "?", "*" };
+            foreach (var invalidChar in invalidChars)
+            {
+                cleaned = cleaned.Replace(invalidChar, "");
+            }
+            
+            return cleaned;
         }
 
         /// <summary>
@@ -780,6 +880,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             if (!string.IsNullOrEmpty(filters.CarNum))
             {
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
+            }
+
+            if (filters.CarNumArray != null && filters.CarNumArray.Length > 0)
+            {
+                query = query.Where(x => filters.CarNumArray.Contains(x.CarNum));
             }
 
             if (!string.IsNullOrEmpty(filters.Remarks))
