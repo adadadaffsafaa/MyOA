@@ -245,11 +245,16 @@ function viewFile(filePath, fileName) {
         maxmin: true,
         area: ['90%', '90%'],
         content: '<div id="imageViewerContainer" style="position:relative;width:100%;height:100%;overflow:hidden;background:#000;cursor:grab;">' +
-            '<div id="imageViewerWrapper" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 0.1s;">' +
+            '<div id="imageViewerWrapper" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 0.3s ease-in-out;">' +
             '<img id="viewerImage" src="' + fullPath + '" style="display:block;max-width:none;user-select:none;-webkit-user-drag:none;" alt="' + fileName + '" />' +
             '</div>' +
             '<div id="zoomIndicator" style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">100%</div>' +
-            '<div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">滚轮缩放 | 双击重置 | 拖拽移动</div>' +
+            '<div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,0.6);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;z-index:1000;">' +
+            '<button id="rotateLeftBtn" type="button" style="border:none;background:#409eff;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">左旋90°</button>' +
+            '<button id="resetViewBtn" type="button" style="border:none;background:#666;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">重置</button>' +
+            '<button id="rotateRightBtn" type="button" style="border:none;background:#409eff;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">右旋90°</button>' +
+            '<span style="margin-left:8px;opacity:0.85;">滚轮缩放</span>' +
+            '</div>' +
             '</div>',
         btn: ['关闭'],
         yes: function (index) {
@@ -268,21 +273,40 @@ function viewFile(filePath, fileName) {
                 layero.find('#imageViewerContainer').html('<div style="padding:40px;text-align:center;color:#fff;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;">图片加载失败</p></div>');
             };
 
-            // 初始化缩放和拖拽变量
+            // 初始化缩放、旋转和拖拽变量
             var scale = 1;
             var minScale = 0.1;
             var maxScale = 5;
             var translateX = 0;
             var translateY = 0;
+            var rotation = 0; // 以度为单位，支持持续累加
             var isDragging = false;
             var startX = 0;
             var startY = 0;
             var lastTranslateX = 0;
             var lastTranslateY = 0;
 
+            // 规范化角度到 0-360 范围（用于CSS显示）
+            function normalizeRotation(angle) {
+                // 规范化到 0-360 范围
+                var normalized = angle % 360;
+                if (normalized < 0) {
+                    normalized += 360;
+                }
+                return normalized;
+            }
+
             // 更新图片显示
-            function updateTransform() {
-                var transform = 'translate(' + (translateX + (-50)) + '%, ' + (translateY + (-50)) + '%) scale(' + scale + ')';
+            function updateTransform(enableTransition) {
+                // 根据参数决定是否启用过渡动画（旋转时启用，缩放/拖拽时禁用以保持快速响应）
+                if (enableTransition) {
+                    wrapper.style.transition = 'transform 0.3s ease-in-out';
+                } else {
+                    wrapper.style.transition = 'none';
+                }
+                // 直接使用 rotation 值，CSS 可以接受任何角度值（包括负数和大数值）
+                // CSS 会自动处理，rotate(360deg) = rotate(0deg)，但保持累积值可以避免跳回的感觉
+                var transform = 'translate(' + (translateX + (-50)) + '%, ' + (translateY + (-50)) + '%) rotate(' + rotation + 'deg) scale(' + scale + ')';
                 wrapper.style.transform = transform;
                 zoomIndicator.textContent = Math.round(scale * 100) + '%';
             }
@@ -334,25 +358,6 @@ function viewFile(filePath, fileName) {
                 updateTransform();
             }, { passive: false });
 
-            // 双击重置
-            container.addEventListener('dblclick', function (e) {
-                e.preventDefault();
-                scale = 1;
-                translateX = 0;
-                translateY = 0;
-                updateTransform();
-            });
-
-            // 拖拽移动
-            container.addEventListener('mousedown', function (e) {
-                if (scale > 1) {
-                    isDragging = true;
-                    startX = e.clientX - translateX;
-                    startY = e.clientY - translateY;
-                    container.style.cursor = 'grabbing';
-                }
-            });
-
             container.addEventListener('mousemove', function (e) {
                 if (isDragging && scale > 1) {
                     translateX = e.clientX - startX;
@@ -380,6 +385,37 @@ function viewFile(filePath, fileName) {
                 container.style.cursor = scale > 1 ? 'grab' : 'default';
             });
 
+            // 旋转按钮与快捷键
+            var rotateLeftBtn = layero.find('#rotateLeftBtn')[0];
+            var rotateRightBtn = layero.find('#rotateRightBtn')[0];
+            var resetViewBtn = layero.find('#resetViewBtn')[0];
+
+            if (rotateLeftBtn) {
+                rotateLeftBtn.addEventListener('click', function () {
+                    // 直接减90度，允许角度为负数或超过360度，CSS会自动处理
+                    rotation = rotation - 90;
+                    updateTransform(true); // 启用过渡动画
+                });
+            }
+            if (rotateRightBtn) {
+                rotateRightBtn.addEventListener('click', function () {
+                    // 直接加90度，允许角度超过360度，CSS会自动处理（rotate(360deg)和rotate(0deg)视觉效果相同）
+                    rotation = rotation + 90;
+                    updateTransform(true); // 启用过渡动画
+                });
+            }
+            if (resetViewBtn) {
+                resetViewBtn.addEventListener('click', function () {
+                    scale = 1;
+                    translateX = 0;
+                    translateY = 0;
+                    rotation = 0;
+                    updateTransform(true); // 重置时启用过渡动画
+                });
+            }
+
+            // 键盘旋转已取消，避免未定义处理器导致错误
+
             // 图片加载完成后初始化
             img.onload = function () {
                 updateTransform();
@@ -389,6 +425,8 @@ function viewFile(filePath, fileName) {
             if (img.complete) {
                 updateTransform();
             }
+
+            // 不再注册键盘事件，无需移除
         }
     });
 }
@@ -418,11 +456,16 @@ function viewNewFile(index) {
         maxmin: true,
         area: ['90%', '90%'],
         content: '<div id="imageViewerContainer" style="position:relative;width:100%;height:100%;overflow:hidden;background:#000;cursor:grab;">' +
-            '<div id="imageViewerWrapper" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 0.1s;">' +
+            '<div id="imageViewerWrapper" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 0.3s ease-in-out;">' +
             '<img id="viewerImage" src="' + url + '" style="display:block;max-width:none;user-select:none;-webkit-user-drag:none;" alt="' + file.name + '" />' +
             '</div>' +
             '<div id="zoomIndicator" style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">100%</div>' +
-            '<div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">滚轮缩放 | 双击重置 | 拖拽移动</div>' +
+            '<div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,0.6);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;z-index:1000;">' +
+            '<button id="rotateLeftBtn" type="button" style="border:none;background:#409eff;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">左旋90°</button>' +
+            '<button id="resetViewBtn" type="button" style="border:none;background:#666;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">重置</button>' +
+            '<button id="rotateRightBtn" type="button" style="border:none;background:#409eff;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">右旋90°</button>' +
+            '<span style="margin-left:8px;opacity:0.85;">滚轮缩放 </span>' +
+            '</div>' +
             '</div>',
         btn: ['关闭'],
         yes: function (index) {
@@ -441,21 +484,40 @@ function viewNewFile(index) {
                 layero.find('#imageViewerContainer').html('<div style="padding:40px;text-align:center;color:#fff;"><i class="fa fa-exclamation-triangle" style="font-size:48px;color:#f56c6c;"></i><p style="margin-top:20px;">图片加载失败</p></div>');
             };
 
-            // 初始化缩放和拖拽变量
+            // 初始化缩放、旋转和拖拽变量
             var scale = 1;
             var minScale = 0.1;
             var maxScale = 5;
             var translateX = 0;
             var translateY = 0;
+            var rotation = 0; // 以度为单位，支持持续累加
             var isDragging = false;
             var startX = 0;
             var startY = 0;
             var lastTranslateX = 0;
             var lastTranslateY = 0;
 
+            // 规范化角度到 0-360 范围（用于CSS显示）
+            function normalizeRotation(angle) {
+                // 规范化到 0-360 范围
+                var normalized = angle % 360;
+                if (normalized < 0) {
+                    normalized += 360;
+                }
+                return normalized;
+            }
+
             // 更新图片显示
-            function updateTransform() {
-                var transform = 'translate(' + (translateX + (-50)) + '%, ' + (translateY + (-50)) + '%) scale(' + scale + ')';
+            function updateTransform(enableTransition) {
+                // 根据参数决定是否启用过渡动画（旋转时启用，缩放/拖拽时禁用以保持快速响应）
+                if (enableTransition) {
+                    wrapper.style.transition = 'transform 0.3s ease-in-out';
+                } else {
+                    wrapper.style.transition = 'none';
+                }
+                // 直接使用 rotation 值，CSS 可以接受任何角度值（包括负数和大数值）
+                // CSS 会自动处理，rotate(360deg) = rotate(0deg)，但保持累积值可以避免跳回的感觉
+                var transform = 'translate(' + (translateX + (-50)) + '%, ' + (translateY + (-50)) + '%) rotate(' + rotation + 'deg) scale(' + scale + ')';
                 wrapper.style.transform = transform;
                 zoomIndicator.textContent = Math.round(scale * 100) + '%';
             }
@@ -507,25 +569,6 @@ function viewNewFile(index) {
                 updateTransform();
             }, { passive: false });
 
-            // 双击重置
-            container.addEventListener('dblclick', function (e) {
-                e.preventDefault();
-                scale = 1;
-                translateX = 0;
-                translateY = 0;
-                updateTransform();
-            });
-
-            // 拖拽移动
-            container.addEventListener('mousedown', function (e) {
-                if (scale > 1) {
-                    isDragging = true;
-                    startX = e.clientX - translateX;
-                    startY = e.clientY - translateY;
-                    container.style.cursor = 'grabbing';
-                }
-            });
-
             container.addEventListener('mousemove', function (e) {
                 if (isDragging && scale > 1) {
                     translateX = e.clientX - startX;
@@ -553,6 +596,37 @@ function viewNewFile(index) {
                 container.style.cursor = scale > 1 ? 'grab' : 'default';
             });
 
+            // 旋转按钮与快捷键
+            var rotateLeftBtn = layero.find('#rotateLeftBtn')[0];
+            var rotateRightBtn = layero.find('#rotateRightBtn')[0];
+            var resetViewBtn = layero.find('#resetViewBtn')[0];
+
+            if (rotateLeftBtn) {
+                rotateLeftBtn.addEventListener('click', function () {
+                    // 直接减90度，允许角度为负数或超过360度，CSS会自动处理
+                    rotation = rotation - 90;
+                    updateTransform(true); // 启用过渡动画
+                });
+            }
+            if (rotateRightBtn) {
+                rotateRightBtn.addEventListener('click', function () {
+                    // 直接加90度，允许角度超过360度，CSS会自动处理（rotate(360deg)和rotate(0deg)视觉效果相同）
+                    rotation = rotation + 90;
+                    updateTransform(true); // 启用过渡动画
+                });
+            }
+            if (resetViewBtn) {
+                resetViewBtn.addEventListener('click', function () {
+                    scale = 1;
+                    translateX = 0;
+                    translateY = 0;
+                    rotation = 0;
+                    updateTransform(true); // 重置时启用过渡动画
+                });
+            }
+
+            // 键盘旋转已取消，避免未定义处理器导致错误
+
             // 图片加载完成后初始化
             img.onload = function () {
                 updateTransform();
@@ -566,6 +640,7 @@ function viewNewFile(index) {
         end: function () {
             // 清理 Blob URL，释放内存
             URL.revokeObjectURL(url);
+            // 不再注册键盘事件，无需移除
         }
     });
 }

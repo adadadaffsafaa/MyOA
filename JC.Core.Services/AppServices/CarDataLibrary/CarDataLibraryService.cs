@@ -414,11 +414,23 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     var attachment = await GetAttachmentDto(file);
                     attachmentList.Add(attachment);
                 }
+                var creator = "";
+                if (userId.IsNotBlank())
+                {
+                    var user = await _context.Users.Where(x => x.Id == userId).Select(x => x.RealName).FirstOrDefaultAsync();
+                    creator = user;
+                }
+
+                if (remarks.IsNotBlank())
+                {
+                    remarks = creator + "-" + DateTime.Now + "-" + remarks;
+                }
 
                 CarDataLibraryEntity entity = new()
                 {
                     CarNum = carNum,
-                    Remarks = remarks
+                    Remarks = remarks,
+                    Creator = creator
                 };
 
                 entity.Init();
@@ -426,11 +438,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 {
                     entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachmentList);
                 }
-                if (userId.IsNotBlank())
-                {
-                    var user = await _context.Users.Where(x => x.Id == userId).Select(x => x.RealName).FirstOrDefaultAsync();
-                    entity.Creator = user;
-                }
+               
 
                 entity.DataSource = DataSourceType.DingTalk;
                 _context.CarDataLibrary.Add(entity);

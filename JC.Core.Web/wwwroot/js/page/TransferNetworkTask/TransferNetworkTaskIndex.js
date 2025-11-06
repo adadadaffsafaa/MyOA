@@ -127,8 +127,7 @@ function backTask(id) {
             '<div class="form-group">' +
             '<label>退回类型：<span class="red">*</span></label>' +
             '<select id="backType" class="form-control">' +
-            '<option value="">请选择退回类型</option>' +
-            '<option value="资料不全">资料不全</option>' +
+            '<option value="资料不全" selected>资料不全</option>' +
             '<option value="信息错误">信息错误</option>' +
             '<option value="其他">其他</option>' +
             '</select>' +
