@@ -1,0 +1,132 @@
+@model JC.Core.Models.OtherTasks.TransferNetworkTaskDto
+@{
+    ViewBag.Title = "查看转网任务";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>车牌号：</label>
+                                <div class="form-control text-background-color">@Model.CarNum</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>备注：</label>
+                                <div class="form-control text-background-color" style="min-height:100px;">@Model.Remarks</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>处理状态：</label>
+                                <div class="form-control text-background-color">@Model.ProcessState</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.ProcessState != "待处理")
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>处理人：</label>
+                                    <div class="form-control text-background-color">@Model.ProcessName</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>处理时间：</label>
+                                    <div class="form-control text-background-color">@(Model.ProcessTime?.ToString("yyyy-MM-dd HH:mm:ss"))</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.ProcessState == "已退回")
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>退回类型：</label>
+                                    <div class="form-control text-background-color">@Model.BackType</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>退回原因：</label>
+                                    <div class="form-control text-background-color" style="min-height:100px;">@Model.BackRemarks</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label>附件：</label>
+                                <div id="attachmentsList"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                    <i class="fa fa-times"></i> 关闭
+                                </button>
+                                <button type="button" class="btn btn-success" onclick="downloadAllFiles()">
+                                    <i class="fa fa-download"></i> 下载全部文件
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* 隐藏字段用于传递数据到JS *@
+                    <input type="hidden" id="CarNum" value="@Model.CarNum" />
+                    <input type="hidden" id="TaskId" value="@Model.Id" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskSelectDetail.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskSelectDetail.js" asp-append-version="true"></script>
+    </environment>
+}
+

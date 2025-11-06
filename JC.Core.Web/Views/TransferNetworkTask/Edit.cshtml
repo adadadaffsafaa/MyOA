@@ -1,0 +1,146 @@
+@model JC.Core.Models.OtherTasks.TransferNetworkTaskUpdateDto
+@{
+    ViewBag.Title = "编辑转网任务";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .input-group1 {
+        width: 18px;
+        height: 18px;
+    }
+    .input-group2 {
+        width: 18px;
+        height: 18px;
+    }
+
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.Id)
+                        <input type="hidden" id="existingAttachments" value="" />
+                        <input type="hidden" id="originalCarNum" value="@(Model.CarNum)" />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CarNum">车牌号 <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input asp-for="CarNum" id="CarNum" class="form-control" placeholder="输入车牌号..." onblur="loadCarDataLibraryAttachments()" />
+                                        <span asp-validation-for="CarNum"></span>
+                                        <div class="input-group-btn">
+                                            <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                                <span class="caret"></span>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-right" role="menu" style="overflow:auto"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="Remarks">历史备注：</label>
+                                    @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control text-background-color", disabled = "disabled" , rows = "5"})
+                                    @Html.ValidationMessageFor(m => m.Remarks)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="NewRemarks">备注：</label>
+                                    @Html.TextAreaFor(m => m.NewRemarks, new { @class = "form-control", rows = "2"})
+                                    @Html.ValidationMessageFor(m => m.NewRemarks)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="fileInput">附件</label>
+                                    <input type="file" id="fileInput" name="files" multiple accept=".jpg,.jpeg,.png,.gif,.bmp" class="form-control" style="display:none;" />
+                                    <input type="file" id="folderInput" name="folders" webkitdirectory directory multiple class="form-control" style="display:none;" />
+                                    <div style="margin-top:8px;margin-bottom:8px;">
+                                        <button type="button" id="selectFileBtn" class="btn btn-primary" style="margin-right:10px;">
+                                            <i class="fa fa-file"></i> 选择文件
+                                        </button>
+                                        <button type="button" id="selectFolderBtn" class="btn btn-success">
+                                            <i class="fa fa-folder"></i> 选择文件夹
+                                        </button>
+                                    </div>
+                                    <div id="dropArea" style="margin-top:8px;padding:40px 12px;border:2px dashed #ccc;border-radius:8px;text-align:center;color:#666;cursor:pointer;transition:all 0.3s;background:#fafafa;">
+                                        <i class="fa fa-cloud-upload" style="font-size:48px;color:#409eff;margin-bottom:10px;"></i>
+                                        <div style="font-size:16px;margin-bottom:8px;">点击选择文件或将文件拖拽到这里</div>
+                                        <div style="font-size:12px;color:#999;">支持 JPG/PNG/GIF/BMP 格式，可同时选择多个文件或整个文件夹</div>
+                                    </div>
+                                    <small class="form-text text-danger" style="margin-top:8px;">
+                                        <i class="fa fa-info-circle"></i> 提示：可按住 Ctrl 键多选文件，或直接拖入文件/文件夹
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div id="fileList" class="form-group">
+                                    <label>已选择的文件：</label>
+                                    <div id="selectedFiles"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-primary" onclick="saveEdit()">
+                                        <i class="fa fa-save"></i> 保存
+                                    </button>
+                                    <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                        <i class="fa fa-times"></i> 取消
+                                    </button>
+                                     <button type="button" class="btn btn-success" onclick="downloadAllFiles()">
+                                        <i class="fa fa-download"></i> 下载全部文件
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskEdit.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskEdit.min.js" asp-append-version="true"></script>
+    </environment>
+}
+

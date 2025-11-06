@@ -1282,6 +1282,42 @@
       "wwwroot/js/page/ReplaceGpsDeviceModeProve/PrintedProve.js"
     ]
   },
+
+  {
+    "outputFileName": "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskIndex.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskAdd.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskAdd.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskEdit.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskEdit.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/TransferNetworkTask/DownloadProve.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/TransferNetworkTask/DownloadProve.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskSelectDetail.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskSelectDetail.js"
+    ]
+  },
+
   {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [

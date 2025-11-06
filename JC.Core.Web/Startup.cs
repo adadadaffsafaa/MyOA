@@ -31,6 +31,7 @@ using JC.Core.Interfaces.Install;
 using JC.Core.Interfaces.InSurance;
 using JC.Core.Interfaces.Logging;
 using JC.Core.Interfaces.OneStop;
+using JC.Core.Interfaces.OtherTasks;
 using JC.Core.Interfaces.PrivateTruckDataAnalysis;
 using JC.Core.Interfaces.Prove;
 using JC.Core.Interfaces.RoutineTask;
@@ -66,6 +67,7 @@ using JC.Core.Services.AppServices.Install;
 using JC.Core.Services.AppServices.InSurance;
 using JC.Core.Services.AppServices.Logging;
 using JC.Core.Services.AppServices.OneStop;
+using JC.Core.Services.AppServices.OtherTasks;
 using JC.Core.Services.AppServices.PrivateTruckDataAnalysis;
 using JC.Core.Services.AppServices.Prove;
 using JC.Core.Services.AppServices.RoutineTask;
@@ -734,6 +736,9 @@ namespace JC.Core.Web
 
             //更换卫星定位装置模式证明
             services.AddScoped<IReplaceGpsDeviceModeProveService, ReplaceGpsDeviceModeProveService>();
+
+            //转网任务证明
+            services.AddScoped<ITransferNetworkTaskService, TransferNetworkTaskService>();
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

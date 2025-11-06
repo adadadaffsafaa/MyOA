@@ -1,0 +1,56 @@
+using JC.Core.Models.Customer;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+
+namespace JC.Core.Models.OtherTasks
+{
+    /// <summary>
+    /// 转网任务更新DTO
+    /// </summary>
+    public class TransferNetworkTaskUpdateDto
+    {
+        /// <summary>
+        /// 主键
+        /// </summary>
+        [Display(Name = "主键")]
+        [Required(ErrorMessage = "主键不能为空")]
+        public string Id { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        [Display(Name = "车牌号")]
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        [Display(Name = "备注")]
+        public string Remarks { get; set; }
+
+        /// <summary>
+        /// 备注
+        /// </summary>
+        [Display(Name = "备注")]
+        public string NewRemarks { get; set; }
+
+        /// <summary>
+        /// 更新人
+        /// </summary>
+        [Display(Name = "更新人")]
+        public string Updater { get; set; }
+
+        /// <summary>
+        /// 更新时间
+        /// </summary>
+        [Display(Name = "更新时间")]
+        public DateTime UpdateTime { get; set; } = DateTime.Now;
+
+        /// <summary>
+        /// 附件列表
+        /// </summary>
+        public List<AttachmentDto> Attachments { get; set; } = new List<AttachmentDto>();
+    }
+}
+

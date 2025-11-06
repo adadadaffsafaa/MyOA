@@ -1,0 +1,156 @@
+@{
+    ViewBag.Title = "转网任务";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
+                <button id="batchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
+                <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
+                <button id="btnBatchDownload" type="button" class="btn btn-success" onclick="batchDownload()"><img src="/images/tianjia.png">&nbsp;批量下载</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="CarNum" name="CarNum" type="text" class="input form-control" placeholder="请输入车牌号" />
+                        </td>
+                        <td align="right">
+                            创建人
+                        </td>
+                        <td>
+                            <select id="CreatorId" style="width:200px" name="CreatorId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right">
+                            处理状态
+                        </td>
+                        <td>
+                            <select id="ProcessState" style="width:200px" name="ProcessState" class="form-control">
+                                <option value="">全部</option>
+                                <option value="待处理">待处理</option>
+                                <option value="已处理">已处理</option>
+                                <option value="已退回">已退回</option>
+                            </select>
+                        </td>
+                        <td align="right">
+                            退回类型状态
+                        </td>
+                        <td>
+                            <select id="BackType" style="width:200px" name="BackType" class="form-control">
+                                <option value="">全部</option>
+                                <option value="资料不全">资料不全</option>
+                                <option value="信息错误">信息错误</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </td>
+                    </tr>
+                     <tr>
+                        <td align="right">
+                            备注
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="Remarks" name="Remarks" type="text" class="input form-control" placeholder="请输入备注" />
+                        </td>
+                        <td align="right">
+                            退回备注
+                        </td>
+                        <td>
+                            <input style="width:200px;" id="BackRemarks" name="BackRemarks" type="text" class="input form-control" placeholder="请输入退回备注" />
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
+            <input id="AddRight" name="AddRight" hidden="hidden" value="'@ViewBag.AddRight'" />
+            <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
+            <input id="ProcessRight" name="ProcessRight" hidden="hidden" value="'@ViewBag.ProcessRight'" />
+            <input id="BackRight" name="BackRight" hidden="hidden" value="'@ViewBag.BackRight'" />
+            <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskIndex.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskIndex.min.js" asp-append-version="true"></script>
+    </environment>
+}
+

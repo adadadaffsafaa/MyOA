@@ -1,0 +1,140 @@
+using JC.Core.Infrastructure;
+using JC.Core.Models;
+using JC.Core.Models.OtherTasks;
+using JC.Core.Models.Customer;
+using JC.Core.Models.Filters.OtherTasks;
+using Microsoft.AspNetCore.Http;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using JC.Core.Models.Enum;
+
+namespace JC.Core.Interfaces.OtherTasks
+{
+    /// <summary>
+    /// 转网任务接口
+    /// </summary>
+    public interface ITransferNetworkTaskService
+    {
+        /// <summary>
+        /// 分页搜索
+        /// </summary>
+        /// <param name="filters">查询过滤参数</param>
+        /// <returns></returns>
+        Task<PagedResult<TransferNetworkTaskDto>> SearchAsync(TransferNetworkTaskFilters filters);
+
+        /// <summary>
+        /// 获取车牌列表（从CarDataLibrary）
+        /// </summary>
+        /// <param name="searchValue">前端查询值</param>
+        /// <param name="pageIndex">当前页数</param>
+        /// <param name="pageSize">每页显示数据量</param>
+        /// <returns></returns>
+        Task<List<TransferNetworkTaskDto>> GetCarNumListAsync(string searchValue, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 添加
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<string> AddAsync(TransferNetworkTaskAddDto dto);
+
+        /// <summary>
+        /// 根据主键查询模型
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<TransferNetworkTaskDto> FindAsync(string id);
+
+        /// <summary>
+        /// 编辑储存
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <returns></returns>
+        Task<bool> UpdateAsync(TransferNetworkTaskUpdateDto dto);
+
+        /// <summary>
+        /// 删除
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="updater">编辑人</param>
+        /// <returns></returns>
+        Task<bool> DeleteAsync(string id, string updater);
+
+        /// <summary>
+        /// 处理任务
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="processName">处理人</param>
+        /// <returns></returns>
+        Task<bool> ProcessAsync(string id, string processName);
+
+        /// <summary>
+        /// 退回任务
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="processName">处理人</param>
+        /// <param name="backType">退回类型</param>
+        /// <param name="backRemarks">退回原因</param>
+        /// <returns></returns>
+        Task<bool> BackAsync(string id, string processName, string backType, string backRemarks);
+
+        /// <summary>
+        /// 根据车牌号获取CarDataLibrary的附件
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        Task<List<AttachmentDto>> GetCarDataLibraryAttachmentsAsync(string carNum);
+
+        /// <summary>
+        /// 处理文件上传并保存新增
+        /// </summary>
+        /// <param name="dto">新增模型</param>
+        /// <param name="files">上传的文件集合</param>
+        /// <param name="creator">创建者</param>
+        /// <param name="carDataLibraryAttachmentsJson">保留的CarDataLibrary附件JSON</param>
+        /// <returns></returns>
+        Task<StatusDto> SaveAddWithFilesAsync(TransferNetworkTaskAddDto dto, IFormFileCollection files, string creator, string carDataLibraryAttachmentsJson = null);
+
+        /// <summary>
+        /// 处理文件上传并保存编辑
+        /// </summary>
+        /// <param name="dto">编辑模型</param>
+        /// <param name="files">上传的文件集合</param>
+        /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
+        /// <param name="updater">更新者</param>
+        /// <returns></returns>
+        Task<StatusDto> SaveEditWithFilesAsync(TransferNetworkTaskUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string updater);
+
+        /// <summary>
+        /// 处理文件上传的公共方法
+        /// </summary>
+        /// <param name="files">文件集合</param>
+        /// <returns></returns>
+        Task<List<AttachmentDto>> ProcessFileUploadAsync(IFormFileCollection files);
+
+        /// <summary>
+        /// 下载所有文件（压缩包）
+        /// </summary>
+        /// <param name="id">转网任务ID</param>
+        /// <returns></returns>
+        Task<(byte[] fileBytes, string fileName)> DownloadAllFilesAsync(string id);
+
+        /// <summary>
+        /// 批量下载多个任务的文件（压缩包，每个车牌一个文件夹）
+        /// </summary>
+        /// <param name="ids">转网任务ID列表</param>
+        /// <returns></returns>
+        Task<(byte[] fileBytes, string fileName)> BatchDownloadFilesAsync(List<string> ids);
+
+        /// <summary>
+        /// 更新或创建CarDataLibrary的附件
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="attachments">附件列表</param>
+        /// <param name="userId">操作人</param>
+        /// <param name="replaceAll">是否完全替换（true：完全替换，false：合并）</param>
+        /// <returns></returns>
+        Task<bool> UpdateOrCreateCarDataLibraryAsync(string carNum, List<AttachmentDto> attachments, string userId, bool replaceAll = false);
+    }
+}
+

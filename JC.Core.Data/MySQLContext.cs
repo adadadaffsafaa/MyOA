@@ -909,6 +909,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<ReplaceGpsDeviceModeProveEntity> ReplaceGpsDeviceModeProve { get; set; }
 
+        /// <summary>
+        /// 实体类--转网任务实体
+        /// </summary>
+        public DbSet<TransferNetworkTaskEntity> TransferNetworkTask { get; set; }
+
         #endregion
     }
 }

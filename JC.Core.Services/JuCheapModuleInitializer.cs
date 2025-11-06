@@ -31,6 +31,7 @@ using JC.Core.Models.CarDataLibrary;
 using JC.Core.Data.Entity.CarDataLibrary;
 using JC.Core.Models.Prove;
 using JC.Core.Data.Entity.Prove;
+using JC.Core.Models.OtherTasks;
 
 namespace JC.CoreServices
 {
@@ -397,6 +398,9 @@ namespace JC.CoreServices
 
             //更换卫星定位装置模式证明
             config.CreateMap<ReplaceGpsDeviceModeProveDto, ReplaceGpsDeviceModeProveEntity>().ReverseMap();
+
+            //转网任务
+            config.CreateMap<TransferNetworkTaskAddDto, TransferNetworkTaskEntity>().ReverseMap();
         }
     }
 }
