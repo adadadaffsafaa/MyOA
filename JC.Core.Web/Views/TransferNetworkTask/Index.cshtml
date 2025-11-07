@@ -80,29 +80,40 @@
                             <select id="CreatorId" style="width:200px" name="CreatorId" class="form-control" placeholder=""></select>
                         </td>
                         <td align="right">
-                            处理状态
+                            提交状态
                         </td>
                         <td>
-                            <select id="ProcessState" style="width:200px" name="ProcessState" class="form-control">
+                            <select id="SubmitStatus" style="width:200px" name="SubmitStatus" class="form-control">
                                 <option value="">全部</option>
-                                <option value="待处理">待处理</option>
-                                <option value="已处理">已处理</option>
-                                <option value="已退回">已退回</option>
+                                <option value="未提交">未提交</option>
+                                <option value="已提交">已提交</option>
                             </select>
                         </td>
                         <td align="right">
-                            退回类型状态
+                            资料完整性
                         </td>
                         <td>
-                            <select id="BackType" style="width:200px" name="BackType" class="form-control">
+                            <select id="DataIntegrity" style="width:200px" name="DataIntegrity" class="form-control">
                                 <option value="">全部</option>
-                                <option value="资料不全">资料不全</option>
-                                <option value="信息错误">信息错误</option>
-                                <option value="其他">其他</option>
+                                <option value="完整">完整</option>
+                                <option value="不完整">不完整</option>
                             </select>
                         </td>
                     </tr>
                      <tr>
+                        <td align="right">
+                            结果状态
+                        </td>
+                        <td>
+                            <select id="ResultStatus" style="width:200px" name="ResultStatus" class="form-control">
+                                <option value="">全部</option>
+                                <option value="待处理">待处理</option>
+                                <option value="待补充">待补充</option>
+                                <option value="已补充、待处理">已补充、待处理</option>
+                                <option value="退回">退回</option>
+                                <option value="完成">完成</option>
+                            </select>
+                        </td>
                         <td align="right">
                             备注
                         </td>
@@ -110,10 +121,10 @@
                             <input style="width:200px;" id="Remarks" name="Remarks" type="text" class="input form-control" placeholder="请输入备注" />
                         </td>
                         <td align="right">
-                            退回备注
+                            处理备注
                         </td>
                         <td>
-                            <input style="width:200px;" id="BackRemarks" name="BackRemarks" type="text" class="input form-control" placeholder="请输入退回备注" />
+                            <input style="width:200px;" id="BackRemarks" name="BackRemarks" type="text" class="input form-control" placeholder="请输入处理备注" />
                         </td>
                         <td>
                             <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>

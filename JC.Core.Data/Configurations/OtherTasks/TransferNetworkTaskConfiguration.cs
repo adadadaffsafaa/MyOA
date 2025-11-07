@@ -19,12 +19,15 @@ namespace JC.Core.Data.Configurations.OtherTasks
             builder.Property(e => e.Creator);
             builder.Property(e => e.CreateDateTime);
             builder.Property(e => e.IsDeleted).IsRequired();
-            builder.Property(e => e.CarNum).HasMaxLength(50);
+            builder.Property(e => e.CarNum);
             builder.Property(e => e.Remarks);
             builder.Property(e => e.ProcessTime);
             builder.Property(e => e.ProcessName).HasMaxLength(100);
-            builder.Property(e => e.ProcessState).HasMaxLength(50);
-            builder.Property(e => e.BackType).HasMaxLength(50);
+            builder.Property(e => e.ProcessState);
+            builder.Property(e => e.BackType);
+            builder.Property(e => e.SubmitStatus);
+            builder.Property(e => e.DataIntegrity);
+            builder.Property(e => e.ResultStatus);
             builder.Property(e => e.BackRemarks);
         }
     }

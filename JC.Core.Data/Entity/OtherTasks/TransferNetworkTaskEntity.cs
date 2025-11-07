@@ -40,6 +40,24 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string ProcessState { get; set; }
 
         /// <summary>
+        /// 提交状态：（未提交，已提交）
+        /// </summary>
+        [Description("提交状态：（未提交，已提交）")]
+        public string SubmitStatus { get; set; }
+
+        /// <summary>
+        /// 资料完整性（完整，不完整）
+        /// </summary>
+        [Description("资料完整性（完整，不完整）")]
+        public string DataIntegrity { get; set; }
+
+        /// <summary>
+        /// 结果状态：(待处理,待补充,已补充、待处理,退回,完成)
+        /// </summary>
+        [Description("结果状态：(待处理,待补充,已补充、待处理,退回,完成)")]
+        public string ResultStatus { get; set; }
+
+        /// <summary>
         /// 退回类型
         /// </summary>
         [Description("退回类型")]

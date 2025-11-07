@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace JC.Core.Models.OtherTasks
@@ -45,6 +46,24 @@ namespace JC.Core.Models.OtherTasks
         public string ProcessState { get; set; }
 
         /// <summary>
+        /// 提交状态：（未提交，已提交）
+        /// </summary>
+        [Display(Name = "提交状态：（未提交，已提交）")]
+        public string SubmitStatus { get; set; }
+
+        /// <summary>
+        /// 资料完整性（完整，不完整）
+        /// </summary>
+        [Display(Name = "资料完整性（完整，不完整）")]
+        public string DataIntegrity { get; set; }
+
+        /// <summary>
+        /// 结果状态：(待处理,待补充,已补充、待处理,退回,完成)
+        /// </summary>
+        [Display(Name = "结果状态：(待处理,待补充,已补充、待处理,退回,完成)")]
+        public string ResultStatus { get; set; }
+
+        /// <summary>
         /// 退回类型
         /// </summary>
         [Display(Name = "退回类型")]
@@ -79,6 +98,11 @@ namespace JC.Core.Models.OtherTasks
         /// </summary>
         [Display(Name = "更新时间")]
         public DateTime? UpdateTime { get; set; }
+
+        /// <summary>
+        /// 历史处理情况列表
+        /// </summary>
+        public List<TransferNetworkTaskProcessHistoryDto> ProcessHistory { get; set; } = new List<TransferNetworkTaskProcessHistoryDto>();
     }
 }
 

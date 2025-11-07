@@ -33,6 +33,21 @@ namespace JC.Core.Models.Filters.OtherTasks
         public string ProcessState { get; set; }
 
         /// <summary>
+        /// 提交状态
+        /// </summary>
+        public string SubmitStatus { get; set; }
+
+        /// <summary>
+        /// 资料完整性
+        /// </summary>
+        public string DataIntegrity { get; set; }
+
+        /// <summary>
+        /// 结果状态
+        /// </summary>
+        public string ResultStatus { get; set; }
+
+        /// <summary>
         /// 创建人
         /// </summary>
         public string CreatorId { get; set; }

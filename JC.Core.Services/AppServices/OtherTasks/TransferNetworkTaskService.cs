@@ -64,6 +64,9 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     ProcessState = x.ProcessState,
                     BackType = x.BackType,
                     BackRemarks = x.BackRemarks,
+                    SubmitStatus = x.SubmitStatus,
+                    DataIntegrity = x.DataIntegrity,
+                    ResultStatus = x.ResultStatus,
                     CreateDateTime = x.CreateDateTime,
                     Creator = x.Creator,
                     Updater = x.Updater,
@@ -134,6 +137,8 @@ namespace JC.Core.Services.AppServices.OtherTasks
             {
                 var entity = _mapper.Map<TransferNetworkTaskAddDto, TransferNetworkTaskEntity>(dto);
                 entity.ProcessState = "待处理";
+                entity.SubmitStatus = "未提交";
+                entity.ResultStatus = "待处理";
 
                 if (entity.Remarks.IsNotBlank())
                 {
@@ -172,12 +177,32 @@ namespace JC.Core.Services.AppServices.OtherTasks
                         ProcessState = x.ProcessState,
                         BackType = x.BackType,
                         BackRemarks = x.BackRemarks,
+                        SubmitStatus = x.SubmitStatus,
+                        DataIntegrity = x.DataIntegrity,
+                        ResultStatus = x.ResultStatus,
                         CreateDateTime = x.CreateDateTime,
                         Creator = x.Creator,
                         Updater = x.Updater,
                         UpdateTime = x.UpdateTime
                     })
                     .FirstOrDefaultAsync();
+
+                if (entity != null)
+                {
+                    // 获取历史处理记录
+                    var processHistory = await _context.TransferNetworkTaskProcess
+                        .Where(x => x.TaskId == id)
+                        .OrderByDescending(x => x.ProcessTime)
+                        .Select(x => new TransferNetworkTaskProcessHistoryDto
+                        {
+                            Processor = x.Processor,
+                            ProcessTime = x.ProcessTime,
+                            ActionType = x.ActionType,
+                            Remarks = x.Remarks
+                        })
+                        .ToListAsync();
+                    entity.ProcessHistory = processHistory;
+                }
 
                 return entity;
             }
@@ -215,6 +240,16 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 entity.ProcessState = "待处理";
                 entity.BackType = null;
                 entity.BackRemarks = null;
+                
+                // 编辑重新提交后，待补充状态的数据修改结果状态为已补充待处理，其他状态都修改为待处理
+                if (entity.ResultStatus == "待补充")
+                {
+                    entity.ResultStatus = "已补充、待处理";
+                }
+                else
+                {
+                    entity.ResultStatus = "待处理";
+                }
 
                 await _context.SaveChangesAsync();
                 return true;
@@ -853,9 +888,19 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 query = query.Where(x => x.Remarks.Contains(filters.Remarks));
             }
 
-            if (!string.IsNullOrEmpty(filters.ProcessState))
+            if (!string.IsNullOrEmpty(filters.SubmitStatus))
             {
-                query = query.Where(x => x.ProcessState == filters.ProcessState);
+                query = query.Where(x => x.SubmitStatus == filters.SubmitStatus);
+            }
+
+            if (!string.IsNullOrEmpty(filters.DataIntegrity))
+            {
+                query = query.Where(x => x.DataIntegrity == filters.DataIntegrity);
+            }
+
+            if (!string.IsNullOrEmpty(filters.ResultStatus))
+            {
+                query = query.Where(x => x.ResultStatus == filters.ResultStatus);
             }
 
             if (!string.IsNullOrEmpty(filters.CreatorId))
@@ -865,14 +910,6 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 {
                     query = query.Where(x => user.RealName == x.Creator);
                 }
-            }
-            if (!string.IsNullOrEmpty(filters.BackType))
-            {
-                query = query.Where(x => x.BackType.Contains(filters.BackType));
-            }
-            if (!string.IsNullOrEmpty(filters.Remarks))
-            {
-                query = query.Where(x => x.Remarks.Contains(filters.Remarks));
             }
             if (!string.IsNullOrEmpty(filters.BackRemarks))
             {
@@ -890,6 +927,110 @@ namespace JC.Core.Services.AppServices.OtherTasks
             }
 
             return query.Where(x => !x.IsDeleted).OrderByDescending(x => x.CreateDateTime);
+        }
+
+        /// <summary>
+        /// 获取处理页面DTO
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        public async Task<TransferNetworkTaskProcessDto> GetProcessDtoAsync(string id)
+        {
+            try
+            {
+                var entity = await _context.TransferNetworkTask
+                    .Where(x => x.Id == id && !x.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                if (entity == null)
+                {
+                    return null;
+                }
+
+                // 获取历史处理记录
+                var processHistory = await _context.TransferNetworkTaskProcess
+                    .Where(x => x.TaskId == id)
+                    .OrderByDescending(x => x.ProcessTime)
+                    .Select(x => new TransferNetworkTaskProcessHistoryDto
+                    {
+                        Processor = x.Processor,
+                        ProcessTime = x.ProcessTime,
+                        ActionType = x.ActionType,
+                        Remarks = x.Remarks
+                    })
+                    .ToListAsync();
+
+                var dto = new TransferNetworkTaskProcessDto
+                {
+                    Id = entity.Id,
+                    CarNum = entity.CarNum,
+                    Remarks = entity.Remarks,
+                    SubmitStatus = "已提交",
+                    DataIntegrity = "完整",
+                    ResultStatus = "完成",
+                    ProcessHistory = processHistory
+                };
+
+                return dto;
+            }
+            catch (Exception ex)
+            {
+                log.Error($"获取处理页面DTO失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 保存处理结果
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="submitStatus">提交状态</param>
+        /// <param name="dataIntegrity">资料完整性</param>
+        /// <param name="resultStatus">结果状态</param>
+        /// <param name="processRemarks">处理备注</param>
+        /// <param name="processor">处理人</param>
+        /// <returns></returns>
+        public async Task<bool> SaveProcessAsync(string id, string submitStatus, string dataIntegrity, string resultStatus, string processRemarks, string processor)
+        {
+            try
+            {
+                var entity = await _context.TransferNetworkTask.FindAsync(id);
+                if (entity == null)
+                {
+                    return false;
+                }
+
+                // 新增处理记录到子表
+                var processEntity = new TransferNetworkTaskProcessEntity
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    TaskId = id,
+                    Processor = processor,
+                    ProcessTime = DateTime.Now,
+                    ActionType = resultStatus,
+                    Remarks = processRemarks
+                };
+
+                _context.TransferNetworkTaskProcess.Add(processEntity);
+
+                // 更新主表
+                entity.SubmitStatus = submitStatus;
+                entity.DataIntegrity = dataIntegrity;
+                entity.ResultStatus = resultStatus;
+                entity.BackRemarks = processRemarks; // 将处理备注更新到BackRemarks字段
+                entity.ProcessState = "已处理";
+                entity.ProcessName = processor;
+                entity.ProcessTime = DateTime.Now;
+                entity.UpdateTime = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                log.Error($"保存处理结果失败：{ex.Message}", ex);
+                throw;
+            }
         }
     }
 }

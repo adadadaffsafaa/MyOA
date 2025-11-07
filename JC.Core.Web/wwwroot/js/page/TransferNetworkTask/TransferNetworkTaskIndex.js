@@ -30,12 +30,12 @@ $("#Select").click(function (e) {
 function searchData() {
     var json = {
         CarNum: $("#CarNum").val(),
-        ProcessState: $("#ProcessState").val(),
         CreatorId: $("#CreatorId").val(),
-        BackType: $("#BackType").val(),
         BackRemarks: $("#BackRemarks").val(),
         Remarks: $("#Remarks").val(),
-        ProcessState: $("#ProcessState").val(),
+        SubmitStatus: $("#SubmitStatus").val(),
+        DataIntegrity: $("#DataIntegrity").val(),
+        ResultStatus: $("#ResultStatus").val(),
         BatchQueryId: "",
         Field: "",
         Separator: "",
@@ -92,92 +92,16 @@ function viewModel(id) {
 
 // 处理任务
 function processTask(id) {
-    layer.confirm('确定要处理该转网任务吗？', {
-        btn: ['确定', '取消']
-    }, function (index) {
-        $('#loading').show();
-        $.ajax({
-            url: '/TransferNetworkTask/Process',
-            type: 'POST',
-            data: { id: id },
-            success: function (data) {
-                $('#loading').hide();
-                if (data.success) {
-                    layer.msg('处理成功', { icon: 1 });
-                    $("#table_list").trigger("reloadGrid");
-                } else {
-                    layer.msg(data.message, { icon: 2 });
-                }
-            },
-            error: function () {
-                $('#loading').hide();
-                layer.msg('处理失败', { icon: 2 });
-            }
-        });
-        layer.close(index);
-    });
-}
-
-// 退回任务
-function backTask(id) {
-    layer.open({
-        type: 1,
-        title: '退回任务',
-        shadeClose: true,
-        shade: 0.3,
-        area: ['500px', '400px'],
-        content: '<div style="padding:20px;">' +
-            '<div class="form-group">' +
-            '<label>退回类型：<span class="red">*</span></label>' +
-            '<select id="backType" class="form-control">' +
-            '<option value="资料不全" selected>资料不全</option>' +
-            '<option value="信息错误">信息错误</option>' +
-            '<option value="其他">其他</option>' +
-            '</select>' +
-            '</div>' +
-            '<div class="form-group">' +
-            '<label>退回原因：<span class="red">*</span></label>' +
-            '<textarea id="backRemarks" class="form-control" rows="5" placeholder="请输入退回原因"></textarea>' +
-            '</div>' +
-            '</div>',
-        btn: ['确定', '取消'],
-        yes: function (index) {
-            var backType = $('#backType').val();
-            var backRemarks = $('#backRemarks').val();
-            if (!backType) {
-                layer.msg('请选择退回类型', { icon: 2 });
-                return;
-            }
-            if (!backRemarks || backRemarks.trim() === '') {
-                layer.msg('请输入退回原因', { icon: 2 });
-                return;
-            }
-
-            var $dlg = $('#layui-layer' + index);
-            var $yesBtn = $dlg.find('.layui-layer-btn0');
-            $yesBtn.prop('disabled', true).addClass('layui-btn-disabled');
-            var loadingIdx = layer.load(1, { shade: [0.3, '#000'] });
-            $.ajax({
-                url: '/TransferNetworkTask/Back',
-                type: 'POST',
-                data: { id: id, backType: backType, backRemarks: backRemarks },
-                success: function (data) {
-                    layer.close(loadingIdx);
-                    if (data.success) {
-                        layer.msg('退回成功', { icon: 1 });
-                        $("#table_list").trigger("reloadGrid");
-                        layer.close(index);
-                    } else {
-                        $yesBtn.prop('disabled', false).removeClass('layui-btn-disabled');
-                        layer.msg(data.message, { icon: 2 });
-                    }
-                },
-                error: function () {
-                    layer.close(loadingIdx);
-                    $yesBtn.prop('disabled', false).removeClass('layui-btn-disabled');
-                    layer.msg('退回失败', { icon: 2 });
-                }
-            });
+    parent.layer.open({
+        title: "处理转网任务",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/TransferNetworkTask/Process?id=' + id],
+        area: ['60%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
         }
     });
 }
@@ -255,7 +179,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/TransferNetworkTask/GetListWithPager',
-        colNames: ['操作', '主键', '车牌号', '备注', '处理状态', '退回类型', '创建人', '创建时间', '处理人', '处理时间'],
+        colNames: ['操作', '主键', '车牌号', '备注', '处理备注', '提交状态', '资料完整性', '结果状态', '创建人', '创建时间', '处理人', '处理时间'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 280, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
@@ -280,8 +204,10 @@ $(document).ready(function () {
                     return '<span title="' + escapeHtml(full) + '">' + escapeHtml(firstLine) + '</span>';
                 }
             },
-            { name: 'processState', index: 'ProcessState', width: 100, hidden: common.fieldVisible('ProcessState') },
-            { name: 'backType', index: 'BackType', width: 120, hidden: common.fieldVisible('BackType') },
+            { name: 'backRemarks', index: 'BackRemarks', width: 250, hidden: common.fieldVisible('BackRemarks') },
+            { name: 'submitStatus', index: 'SubmitStatus', width: 100, hidden: common.fieldVisible('SubmitStatus') },
+            { name: 'dataIntegrity', index: 'DataIntegrity', width: 120, hidden: common.fieldVisible('DataIntegrity') },
+            { name: 'resultStatus', index: 'ResultStatus', width: 120, hidden: common.fieldVisible('ResultStatus') },
             { name: 'creator', index: 'Creator', width: 120, hidden: common.fieldVisible('Creator') },
             {
                 name: 'createDateTime',
@@ -307,7 +233,8 @@ $(document).ready(function () {
             for (var i = 0; i < dataIDs.length; i++) {
                 var ids = dataIDs[i];
                 var id = ids.split("|");
-                var processState = allRowsInGrid[i].processState;
+                var resultStatus = allRowsInGrid[i].resultStatus;
+                var submitStatus = allRowsInGrid[i].submitStatus;
 
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
@@ -317,22 +244,30 @@ $(document).ready(function () {
                 auditAction += "<a onclick=\"viewModel('" + id[0] + "')\" style='color:#337ab7;margin-right:10px'>查看</a>";
                 auditAction += "<a onclick=\"downloadAllAttachments('" + id[0] + "')\" style='color:#5cb85c;margin-right:10px'>下载附件</a>";
 
-                if (processState == "待处理") {
+                if (resultStatus != "完成" && resultStatus != "退回") {
                     if (processRight == "'True'") {
-                        auditAction += "<a onclick=\"processTask('" + id[0] + "')\" style='color:#337ab7;margin-right:10px'>处理</a>";
-                    }
-                    if (backRight == "'True'") {
-                        auditAction += "<a onclick=\"backTask('" + id[0] + "')\" style='color:#f0ad4e;margin-right:10px'>退回</a>";
+                        auditAction += "<a onclick=\"processTask('" + id[0] + "')\" style='color:#d9534f;margin-right:10px'>处理</a>";
                     }
                 }
 
-                if (processState != "已处理") {
-                    if (editRight == "'True'") {
-                        auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-right:10px'>编辑</a>";
-                    }
-                    if (deleteRight == "'True'") {
-                        auditAction += "<a onclick=\"deleteTask('" + id[0] + "')\" style='color:#d9534f;margin-right:10px'>删除</a>";
-                    }
+                // ResultStatus不等于完成 且 SubmitStatus不等于已提交，都可以编辑以及删除
+                // SubmitStatus等于已提交，可以编辑不能删除
+                var canEdit = false;
+                var canDelete = false;
+
+                if (resultStatus != "完成" && submitStatus != "已提交") {
+                    canEdit = true;
+                    canDelete = true;
+                } else if (submitStatus == "已提交") {
+                    canEdit = true;
+                    canDelete = false;
+                }
+
+                if (canEdit && editRight == "'True'") {
+                    auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-right:10px'>编辑</a>";
+                }
+                if (canDelete && deleteRight == "'True'") {
+                    auditAction += "<a onclick=\"deleteTask('" + id[0] + "')\" style='color:#d9534f;margin-right:10px'>删除</a>";
                 }
 
                 auditAction += "</div>";

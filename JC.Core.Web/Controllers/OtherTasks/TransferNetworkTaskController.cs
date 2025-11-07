@@ -114,6 +114,7 @@ namespace JC.Core.Web.Controllers.OtherTasks
                 ProcessState = dto.ProcessState,
                 BackRemarks = dto.BackRemarks,
                 BackType = dto.BackType,
+                ProcessHistory = dto.ProcessHistory
             };
 
             return View(updateDto);
@@ -205,23 +206,43 @@ namespace JC.Core.Web.Controllers.OtherTasks
         }
 
         /// <summary>
-        /// 处理任务
+        /// 处理任务页面
         /// </summary>
         /// <param name="id">主键</param>
         /// <returns></returns>
-        [IgnoreRightFilter]
-        [Description("转网任务-处理")]
+        [Description("转网任务-处理页面")]
         public async Task<IActionResult> Process(string id)
+        {
+            var dto = await _transferNetworkTaskService.GetProcessDtoAsync(id);
+            if (dto == null)
+            {
+                return NotFound("转网任务不存在");
+            }
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 保存处理结果
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="submitStatus">提交状态</param>
+        /// <param name="dataIntegrity">资料完整性</param>
+        /// <param name="resultStatus">结果状态</param>
+        /// <param name="processRemarks">处理备注</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-保存处理结果")]
+        public async Task<IActionResult> SaveProcess(string id, string submitStatus, string dataIntegrity, string resultStatus, string processRemarks)
         {
             try
             {
-                var processName = User.Identity.GetLoginUserName();
-                var result = await _transferNetworkTaskService.ProcessAsync(id, processName);
+                var processor = User.Identity.GetLoginUserName();
+                var result = await _transferNetworkTaskService.SaveProcessAsync(id, submitStatus, dataIntegrity, resultStatus, processRemarks, processor);
                 if (result)
                 {
-                    return Json(new StatusDto { Success = true, Message = "处理成功" });
+                    return Json(new StatusDto { Success = true, Message = "提交成功" });
                 }
-                return Json(new StatusDto { Success = false, Message = "处理失败" });
+                return Json(new StatusDto { Success = false, Message = "提交失败" });
             }
             catch (Exception ex)
             {

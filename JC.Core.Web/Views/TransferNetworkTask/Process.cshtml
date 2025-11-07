@@ -1,0 +1,188 @@
+@model JC.Core.Models.OtherTasks.TransferNetworkTaskProcessDto
+@{
+    ViewBag.Title = "处理转网任务";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .text-background-color {
+        background-color: #e5e6e7;
+    }
+    .history-item {
+        padding: 10px;
+        margin-bottom: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background-color: #f9f9f9;
+    }
+    .history-item:last-child {
+        margin-bottom: 0;
+    }
+      #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form id="processForm">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.Id)
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>车牌号：</label>
+                                    <div class="form-control text-background-color">@Model.CarNum</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>用户备注：</label>
+                                    <div class="form-control text-background-color" style="min-height:100px;">@Model.Remarks</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label>历史处理情况：</label>
+                                    <div id="processHistory" style="max-height:300px;overflow-y:auto;">
+                                        @if (Model.ProcessHistory != null && Model.ProcessHistory.Count > 0)
+                                        {
+                                            foreach (var item in Model.ProcessHistory)
+                                            {
+                                                <div class="history-item">
+                                                    <strong>@item.Processor</strong> - @item.ProcessTime.ToString("yyyy-MM-dd HH:mm:ss") - @item.ActionType
+                                                    @if (!string.IsNullOrEmpty(item.Remarks))
+                                                    {
+                                                        <br />
+                                                        <span style="color:#666;">备注：@item.Remarks</span>
+                                                    }
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="history-item" style="text-align:center;color:#999;">
+                                                暂无处理记录
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="SubmitStatus">提交状态 <span class="text-danger">*</span></label>
+                                    <select asp-for="SubmitStatus" id="SubmitStatus" class="form-control">
+                                        <option value="未提交">未提交</option>
+                                        <option value="已提交" selected>已提交</option>
+                                    </select>
+                                    <span asp-validation-for="SubmitStatus"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="DataIntegrity">资料完整性 <span class="text-danger">*</span></label>
+                                    <select asp-for="DataIntegrity" id="DataIntegrity" class="form-control">
+                                        <option value="完整" selected>完整</option>
+                                        <option value="不完整">不完整</option>
+                                    </select>
+                                    <span asp-validation-for="DataIntegrity"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="ResultStatus">结果状态 <span class="text-danger">*</span></label>
+                                    <select asp-for="ResultStatus" id="ResultStatus" class="form-control">
+                                        <option value="待补充">待补充</option>
+                                        <option value="退回">退回</option>
+                                        <option value="完成" selected>完成</option>
+                                    </select>
+                                    <span asp-validation-for="ResultStatus"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="ProcessRemarks">处理备注：</label>
+                                    @Html.TextAreaFor(m => m.ProcessRemarks, new { @class = "form-control", rows = "3", placeholder = "请输入处理备注" })
+                                    @Html.ValidationMessageFor(m => m.ProcessRemarks)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-primary" onclick="saveProcess()">
+                                        <i class="fa fa-save"></i> 提交
+                                    </button>
+                                    <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                        <i class="fa fa-times"></i> 取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="loading" style="display:none">
+                            <img src="~/img/loading.gif">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskProcess.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskProcess.min.js" asp-append-version="true"></script>
+    </environment>
+}
+

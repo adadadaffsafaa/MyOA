@@ -135,6 +135,25 @@ namespace JC.Core.Interfaces.OtherTasks
         /// <param name="replaceAll">是否完全替换（true：完全替换，false：合并）</param>
         /// <returns></returns>
         Task<bool> UpdateOrCreateCarDataLibraryAsync(string carNum, List<AttachmentDto> attachments, string userId, bool replaceAll = false);
+
+        /// <summary>
+        /// 获取处理页面DTO
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <returns></returns>
+        Task<TransferNetworkTaskProcessDto> GetProcessDtoAsync(string id);
+
+        /// <summary>
+        /// 保存处理结果
+        /// </summary>
+        /// <param name="id">主键</param>
+        /// <param name="submitStatus">提交状态</param>
+        /// <param name="dataIntegrity">资料完整性</param>
+        /// <param name="resultStatus">结果状态</param>
+        /// <param name="processRemarks">处理备注</param>
+        /// <param name="processor">处理人</param>
+        /// <returns></returns>
+        Task<bool> SaveProcessAsync(string id, string submitStatus, string dataIntegrity, string resultStatus, string processRemarks, string processor);
     }
 }
 

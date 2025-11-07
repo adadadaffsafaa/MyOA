@@ -69,6 +69,11 @@ namespace JC.Core.Models.OtherTasks
         /// 附件列表
         /// </summary>
         public List<AttachmentDto> Attachments { get; set; } = new List<AttachmentDto>();
+
+        /// <summary>
+        /// 历史处理情况列表
+        /// </summary>
+        public List<TransferNetworkTaskProcessHistoryDto> ProcessHistory { get; set; } = new List<TransferNetworkTaskProcessHistoryDto>();
     }
 }
 

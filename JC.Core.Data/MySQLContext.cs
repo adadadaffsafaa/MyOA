@@ -914,6 +914,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<TransferNetworkTaskEntity> TransferNetworkTask { get; set; }
 
+        /// <summary>
+        /// 实体类--转网任务处理记录实体
+        /// </summary>
+        public DbSet<TransferNetworkTaskProcessEntity> TransferNetworkTaskProcess { get; set; }
+
         #endregion
     }
 }

@@ -38,34 +38,34 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <div class="form-group">
-                                <label>处理状态：</label>
-                                <div class="form-control text-background-color">@Model.ProcessState</div>
+                                <label>历史处理情况：</label>
+                                <div id="processHistory" style="max-height:300px;overflow-y:auto;border:1px solid #ddd;border-radius:4px;padding:10px;background-color:#f9f9f9;">
+                                    @if (Model.ProcessHistory != null && Model.ProcessHistory.Count > 0)
+                                    {
+                                        foreach (var item in Model.ProcessHistory)
+                                        {
+                                            <div style="padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; background-color: #fff;">
+                                                <strong>@item.Processor</strong> - @item.ProcessTime.ToString("yyyy-MM-dd HH:mm:ss") - @item.ActionType
+                                                @if (!string.IsNullOrEmpty(item.Remarks))
+                                                {
+                                                    <br />
+                                                    <span style="color:#666;">备注：@item.Remarks</span>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div style="text-align:center;color:#999;padding:20px;">
+                                            暂无处理记录
+                                        </div>
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    @if (Model.ProcessState != "待处理")
-                    {
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>处理人：</label>
-                                    <div class="form-control text-background-color">@Model.ProcessName</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>处理时间：</label>
-                                    <div class="form-control text-background-color">@(Model.ProcessTime?.ToString("yyyy-MM-dd HH:mm:ss"))</div>
-                                </div>
-                            </div>
-                        </div>
-                    }
 
                     @if (Model.ProcessState == "已退回")
                     {

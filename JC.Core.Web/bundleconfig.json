@@ -1317,7 +1317,12 @@
       "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskSelectDetail.js"
     ]
   },
-
+  {
+    "outputFileName": "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskProcess.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskProcess.js"
+    ]
+  },
   {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
