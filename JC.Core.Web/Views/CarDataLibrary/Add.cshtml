@@ -43,6 +43,16 @@
         <div class="col-md-12">
             <div class="panel panel-default">
                 <div class="panel-body">
+                    <div class="alert alert-warning" role="alert" style="margin-bottom: 20px; line-height: 1.8;">
+                        <div style="margin-bottom: 8px;">
+                            <i class="fa fa-exclamation-triangle"></i> 
+                            <strong>重要提示：</strong>
+                        </div>
+                        <ul style="margin-bottom: 0; padding-left: 25px;">
+                            <li>请按照<strong>单辆车</strong>上传资料，每次只能上传一辆车的资料。</li>
+                            <li>选择文件夹或拖入文件夹时，系统会自动识别文件名赋值车牌号（前提是未手动输入车牌号）。</li>
+                        </ul>
+                    </div>
                     <form id="uploadForm" enctype="multipart/form-data">
                         @Html.AntiForgeryToken()
 

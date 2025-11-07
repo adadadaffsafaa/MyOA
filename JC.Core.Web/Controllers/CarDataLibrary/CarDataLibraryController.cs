@@ -119,6 +119,7 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         /// <param name="dto">模型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
+        [RequestSizeLimit(104857600)]
         [Description("车辆资料库-保存新增")]
         public async Task<IActionResult> SaveAdd(CarDataLibraryAddDto dto)
         {
@@ -139,6 +140,7 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         /// <param name="dto">模型</param>
         /// <returns></returns>
         [IgnoreRightFilter]
+        [RequestSizeLimit(104857600)]
         [Description("车辆资料库-保存编辑")]
         public async Task<IActionResult> SaveEdit(CarDataLibraryUpdateDto dto)
         {
