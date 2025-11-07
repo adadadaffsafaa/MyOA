@@ -110,11 +110,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             }
 
             carNumList = await (from b in queryCarDataLibraries
-                                      select new CarDataLibraryDto
-                                      {
-                                          CarNum = b.CarNum,
-                                          Id = b.Id,
-                                      }).ToListAsync();
+                                select new CarDataLibraryDto
+                                {
+                                    CarNum = b.CarNum,
+                                    Id = b.Id,
+                                }).ToListAsync();
 
             return carNumList;
         }
@@ -252,7 +252,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 }
 
                 var query = _context.CarDataLibrary.Where(x => x.CarNum == carNum);
-                
+
                 if (!string.IsNullOrEmpty(id))
                 {
                     query = query.Where(x => x.Id != id);
@@ -334,7 +334,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     return new StatusDto { Success = false, Message = "ID不能为空" };
                 }
 
-                var attachment =await GetAttachmentDto(file);
+                var attachment = await GetAttachmentDto(file);
 
                 var entity = await _context.CarDataLibrary.FindAsync(id);
                 if (entity == null)
@@ -349,7 +349,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 attachmentList.Add(attachment);
 
                 // 序列化附件信息
-                if (attachment != null )
+                if (attachment != null)
                 {
                     entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachmentList);
                 }
@@ -358,7 +358,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 
                 if (userId.IsNotBlank())
                 {
-                    var user = await _context.Users.Where(x => x.Id == userId).Select(x=>x.RealName).FirstOrDefaultAsync();
+                    var user = await _context.Users.Where(x => x.Id == userId).Select(x => x.RealName).FirstOrDefaultAsync();
                     entity.Updater = user;
                 }
 
@@ -438,7 +438,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 {
                     entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachmentList);
                 }
-               
+
 
                 entity.DataSource = DataSourceType.DingTalk;
                 _context.CarDataLibrary.Add(entity);
@@ -728,13 +728,13 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 
                 // 创建临时压缩包
                 var tempZipPath = Path.Combine(Path.GetTempPath(), $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
-                
+
                 using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
                 {
                     foreach (var attachment in attachments)
                     {
                         var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
-                        
+
                         if (System.IO.File.Exists(filePath))
                         {
                             var entry = zipFile.CreateEntry(attachment.FileName);
@@ -750,10 +750,10 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 // 读取文件字节
                 var fileBytes = await System.IO.File.ReadAllBytesAsync(tempZipPath);
                 var fileName = $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip";
-                
+
                 // 清理临时文件
                 System.IO.File.Delete(tempZipPath);
-                
+
                 return (fileBytes, fileName);
             }
             catch (Exception ex)
@@ -779,7 +779,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 
                 // 创建临时压缩包
                 var tempZipPath = Path.Combine(Path.GetTempPath(), $"批量车辆附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
-                
+
                 using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
                 {
                     var carDataLibraries = await _context.CarDataLibrary.Where(x => ids.Contains(x.Id)).ToListAsync();
@@ -815,7 +815,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                         foreach (var attachment in attachments)
                         {
                             var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
-                            
+
                             if (System.IO.File.Exists(filePath))
                             {
                                 // 在压缩包中创建以车牌号命名的文件夹，文件放在该文件夹下
@@ -841,10 +841,10 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 // 读取文件字节
                 var fileBytes = await System.IO.File.ReadAllBytesAsync(tempZipPath);
                 var fileName = $"批量车辆附件_{DateTime.Now:yyyyMMddHHmmss}.zip";
-                
+
                 // 清理临时文件
                 System.IO.File.Delete(tempZipPath);
-                
+
                 return (fileBytes, fileName);
             }
             catch (Exception ex)
@@ -868,14 +868,14 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 
             // 去除所有空格和tab键
             var cleaned = carNum.Replace(" ", "").Replace("\t", "");
-            
+
             // 去除文件名中的非法字符（Windows文件系统不允许的字符）
             var invalidChars = new[] { "<", ">", ":", "\"", "/", "\\", "|", "?", "*" };
             foreach (var invalidChar in invalidChars)
             {
                 cleaned = cleaned.Replace(invalidChar, "");
             }
-            
+
             return cleaned;
         }
 
