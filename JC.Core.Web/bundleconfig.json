@@ -1324,6 +1324,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/TransferNetworkTask/CarDataLibraryBatchUpload.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/TransferNetworkTask/CarDataLibraryBatchUpload.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

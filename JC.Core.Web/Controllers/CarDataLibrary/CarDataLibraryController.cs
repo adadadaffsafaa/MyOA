@@ -89,6 +89,17 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         }
 
         /// <summary>
+        /// 批量上传页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("车辆资料库-批量上传页面")]
+        public IActionResult BatchUpload()
+        {
+            return View();
+        }
+
+        /// <summary>
         /// 编辑页面
         /// </summary>
         /// <param name="id">主键</param>
@@ -222,6 +233,33 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "下载失败: " + ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// 批量保存新增（根据二级文件夹名称作为车牌号）
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [RequestSizeLimit(1048576000)] // 1GB限制
+        [Description("车辆资料库-批量保存新增")]
+        public async Task<IActionResult> BatchSaveAdd()
+        {
+            try
+            {
+                var files = Request.Form.Files;
+                if (files == null || files.Count == 0)
+                {
+                    return Json(new StatusDto { Success = false, Message = "请选择文件夹" });
+                }
+
+                var creator = User.Identity.GetLoginUserName();
+                var result = await _carDataLibraryService.BatchSaveAddWithFilesAsync(files, creator);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                return Json(new StatusDto { Success = false, Message = "批量上传失败: " + ex.Message });
             }
         }
 

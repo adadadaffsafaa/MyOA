@@ -135,5 +135,13 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <param name="ids">车辆资料ID列表</param>
         /// <returns></returns>
         Task<(byte[] fileBytes, string fileName)> BatchDownloadFilesAsync(List<string> ids);
+
+        /// <summary>
+        /// 批量保存新增（根据二级文件夹名称作为车牌号）
+        /// </summary>
+        /// <param name="files">文件集合</param>
+        /// <param name="creator">创建者</param>
+        /// <returns></returns>
+        Task<StatusDto> BatchSaveAddWithFilesAsync(IFormFileCollection files, string creator);
     }
 }

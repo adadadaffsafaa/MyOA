@@ -3,6 +3,7 @@ var editRight = $("#EditRight").val();
 
 if (addRight == "'False'") {
     $("#btnAdd").hide();
+    $("#btnBatchUpload").hide();
 }
 
 $('#CreatorId').select2({
@@ -48,6 +49,22 @@ function addModel() {
         type: 2,
         content: ['/CarDataLibrary/Add'],
         area: ['60%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+// 批量上传模型
+function batchUploadModel() {
+    parent.layer.open({
+        title: "批量上传车辆资料",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CarDataLibrary/BatchUpload'],
+        area: ['70%', '95%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");

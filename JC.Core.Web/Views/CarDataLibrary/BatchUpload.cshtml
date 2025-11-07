@@ -1,0 +1,138 @@
+@{
+    ViewBag.Title = "批量上传车辆资料";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+    #loading img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        height: 80px;
+        margin-top: -50px;
+        margin-left: -50px;
+    }
+    .folder-structure {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+    }
+    .folder-item {
+        margin: 10px 0;
+        padding: 10px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+    }
+    .folder-item .folder-name {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+    }
+    .folder-item .file-count {
+        font-size: 12px;
+        color: #999;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="alert alert-warning" role="alert" style="margin-bottom: 20px; line-height: 1.8;">
+                        <div style="margin-bottom: 8px;">
+                            <i class="fa fa-exclamation-triangle"></i> 
+                            <strong>重要提示：</strong>
+                        </div>
+                        <ul style="margin-bottom: 0; padding-left: 25px;">
+                            <li>请上传一个<strong>大文件夹</strong>，该文件夹内应包含多个<strong>二级文件夹</strong>。</li>
+                            <li>每个<strong>二级文件夹的名称</strong>将被作为<strong>车牌号</strong>。</li>
+                            <li>每个车牌号对应一个二级文件夹以及一条单独的车辆资料库数据。</li>
+                            <li>文件夹结构示例：<code>主文件夹/车牌号A/文件1.jpg</code>、<code>主文件夹/车牌号A/文件2.jpg</code>、<code>主文件夹/车牌号B/文件2.jpg</code></li>
+                        </ul>
+                    </div>
+                    <form id="batchUploadForm" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label" for="folderInput">选择文件夹：<span class="text-danger">*</span></label>
+                                    <input type="file" id="folderInput" name="folders" webkitdirectory directory multiple class="form-control" style="display:none;" />
+                                    <div style="margin-top:8px;margin-bottom:8px;">
+                                        <button type="button" id="selectFolderBtn" class="btn btn-primary">
+                                            <i class="fa fa-folder"></i> 选择文件夹
+                                        </button>
+                                    </div>
+                                    <div id="dropArea" style="margin-top:8px;padding:40px 12px;border:2px dashed #ccc;border-radius:8px;text-align:center;color:#666;cursor:pointer;transition:all 0.3s;background:#fafafa;">
+                                        <i class="fa fa-cloud-upload" style="font-size:48px;color:#409eff;margin-bottom:10px;"></i>
+                                        <div style="font-size:16px;margin-bottom:8px;">点击选择文件夹或将文件夹拖拽到这里</div>
+                                        <div style="font-size:12px;color:#999;">系统将根据二级文件夹名称自动识别车牌号</div>
+                                    </div>
+                                    <small class="form-text text-danger" style="margin-top:8px;">
+                                        <i class="fa fa-info-circle"></i> 提示：请选择包含多个二级文件夹的主文件夹
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div id="folderStructure" class="folder-structure" style="display:none;">
+                                    <label>文件夹结构预览：</label>
+                                    <div id="folderList"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <button type="button" id="btnBatchUpload" class="btn btn-primary" onclick="saveBatchUpload()">
+                                        <i class="fa fa-upload"></i> 开始批量上传
+                                    </button>
+                                    <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                        <i class="fa fa-times"></i> 取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="loading" style="display:none">
+                            <img src="~/img/loading.gif">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/CarDataLibrary/CarDataLibraryBatchUpload.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/CarDataLibrary/CarDataLibraryBatchUpload.min.js" asp-append-version="true"></script>
+    </environment>
+}
+

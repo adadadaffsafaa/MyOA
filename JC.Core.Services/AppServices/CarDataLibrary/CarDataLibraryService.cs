@@ -880,6 +880,211 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         }
 
         /// <summary>
+        /// 批量保存新增（根据二级文件夹名称作为车牌号）
+        /// </summary>
+        /// <param name="files">文件集合</param>
+        /// <param name="creator">创建者</param>
+        /// <returns></returns>
+        public async Task<StatusDto> BatchSaveAddWithFilesAsync(IFormFileCollection files, string creator)
+        {
+            try
+            {
+                if (files == null || files.Count == 0)
+                {
+                    return new StatusDto { Success = false, Message = "请选择文件夹" };
+                }
+
+                // 按车牌号分组文件（根据二级文件夹名称）
+                var carNumGroups = new Dictionary<string, List<IFormFile>>();
+                var allowedExtensions = new List<string> { ".jpg", ".jpeg", ".png", ".gif", ".bmp" };
+
+                foreach (var file in files)
+                {
+                    // 检查文件扩展名
+                    var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                    if (!allowedExtensions.Contains(fileExtension))
+                    {
+                        continue; // 跳过不支持的文件类型
+                    }
+
+                    // 从文件名中提取相对路径
+                    // 浏览器上传文件夹时，文件名可能包含路径信息（如：主文件夹/二级文件夹/文件名.jpg）
+                    var relativePath = file.FileName;
+                    
+                    // 如果文件名包含路径分隔符，说明是从文件夹上传的
+                    if (!relativePath.Contains('/') && !relativePath.Contains('\\'))
+                    {
+                        // 如果文件名不包含路径信息，尝试从Content-Disposition头获取
+                        if (!string.IsNullOrEmpty(file.ContentDisposition))
+                        {
+                            // 尝试提取完整路径
+                            var contentDisposition = file.ContentDisposition;
+                            var filenameMatch = System.Text.RegularExpressions.Regex.Match(contentDisposition, @"filename\*=UTF-8''(.+?)(?:;|$)");
+                            if (!filenameMatch.Success)
+                            {
+                                filenameMatch = System.Text.RegularExpressions.Regex.Match(contentDisposition, @"filename=""(.+?)""");
+                            }
+                            if (filenameMatch.Success)
+                            {
+                                var decodedPath = System.Net.WebUtility.UrlDecode(filenameMatch.Groups[1].Value);
+                                if (!string.IsNullOrEmpty(decodedPath) && (decodedPath.Contains('/') || decodedPath.Contains('\\')))
+                                {
+                                    relativePath = decodedPath;
+                                }
+                            }
+                        }
+                    }
+
+                    // 从相对路径中提取二级文件夹名称（车牌号）
+                    var pathParts = relativePath.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries);
+                    string carNum = null;
+
+                    if (pathParts.Length >= 2)
+                    {
+                        // 二级文件夹名称（索引为1，索引0是主文件夹）
+                        carNum = pathParts[1];
+                    }
+                    else if (pathParts.Length == 1)
+                    {
+                        // 如果只有文件名，无法确定车牌号，跳过
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(carNum))
+                    {
+                        continue;
+                    }
+
+                    // 清理车牌号
+                    carNum = CleanCarNum(carNum);
+
+                    if (string.IsNullOrEmpty(carNum))
+                    {
+                        continue;
+                    }
+
+                    // 按车牌号分组
+                    if (!carNumGroups.ContainsKey(carNum))
+                    {
+                        carNumGroups[carNum] = new List<IFormFile>();
+                    }
+                    carNumGroups[carNum].Add(file);
+                }
+
+                if (carNumGroups.Count == 0)
+                {
+                    return new StatusDto { Success = false, Message = "未检测到有效的文件夹结构，请确保文件夹内包含二级文件夹，且二级文件夹名称作为车牌号" };
+                }
+
+                // 批量处理每个车牌号
+                var successCount = 0;
+                var failCount = 0;
+                var failMessages = new List<string>();
+
+                foreach (var kvp in carNumGroups)
+                {
+                    var carNum = kvp.Key;
+                    var carFiles = kvp.Value;
+
+                    try
+                    {
+                        // 检查车牌号是否已存在
+                        if (await ExistsByCarNumAsync(carNum))
+                        {
+                            failCount++;
+                            failMessages.Add($"车牌号 {carNum} 已存在，跳过");
+                            continue;
+                        }
+
+                        // 处理文件上传
+                        var attachments = new List<AttachmentDto>();
+                        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CarDataLibrary");
+
+                        if (!Directory.Exists(uploadPath))
+                        {
+                            Directory.CreateDirectory(uploadPath);
+                        }
+
+                        foreach (var file in carFiles)
+                        {
+                            var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                            var fileName = $"{Guid.NewGuid()}{fileExtension}";
+                            var filePath = Path.Combine(uploadPath, fileName);
+
+                            using (var stream = new FileStream(filePath, FileMode.Create))
+                            {
+                                await file.CopyToAsync(stream);
+                            }
+
+                            attachments.Add(new AttachmentDto
+                            {
+                                FileName = file.FileName,
+                                FilePath = $"/UploadFile/CarDataLibrary/{fileName}",
+                                FileSize = file.Length,
+                                FileType = fileExtension,
+                                UploadTime = DateTime.Now
+                            });
+                        }
+
+                        // 创建车辆资料库记录
+                        var entity = new CarDataLibraryEntity
+                        {
+                            CarNum = carNum,
+                            Creator = creator,
+                            Remarks = $"批量上传-{DateTime.Now:yyyy-MM-dd HH:mm:ss}"
+                        };
+
+                        entity.Init();
+
+                        if (attachments.Count > 0)
+                        {
+                            entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachments);
+                        }
+
+                        entity.DataSource = DataSourceType.PC;
+                        _context.CarDataLibrary.Add(entity);
+                        await _context.SaveChangesAsync();
+
+                        successCount++;
+                    }
+                    catch (Exception ex)
+                    {
+                        failCount++;
+                        failMessages.Add($"车牌号 {carNum} 处理失败: {ex.Message}");
+                        log.Error($"批量上传处理车牌号 {carNum} 失败：{ex.Message}", ex);
+                    }
+                }
+
+                var message = $"批量上传完成。成功: {successCount} 个，失败: {failCount} 个";
+                if (failCount > 0 && failMessages.Count > 0)
+                {
+                    message += $"\n失败详情: {string.Join("; ", failMessages.Take(10))}";
+                    if (failMessages.Count > 10)
+                    {
+                        message += $"（还有 {failMessages.Count - 10} 条失败信息）";
+                    }
+                }
+
+                return new StatusDto
+                {
+                    Success = successCount > 0,
+                    Message = message,
+                    DataList = new
+                    {
+                        successCount = successCount,
+                        failCount = failCount,
+                        failMessages = failMessages
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                log.Error($"批量上传车辆资料失败：{ex.Message}", ex);
+                return new StatusDto { Success = false, Message = $"批量上传失败: {ex.Message}" };
+            }
+        }
+
+        /// <summary>
         /// 构建查询条件
         /// </summary>
         /// <param name="filters">过滤条件</param>
