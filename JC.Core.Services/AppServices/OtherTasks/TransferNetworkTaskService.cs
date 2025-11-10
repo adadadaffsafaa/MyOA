@@ -633,7 +633,9 @@ namespace JC.Core.Services.AppServices.OtherTasks
                         
                         if (System.IO.File.Exists(filePath))
                         {
-                            var entry = zipFile.CreateEntry(attachment.FileName);
+							var safeName = GetSafeFileName(attachment.FileName);
+							var uniqueEntryName = GetUniqueEntryName(zipFile, string.Empty, safeName);
+							var entry = zipFile.CreateEntry(uniqueEntryName);
                             using (var entryStream = entry.Open())
                             using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
                             {
@@ -704,8 +706,9 @@ namespace JC.Core.Services.AppServices.OtherTasks
                             if (System.IO.File.Exists(filePath))
                             {
                                 // 在压缩包中创建以车牌号命名的文件夹，文件放在该文件夹下
-                                var entryName = $"{folderName}/{attachment.FileName}";
-                                var entry = zipFile.CreateEntry(entryName);
+								var safeName = GetSafeFileName(attachment.FileName);
+								var uniqueEntryName = GetUniqueEntryName(zipFile, folderName, safeName);
+								var entry = zipFile.CreateEntry(uniqueEntryName);
                                 using (var entryStream = entry.Open())
                                 using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
                                 {
@@ -865,6 +868,59 @@ namespace JC.Core.Services.AppServices.OtherTasks
             
             return cleaned;
         }
+
+		/// <summary>
+		/// 获取用于Zip条目的安全文件名：去除路径，仅保留文件名，并替换非法字符
+		/// </summary>
+		/// <param name="rawName">原始文件名（可能包含路径）</param>
+		/// <returns></returns>
+		private string GetSafeFileName(string rawName)
+		{
+			var baseName = Path.GetFileName(rawName ?? string.Empty);
+			if (string.IsNullOrWhiteSpace(baseName))
+			{
+				baseName = $"{Guid.NewGuid():N}";
+			}
+			foreach (var ch in Path.GetInvalidFileNameChars())
+			{
+				baseName = baseName.Replace(ch, '_');
+			}
+			// 避免压缩条目出现目录分隔符再次造成多级目录
+			baseName = baseName.Replace('/', '_').Replace('\\', '_');
+			return baseName;
+		}
+
+		/// <summary>
+		/// 获取在Zip包内唯一的条目名称，如有重名则追加 (1)、(2) ...
+		/// </summary>
+		/// <param name="archive">ZipArchive</param>
+		/// <param name="directoryPath">Zip 中的目标目录（可为空或空字符串）</param>
+		/// <param name="baseFileName">基础文件名（不含路径）</param>
+		/// <returns>唯一的条目完整路径</returns>
+		private string GetUniqueEntryName(System.IO.Compression.ZipArchive archive, string directoryPath, string baseFileName)
+		{
+			string dir = (directoryPath ?? string.Empty).Trim().Trim('/').Trim('\\');
+			string fileName = baseFileName ?? string.Empty;
+			string nameWithoutExt = Path.GetFileNameWithoutExtension(fileName);
+			string ext = Path.GetExtension(fileName);
+			if (string.IsNullOrEmpty(nameWithoutExt))
+			{
+				nameWithoutExt = $"{Guid.NewGuid():N}";
+			}
+
+			int index = 0;
+			while (true)
+			{
+				string candidate = index == 0 ? $"{nameWithoutExt}{ext}" : $"{nameWithoutExt}({index}){ext}";
+				string fullEntry = string.IsNullOrEmpty(dir) ? candidate : $"{dir}/{candidate}";
+				// ZipArchive.GetEntry 返回 null 代表不存在，可用
+				if (archive.GetEntry(fullEntry) == null)
+				{
+					return fullEntry;
+				}
+				index++;
+			}
+		}
 
         /// <summary>
         /// 构建查询条件
