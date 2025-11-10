@@ -21,6 +21,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using JC.Core.Models.Enum;
 using JC.Core.Infrastructure.Enums;
+using JC.Core.Models.Filters.Api;
 
 namespace JC.Core.Services.AppServices.OtherTasks
 {
@@ -1032,6 +1033,101 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 log.Error($"保存处理结果失败：{ex.Message}", ex);
                 throw;
             }
+        }
+
+        /// <summary>
+        /// 获取任务数
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        public async Task<TransferNetworkTaskStatDto> GetTaskCountAsync(string userId)
+        {
+            TransferNetworkTaskStatDto dto = new();
+            if (userId.IsBlank())
+                return dto;
+
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+            if (user == null)
+                return dto;
+
+            var taskList = await _context.TransferNetworkTask.Where(x => !x.IsDeleted && x.Creator == user.RealName).ToListAsync();
+            dto.TotalTaskCount = taskList.Count;
+            dto.ExitTaskCount = taskList.Where(x => x.ResultStatus == "退回").Count();
+            dto.WaitSubmitPlatformCount = taskList.Where(x => x.ResultStatus != "退回" && x.SubmitStatus =="未提交").Count();
+            dto.AlreadySubmitPlatformCount = taskList.Where(x => x.ResultStatus != "退回" && x.ResultStatus != "完成" && x.SubmitStatus == "已提交").Count();
+            dto.WaitSupplementCount = taskList.Where(x => x.ResultStatus == "待补充").Count();
+            dto.AlreadySupplementCount = taskList.Where(x => x.ResultStatus == "已补充、待处理").Count();
+            dto.AlreadyFinishCount = taskList.Where(x => x.ResultStatus == "完成").Count();
+
+            return dto;
+        }
+
+        /// <summary>
+        /// 获取任务列表
+        /// </summary>
+        /// <param name="apiFilters">入参</param>
+        /// <returns></returns>
+        public async Task<PagedResult<TransferNetworkTaskDto>> GetTaskListAsync(ApiFilters apiFilters)
+        {
+            PagedResult<TransferNetworkTaskDto> dtoPage = null;
+            if (apiFilters.UserId.IsBlank())
+                return dtoPage;
+
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == apiFilters.UserId);
+            if (user == null)
+                return dtoPage;
+
+            var query = _context.TransferNetworkTask.Where(x => !x.IsDeleted && x.Creator == user.RealName);
+
+            if (apiFilters.CarNum.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(apiFilters.CarNum));
+            }
+
+            var filterValue = apiFilters.FilterValue;
+
+            switch (filterValue)
+            {
+                case "退回":
+                    query = query.Where(x => x.ResultStatus == "退回");
+                    break;
+                case "待提交（平台）":
+                    query = query.Where(x => x.ResultStatus != "退回" && x.SubmitStatus == "未提交");
+                    break;
+                case "已提交（平台）":
+                    query = query.Where(x => x.ResultStatus != "退回" && x.ResultStatus != "完成" && x.SubmitStatus == "已提交");
+                    break;
+                case "待补充":
+                    query = query.Where(x => x.ResultStatus == "待补充");
+                    break;
+                case "已补充、待处理":
+                    query = query.Where(x => x.ResultStatus == "已补充、待处理");
+                    break;
+                case "已完成":
+                    query = query.Where(x => x.ResultStatus == "完成");
+                    break;
+            }
+
+            dtoPage = await query.Select(x => new TransferNetworkTaskDto
+            {
+                Id = x.Id,
+                CarNum = x.CarNum,
+                Remarks = x.Remarks,
+                ProcessTime = x.ProcessTime,
+                ProcessName = x.ProcessName,
+                ProcessState = x.ProcessState,
+                BackType = x.BackType,
+                BackRemarks = x.BackRemarks,
+                SubmitStatus = x.SubmitStatus,
+                DataIntegrity = x.DataIntegrity,
+                ResultStatus = x.ResultStatus,
+                CreateDateTime = x.CreateDateTime,
+                Creator = x.Creator,
+                Updater = x.Updater,
+                UpdateTime = x.UpdateTime
+            }).PagingAsync(apiFilters.page, apiFilters.rows); 
+
+            return dtoPage;
         }
     }
 }

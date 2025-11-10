@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using JC.Core.Models.Enum;
+using JC.Core.Models.Filters.Api;
 
 namespace JC.Core.Interfaces.OtherTasks
 {
@@ -154,6 +155,20 @@ namespace JC.Core.Interfaces.OtherTasks
         /// <param name="processor">处理人</param>
         /// <returns></returns>
         Task<bool> SaveProcessAsync(string id, string submitStatus, string dataIntegrity, string resultStatus, string processRemarks, string processor);
+
+        /// <summary>
+        /// 获取任务数
+        /// </summary>
+        /// <param name="userId">用户id</param>
+        /// <returns></returns>
+        Task<TransferNetworkTaskStatDto> GetTaskCountAsync(string userId);
+
+        /// <summary>
+        /// 获取任务列表
+        /// </summary>
+        /// <param name="apiFilters">入参</param>
+        /// <returns></returns>
+        Task<PagedResult<TransferNetworkTaskDto>> GetTaskListAsync(ApiFilters apiFilters);
     }
 }
 

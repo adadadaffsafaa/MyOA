@@ -481,5 +481,10 @@ namespace JC.Core.Models.Filters.Api
         /// 文件名
         /// </summary>
         public string FilePath { get; set; }
+
+        /// <summary>
+        /// 查询类型
+        /// </summary>
+        public string FilterValue { get; set; }
     }
 }
