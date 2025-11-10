@@ -20,6 +20,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using JC.Core.Models.Enum;
+using JC.Core.Infrastructure.Enums;
 
 namespace JC.Core.Services.AppServices.OtherTasks
 {
@@ -776,7 +777,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                         var user = await _context.Users.Where(x => x.Id == userId).Select(x => x.RealName).FirstOrDefaultAsync();
                         carDataLibrary.Creator = user ?? userId;
                     }
-
+                    carDataLibrary.DataSource = DataSourceType.PC;
                     _context.CarDataLibrary.Add(carDataLibrary);
                 }
                 else

@@ -1,4 +1,4 @@
-var selectedFiles = [];
+﻿var selectedFiles = [];
 var folderStructure = {}; // 存储文件夹结构 { "车牌号": [文件列表] }
 
 $(document).ready(function () {
@@ -314,7 +314,8 @@ function saveBatchUpload() {
             error: function (xhr, status, error) {
                 $('#loading').hide();
                 $('#btnBatchUpload').prop('disabled', false);
-                layer.msg('上传失败: ' + (xhr.responseJSON?.message || error || '未知错误'));
+                var errorMessage = (xhr.responseJSON && xhr.responseJSON.message) || error || '未知错误';
+                layer.msg('上传失败: ' + errorMessage);
             }
         });
     });

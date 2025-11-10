@@ -1181,6 +1181,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryBatchUpload.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/CarDataLibrary/CarDataLibraryBatchUpload.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/ExitWebProve/Index.min.js",
     "inputFiles": [
       "wwwroot/js/page/ExitWebProve/Index.js"
@@ -1321,12 +1327,6 @@
     "outputFileName": "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskProcess.min.js",
     "inputFiles": [
       "wwwroot/js/page/TransferNetworkTask/TransferNetworkTaskProcess.js"
-    ]
-  },
-  {
-    "outputFileName": "wwwroot/js/page/TransferNetworkTask/CarDataLibraryBatchUpload.min.js",
-    "inputFiles": [
-      "wwwroot/js/page/TransferNetworkTask/CarDataLibraryBatchUpload.js"
     ]
   },
   {

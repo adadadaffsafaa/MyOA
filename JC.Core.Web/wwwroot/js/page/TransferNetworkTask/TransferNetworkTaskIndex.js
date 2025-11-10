@@ -179,7 +179,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/TransferNetworkTask/GetListWithPager',
-        colNames: ['操作', '主键', '车牌号', '备注', '处理备注', '提交状态', '资料完整性', '结果状态', '创建人', '创建时间', '处理人', '处理时间'],
+        colNames: ['操作', '主键', '车牌号', '备注', '处理备注', '平台提交状态', '资料完整性', '结果状态', '创建人', '创建时间', '处理人', '处理时间'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 280, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
@@ -205,7 +205,7 @@ $(document).ready(function () {
                 }
             },
             { name: 'backRemarks', index: 'BackRemarks', width: 250, hidden: common.fieldVisible('BackRemarks') },
-            { name: 'submitStatus', index: 'SubmitStatus', width: 100, hidden: common.fieldVisible('SubmitStatus') },
+            { name: 'submitStatus', index: 'SubmitStatus', width: 120, hidden: common.fieldVisible('SubmitStatus') },
             { name: 'dataIntegrity', index: 'DataIntegrity', width: 120, hidden: common.fieldVisible('DataIntegrity') },
             { name: 'resultStatus', index: 'ResultStatus', width: 120, hidden: common.fieldVisible('ResultStatus') },
             { name: 'creator', index: 'Creator', width: 120, hidden: common.fieldVisible('Creator') },
