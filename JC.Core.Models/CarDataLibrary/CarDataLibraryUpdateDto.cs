@@ -42,6 +42,12 @@ namespace JC.Core.Models.CarDataLibrary
         public string CustomerArchivesId { get; set; }
 
         /// <summary>
+        /// 联系电话
+        /// </summary>
+        [Display(Name = "联系电话")]
+        public string ContactNumber { get; set; }
+
+        /// <summary>
         /// 附件
         /// </summary>
         [Display(Name = "附件")]

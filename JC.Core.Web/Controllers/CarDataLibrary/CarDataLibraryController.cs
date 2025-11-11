@@ -199,7 +199,8 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
                 CustomerUnit = dto.CustomerUnit,
                 CarType = string.IsNullOrEmpty(dto.CarType) ? "个人车" : dto.CarType,
                 Enclosure = dto.Enclosure,
-                Remarks = dto.Remarks
+                Remarks = dto.Remarks,
+                ContactNumber = dto.ContactNumber
             };
             
             // 如果是行业车，需要获取客户档案ID和附件信息

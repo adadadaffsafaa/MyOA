@@ -1174,6 +1174,7 @@ function saveAdd() {
 
     var carNum = $("#CarNum").val();
     var remarks = $("#Remarks").val();
+    var contactNumber = $("#ContactNumber").val();
     var carType = $("#CarType").val();
     var customerUnit = "";
     var customerArchivesId = $("#CustomerArchivesId").val();
@@ -1191,6 +1192,7 @@ function saveAdd() {
 
     formData.append('CarNum', carNum);
     formData.append('Remarks', remarks);
+    formData.append('ContactNumber', contactNumber || '');
     formData.append('CarType', carType);
     formData.append('CustomerUnit', customerUnit);
     formData.append('CustomerArchivesId', customerArchivesId);

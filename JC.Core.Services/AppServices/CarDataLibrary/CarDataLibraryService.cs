@@ -60,6 +60,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     CarNum = x.CarNum,
                     CustomerUnit = x.CustomerUnit,
                     CarType = x.CarType,
+                    ContactNumber = x.ContactNumber,
                     Enclosure = x.Enclosure,
                     Remarks = x.Remarks,
                     CreateDateTime = x.CreateDateTime,
@@ -139,6 +140,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 var entity = _mapper.Map<CarDataLibraryAddDto, CarDataLibraryEntity>(dto);
                 entity.CustomerUnit = dto.CustomerUnit;
                 entity.CarType = dto.CarType;
+                entity.ContactNumber = dto.ContactNumber;
 
                 // 序列化附件信息
                 if (dto.Attachments != null && dto.Attachments.Any())
@@ -180,6 +182,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                         CarNum = x.CarNum,
                         CustomerUnit = x.CustomerUnit,
                         CarType = x.CarType,
+                        ContactNumber = x.ContactNumber,
                         Enclosure = x.Enclosure,
                         Remarks = x.Remarks,
                         CreateDateTime = x.CreateDateTime,
@@ -225,6 +228,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 }
                 entity.CustomerUnit = dto.CustomerUnit;
                 entity.CarType = dto.CarType;
+                entity.ContactNumber = dto.ContactNumber;
                 if (dto.NewRemarks.IsNotBlank())
                 {
                     dto.NewRemarks = dto.Updater + "-" + DateTime.Now + "-" + dto.NewRemarks;

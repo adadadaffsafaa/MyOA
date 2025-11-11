@@ -32,6 +32,12 @@ namespace JC.Core.Data.Entity.CarDataLibrary
         public string CarType { get; set; }
 
         /// <summary>
+        /// 联系电话
+        /// </summary>
+        [Description("联系电话")]
+        public string ContactNumber { get; set; }
+
+        /// <summary>
         /// 附件
         /// </summary>
         [Description("附件")]

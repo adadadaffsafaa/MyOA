@@ -1459,6 +1459,7 @@ function saveEdit() {
     formData.append('CarType', carType);
     formData.append('CustomerUnit', customerUnit);
     formData.append('CustomerArchivesId', customerArchivesId);
+    formData.append('ContactNumber', $('#ContactNumber').val() || '');
 
     var newRemarks = $("#NewRemarks").val();
     formData.append('NewRemarks', newRemarks);
