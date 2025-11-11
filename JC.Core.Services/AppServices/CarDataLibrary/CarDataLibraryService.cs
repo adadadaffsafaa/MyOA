@@ -799,9 +799,42 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     }
                 }
 
-                if (attachments == null || attachments.Count == 0)
+                // 获取客户档案附件（如果是行业车）
+                List<AttachmentDto> customerArchiveAttachments = null;
+                if (dto.CarType == "行业车" && !string.IsNullOrEmpty(dto.CustomerUnit))
+                {
+                    var customerArchive = await _context.CustomerArchives
+                        .Where(x => x.CustomerUnit == dto.CustomerUnit && !x.IsDeleted)
+                        .FirstOrDefaultAsync();
+                    
+                    if (customerArchive != null && !string.IsNullOrEmpty(customerArchive.Enclosure))
+                    {
+                        try
+                        {
+                            customerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(customerArchive.Enclosure);
+                            if (customerArchiveAttachments == null)
+                            {
+                                customerArchiveAttachments = new List<AttachmentDto>();
+                            }
+                        }
+                        catch
+                        {
+                            customerArchiveAttachments = new List<AttachmentDto>();
+                        }
+                    }
+                }
+
+                if ((attachments == null || attachments.Count == 0) && 
+                    (customerArchiveAttachments == null || customerArchiveAttachments.Count == 0))
                 {
                     throw new Exception("没有附件可下载");
+                }
+
+                // 清理车牌号，用于文件夹名称
+                var folderName = CleanCarNum(dto.CarNum);
+                if (string.IsNullOrEmpty(folderName))
+                {
+                    folderName = $"车辆_{dto.Id}";
                 }
 
                 // 创建临时压缩包
@@ -810,19 +843,47 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 				using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
                 {
 					var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    foreach (var attachment in attachments)
+                    
+                    // 添加车辆附件（放在车牌文件夹下）
+                    if (attachments != null && attachments.Count > 0)
                     {
-                        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
-
-                        if (System.IO.File.Exists(filePath))
+                        foreach (var attachment in attachments)
                         {
-							var safeName = GetSafeFileName(attachment.FileName);
-							var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, string.Empty, safeName);
-							var entry = zipFile.CreateEntry(uniqueEntryName);
-                            using (var entryStream = entry.Open())
-                            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+
+                            if (System.IO.File.Exists(filePath))
                             {
-                                await fileStream.CopyToAsync(entryStream);
+                                var safeName = GetSafeFileName(attachment.FileName);
+                                var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, folderName, safeName);
+                                var entry = zipFile.CreateEntry(uniqueEntryName);
+                                using (var entryStream = entry.Open())
+                                using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                {
+                                    await fileStream.CopyToAsync(entryStream);
+                                }
+                            }
+                        }
+                    }
+
+                    // 添加客户档案附件（如果是行业车且有客户附件，放在车牌文件夹/客户文件夹下）
+                    if (customerArchiveAttachments != null && customerArchiveAttachments.Count > 0)
+                    {
+                        var customerFolderName = "客户附件";
+                        foreach (var attachment in customerArchiveAttachments)
+                        {
+                            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+
+                            if (System.IO.File.Exists(filePath))
+                            {
+                                var safeName = GetSafeFileName(attachment.FileName);
+                                var customerFolderPath = $"{folderName}/{customerFolderName}";
+                                var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, customerFolderPath, safeName);
+                                var entry = zipFile.CreateEntry(uniqueEntryName);
+                                using (var entryStream = entry.Open())
+                                using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                {
+                                    await fileStream.CopyToAsync(entryStream);
+                                }
                             }
                         }
                     }
@@ -867,6 +928,10 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 					var skippedPlates = new List<string>();
 					var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     var carDataLibraries = await _context.CarDataLibrary.Where(x => ids.Contains(x.Id)).ToListAsync();
+                    var customerUnitList = carDataLibraries.Select(x => x.CustomerUnit).ToArray();
+                    var customerArchiveList = await _context.CustomerArchives
+                               .Where(x => customerUnitList.Contains(x.CustomerUnit) && !x.IsDeleted)
+                               .ToListAsync();
                     foreach (var dto in carDataLibraries)
                     {
                         // 解析附件信息
@@ -883,7 +948,31 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                             }
                         }
 
-                        if (attachments == null || attachments.Count == 0)
+                        // 获取客户档案附件（如果是行业车）
+                        List<AttachmentDto> customerArchiveAttachments = null;
+                        if (dto.CarType == "行业车" && !string.IsNullOrEmpty(dto.CustomerUnit))
+                        {
+                            var customerArchive = customerArchiveList.Where(x => x.CustomerUnit == dto.CustomerUnit && !x.IsDeleted).FirstOrDefault();
+                            
+                            if (customerArchive != null && !string.IsNullOrEmpty(customerArchive.Enclosure))
+                            {
+                                try
+                                {
+                                    customerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(customerArchive.Enclosure);
+                                    if (customerArchiveAttachments == null)
+                                    {
+                                        customerArchiveAttachments = new List<AttachmentDto>();
+                                    }
+                                }
+                                catch
+                                {
+                                    customerArchiveAttachments = new List<AttachmentDto>();
+                                }
+                            }
+                        }
+
+                        if ((attachments == null || attachments.Count == 0) && 
+                            (customerArchiveAttachments == null || customerArchiveAttachments.Count == 0))
                         {
 							skippedPlates.Add(dto.CarNum);
 							continue; // 跳过没有附件的记录
@@ -896,23 +985,50 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                             folderName = $"车辆_{dto.Id}";
                         }
 
-                        // 为每个车牌创建文件夹，并将文件放入对应文件夹
-                        foreach (var attachment in attachments)
+                        // 为每个车牌创建文件夹，并将车辆附件放入对应文件夹
+                        if (attachments != null && attachments.Count > 0)
                         {
-                            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
-
-                            if (System.IO.File.Exists(filePath))
+                            foreach (var attachment in attachments)
                             {
-                                // 在压缩包中创建以车牌号命名的文件夹，文件放在该文件夹下
-								var safeName = GetSafeFileName(attachment.FileName);
-								var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, folderName, safeName);
-								var entry = zipFile.CreateEntry(uniqueEntryName);
-                                using (var entryStream = entry.Open())
-                                using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+
+                                if (System.IO.File.Exists(filePath))
                                 {
-                                    await fileStream.CopyToAsync(entryStream);
+                                    // 在压缩包中创建以车牌号命名的文件夹，文件放在该文件夹下
+                                    var safeName = GetSafeFileName(attachment.FileName);
+                                    var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, folderName, safeName);
+                                    var entry = zipFile.CreateEntry(uniqueEntryName);
+                                    using (var entryStream = entry.Open())
+                                    using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                    {
+                                        await fileStream.CopyToAsync(entryStream);
+                                    }
+                                    addedFiles++;
                                 }
-								addedFiles++;
+                            }
+                        }
+
+                        // 添加客户档案附件（如果是行业车且有客户附件，放在车牌文件夹/客户文件夹下）
+                        if (customerArchiveAttachments != null && customerArchiveAttachments.Count > 0)
+                        {
+                            var customerFolderName = "客户附件";
+                            foreach (var attachment in customerArchiveAttachments)
+                            {
+                                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+
+                                if (System.IO.File.Exists(filePath))
+                                {
+                                    var safeName = GetSafeFileName(attachment.FileName);
+                                    var customerFolderPath = $"{folderName}/{customerFolderName}";
+                                    var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, customerFolderPath, safeName);
+                                    var entry = zipFile.CreateEntry(uniqueEntryName);
+                                    using (var entryStream = entry.Open())
+                                    using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                    {
+                                        await fileStream.CopyToAsync(entryStream);
+                                    }
+                                    addedFiles++;
+                                }
                             }
                         }
                     }
