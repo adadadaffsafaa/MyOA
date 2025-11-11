@@ -24,6 +24,24 @@ $(document).ready(function () {
         var files = this.files;
         handleCustomerArchiveFiles(Array.prototype.slice.call(files));
     });
+
+    // 监听车牌号输入框的变化（手动输入时）
+    $("#CarNum").on('input change', function () {
+        // 延迟校验，避免用户正在输入时频繁请求
+        clearTimeout(window.carNumCheckTimer);
+        window.carNumCheckTimer = setTimeout(function () {
+            checkCarNum();
+        }, 500);
+    });
+
+    // 页面加载时，如果车牌号已有值，进行校验
+    var initialCarNum = $("#CarNum").val();
+    if (initialCarNum && initialCarNum.trim() !== '') {
+        // 延迟一下，确保 bsSuggest 已初始化
+        setTimeout(function () {
+            checkCarNum();
+        }, 100);
+    }
 });
 
 // 初始化客户名称输入框
@@ -795,6 +813,38 @@ function downloadNewCustomerArchiveFile(index) {
     }, 100);
 }
 
+// 校验车牌号是否已存在，并更新保存按钮状态
+function checkCarNum() {
+    var CarNum = $("#CarNum").val();
+    var $saveBtn = $("#TJ-box");
+
+    // 如果车牌号为空，启用保存按钮（让表单验证来处理）
+    if (!CarNum || CarNum.trim() === '') {
+        $saveBtn.removeAttr("disabled");
+        return;
+    }
+
+    // 校验资料库中是否已经存在此车,存在则无法再添加
+    $.ajax({
+        url: "/CarDataLibrary/ExistsByCarNum?CarNum=" + encodeURIComponent(CarNum.trim()),
+        dataType: "json",
+        async: true,
+        type: "POST",
+        success: function (data) {
+            if (data.success) {
+                parent.layer.msg(CarNum + "车辆已经存在资料库！", { icon: 2 });
+                $saveBtn.attr("disabled", true); // 设置不可点击
+            } else {
+                $saveBtn.removeAttr("disabled"); // 去掉不可点击
+            }
+        },
+        error: function () {
+            // 如果校验失败，默认启用保存按钮（让后端验证来处理）
+            $saveBtn.removeAttr("disabled");
+        }
+    });
+}
+
 //获取车牌号
 $("#CarNum").bsSuggest({
     allowNoKeyword: true,
@@ -807,28 +857,17 @@ $("#CarNum").bsSuggest({
     idField: "typeCode",
     keyField: "carNum"
 }).on('onSetSelectValue', function (e, data) {
-    var CarNum = $("#CarNum").val();
-    //校验资料库中是否已经存在此车,存在则无法再添加
-    if (CarNum != null) {
-        $.ajax({
-            url: "/CarDataLibrary/ExistsByCarNum?CarNum=" + CarNum,    //请求的url地址
-            dataType: "json",   //返回格式为json
-            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
-            type: "POST",   //请求方式
-            success: function (data) {
-                if (data.success) {
-                    parent.layer.msg(CarNum + "车辆已经存在资料库！", { icon: 2 });
-                    document.getElementById("TJ-box").setAttribute("disabled", true);//设置不可点击
-                } else {
-                    document.getElementById("TJ-box").removeAttribute("disabled");//去掉不可点击
-                }
-            },
-        });
-    }
-
+    // 选择车牌号后重新校验
+    checkCarNum();
 }).on('onUnsetSelectValue', function () {
+    // 取消选择后重新校验
+    checkCarNum();
 });
 
+// 车牌号失去焦点时校验（兼容原有的 onblur="checkCar()"）
+window.checkCar = function () {
+    checkCarNum();
+};
 
 $(document).ready(function () {
     // 点击拖拽区域触发文件选择
