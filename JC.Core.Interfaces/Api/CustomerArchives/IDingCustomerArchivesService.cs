@@ -1,4 +1,5 @@
-﻿using JC.Core.Infrastructure;
+﻿using JC.Core.Data.Entity;
+using JC.Core.Infrastructure;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Enum;
 using System.Threading.Tasks;
@@ -7,6 +8,13 @@ namespace JC.Core.Interfaces.Api.CustomerArchives
 {
     public interface IDingCustomerArchivesService
     {
+        /// <summary>
+        /// 根据id获取行业客户档案信息
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案id</param>
+        /// <returns></returns>
+        Task<CustomerArchivesEntity> GetCustomerArchivesDataByIdAsync(string customerArchivesId);
+
         /// <summary>
         /// 获取行业客户数量
         /// </summary>

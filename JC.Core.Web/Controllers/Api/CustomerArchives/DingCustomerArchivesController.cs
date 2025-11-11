@@ -21,6 +21,19 @@ namespace JC.Core.Web.Controllers.Api.CustomerArchives
 
 
         /// <summary>
+        /// 根据id获取行业客户档案信息
+        /// </summary>
+        /// <param name="apiFilters">API参数集</param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<IActionResult> GetCustomerArchivesDataById([FromBody] ApiFilters apiFilters)
+        {
+            var count = await _dingCustomerArchivesService.GetCustomerArchivesDataByIdAsync(apiFilters.CustomerArchivesId);
+
+            return Json(count);
+        }
+
+        /// <summary>
         /// 获取行业客户档案信息
         /// </summary>
         /// <param name="apiFilters">API参数集</param>

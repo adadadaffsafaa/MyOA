@@ -26,6 +26,21 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
             _context = context;
         }
 
+        /// <summary>
+        /// 根据id获取行业客户档案信息
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案id</param>
+        /// <returns></returns>
+        public async Task<CustomerArchivesEntity> GetCustomerArchivesDataByIdAsync(string customerArchivesId)
+        {
+            CustomerArchivesEntity customerArchives = new();
+            if (customerArchivesId.IsBlank())
+                return customerArchives;
+
+            customerArchives = await _context.CustomerArchives.FirstOrDefaultAsync(x => x.Id == customerArchivesId);
+            return customerArchives;
+        }
+
         public async Task<AppCustomerArchivesDto> GetCustomerArchivesMessageAsync(string[] belongingBusinessIdArray, string customerArchivesId)
         {
             AppCustomerArchivesDto dto = new();
