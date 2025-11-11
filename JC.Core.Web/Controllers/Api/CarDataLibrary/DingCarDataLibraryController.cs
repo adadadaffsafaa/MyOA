@@ -77,9 +77,16 @@ namespace JC.Core.Web.Controllers.Api.CarDataLibrary
         /// <param name="userId">操作人</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> AddCarDataLibrar([FromForm] List<IFormFile> files, [FromForm] string carNum, [FromForm] string remarks, [FromForm] string userId)
+        public async Task<IActionResult> AddCarDataLibrar(
+            [FromForm] List<IFormFile> files, 
+            [FromForm] string carNum, 
+            [FromForm] string carType, 
+            [FromForm] string customerUnit, 
+            [FromForm] string contactNumber,
+            [FromForm] string remarks, 
+            [FromForm] string userId)
         {
-            var result = await _carDataLibraryService.AddCarDataLibrarAsync(files, carNum, remarks, userId);
+            var result = await _carDataLibraryService.AddCarDataLibrarAsync(files, carNum, carType, customerUnit, contactNumber, remarks, userId);
 
             return Json(result);
         }

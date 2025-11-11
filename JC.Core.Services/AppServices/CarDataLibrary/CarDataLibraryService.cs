@@ -11,6 +11,7 @@ using JC.Core.Models;
 using JC.Core.Models.CarDataLibrary;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Enum;
+using JC.Core.Models.Filters.Api;
 using JC.Core.Models.Filters.CarDataLibrary;
 using log4net;
 using Microsoft.AspNetCore.Http;
@@ -387,16 +388,24 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             }
         }
 
-
         /// <summary>
         /// 新增车辆资料
         /// </summary>
         /// <param name="files">文件</param>
+        /// <param name="customersFiles">客户文件</param>
         /// <param name="carNum">车牌号</param>
         /// <param name="remarks">备注</param>
         /// <param name="userId">操作人</param>
         /// <returns></returns>
-        public async Task<StatusDto> AddCarDataLibrarAsync(List<IFormFile> files, string carNum, string remarks, string userId)
+        public async Task<StatusDto> AddCarDataLibrarAsync(
+            List<IFormFile> files,
+            string carNum,
+            string carType,
+            string customerUnit,
+            string contactNumber,
+            string remarks,
+            string userId
+            )
         {
             try
             {
@@ -441,6 +450,9 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 CarDataLibraryEntity entity = new()
                 {
                     CarNum = carNum,
+                    CarType = carType,
+                    CustomerUnit = customerUnit,
+                    ContactNumber = contactNumber,
                     Remarks = remarks,
                     Creator = creator
                 };
@@ -450,7 +462,6 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 {
                     entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachmentList);
                 }
-
 
                 entity.DataSource = DataSourceType.DingTalk;
                 _context.CarDataLibrary.Add(entity);

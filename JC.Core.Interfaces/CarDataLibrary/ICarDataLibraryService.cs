@@ -3,6 +3,7 @@ using JC.Core.Models;
 using JC.Core.Models.CarDataLibrary;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Enum;
+using JC.Core.Models.Filters.Api;
 using JC.Core.Models.Filters.CarDataLibrary;
 using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
@@ -76,7 +77,6 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <returns></returns>
         Task<StatusDto> UploadFileAsync(IFormFile file, string id, string userId);
 
-
         /// <summary>
         /// 新增车辆资料
         /// </summary>
@@ -85,7 +85,15 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <param name="remarks">备注</param>
         /// <param name="userId">操作人</param>
         /// <returns></returns>
-        Task<StatusDto> AddCarDataLibrarAsync(List<IFormFile> files, string carNum, string remarks, string userId);
+        Task<StatusDto> AddCarDataLibrarAsync(
+            List<IFormFile> files,
+            string carNum,
+            string carType,
+            string customerUnit,
+            string contactNumber,
+            string remarks,
+            string userId
+            );
 
         /// <summary>
         /// 根据id删除车辆资料
