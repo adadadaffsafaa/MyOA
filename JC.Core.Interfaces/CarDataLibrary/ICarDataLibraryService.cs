@@ -136,7 +136,17 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// </summary>
         /// <param name="files">文件集合</param>
         /// <param name="creator">创建者</param>
+        /// <param name="carNumMapping">车牌号映射信息</param>
         /// <returns></returns>
-        Task<StatusDto> BatchSaveAddWithFilesAsync(IFormFileCollection files, string creator);
+        Task<StatusDto> BatchSaveAddWithFilesAsync(
+            IFormFileCollection files,
+            string creator,
+            Dictionary<string, string> carNumMapping = null,
+            Dictionary<string, string> contactNumberMapping = null,
+            string carType = "个人车",
+            string customerUnit = "",
+            string customerArchivesId = "",
+            List<IFormFile> customerArchiveFiles = null,
+            List<AttachmentDto> existingCustomerArchiveAttachments = null);
     }
 }

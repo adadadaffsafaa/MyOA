@@ -1055,7 +1055,16 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         /// <param name="files">文件集合</param>
         /// <param name="creator">创建者</param>
         /// <returns></returns>
-        public async Task<StatusDto> BatchSaveAddWithFilesAsync(IFormFileCollection files, string creator)
+        public async Task<StatusDto> BatchSaveAddWithFilesAsync(
+            IFormFileCollection files, 
+            string creator, 
+            Dictionary<string, string> carNumMapping = null,
+            Dictionary<string, string> contactNumberMapping = null,
+            string carType = "个人车",
+            string customerUnit = "",
+            string customerArchivesId = "",
+            List<IFormFile> customerArchiveFiles = null,
+            List<AttachmentDto> existingCustomerArchiveAttachments = null)
         {
             try
             {
@@ -1066,6 +1075,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 
                 // 按车牌号分组文件（根据二级文件夹名称）
                 var carNumGroups = new Dictionary<string, List<IFormFile>>();
+                var carNumToOriginalMapping = new Dictionary<string, string>(); // 保存最终车牌号到原始车牌号的映射
                 var allowedExtensions = new List<string> { ".jpg", ".jpeg", ".png", ".gif", ".bmp" };
 
                 foreach (var file in files)
@@ -1133,12 +1143,34 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                         continue;
                     }
 
-                    // 按车牌号分组
-                    if (!carNumGroups.ContainsKey(carNum))
+                    // 如果提供了车牌号映射，使用映射后的车牌号
+                    string finalCarNum = carNum;
+                    if (carNumMapping != null && carNumMapping.ContainsKey(carNum))
                     {
-                        carNumGroups[carNum] = new List<IFormFile>();
+                        var mappedCarNum = carNumMapping[carNum];
+                        if (!string.IsNullOrEmpty(mappedCarNum))
+                        {
+                            finalCarNum = CleanCarNum(mappedCarNum);
+                            if (string.IsNullOrEmpty(finalCarNum))
+                            {
+                                // 如果映射后的车牌号无效，使用原始车牌号
+                                finalCarNum = carNum;
+                            }
+                        }
                     }
-                    carNumGroups[carNum].Add(file);
+
+                    // 按车牌号分组（使用最终的车牌号），同时保存原始车牌号用于查找联系电话
+                    if (!carNumGroups.ContainsKey(finalCarNum))
+                    {
+                        carNumGroups[finalCarNum] = new List<IFormFile>();
+                    }
+                    carNumGroups[finalCarNum].Add(file);
+                    
+                    // 保存原始车牌号到最终车牌号的映射，用于后续查找联系电话
+                    if (!carNumToOriginalMapping.ContainsKey(finalCarNum))
+                    {
+                        carNumToOriginalMapping[finalCarNum] = carNum;
+                    }
                 }
 
                 if (carNumGroups.Count == 0)
@@ -1196,10 +1228,68 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                             });
                         }
 
+                        // 处理客户公共附件（仅对行业车且选择了客户时）
+                        List<AttachmentDto> customerArchiveAttachments = null;
+                        if (carType == "行业车" && !string.IsNullOrEmpty(customerArchivesId))
+                        {
+                            customerArchiveAttachments = new List<AttachmentDto>();
+
+                            // 添加已存在的客户公共附件
+                            if (existingCustomerArchiveAttachments != null && existingCustomerArchiveAttachments.Count > 0)
+                            {
+                                customerArchiveAttachments.AddRange(existingCustomerArchiveAttachments);
+                            }
+
+                            // 上传新的客户公共附件文件
+                            if (customerArchiveFiles != null && customerArchiveFiles.Count > 0)
+                            {
+                                var customerArchiveUploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CustomerArchives");
+                                if (!Directory.Exists(customerArchiveUploadPath))
+                                {
+                                    Directory.CreateDirectory(customerArchiveUploadPath);
+                                }
+
+                                foreach (var archiveFile in customerArchiveFiles)
+                                {
+                                    var archiveFileExtension = Path.GetExtension(archiveFile.FileName).ToLowerInvariant();
+                                    var archiveFileName = $"{Guid.NewGuid()}{archiveFileExtension}";
+                                    var archiveFilePath = Path.Combine(customerArchiveUploadPath, archiveFileName);
+
+                                    using (var stream = new FileStream(archiveFilePath, FileMode.Create))
+                                    {
+                                        await archiveFile.CopyToAsync(stream);
+                                    }
+
+                                    customerArchiveAttachments.Add(new AttachmentDto
+                                    {
+                                        FileName = archiveFile.FileName,
+                                        FilePath = $"/UploadFile/CustomerArchives/{archiveFileName}",
+                                        FileSize = archiveFile.Length,
+                                        FileType = archiveFileExtension,
+                                        UploadTime = DateTime.Now
+                                    });
+                                }
+                            }
+                        }
+
+                        // 获取联系电话（根据原始车牌号查找）
+                        string contactNumber = null;
+                        if (contactNumberMapping != null && carNumToOriginalMapping.ContainsKey(carNum))
+                        {
+                            var originalCarNum = carNumToOriginalMapping[carNum];
+                            if (contactNumberMapping.ContainsKey(originalCarNum))
+                            {
+                                contactNumber = contactNumberMapping[originalCarNum];
+                            }
+                        }
+
                         // 创建车辆资料库记录
                         var entity = new CarDataLibraryEntity
                         {
                             CarNum = carNum,
+                            CarType = carType,
+                            CustomerUnit = customerUnit,
+                            ContactNumber = contactNumber,
                             Creator = creator,
                             Remarks = $"批量上传-{DateTime.Now:yyyy-MM-dd HH:mm:ss}"
                         };
@@ -1214,6 +1304,20 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                         entity.DataSource = DataSourceType.PC;
                         _context.CarDataLibrary.Add(entity);
                         await _context.SaveChangesAsync();
+
+                        // 如果是行业车且选择了客户，更新客户档案的公共附件
+                        if (carType == "行业车" && !string.IsNullOrEmpty(customerArchivesId) && customerArchiveAttachments != null && customerArchiveAttachments.Count > 0)
+                        {
+                            var customerArchive = await _context.CustomerArchives
+                                .Where(x => x.Id == customerArchivesId && !x.IsDeleted)
+                                .FirstOrDefaultAsync();
+                            
+                            if (customerArchive != null)
+                            {
+                                customerArchive.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(customerArchiveAttachments);
+                                await _context.SaveChangesAsync();
+                            }
+                        }
 
                         successCount++;
                     }

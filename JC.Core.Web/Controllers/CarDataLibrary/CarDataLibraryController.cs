@@ -394,8 +394,79 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
                     return Json(new StatusDto { Success = false, Message = "请选择文件夹" });
                 }
 
+                // 获取车牌号映射信息（如果前端传递了）
+                Dictionary<string, string> carNumMapping = null;
+                if (Request.Form.ContainsKey("carNumMapping"))
+                {
+                    var mappingJson = Request.Form["carNumMapping"].ToString();
+                    if (!string.IsNullOrEmpty(mappingJson))
+                    {
+                        try
+                        {
+                            carNumMapping = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(mappingJson);
+                        }
+                        catch
+                        {
+                            // 如果解析失败，忽略映射信息
+                        }
+                    }
+                }
+
+                // 获取联系电话映射信息（如果前端传递了）
+                Dictionary<string, string> contactNumberMapping = null;
+                if (Request.Form.ContainsKey("contactNumberMapping"))
+                {
+                    var contactMappingJson = Request.Form["contactNumberMapping"].ToString();
+                    if (!string.IsNullOrEmpty(contactMappingJson))
+                    {
+                        try
+                        {
+                            contactNumberMapping = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(contactMappingJson);
+                        }
+                        catch
+                        {
+                            // 如果解析失败，忽略映射信息
+                        }
+                    }
+                }
+
+                // 获取车类型、客户名称等信息
+                var carType = Request.Form.ContainsKey("CarType") ? Request.Form["CarType"].ToString() : "个人车";
+                var customerUnit = Request.Form.ContainsKey("CustomerUnit") ? Request.Form["CustomerUnit"].ToString() : "";
+                var customerArchivesId = Request.Form.ContainsKey("CustomerArchivesId") ? Request.Form["CustomerArchivesId"].ToString() : "";
+
+                // 获取客户公共附件文件
+                var customerArchiveFiles = Request.Form.Files.Where(f => f.Name == "customerArchiveFiles").ToList();
+
+                // 获取已存在的客户公共附件信息
+                List<AttachmentDto> existingCustomerArchiveAttachments = null;
+                if (Request.Form.ContainsKey("existingCustomerArchiveAttachments"))
+                {
+                    var attachmentsJson = Request.Form["existingCustomerArchiveAttachments"].ToString();
+                    if (!string.IsNullOrEmpty(attachmentsJson))
+                    {
+                        try
+                        {
+                            existingCustomerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(attachmentsJson);
+                        }
+                        catch
+                        {
+                            // 如果解析失败，忽略
+                        }
+                    }
+                }
+
                 var creator = User.Identity.GetLoginUserName();
-                var result = await _carDataLibraryService.BatchSaveAddWithFilesAsync(files, creator);
+                var result = await _carDataLibraryService.BatchSaveAddWithFilesAsync(
+                    files, 
+                    creator, 
+                    carNumMapping,
+                    contactNumberMapping,
+                    carType,
+                    customerUnit,
+                    customerArchivesId,
+                    customerArchiveFiles,
+                    existingCustomerArchiveAttachments);
                 return Json(result);
             }
             catch (Exception ex)
