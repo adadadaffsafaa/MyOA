@@ -271,5 +271,11 @@ namespace JC.Core.Models
         [Display(Name = "合同数量")]
         public int ArcovenantNum;
 
+        /// <summary>
+        /// 附件
+        /// </summary>
+        [Display(Name = "附件")]
+        public string Enclosure { get; set; }
+
     }
 }

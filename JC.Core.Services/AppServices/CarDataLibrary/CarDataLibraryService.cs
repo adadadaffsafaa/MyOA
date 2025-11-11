@@ -58,6 +58,8 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 {
                     Id = x.Id,
                     CarNum = x.CarNum,
+                    CustomerUnit = x.CustomerUnit,
+                    CarType = x.CarType,
                     Enclosure = x.Enclosure,
                     Remarks = x.Remarks,
                     CreateDateTime = x.CreateDateTime,
@@ -135,6 +137,8 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 }
 
                 var entity = _mapper.Map<CarDataLibraryAddDto, CarDataLibraryEntity>(dto);
+                entity.CustomerUnit = dto.CustomerUnit;
+                entity.CarType = dto.CarType;
 
                 // 序列化附件信息
                 if (dto.Attachments != null && dto.Attachments.Any())
@@ -174,6 +178,8 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     {
                         Id = x.Id,
                         CarNum = x.CarNum,
+                        CustomerUnit = x.CustomerUnit,
+                        CarType = x.CarType,
                         Enclosure = x.Enclosure,
                         Remarks = x.Remarks,
                         CreateDateTime = x.CreateDateTime,
@@ -217,6 +223,8 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     // 如果没有新的附件，保持原有的Enclosure值
                     entity.Enclosure = dto.Enclosure;
                 }
+                entity.CustomerUnit = dto.CustomerUnit;
+                entity.CarType = dto.CarType;
                 if (dto.NewRemarks.IsNotBlank())
                 {
                     dto.NewRemarks = dto.Updater + "-" + DateTime.Now + "-" + dto.NewRemarks;
@@ -539,9 +547,10 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         /// </summary>
         /// <param name="dto">新增模型</param>
         /// <param name="files">上传的文件集合</param>
+        /// <param name="existingCustomerArchiveAttachmentsJson">已存在的客户档案附件JSON</param>
         /// <param name="creator">创建者</param>
         /// <returns></returns>
-        public async Task<StatusDto> SaveAddWithFilesAsync(CarDataLibraryAddDto dto, IFormFileCollection files, string creator)
+        public async Task<StatusDto> SaveAddWithFilesAsync(CarDataLibraryAddDto dto, IFormFileCollection files, string existingCustomerArchiveAttachmentsJson, string creator)
         {
             try
             {
@@ -557,8 +566,32 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     dto.CarNum = CleanCarNum(dto.CarNum);
                 }
 
-                // 处理文件上传
-                var attachments = await ProcessFileUploadAsync(files);
+                // 分离车辆附件和客户档案附件
+                var vehicleFiles = new List<IFormFile>();
+                var customerArchiveFiles = new List<IFormFile>();
+                if (files != null && files.Count > 0)
+                {
+                    foreach (var file in files)
+                    {
+                        if (file.Name == "customerArchiveFiles")
+                        {
+                            customerArchiveFiles.Add(file);
+                        }
+                        else
+                        {
+                            vehicleFiles.Add(file);
+                        }
+                    }
+                }
+
+                // 验证车辆附件
+                if (vehicleFiles.Count == 0)
+                {
+                    return new StatusDto { Success = false, Message = "请选择车辆附件" };
+                }
+
+                // 处理车辆文件上传
+                var attachments = await ProcessFileUploadAsync(vehicleFiles);
                 dto.Attachments = attachments;
                 dto.Creator = creator;
 
@@ -566,6 +599,12 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 var result = await AddAsync(dto);
                 if (!string.IsNullOrEmpty(result))
                 {
+                    // 如果是行业车且有客户档案ID，处理客户档案附件
+                    if (dto.CarType == "行业车" && !string.IsNullOrEmpty(dto.CustomerArchivesId))
+                    {
+                        await SaveCustomerArchiveFilesWithExistingAsync(dto.CustomerArchivesId, customerArchiveFiles, existingCustomerArchiveAttachmentsJson);
+                    }
+
                     return new StatusDto { Success = true, Message = "保存成功" };
                 }
 
@@ -584,13 +623,31 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         /// <param name="dto">编辑模型</param>
         /// <param name="files">上传的文件集合</param>
         /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
+        /// <param name="existingCustomerArchiveAttachmentsJson">已存在的客户档案附件JSON</param>
         /// <param name="updater">更新者</param>
         /// <returns></returns>
-        public async Task<StatusDto> SaveEditWithFilesAsync(CarDataLibraryUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string updater)
+        public async Task<StatusDto> SaveEditWithFilesAsync(CarDataLibraryUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string existingCustomerArchiveAttachmentsJson, string updater)
         {
             try
             {
                 var allAttachments = new List<AttachmentDto>();
+                var customerArchiveFiles = new List<IFormFile>();
+
+                // 分离车辆附件和客户档案附件
+                if (files != null && files.Count > 0)
+                {
+                    foreach (var file in files)
+                    {
+                        if (file.Name == "customerArchiveFiles")
+                        {
+                            customerArchiveFiles.Add(file);
+                        }
+                        else
+                        {
+                            // 车辆附件
+                        }
+                    }
+                }
 
                 // 处理保留的已存在附件
                 if (!string.IsNullOrEmpty(existingAttachmentsJson))
@@ -609,10 +666,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     }
                 }
 
-                // 处理新上传的文件
-                if (files != null && files.Count > 0)
+                // 处理新上传的车辆文件
+                var vehicleFiles = files?.Where(f => f.Name != "customerArchiveFiles").ToList();
+                if (vehicleFiles != null && vehicleFiles.Count > 0)
                 {
-                    var newAttachments = await ProcessFileUploadAsync(files);
+                    var newAttachments = await ProcessFileUploadAsync(vehicleFiles);
                     allAttachments.AddRange(newAttachments);
                 }
 
@@ -626,6 +684,12 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 var result = await UpdateAsync(dto);
                 if (result)
                 {
+                    // 如果是行业车且有客户档案ID，处理客户档案附件
+                    if (dto.CarType == "行业车" && !string.IsNullOrEmpty(dto.CustomerArchivesId))
+                    {
+                        await SaveCustomerArchiveFilesWithExistingAsync(dto.CustomerArchivesId, customerArchiveFiles, existingCustomerArchiveAttachmentsJson);
+                    }
+
                     return new StatusDto { Success = true, Message = "保存成功" };
                 }
 
@@ -639,11 +703,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         }
 
         /// <summary>
-        /// 处理文件上传的公共方法
+        /// 处理文件上传的公共方法（重载）
         /// </summary>
         /// <param name="files">文件集合</param>
         /// <returns></returns>
-        public async Task<List<AttachmentDto>> ProcessFileUploadAsync(IFormFileCollection files)
+        public async Task<List<AttachmentDto>> ProcessFileUploadAsync(IEnumerable<IFormFile> files)
         {
             var attachments = new List<AttachmentDto>();
             var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CarDataLibrary");
@@ -654,8 +718,18 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 Directory.CreateDirectory(uploadPath);
             }
 
+            if (files == null)
+            {
+                return attachments;
+            }
+
             foreach (var file in files)
             {
+                if (file == null || file.Length == 0)
+                {
+                    continue;
+                }
+
                 // 验证文件类型
                 var allowedExtensions = new List<string> {
                     ".jpg", ".jpeg", ".png", ".gif", ".bmp",
@@ -1173,6 +1247,290 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
             {
                 log.Error($"批量上传车辆资料失败：{ex.Message}", ex);
                 return new StatusDto { Success = false, Message = $"批量上传失败: {ex.Message}" };
+            }
+        }
+
+        /// <summary>
+        /// 保存客户档案附件
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <param name="files">文件集合</param>
+        /// <param name="fileFieldName">文件字段名（可选，用于过滤）</param>
+        /// <returns></returns>
+        private async Task SaveCustomerArchiveFilesAsync(string customerArchivesId, IFormFileCollection files, string fileFieldName = null)
+        {
+            if (string.IsNullOrEmpty(customerArchivesId) || files == null || files.Count == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                var customerArchive = await _context.CustomerArchives.FindAsync(customerArchivesId);
+                if (customerArchive == null)
+                {
+                    log.Warn($"客户档案不存在: {customerArchivesId}");
+                    return;
+                }
+
+                // 获取现有的附件列表
+                var existingAttachments = new List<AttachmentDto>();
+                if (!string.IsNullOrEmpty(customerArchive.Enclosure))
+                {
+                    try
+                    {
+                        existingAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(customerArchive.Enclosure);
+                        if (existingAttachments == null)
+                        {
+                            existingAttachments = new List<AttachmentDto>();
+                        }
+                    }
+                    catch
+                    {
+                        existingAttachments = new List<AttachmentDto>();
+                    }
+                }
+
+                // 处理上传的文件
+                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CustomerArchives");
+                if (!Directory.Exists(uploadPath))
+                {
+                    Directory.CreateDirectory(uploadPath);
+                }
+
+                var allowedExtensions = new List<string> {
+                    ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+                };
+
+                foreach (var file in files)
+                {
+                    // 如果指定了文件字段名，只处理匹配的文件
+                    if (!string.IsNullOrEmpty(fileFieldName) && file.Name != fileFieldName)
+                    {
+                        continue;
+                    }
+
+                    var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                    if (!allowedExtensions.Contains(fileExtension))
+                    {
+                        continue;
+                    }
+
+                    // 生成唯一文件名
+                    var fileName = $"{Guid.NewGuid()}{fileExtension}";
+                    var filePath = Path.Combine(uploadPath, fileName);
+
+                    // 保存文件
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await file.CopyToAsync(stream);
+                    }
+
+                    // 添加到附件列表
+                    existingAttachments.Add(new AttachmentDto
+                    {
+                        FileName = file.FileName,
+                        FilePath = $"/UploadFile/CustomerArchives/{fileName}",
+                        FileSize = file.Length,
+                        FileType = fileExtension,
+                        UploadTime = DateTime.Now
+                    });
+                }
+
+                // 更新客户档案的附件字段
+                customerArchive.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(existingAttachments);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                log.Error($"保存客户档案附件失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 保存客户档案附件（包含已存在的附件和新上传的附件）
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <param name="newFiles">新上传的文件列表</param>
+        /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
+        /// <returns></returns>
+        private async Task SaveCustomerArchiveFilesWithExistingAsync(string customerArchivesId, List<IFormFile> newFiles, string existingAttachmentsJson)
+        {
+            if (string.IsNullOrEmpty(customerArchivesId))
+            {
+                return;
+            }
+
+            try
+            {
+                var customerArchive = await _context.CustomerArchives.FindAsync(customerArchivesId);
+                if (customerArchive == null)
+                {
+                    log.Warn($"客户档案不存在: {customerArchivesId}");
+                    return;
+                }
+
+                // 获取保留的已存在附件列表
+                var allAttachments = new List<AttachmentDto>();
+                if (!string.IsNullOrEmpty(existingAttachmentsJson))
+                {
+                    try
+                    {
+                        var existingAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(existingAttachmentsJson);
+                        if (existingAttachments != null)
+                        {
+                            allAttachments.AddRange(existingAttachments);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Warn($"解析已存在客户档案附件失败: {ex.Message}");
+                    }
+                }
+
+                // 处理新上传的文件
+                if (newFiles != null && newFiles.Count > 0)
+                {
+                    var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CustomerArchives");
+                    if (!Directory.Exists(uploadPath))
+                    {
+                        Directory.CreateDirectory(uploadPath);
+                    }
+
+                    var allowedExtensions = new List<string> {
+                        ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+                    };
+
+                    foreach (var file in newFiles)
+                    {
+                        var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                        if (!allowedExtensions.Contains(fileExtension))
+                        {
+                            continue;
+                        }
+
+                        // 生成唯一文件名
+                        var fileName = $"{Guid.NewGuid()}{fileExtension}";
+                        var filePath = Path.Combine(uploadPath, fileName);
+
+                        // 保存文件
+                        using (var stream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await file.CopyToAsync(stream);
+                        }
+
+                        // 添加到附件列表
+                        allAttachments.Add(new AttachmentDto
+                        {
+                            FileName = file.FileName,
+                            FilePath = $"/UploadFile/CustomerArchives/{fileName}",
+                            FileSize = file.Length,
+                            FileType = fileExtension,
+                            UploadTime = DateTime.Now
+                        });
+                    }
+                }
+
+                // 更新客户档案的附件字段
+                customerArchive.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(allAttachments);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                log.Error($"保存客户档案附件失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 保存客户档案附件（重载方法，接受文件列表）
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <param name="files">文件列表</param>
+        /// <returns></returns>
+        private async Task SaveCustomerArchiveFilesAsync(string customerArchivesId, List<IFormFile> files)
+        {
+            if (string.IsNullOrEmpty(customerArchivesId) || files == null || files.Count == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                var customerArchive = await _context.CustomerArchives.FindAsync(customerArchivesId);
+                if (customerArchive == null)
+                {
+                    log.Warn($"客户档案不存在: {customerArchivesId}");
+                    return;
+                }
+
+                // 获取现有的附件列表
+                var existingAttachments = new List<AttachmentDto>();
+                if (!string.IsNullOrEmpty(customerArchive.Enclosure))
+                {
+                    try
+                    {
+                        existingAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(customerArchive.Enclosure);
+                        if (existingAttachments == null)
+                        {
+                            existingAttachments = new List<AttachmentDto>();
+                        }
+                    }
+                    catch
+                    {
+                        existingAttachments = new List<AttachmentDto>();
+                    }
+                }
+
+                // 处理上传的文件
+                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CustomerArchives");
+                if (!Directory.Exists(uploadPath))
+                {
+                    Directory.CreateDirectory(uploadPath);
+                }
+
+                var allowedExtensions = new List<string> {
+                    ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+                };
+
+                foreach (var file in files)
+                {
+                    var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                    if (!allowedExtensions.Contains(fileExtension))
+                    {
+                        continue;
+                    }
+
+                    // 生成唯一文件名
+                    var fileName = $"{Guid.NewGuid()}{fileExtension}";
+                    var filePath = Path.Combine(uploadPath, fileName);
+
+                    // 保存文件
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await file.CopyToAsync(stream);
+                    }
+
+                    // 添加到附件列表
+                    existingAttachments.Add(new AttachmentDto
+                    {
+                        FileName = file.FileName,
+                        FilePath = $"/UploadFile/CustomerArchives/{fileName}",
+                        FileSize = file.Length,
+                        FileType = fileExtension,
+                        UploadTime = DateTime.Now
+                    });
+                }
+
+                // 更新客户档案的附件字段
+                customerArchive.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(existingAttachments);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                log.Error($"保存客户档案附件失败：{ex.Message}", ex);
+                throw;
             }
         }
 

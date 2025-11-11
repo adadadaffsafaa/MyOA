@@ -20,6 +20,8 @@ namespace JC.Core.Data.Configurations.CarDataLibrary
             builder.Property(e => e.CreateDateTime);
             builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.CarNum);
+            builder.Property(e => e.CustomerUnit);
+            builder.Property(e => e.CarType);
             builder.Property(e => e.Enclosure);
             builder.Property(e => e.Remarks);
             builder.Property(e => e.DataSource);

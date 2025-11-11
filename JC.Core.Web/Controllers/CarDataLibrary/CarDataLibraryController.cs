@@ -1,4 +1,5 @@
 using AutoMapper;
+using JC.Core.Data;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.CarDataLibrary;
 using JC.Core.Models;
@@ -11,6 +12,7 @@ using JC.Core.Web.Models;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -30,12 +32,14 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         private readonly ICarDataLibraryService _carDataLibraryService;
         private readonly IMapper _mapper;
         private readonly IUserService _userService;
+        private readonly MySQLContext _context;
 
-        public CarDataLibraryController(ICarDataLibraryService carDataLibraryService, IMapper mapper, IUserService userService)
+        public CarDataLibraryController(ICarDataLibraryService carDataLibraryService, IMapper mapper, IUserService userService, MySQLContext context)
         {
             _carDataLibraryService = carDataLibraryService;
             _mapper = mapper;
             _userService = userService;
+            _context = context;
         }
 
         /// <summary>
@@ -89,6 +93,81 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         }
 
         /// <summary>
+        /// 根据客户档案ID获取客户公共附件
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("车辆资料库-获取客户公共附件")]
+        public async Task<IActionResult> GetCustomerArchiveEnclosure(string customerArchivesId)
+        {
+            if (string.IsNullOrEmpty(customerArchivesId))
+            {
+                return Json(new { success = false, message = "客户档案ID不能为空" });
+            }
+
+            try
+            {
+                var customerArchive = await _context.CustomerArchives
+                    .Where(x => x.Id == customerArchivesId && !x.IsDeleted)
+                    .FirstOrDefaultAsync();
+
+                if (customerArchive == null)
+                {
+                    return Json(new { success = false, message = "客户档案不存在" });
+                }
+
+                var enclosure = customerArchive.Enclosure;
+                var attachments = new List<AttachmentDto>();
+
+                if (!string.IsNullOrEmpty(enclosure))
+                {
+                    try
+                    {
+                        attachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(enclosure);
+                        if (attachments == null)
+                        {
+                            attachments = new List<AttachmentDto>();
+                        }
+                        else
+                        {
+                            // 如果文件大小为0或缺失，从文件系统读取实际大小
+                            foreach (var attachment in attachments)
+                            {
+                                if (attachment.FileSize == 0 && !string.IsNullOrEmpty(attachment.FilePath))
+                                {
+                                    try
+                                    {
+                                        var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                                        if (System.IO.File.Exists(physicalPath))
+                                        {
+                                            var fileInfo = new FileInfo(physicalPath);
+                                            attachment.FileSize = fileInfo.Length;
+                                        }
+                                    }
+                                    catch
+                                    {
+                                        // 如果读取失败，保持原值
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        attachments = new List<AttachmentDto>();
+                    }
+                }
+
+                return Json(new { success = true, data = attachments });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        /// <summary>
         /// 批量上传页面
         /// </summary>
         /// <returns></returns>
@@ -117,10 +196,69 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             {
                 Id = dto.Id,
                 CarNum = dto.CarNum,
+                CustomerUnit = dto.CustomerUnit,
+                CarType = string.IsNullOrEmpty(dto.CarType) ? "个人车" : dto.CarType,
                 Enclosure = dto.Enclosure,
                 Remarks = dto.Remarks
             };
+            
+            // 如果是行业车，需要获取客户档案ID和附件信息
+            string customerArchiveEnclosure = null;
+            if (updateDto.CarType == "行业车" && !string.IsNullOrEmpty(updateDto.CustomerUnit))
+            {
+                var customerArchive = await _context.CustomerArchives
+                    .Where(x => x.CustomerUnit == updateDto.CustomerUnit && !x.IsDeleted)
+                    .FirstOrDefaultAsync();
+                if (customerArchive != null)
+                {
+                    updateDto.CustomerArchivesId = customerArchive.Id;
+                    var enclosure = customerArchive.Enclosure;
+                    
+                    // 如果Enclosure不为空，解析并修复FileSize为0的情况
+                    if (!string.IsNullOrEmpty(enclosure))
+                    {
+                        try
+                        {
+                            var attachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(enclosure);
+                            if (attachments != null)
+                            {
+                                // 如果文件大小为0或缺失，从文件系统读取实际大小
+                                foreach (var attachment in attachments)
+                                {
+                                    if (attachment.FileSize == 0 && !string.IsNullOrEmpty(attachment.FilePath))
+                                    {
+                                        try
+                                        {
+                                            var physicalPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                                            if (System.IO.File.Exists(physicalPath))
+                                            {
+                                                var fileInfo = new FileInfo(physicalPath);
+                                                attachment.FileSize = fileInfo.Length;
+                                            }
+                                        }
+                                        catch
+                                        {
+                                            // 如果读取失败，保持原值
+                                        }
+                                    }
+                                }
+                                // 重新序列化为JSON
+                                customerArchiveEnclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachments);
+                            }
+                            else
+                            {
+                                customerArchiveEnclosure = enclosure;
+                            }
+                        }
+                        catch
+                        {
+                            customerArchiveEnclosure = enclosure;
+                        }
+                    }
+                }
+            }
 
+            ViewBag.CustomerArchiveEnclosure = customerArchiveEnclosure;
             return View(updateDto);
         }
 
@@ -137,8 +275,9 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             if (ModelState.IsValid)
             {
                 var files = Request.Form.Files;
+                var existingCustomerArchiveAttachmentsJson = Request.Form["existingCustomerArchiveAttachments"].FirstOrDefault();
                 var creator = User.Identity.GetLoginUserName();
-                var result = await _carDataLibraryService.SaveAddWithFilesAsync(dto, files, creator);
+                var result = await _carDataLibraryService.SaveAddWithFilesAsync(dto, files, existingCustomerArchiveAttachmentsJson, creator);
                 return Json(result);
             }
 
@@ -159,8 +298,9 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
             {
                 var files = Request.Form.Files;
                 var existingAttachmentsJson = Request.Form["existingAttachments"].FirstOrDefault();
+                var existingCustomerArchiveAttachmentsJson = Request.Form["existingCustomerArchiveAttachments"].FirstOrDefault();
                 var updater = User.Identity.GetLoginUserName();
-                var result = await _carDataLibraryService.SaveEditWithFilesAsync(dto, files, existingAttachmentsJson, updater);
+                var result = await _carDataLibraryService.SaveEditWithFilesAsync(dto, files, existingAttachmentsJson, existingCustomerArchiveAttachmentsJson, updater);
                 return Json(result);
             }
 

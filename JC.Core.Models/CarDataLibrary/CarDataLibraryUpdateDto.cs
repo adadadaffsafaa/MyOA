@@ -24,6 +24,24 @@ namespace JC.Core.Models.CarDataLibrary
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 车类型（行业车、个人车）
+        /// </summary>
+        [Display(Name = "车类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
+        /// 客户档案ID（行业车时使用）
+        /// </summary>
+        [Display(Name = "客户档案ID")]
+        public string CustomerArchivesId { get; set; }
+
+        /// <summary>
         /// 附件
         /// </summary>
         [Display(Name = "附件")]

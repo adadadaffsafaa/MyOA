@@ -20,6 +20,8 @@ namespace JC.Core.Data.Configurations.OtherTasks
             builder.Property(e => e.CreateDateTime);
             builder.Property(e => e.IsDeleted).IsRequired();
             builder.Property(e => e.CarNum);
+            builder.Property(e => e.CustomerUnit);
+            builder.Property(e => e.CarType);
             builder.Property(e => e.Remarks);
             builder.Property(e => e.ProcessTime);
             builder.Property(e => e.ProcessName).HasMaxLength(100);

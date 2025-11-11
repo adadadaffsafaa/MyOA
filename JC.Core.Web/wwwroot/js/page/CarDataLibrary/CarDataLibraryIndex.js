@@ -162,11 +162,13 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CarDataLibrary/GetListWithPager',
-        colNames: ['操作', '主键', '车牌号', '创建人', '创建时间', '更新人', '更新时间', '备注'],
+        colNames: ['操作', '主键', '车牌号', '客户名称', '车类型', '创建人', '创建时间', '更新人', '更新时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
             { name: 'carNum', index: 'CarNum', width: 120, hidden: common.fieldVisible('CarNum') },
+            { name: 'customerUnit', index: 'CustomerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
+            { name: 'carType', index: 'CarType', width: 100, hidden: common.fieldVisible('CarType') },
             { name: 'creator', index: 'Creator', width: 120, hidden: common.fieldVisible('Creator') },
             {
                 name: 'createDateTime',

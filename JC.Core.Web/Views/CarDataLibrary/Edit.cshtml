@@ -51,12 +51,73 @@
                         @Html.AntiForgeryToken()
                         @Html.HiddenFor(m => m.Id)
                         <input type="hidden" id="existingAttachments" value="@(Model.Enclosure)" />
+                        <input type="hidden" id="existingCustomerArchiveAttachments" value="@(ViewBag.CustomerArchiveEnclosure)" />
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="CovenantName">车牌号 <span class="text-danger">*</span></label>
+                                    <label for="CarNum">车牌号 <span class="text-danger">*</span></label>
                                     @Html.TextBoxFor(m => m.CarNum, new { @class = "form-control", @readonly = "readonly" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CarType">车类型：<span class="text-danger">*</span></label>
+                                    <select asp-for="CarType" id="CarType" class="form-control">
+                                        <option value="个人车">个人车</option>
+                                        <option value="行业车">行业车</option>
+                                    </select>
+                                    <span asp-validation-for="CarType"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CustomerUnit">客户名称：</label>
+                                    <input type="hidden" id="CustomerArchivesId" name="CustomerArchivesId" value="@Model.CustomerArchivesId" />
+                                    
+                                    <div id="PersonalCustomerUnitDiv">
+                                        <div class="input-group">
+                                            <input asp-for="CustomerUnit" id="CustomerUnit" class="form-control" placeholder="请选择或输入客户名称..." />
+                                            <div class="input-group-btn">
+                                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                                    <span class="caret"></span>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="IndustryCustomerUnitDiv" style="display:none;">
+                                        <select id="IndustryCustomerUnit" name="IndustryCustomerUnit" class="form-control">
+                                        </select>
+                                    </div>
+                                    
+                                    <span asp-validation-for="CustomerUnit"></span>
+                                    <small id="customerTip" class="form-text text-info" style="display:none;">
+                                        <i class="fa fa-info-circle"></i> 提示：新客户需要新建客户档案
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" id="customerArchiveUploadDiv" style="display:none;">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label" for="customerArchiveFileInput">客户公共附件：</label>
+                                    <input type="file" id="customerArchiveFileInput" name="customerArchiveFiles" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.pdf,.doc,.docx,.xls,.xlsx" class="form-control" style="display:none;" />
+                                    <div style="margin-top:8px;margin-bottom:8px;">
+                                        <button type="button" id="selectCustomerArchiveFileBtn" class="btn btn-primary" style="margin-right:10px;">
+                                            <i class="fa fa-file"></i> 选择文件
+                                        </button>
+                                    </div>
+                                    <div id="existingCustomerArchiveFileList" style="margin-top:8px;margin-bottom:8px;"></div>
+                                    <div id="customerArchiveFileList" style="margin-top:8px;"></div>
                                 </div>
                             </div>
                         </div>
@@ -141,12 +202,16 @@
     </div>
 </div>
 
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
 @section scripts{
     <environment names="Development">
         <script src="~/js/jquery.validate.js"></script>
         <script src="~/js/jquery.validate.unobtrusive.js"></script>
         <script src="~/js/base.js" asp-append-version="true"></script>
         <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
         <script src="~/js/page/CarDataLibrary/CarDataLibraryEdit.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">

@@ -20,6 +20,18 @@ namespace JC.Core.Data.Entity.CarDataLibrary
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Description("客户名称")]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 车类型
+        /// </summary>
+        [Description("车类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
         /// 附件
         /// </summary>
         [Description("附件")]

@@ -16,6 +16,18 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Description("客户名称")]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 车类型
+        /// </summary>
+        [Description("车类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         [Description("备注")]

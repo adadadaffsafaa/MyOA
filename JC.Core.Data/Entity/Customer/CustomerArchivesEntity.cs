@@ -134,6 +134,12 @@ namespace JC.Core.Data.Entity
         public int NextFollowRemindTerm { get; set; }
 
         /// <summary>
+        /// 附件
+        /// </summary>
+        [Description("附件")]
+        public string Enclosure { get; set; }
+
+        /// <summary>
         /// 数据来源
         /// </summary>
         [Description("数据来源")]

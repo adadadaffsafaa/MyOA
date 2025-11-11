@@ -32,6 +32,7 @@ namespace JC.Core.Data.Configurations.Customer
             builder.Property(e => e.ContractStartDate);
             builder.Property(e => e.ContractExpireDate);
             builder.Property(e => e.NextFollowRemindTerm);
+            builder.Property(e => e.Enclosure);
             builder.Property(e => e.DataSource);
 
         }

@@ -156,5 +156,10 @@ namespace JC.Core.Models
         [Display(Name = "地址")]
         public string Address { get; set; }
 
+        /// <summary>
+        /// 附件
+        /// </summary>
+        [Display(Name = "附件")]
+        public string Enclosure { get; set; }
     }
 }

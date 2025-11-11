@@ -101,9 +101,10 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// </summary>
         /// <param name="dto">新增模型</param>
         /// <param name="files">上传的文件集合</param>
+        /// <param name="existingCustomerArchiveAttachmentsJson">已存在的客户档案附件JSON</param>
         /// <param name="creator">创建者</param>
         /// <returns></returns>
-        Task<StatusDto> SaveAddWithFilesAsync(CarDataLibraryAddDto dto, IFormFileCollection files, string creator);
+        Task<StatusDto> SaveAddWithFilesAsync(CarDataLibraryAddDto dto, IFormFileCollection files, string existingCustomerArchiveAttachmentsJson, string creator);
 
         /// <summary>
         /// 处理文件上传并保存编辑
@@ -111,16 +112,10 @@ namespace JC.Core.Interfaces.CarDataLibrary
         /// <param name="dto">编辑模型</param>
         /// <param name="files">上传的文件集合</param>
         /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
+        /// <param name="existingCustomerArchiveAttachmentsJson">已存在的客户档案附件JSON</param>
         /// <param name="updater">更新者</param>
         /// <returns></returns>
-        Task<StatusDto> SaveEditWithFilesAsync(CarDataLibraryUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string updater);
-
-        /// <summary>
-        /// 处理文件上传的公共方法
-        /// </summary>
-        /// <param name="files">文件集合</param>
-        /// <returns></returns>
-        Task<List<AttachmentDto>> ProcessFileUploadAsync(IFormFileCollection files);
+        Task<StatusDto> SaveEditWithFilesAsync(CarDataLibraryUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string existingCustomerArchiveAttachmentsJson, string updater);
 
         /// <summary>
         /// 下载所有文件（压缩包）
