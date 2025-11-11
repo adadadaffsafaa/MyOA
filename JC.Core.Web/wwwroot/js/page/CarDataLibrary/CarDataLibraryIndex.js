@@ -94,13 +94,8 @@ function downloadAllAttachments(id) {
         btn: ['确定', '取消']
     }, function (index) {
         $('#loading').show();
-        // 调用后端接口下载压缩包
         var downloadUrl = '/CarDataLibrary/DownloadAllFiles?id=' + id;
-        window.open(downloadUrl, '_blank');
-
-        layer.msg('开始下载附件...');
-
-        $('#loading').hide();
+        downloadZipOrShowError(downloadUrl);
     });
 }
 
@@ -115,17 +110,46 @@ function batchDownload() {
         }, function (index) {
             layer.close(index);
             $('#loading').show();
-
-            // 调用后端接口下载压缩包
             var downloadUrl = '/CarDataLibrary/BatchDownloadFiles?ids=' + idsArray;
-            window.open(downloadUrl, '_blank');
-
-            layer.msg('开始下载附件...');
-
-            $('#loading').hide();
+            downloadZipOrShowError(downloadUrl);
         });
     } else {
         parent.layer.alert("请选择要下载的数据");
+    }
+}
+
+// 统一下载处理：若返回zip则下载；若返回JSON错误则提示
+async function downloadZipOrShowError(url) {
+    try {
+        const resp = await fetch(url, { method: 'GET', credentials: 'include' });
+        const contentType = resp.headers.get('content-type') || '';
+        if (!resp.ok) {
+            let msg = '下载失败';
+            try {
+                const data = await resp.json();
+                if (data && data.message) msg = data.message;
+            } catch (e) { }
+            layer.msg(msg, { icon: 2 });
+            $('#loading').hide();
+            return;
+        }
+        // 检测到zip：交给浏览器直接下载，不做任何重命名
+        if (contentType.indexOf('application/zip') !== -1 || contentType.indexOf('application/octet-stream') !== -1) {
+            window.open(url, '_blank');
+            layer.msg('开始下载附件...');
+        } else {
+            // 非zip：当作JSON错误提示
+            let msg = '未获取到压缩包';
+            try {
+                const data = await resp.json();
+                if (data && data.message) msg = data.message;
+            } catch (e) { }
+            layer.msg(msg, { icon: 2 });
+        }
+    } catch (err) {
+        layer.msg('网络异常，下载失败', { icon: 2 });
+    } finally {
+        $('#loading').hide();
     }
 }
 

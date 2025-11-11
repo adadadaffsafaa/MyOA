@@ -625,8 +625,9 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 // 创建临时压缩包
                 var tempZipPath = Path.Combine(Path.GetTempPath(), $"{dto.CarNum}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
                 
-                using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
+				using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
                 {
+					var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var attachment in attachments)
                     {
                         var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
@@ -634,7 +635,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                         if (System.IO.File.Exists(filePath))
                         {
 							var safeName = GetSafeFileName(attachment.FileName);
-							var uniqueEntryName = GetUniqueEntryName(zipFile, string.Empty, safeName);
+							var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, string.Empty, safeName);
 							var entry = zipFile.CreateEntry(uniqueEntryName);
                             using (var entryStream = entry.Open())
                             using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
@@ -678,9 +679,12 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 // 创建临时压缩包
                 var tempZipPath = Path.Combine(Path.GetTempPath(), $"批量转网任务附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
                 
-                using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
+				using (var zipFile = new System.IO.Compression.ZipArchive(System.IO.File.Create(tempZipPath), System.IO.Compression.ZipArchiveMode.Create))
                 {
                     var tasks = await _context.TransferNetworkTask.Where(x => ids.Contains(x.Id)).ToListAsync();
+					int addedFiles = 0;
+					var skippedPlates = new List<string>();
+					var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var task in tasks)
                     {
                         // 获取CarDataLibrary的附件
@@ -688,7 +692,8 @@ namespace JC.Core.Services.AppServices.OtherTasks
 
                         if (attachments == null || attachments.Count == 0)
                         {
-                            continue; // 跳过没有附件的记录
+							skippedPlates.Add(task.CarNum);
+							continue; // 跳过没有附件的记录
                         }
 
                         // 清理车牌号，用于文件夹名称
@@ -707,23 +712,23 @@ namespace JC.Core.Services.AppServices.OtherTasks
                             {
                                 // 在压缩包中创建以车牌号命名的文件夹，文件放在该文件夹下
 								var safeName = GetSafeFileName(attachment.FileName);
-								var uniqueEntryName = GetUniqueEntryName(zipFile, folderName, safeName);
+								var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, folderName, safeName);
 								var entry = zipFile.CreateEntry(uniqueEntryName);
                                 using (var entryStream = entry.Open())
                                 using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
                                 {
                                     await fileStream.CopyToAsync(entryStream);
                                 }
+								addedFiles++;
                             }
                         }
                     }
-                }
-
-                // 检查压缩包是否有内容
-                if (new FileInfo(tempZipPath).Length == 0)
-                {
-                    System.IO.File.Delete(tempZipPath);
-                    throw new Exception("选中的转网任务中没有附件可下载");
+					// 如果没有任何文件加入压缩包，抛出包含详细车牌信息的异常
+					if (addedFiles == 0)
+					{
+						var detail = skippedPlates.Count > 0 ? $"：{string.Join(",", skippedPlates.Distinct())}" : string.Empty;
+						throw new Exception("选中的转网任务中没有附件可下载" + detail);
+					}
                 }
 
                 // 读取文件字节
@@ -922,6 +927,37 @@ namespace JC.Core.Services.AppServices.OtherTasks
 			}
 		}
 
+		/// <summary>
+		/// 使用集合跟踪的方式获取唯一条目名称（适用于ZipArchive Create模式）
+		/// </summary>
+		/// <param name="existing">已使用的条目名称集合</param>
+		/// <param name="directoryPath">Zip 中的目标目录（可为空或空字符串）</param>
+		/// <param name="baseFileName">基础文件名（不含路径）</param>
+		/// <returns>唯一的条目完整路径，并将其记录到集合</returns>
+		private string GetUniqueEntryNameFromSet(ISet<string> existing, string directoryPath, string baseFileName)
+		{
+			string dir = (directoryPath ?? string.Empty).Trim().Trim('/').Trim('\\');
+			string fileName = baseFileName ?? string.Empty;
+			string nameWithoutExt = Path.GetFileNameWithoutExtension(fileName);
+			string ext = Path.GetExtension(fileName);
+			if (string.IsNullOrEmpty(nameWithoutExt))
+			{
+				nameWithoutExt = $"{Guid.NewGuid():N}";
+			}
+
+			int index = 0;
+			while (true)
+			{
+                string candidate = index == 0 ? $"{nameWithoutExt}{ext}" : $"{nameWithoutExt}({index}){ext}";
+                string fullEntry = string.IsNullOrEmpty(dir) ? candidate : $"{dir}/{candidate}";
+				if (!existing.Contains(fullEntry))
+				{
+					existing.Add(fullEntry);
+					return fullEntry;
+				}
+				index++;
+			}
+		}
         /// <summary>
         /// 构建查询条件
         /// </summary>
