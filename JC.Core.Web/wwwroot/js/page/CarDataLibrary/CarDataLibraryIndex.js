@@ -167,10 +167,10 @@ $(document).ready(function () {
             { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
             { name: 'Id', index: 'Id', width: 60, hidden: true },
             { name: 'carNum', index: 'CarNum', width: 120, hidden: common.fieldVisible('CarNum') },
-            { name: 'customerUnit', index: 'CustomerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
-            { name: 'carType', index: 'CarType', width: 100, hidden: common.fieldVisible('CarType') },
+            { name: 'customerUnit', index: 'CustomerUnit', width: 220, hidden: common.fieldVisible('CustomerUnit') },
             { name: 'carType', index: 'CarType', width: 100, hidden: common.fieldVisible('CarType') },
             { name: 'contactNumber', index: 'ContactNumber', width: 120, hidden: common.fieldVisible('ContactNumber') },
+            { name: 'creator', index: 'Creator', width: 100, hidden: common.fieldVisible('Creator') },
             {
                 name: 'createDateTime',
                 index: 'createDateTime',
