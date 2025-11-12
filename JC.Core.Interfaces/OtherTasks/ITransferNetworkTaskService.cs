@@ -94,7 +94,7 @@ namespace JC.Core.Interfaces.OtherTasks
         /// <param name="creator">创建者</param>
         /// <param name="carDataLibraryAttachmentsJson">保留的CarDataLibrary附件JSON</param>
         /// <returns></returns>
-        Task<StatusDto> SaveAddWithFilesAsync(TransferNetworkTaskAddDto dto, IFormFileCollection files, string creator, string carDataLibraryAttachmentsJson = null);
+        Task<StatusDto> SaveAddWithFilesAsync(TransferNetworkTaskAddDto dto, IEnumerable<IFormFile> files, string creator, string carDataLibraryAttachmentsJson = null, string carType = null, string customerUnit = null, string customerArchivesId = null, List<IFormFile> customerArchiveFiles = null, string existingCustomerArchiveAttachmentsJson = null);
 
         /// <summary>
         /// 处理文件上传并保存编辑
@@ -104,14 +104,14 @@ namespace JC.Core.Interfaces.OtherTasks
         /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
         /// <param name="updater">更新者</param>
         /// <returns></returns>
-        Task<StatusDto> SaveEditWithFilesAsync(TransferNetworkTaskUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string updater);
+        Task<StatusDto> SaveEditWithFilesAsync(TransferNetworkTaskUpdateDto dto, IEnumerable<IFormFile> files, string existingAttachmentsJson, string updater, string carType = null, string customerUnit = null, string customerArchivesId = null, List<IFormFile> customerArchiveFiles = null, string existingCustomerArchiveAttachmentsJson = null);
 
         /// <summary>
         /// 处理文件上传的公共方法
         /// </summary>
         /// <param name="files">文件集合</param>
         /// <returns></returns>
-        Task<List<AttachmentDto>> ProcessFileUploadAsync(IFormFileCollection files);
+        Task<List<AttachmentDto>> ProcessFileUploadAsync(IEnumerable<IFormFile> files);
 
         /// <summary>
         /// 下载所有文件（压缩包）

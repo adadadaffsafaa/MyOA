@@ -103,6 +103,24 @@ namespace JC.Core.Models.OtherTasks
         /// 历史处理情况列表
         /// </summary>
         public List<TransferNetworkTaskProcessHistoryDto> ProcessHistory { get; set; } = new List<TransferNetworkTaskProcessHistoryDto>();
+
+        /// <summary>
+        /// 车类型（来自车辆资料库）
+        /// </summary>
+        [Display(Name = "车类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
+        /// 客户名称（来自车辆资料库）
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 联系方式（来自车辆资料库）
+        /// </summary>
+        [Display(Name = "联系方式")]
+        public string ContactNumber { get; set; }
     }
 }
 

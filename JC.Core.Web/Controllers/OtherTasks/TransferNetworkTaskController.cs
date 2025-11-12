@@ -15,6 +15,9 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using JC.Core.Models.Enum;
+using JC.Core.Data;
+using Microsoft.EntityFrameworkCore;
+using JC.Core.Models.Customer;
 
 namespace JC.Core.Web.Controllers.OtherTasks
 {
@@ -28,12 +31,14 @@ namespace JC.Core.Web.Controllers.OtherTasks
         private readonly ITransferNetworkTaskService _transferNetworkTaskService;
         private readonly IMapper _mapper;
         private readonly IUserService _userService;
+        private readonly MySQLContext _context;
 
-        public TransferNetworkTaskController(ITransferNetworkTaskService transferNetworkTaskService, IMapper mapper, IUserService userService)
+        public TransferNetworkTaskController(ITransferNetworkTaskService transferNetworkTaskService, IMapper mapper, IUserService userService, MySQLContext context)
         {
             _transferNetworkTaskService = transferNetworkTaskService;
             _mapper = mapper;
             _userService = userService;
+            _context = context;
         }
 
         /// <summary>
@@ -149,10 +154,19 @@ namespace JC.Core.Web.Controllers.OtherTasks
         {
             if (ModelState.IsValid)
             {
-                var files = Request.Form.Files;
+                // 客户公共附件相关（参照车辆资料库 SaveAdd）
+                var carType = Request.Form.ContainsKey("CarType") ? Request.Form["CarType"].ToString() : "个人车";
+                var customerUnit = Request.Form.ContainsKey("CustomerUnit") ? Request.Form["CustomerUnit"].ToString() : "";
+                var customerArchivesId = Request.Form.ContainsKey("CustomerArchivesId") ? Request.Form["CustomerArchivesId"].ToString() : "";
+                var customerArchiveFiles = Request.Form.Files.Where(f => f.Name == "customerArchiveFiles").ToList();
+                var existingCustomerArchiveAttachmentsJson = Request.Form["existingCustomerArchiveAttachments"].FirstOrDefault();
+                
+                // 排除客户公共附件，只保留真正的附件文件
+                var files = Request.Form.Files.Where(f => f.Name == "files").ToList();
+                
                 var creator = User.Identity.GetLoginUserName();
                 var carDataLibraryAttachmentsJson = Request.Form["carDataLibraryAttachments"].FirstOrDefault();
-                var result = await _transferNetworkTaskService.SaveAddWithFilesAsync(dto, files, creator, carDataLibraryAttachmentsJson);
+                var result = await _transferNetworkTaskService.SaveAddWithFilesAsync(dto, files, creator, carDataLibraryAttachmentsJson, carType, customerUnit, customerArchivesId, customerArchiveFiles, existingCustomerArchiveAttachmentsJson);
                 return Json(result);
             }
 
@@ -170,16 +184,111 @@ namespace JC.Core.Web.Controllers.OtherTasks
         {
             if (ModelState.IsValid)
             {
-                var files = Request.Form.Files;
+                // 客户公共附件相关（参照车辆资料库 SaveAdd）
+                var carType = Request.Form.ContainsKey("CarType") ? Request.Form["CarType"].ToString() : "个人车";
+                var customerUnit = Request.Form.ContainsKey("CustomerUnit") ? Request.Form["CustomerUnit"].ToString() : "";
+                var customerArchivesId = Request.Form.ContainsKey("CustomerArchivesId") ? Request.Form["CustomerArchivesId"].ToString() : "";
+                var customerArchiveFiles = Request.Form.Files.Where(f => f.Name == "customerArchiveFiles").ToList();
+                var existingCustomerArchiveAttachmentsJson = Request.Form["existingCustomerArchiveAttachments"].FirstOrDefault();
+                
+                // 排除客户公共附件，只保留真正的附件文件
+                var files = Request.Form.Files.Where(f => f.Name == "files").ToList();
+                
                 var existingAttachmentsJson = Request.Form["existingAttachments"].FirstOrDefault();
                 var updater = User.Identity.GetLoginUserName();
-                var result = await _transferNetworkTaskService.SaveEditWithFilesAsync(dto, files, existingAttachmentsJson, updater);
+                var result = await _transferNetworkTaskService.SaveEditWithFilesAsync(dto, files, existingAttachmentsJson, updater, carType, customerUnit, customerArchivesId, customerArchiveFiles, existingCustomerArchiveAttachmentsJson);
                 return Json(result);
             }
 
             return Json(new StatusDto { Success = false, Message = "模型验证失败" });
         }
 
+        /// <summary>
+        /// 根据车牌号获取车辆基础信息（车类型、客户名称、联系方式、客户档案及其公共附件）
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-获取车辆基础信息")]
+        public async Task<IActionResult> GetCarInfo(string carNum)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(carNum))
+                {
+                    return Json(new { success = false, message = "车牌号不能为空" });
+                }
+
+                // 清理车牌号
+                carNum = CleanCarNumForController(carNum);
+
+                // 读取车辆资料
+                var car = await _context.CarDataLibrary
+                    .Where(x => !x.IsDeleted && x.CarNum == carNum)
+                    .FirstOrDefaultAsync();
+
+                if (car == null)
+                {
+                    return Json(new { success = true, data = new { carType = "个人车" } });
+                }
+
+                string customerArchivesId = null;
+                List<AttachmentDto> customerArchiveAttachments = new List<AttachmentDto>();
+                if (!string.IsNullOrEmpty(car.CustomerUnit) && car.CarType == "行业车")
+                {
+                    var archive = await _context.CustomerArchives
+                        .Where(x => !x.IsDeleted && x.CustomerUnit == car.CustomerUnit)
+                        .FirstOrDefaultAsync();
+                    if (archive != null)
+                    {
+                        customerArchivesId = archive.Id;
+                        if (!string.IsNullOrEmpty(archive.Enclosure))
+                        {
+                            try
+                            {
+                                customerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(archive.Enclosure) ?? new List<AttachmentDto>();
+                            }
+                            catch
+                            {
+                                customerArchiveAttachments = new List<AttachmentDto>();
+                            }
+                        }
+                    }
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        carType = string.IsNullOrEmpty(car.CarType) ? "个人车" : car.CarType,
+                        customerUnit = car.CustomerUnit,
+                        contactNumber = car.ContactNumber,
+                        customerArchivesId = customerArchivesId,
+                        customerArchiveAttachments = customerArchiveAttachments
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// 清理车牌号（与服务端逻辑保持一致的轻量版本）
+        /// </summary>
+        private static string CleanCarNumForController(string carNum)
+        {
+            if (string.IsNullOrEmpty(carNum)) return carNum;
+            var cleaned = carNum.Replace(" ", "").Replace("\t", "");
+            var invalidChars = new[] { "<", ">", ":", "\"", "/", "\\", "|", "?", "*" };
+            foreach (var ch in invalidChars)
+            {
+                cleaned = cleaned.Replace(ch, "");
+            }
+            return cleaned;
+        }
         /// <summary>
         /// 删除
         /// </summary>

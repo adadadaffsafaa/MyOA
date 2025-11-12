@@ -1,6 +1,8 @@
 var selectedFiles = [];
 var existingAttachments = [];
 var carDataLibraryAttachments = [];
+var customerArchiveFiles = [];
+var existingCustomerArchiveAttachments = [];
 
 //获取车牌号（从CarDataLibrary）
 $("#CarNum").bsSuggest({
@@ -18,12 +20,291 @@ $("#CarNum").bsSuggest({
     if (CarNum != null) {
         // 车牌号修改时，重新加载CarDataLibrary的附件
         loadCarDataLibraryAttachments();
+        autoFillCarInfo();
     }
 }).on('onUnsetSelectValue', function () {
     carDataLibraryAttachments = [];
     updateFileList();
 });
 
+// 自动带出车辆信息
+function autoFillCarInfo() {
+    var carNum = $('#CarNum').val();
+    if (!carNum) return;
+    $.ajax({
+        url: '/TransferNetworkTask/GetCarInfo',
+        type: 'GET',
+        data: { carNum: carNum },
+        success: function (resp) {
+            if (resp && resp.success && resp.data) {
+                var d = resp.data;
+                var carType = d.carType || '个人车';
+                $('#CarType').val(carType);
+                // 确保控件初始化与显隐正确
+                initCustomerUnitInput();
+                toggleCustomerArchiveUpload();
+
+                $('#CustomerUnit').val(d.customerUnit || '');
+                $('#ContactNumber').val(d.contactNumber || '');
+
+                var customerArchivesId = d.customerArchivesId || '';
+                $('#CustomerArchivesId').val(customerArchivesId);
+                if (carType === '行业车') {
+                    var $industry = $('#IndustryCustomerUnit');
+                    if (!$industry.data('select2')) {
+                        initCustomerUnitInput();
+                    }
+                    if (customerArchivesId) {
+                        var currentOption = $industry.find("option[value='" + customerArchivesId + "']");
+                        if (currentOption.length === 0) {
+                            var option = new Option(d.customerUnit || '', customerArchivesId, true, true);
+                            $industry.append(option);
+                        }
+                        $industry.val(customerArchivesId).trigger('change');
+                    }
+                    existingCustomerArchiveAttachments = d.customerArchiveAttachments || [];
+                    displayExistingCustomerArchiveAttachments();
+                } else {
+                    $('#IndustryCustomerUnit').val(null).trigger('change');
+                    existingCustomerArchiveAttachments = [];
+                    displayExistingCustomerArchiveAttachments();
+                }
+            }
+        }
+    });
+}
+
+// 以下客户档案相关与Add逻辑一致
+function initCustomerUnitInput() {
+    var carType = $("#CarType").val();
+    var $customerUnit = $("#CustomerUnit");
+    var $industryCustomerUnit = $("#IndustryCustomerUnit");
+    var $customerTip = $("#customerTip");
+
+    if ($customerUnit.data('bsSuggest')) {
+        $customerUnit.bsSuggest('destroy');
+    }
+    if ($industryCustomerUnit.data('select2')) {
+        $industryCustomerUnit.select2('destroy');
+    }
+
+    if (carType === "个人车") {
+        $("#PersonalCustomerUnitDiv").show();
+        $("#IndustryCustomerUnitDiv").hide();
+        $customerTip.hide();
+
+        $customerUnit.bsSuggest({
+            allowNoKeyword: true,
+            multiWord: true,
+            showHeader: true,
+            effectiveFieldsAlias: { typeName: "客户名称" },
+            effectiveFields: ["typeName"],
+            getDataMethod: "url",
+            url: "/ExitWebTask/GetTypeListWithTypeCode?typeGroupName=",
+            idField: "typeCode",
+            keyField: "typeName"
+        }).on('onSetSelectValue', function () {
+            $("#CustomerArchivesId").val("");
+        });
+    } else {
+        $("#PersonalCustomerUnitDiv").hide();
+        $("#IndustryCustomerUnitDiv").show();
+        $customerTip.show();
+
+        $industryCustomerUnit.select2({
+            placeholder: "请选择客户名称",
+            allowClear: true,
+            ajax: { url: '/TypeGroup/GetTypes_Customer', dataType: 'json' },
+            language: { noResults: function () { return "客户档案中不存在此客户单位信息，请重新输入！请先在客户档案中添加客户信息！"; } }
+        });
+        $industryCustomerUnit.on("change", function () {
+            var customerId = $(this).val();
+            if (customerId) {
+                var selectedData = $industryCustomerUnit.select2("data")[0];
+                $("#CustomerUnit").val(selectedData ? selectedData.text : "");
+                $("#CustomerArchivesId").val(customerId);
+                loadCustomerArchiveAttachments(customerId);
+            } else {
+                $("#CustomerUnit").val("");
+                $("#CustomerArchivesId").val("");
+                existingCustomerArchiveAttachments = [];
+                displayExistingCustomerArchiveAttachments();
+            }
+        });
+    }
+}
+function toggleCustomerArchiveUpload() {
+    var carType = $("#CarType").val();
+    if (carType === "行业车") {
+        $("#customerArchiveUploadDiv").show();
+    } else {
+        $("#customerArchiveUploadDiv").hide();
+        customerArchiveFiles = [];
+        existingCustomerArchiveAttachments = [];
+        updateCustomerArchiveFileList();
+        displayExistingCustomerArchiveAttachments();
+    }
+}
+function handleCustomerArchiveFiles(files) {
+    var allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'pdf', 'doc', 'docx', 'xls', 'xlsx'];
+    var addedCount = 0;
+    for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (!f || !f.name) continue;
+        var ext = f.name.split('.').pop().toLowerCase();
+        if (allowedTypes.indexOf(ext) === -1) continue;
+        var exists = false;
+        for (var j = 0; j < customerArchiveFiles.length; j++) {
+            var sf = customerArchiveFiles[j];
+            if (sf.name === f.name && sf.size === f.size) { exists = true; break; }
+        }
+        if (!exists) { customerArchiveFiles.push(f); addedCount++; }
+    }
+    if (addedCount > 0) { layer.msg('已添加 ' + addedCount + ' 个客户档案文件'); }
+    updateCustomerArchiveFileList();
+}
+function loadCustomerArchiveAttachments(customerArchivesId) {
+    if (!customerArchivesId) {
+        existingCustomerArchiveAttachments = [];
+        displayExistingCustomerArchiveAttachments();
+        return;
+    }
+    $.ajax({
+        url: '/CarDataLibrary/GetCustomerArchiveEnclosure',
+        type: 'GET',
+        data: { customerArchivesId: customerArchivesId },
+        dataType: 'json',
+        success: function (response) {
+            if (response && response.success && response.data) {
+                existingCustomerArchiveAttachments = response.data;
+                displayExistingCustomerArchiveAttachments();
+            } else {
+                existingCustomerArchiveAttachments = [];
+                displayExistingCustomerArchiveAttachments();
+            }
+        },
+        error: function () {
+            existingCustomerArchiveAttachments = [];
+            displayExistingCustomerArchiveAttachments();
+        }
+    });
+}
+function displayExistingCustomerArchiveAttachments() {
+    var $container = $("#existingCustomerArchiveFileList");
+    if ($container.length === 0) return;
+    $container.empty();
+    if (!existingCustomerArchiveAttachments || existingCustomerArchiveAttachments.length === 0) return;
+    for (var i = 0; i < existingCustomerArchiveAttachments.length; i++) {
+        var attachment = existingCustomerArchiveAttachments[i] || {};
+        var displayName = attachment.FileName || attachment.fileName || '';
+        var displaySize = attachment.FileSize || attachment.fileSize || 0;
+        var filePath = attachment.FilePath || attachment.filePath || '';
+        if (!filePath && !displayName) { continue; }
+        if (filePath && !filePath.startsWith('/') && !filePath.startsWith('http')) { filePath = '/' + filePath; }
+        var fullPath = filePath && !filePath.startsWith('http') ? (window.location.origin + filePath) : filePath;
+        var isImage = filePath && filePath.match(/\.(jpg|jpeg|png|gif|bmp)$/i);
+
+        var fileItem = $('<div class="file-item" style="display:flex;align-items:center;margin-bottom:10px;padding:8px;border:1px solid #e0e0e0;border-radius:4px;background:#fff;">' +
+            (isImage ?
+                '<img src="' + fullPath + '" style="width:80px;height:80px;object-fit:cover;border-radius:4px;margin-right:12px;border:1px solid #e0e0e0;" onerror="this.src=\'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik00MCAyNUMzMy45MjQ5IDI1IDI5IDI5LjkyNDkgMjkgMzZDMjkgNDIuMDc1MSAzMy45MjQ5IDQ3IDQwIDQ3QzQ2LjA3NTEgNDcgNTEgNDIuMDc1MSA1MSAzNkM1MSAyOS45MjQ5IDQ2LjA3NTEgMjUgNDAgMjVaTTUwIDUwSDEwQzguODk1NDMgNTAgOCA1MC44OTU0IDggNTJWNzBDOCA3MS4xMDQ2IDguODk1NDMgNzIgMTAgNzJINDBDNTEuMDQ1NyA3MiA2MCA2My4wNDU3IDYwIDUyVjUwQzYwIDUwLjg5NTQgNTkuMTA0NiA1MCA1MCA1MFoiIGZpbGw9IiNEREQiLz4KPC9zdmc+\';">' :
+                '<div style="width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:#f5f5f5;border-radius:4px;margin-right:12px;border:1px solid #e0e0e0;"><i class="fa fa-file" style="font-size:32px;color:#999;"></i></div>') +
+            '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:500;color:#333;margin-bottom:4px;word-break:break-all;">' + displayName.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>' +
+            '<div style="font-size:12px;color:#999;margin-bottom:4px;">' + (displaySize > 0 ? formatFileSize(displaySize) : '未知大小') + '</div>' +
+            '<div style="font-size:12px;color:#409eff;">(客户公共附件)</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;margin-left:12px;">' +
+            '<button type="button" class="btn btn-xs btn-info" onclick="viewCustomerArchiveFile(\'' + (filePath || '') + '\', \'' + displayName.replace(/'/g, "\\'") + '\')">查看</button> ' +
+            '<button type="button" class="btn btn-xs btn-success" onclick="downloadCustomerArchiveFile(\'' + (filePath || '') + '\', \'' + displayName.replace(/'/g, "\\'") + '\')">下载</button> ' +
+            '<button type="button" class="btn btn-xs btn-danger" onclick="removeExistingCustomerArchiveFile(' + i + ')">删除</button>' +
+            '</div>' +
+            '</div>');
+        $container.append(fileItem);
+    }
+}
+function viewCustomerArchiveFile(filePath, fileName) {
+    if (filePath && !filePath.startsWith('/') && !filePath.startsWith('http')) { filePath = '/' + filePath; }
+    var fullPath = filePath && !filePath.startsWith('http') ? (window.location.origin + filePath) : filePath;
+    if (filePath.match(/\.(jpg|jpeg|png|gif|bmp)$/i)) {
+        parent.layer.open({
+            type: 1, title: '查看图片 - ' + fileName, shadeClose: true, shade: 0.3, maxmin: true, area: ['90%', '90%'],
+            content: '<div style="display:flex;justify-content:center;align-items:center;width:100%;height:100%;background:#000;"><img src="' + fullPath + '" style="max-width:100%;max-height:100%;"/></div>',
+            btn: ['关闭'],
+            yes: function (index) { parent.layer.close(index); }
+        });
+    } else {
+        window.open(fullPath, '_blank');
+    }
+}
+function downloadCustomerArchiveFile(filePath, fileName) {
+    if (filePath && !filePath.startsWith('/') && !filePath.startsWith('http')) { filePath = '/' + filePath; }
+    var fullPath = filePath && !filePath.startsWith('http') ? (window.location.origin + filePath) : filePath;
+    var link = document.createElement('a');
+    link.href = fullPath;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+function removeExistingCustomerArchiveFile(index) {
+    var attachment = existingCustomerArchiveAttachments[index];
+    var fileName = attachment ? (attachment.FileName || attachment.fileName || '该文件') : '该文件';
+
+    layer.confirm('确定要删除客户公共附件"' + fileName + '"吗？', {
+        icon: 3,
+        title: '确认删除'
+    }, function (confirmIndex) {
+        layer.close(confirmIndex);
+        existingCustomerArchiveAttachments.splice(index, 1);
+        displayExistingCustomerArchiveAttachments();
+    });
+}
+function updateCustomerArchiveFileList() {
+    $("#customerArchiveFileList").empty();
+    if (!customerArchiveFiles || customerArchiveFiles.length === 0) return;
+    for (var i = 0; i < customerArchiveFiles.length; i++) {
+        var file = customerArchiveFiles[i];
+        var previewUrl = null;
+        var isImage = (file.type && file.type.match(/^image\//)) || (file.name && file.name.match(/\.(jpg|jpeg|png|gif|bmp)$/i));
+        if (isImage) { try { previewUrl = URL.createObjectURL(file); } catch (e) { isImage = false; } }
+        var fileItem = $('<div class="file-item" style="display:flex;align-items:center;margin-bottom:10px;padding:8px;border:1px solid #e0e0e0;border-radius:4px;background:#fff;">' +
+            (isImage && previewUrl ?
+                '<img src="' + previewUrl + '" style="width:80px;height:80px;object-fit:cover;border-radius:4px;margin-right:12px;border:1px solid #e0e0e0;" onerror="this.src=\'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik00MCAyNUMzMy45MjQ5IDI1IDI5IDI5LjkyNDkgMjkgMzZDMjkgNDIuMDc1MSAzMy45MjQ5IDQ3IDQwIDQ3QzQ2LjA3NTEgNDcgNTEgNDIuMDc1MSA1MSAzNkM1MSAyOS45MjQ5IDQ2LjA3NTEgMjUgNDAgMjVaTTUwIDUwSDEwQzguODk1NDMgNTAgOCA1MC44OTU0IDggNTJWNzBDOCA3MS4xMDQ2IDguODk1NDMgNzIgMTAgNzJINDBDNTEuMDQ1NyA3MiA2MCA2My4wNDU3IDYwIDUyVjUwQzYwIDUwLjg5NTQgNTkuMTA0NiA1MCA1MCA1MFoiIGZpbGw9IiNEREQiLz4KPC9zdmc+\';">' :
+                '<div style="width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:#f5f5f5;border-radius:4px;margin-right:12px;border:1px solid #e0e0e0;"><i class="fa fa-file" style="font-size:32px;color:#999;"></i></div>') +
+            '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:500;color:#333;margin-bottom:4px;word-break:break-all;">' + file.name + '</div>' +
+            '<div style="font-size:12px;color:#999;margin-bottom:4px;">' + formatFileSize(file.size) + '</div>' +
+            '<div style="font-size:12px;color:#409eff;">(新选择)</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;margin-left:12px;">' +
+            '<button type="button" class="btn btn-xs btn-danger" onclick="removeCustomerArchiveNewFile(' + i + ')">删除</button>' +
+            '</div>' +
+            '</div>');
+        if (previewUrl) { fileItem.data('preview-url', previewUrl); }
+        $("#customerArchiveFileList").append(fileItem);
+    }
+}
+function removeCustomerArchiveNewFile(index) {
+    var file = customerArchiveFiles[index];
+    var fileName = file ? file.name : '该文件';
+
+    layer.confirm('确定要删除客户公共附件"' + fileName + '"吗？', {
+        icon: 3,
+        title: '确认删除'
+    }, function (confirmIndex) {
+        layer.close(confirmIndex);
+        $("#customerArchiveFileList .file-item").each(function () {
+            var $item = $(this);
+            var previewUrl = $item.data('preview-url');
+            var itemIndex = $item.find('button[onclick*="removeCustomerArchiveNewFile(' + index + ')"]').length > 0;
+            if (itemIndex && previewUrl) {
+                try { URL.revokeObjectURL(previewUrl); } catch (e) { }
+            }
+        });
+        customerArchiveFiles.splice(index, 1);
+        updateCustomerArchiveFileList();
+    });
+}
 // 加载CarDataLibrary的附件
 function loadCarDataLibraryAttachments() {
     var carNum = $("#CarNum").val();
@@ -73,7 +354,28 @@ $(document).ready(function () {
     var originalCarNum = $('#originalCarNum').val();
     if (originalCarNum) {
         loadCarDataLibraryAttachments();
+        autoFillCarInfo();
     }
+
+    // 默认车类型（防御性设置）
+    if (!$('#CarType').val()) { $('#CarType').val('个人车'); }
+    initCustomerUnitInput();
+    toggleCustomerArchiveUpload();
+
+    // 车类型切换
+    $("#CarType").change(function () {
+        toggleCustomerArchiveUpload();
+        initCustomerUnitInput();
+    });
+
+    // 客户档案文件选择
+    $("#selectCustomerArchiveFileBtn").click(function () {
+        $("#customerArchiveFileInput").click();
+    });
+    $("#customerArchiveFileInput").change(function () {
+        var files = this.files;
+        handleCustomerArchiveFiles(Array.prototype.slice.call(files));
+    });
 
     // 点击拖拽区域触发文件选择
     $('#dropArea').click(function () {
@@ -543,6 +845,26 @@ function saveEdit() {
     formData.append('Id', $('#Id').val());
     formData.append('CarNum', $('#CarNum').val());
 
+    var contactNumber = $("#ContactNumber").val();
+    var carType = $("#CarType").val();
+    var customerUnit = "";
+    var customerArchivesId = $("#CustomerArchivesId").val();
+    if (carType === "个人车") {
+        customerUnit = $("#CustomerUnit").val();
+    } else {
+        var industryCustomerUnit = $("#IndustryCustomerUnit").val();
+        if (industryCustomerUnit) {
+            var selectedData = $("#IndustryCustomerUnit").select2("data")[0];
+            customerUnit = selectedData ? selectedData.text : "";
+        } else {
+            customerUnit = $("#CustomerUnit").val();
+        }
+    }
+    formData.append('ContactNumber', contactNumber || '');
+    formData.append('CarType', carType || '个人车');
+    formData.append('CustomerUnit', customerUnit || '');
+    formData.append('CustomerArchivesId', customerArchivesId || '');
+
     var newRemarks = $("#NewRemarks").val();
     formData.append('NewRemarks', newRemarks);
 
@@ -554,6 +876,18 @@ function saveEdit() {
     // 添加保留的已存在附件信息（序列化为JSON）
     if (existingAttachments && existingAttachments.length > 0) {
         formData.append('existingAttachments', JSON.stringify(existingAttachments));
+    }
+
+    // 行业车客户公共附件
+    if (carType === "行业车") {
+        if (customerArchiveFiles.length > 0) {
+            for (var j = 0; j < customerArchiveFiles.length; j++) {
+                formData.append('customerArchiveFiles', customerArchiveFiles[j]);
+            }
+        }
+        if (existingCustomerArchiveAttachments && existingCustomerArchiveAttachments.length > 0) {
+            formData.append('existingCustomerArchiveAttachments', JSON.stringify(existingCustomerArchiveAttachments));
+        }
     }
 
     $('#loading').show();

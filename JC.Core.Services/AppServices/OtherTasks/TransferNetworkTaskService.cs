@@ -56,24 +56,32 @@ namespace JC.Core.Services.AppServices.OtherTasks
             {
                 IQueryable<TransferNetworkTaskEntity> query = QueryTransferNetworkTask(filters);
 
-                var querySelect = query.Select(x => new TransferNetworkTaskDto
-                {
-                    Id = x.Id,
-                    CarNum = x.CarNum,
-                    Remarks = x.Remarks,
-                    ProcessTime = x.ProcessTime,
-                    ProcessName = x.ProcessName,
-                    ProcessState = x.ProcessState,
-                    BackType = x.BackType,
-                    BackRemarks = x.BackRemarks,
-                    SubmitStatus = x.SubmitStatus,
-                    DataIntegrity = x.DataIntegrity,
-                    ResultStatus = x.ResultStatus,
-                    CreateDateTime = x.CreateDateTime,
-                    Creator = x.Creator,
-                    Updater = x.Updater,
-                    UpdateTime = x.UpdateTime
-                });
+                // 关联车辆资料库以获取车类型、客户名称、联系方式
+                var querySelect = from t in query
+                                  join c in _context.CarDataLibrary.Where(z => !z.IsDeleted)
+                                      on t.CarNum equals c.CarNum into tc
+                                  from c in tc.DefaultIfEmpty()
+                                  select new TransferNetworkTaskDto
+                                  {
+                                      Id = t.Id,
+                                      CarNum = t.CarNum,
+                                      Remarks = t.Remarks,
+                                      ProcessTime = t.ProcessTime,
+                                      ProcessName = t.ProcessName,
+                                      ProcessState = t.ProcessState,
+                                      BackType = t.BackType,
+                                      BackRemarks = t.BackRemarks,
+                                      SubmitStatus = t.SubmitStatus,
+                                      DataIntegrity = t.DataIntegrity,
+                                      ResultStatus = t.ResultStatus,
+                                      CreateDateTime = t.CreateDateTime,
+                                      Creator = t.Creator,
+                                      Updater = t.Updater,
+                                      UpdateTime = t.UpdateTime,
+                                      CarType = c != null ? c.CarType : null,
+                                      CustomerUnit = c != null ? c.CustomerUnit : null,
+                                      ContactNumber = c != null ? c.ContactNumber : null
+                                  };
 
                 var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -167,27 +175,31 @@ namespace JC.Core.Services.AppServices.OtherTasks
         {
             try
             {
-                var entity = await _context.TransferNetworkTask
-                    .Where(x => x.Id == id)
-                    .Select(x => new TransferNetworkTaskDto
-                    {
-                        Id = x.Id,
-                        CarNum = x.CarNum,
-                        Remarks = x.Remarks,
-                        ProcessTime = x.ProcessTime,
-                        ProcessName = x.ProcessName,
-                        ProcessState = x.ProcessState,
-                        BackType = x.BackType,
-                        BackRemarks = x.BackRemarks,
-                        SubmitStatus = x.SubmitStatus,
-                        DataIntegrity = x.DataIntegrity,
-                        ResultStatus = x.ResultStatus,
-                        CreateDateTime = x.CreateDateTime,
-                        Creator = x.Creator,
-                        Updater = x.Updater,
-                        UpdateTime = x.UpdateTime
-                    })
-                    .FirstOrDefaultAsync();
+                var entity = await (from t in _context.TransferNetworkTask.Where(x => x.Id == id)
+                                    join c in _context.CarDataLibrary.Where(z => !z.IsDeleted)
+                                        on t.CarNum equals c.CarNum into tc
+                                    from c in tc.DefaultIfEmpty()
+                                    select new TransferNetworkTaskDto
+                                    {
+                                        Id = t.Id,
+                                        CarNum = t.CarNum,
+                                        Remarks = t.Remarks,
+                                        ProcessTime = t.ProcessTime,
+                                        ProcessName = t.ProcessName,
+                                        ProcessState = t.ProcessState,
+                                        BackType = t.BackType,
+                                        BackRemarks = t.BackRemarks,
+                                        SubmitStatus = t.SubmitStatus,
+                                        DataIntegrity = t.DataIntegrity,
+                                        ResultStatus = t.ResultStatus,
+                                        CreateDateTime = t.CreateDateTime,
+                                        Creator = t.Creator,
+                                        Updater = t.Updater,
+                                        UpdateTime = t.UpdateTime,
+                                        CarType = c != null ? c.CarType : null,
+                                        CustomerUnit = c != null ? c.CustomerUnit : null,
+                                        ContactNumber = c != null ? c.ContactNumber : null
+                                    }).FirstOrDefaultAsync();
 
                 if (entity != null)
                 {
@@ -409,7 +421,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
         /// <param name="creator">创建者</param>
         /// <param name="carDataLibraryAttachmentsJson">保留的CarDataLibrary附件JSON</param>
         /// <returns></returns>
-        public async Task<StatusDto> SaveAddWithFilesAsync(TransferNetworkTaskAddDto dto, IFormFileCollection files, string creator, string carDataLibraryAttachmentsJson = null)
+        public async Task<StatusDto> SaveAddWithFilesAsync(TransferNetworkTaskAddDto dto, IEnumerable<IFormFile> files, string creator, string carDataLibraryAttachmentsJson = null, string carType = null, string customerUnit = null, string customerArchivesId = null, List<IFormFile> customerArchiveFiles = null, string existingCustomerArchiveAttachmentsJson = null)
         {
             try
             {
@@ -421,7 +433,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
 
                 // 处理文件上传
                 var newAttachments = new List<AttachmentDto>();
-                if (files != null && files.Count > 0)
+                if (files != null && files.Any())
                 {
                     newAttachments = await ProcessFileUploadAsync(files);
                 }
@@ -459,6 +471,24 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 // 更新或创建CarDataLibrary的附件（完全替换，不合并）
                 await UpdateOrCreateCarDataLibraryAsync(dto.CarNum, allAttachments, creator, true);
 
+                // 处理客户公共附件（行业车）
+                if (!string.IsNullOrEmpty(carType) && carType == "行业车" && !string.IsNullOrEmpty(customerArchivesId))
+                {
+                    List<AttachmentDto> existingCustomerArchiveAttachments = new List<AttachmentDto>();
+                    if (!string.IsNullOrEmpty(existingCustomerArchiveAttachmentsJson))
+                    {
+                        try
+                        {
+                            existingCustomerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(existingCustomerArchiveAttachmentsJson) ?? new List<AttachmentDto>();
+                        }
+                        catch
+                        {
+                            existingCustomerArchiveAttachments = new List<AttachmentDto>();
+                        }
+                    }
+                    await SaveOrUpdateCustomerArchiveAttachments(customerArchivesId, existingCustomerArchiveAttachments, customerArchiveFiles);
+                }
+
                 return new StatusDto { Success = true, Message = "保存成功" };
             }
             catch (Exception ex)
@@ -476,7 +506,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
         /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
         /// <param name="updater">更新者</param>
         /// <returns></returns>
-        public async Task<StatusDto> SaveEditWithFilesAsync(TransferNetworkTaskUpdateDto dto, IFormFileCollection files, string existingAttachmentsJson, string updater)
+        public async Task<StatusDto> SaveEditWithFilesAsync(TransferNetworkTaskUpdateDto dto, IEnumerable<IFormFile> files, string existingAttachmentsJson, string updater, string carType = null, string customerUnit = null, string customerArchivesId = null, List<IFormFile> customerArchiveFiles = null, string existingCustomerArchiveAttachmentsJson = null)
         {
             try
             {
@@ -517,7 +547,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 }
 
                 // 处理新上传的文件
-                if (files != null && files.Count > 0)
+                if (files != null && files.Any())
                 {
                     var newAttachments = await ProcessFileUploadAsync(files);
                     allAttachments.AddRange(newAttachments);
@@ -536,6 +566,24 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 // 更新或创建CarDataLibrary的附件（完全替换，不合并）
                 await UpdateOrCreateCarDataLibraryAsync(newCarNum, allAttachments, updater, true);
 
+                // 处理客户公共附件（行业车）
+                if (!string.IsNullOrEmpty(carType) && carType == "行业车" && !string.IsNullOrEmpty(customerArchivesId))
+                {
+                    List<AttachmentDto> existingCustomerArchiveAttachments = new List<AttachmentDto>();
+                    if (!string.IsNullOrEmpty(existingCustomerArchiveAttachmentsJson))
+                    {
+                        try
+                        {
+                            existingCustomerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(existingCustomerArchiveAttachmentsJson) ?? new List<AttachmentDto>();
+                        }
+                        catch
+                        {
+                            existingCustomerArchiveAttachments = new List<AttachmentDto>();
+                        }
+                    }
+                    await SaveOrUpdateCustomerArchiveAttachments(customerArchivesId, existingCustomerArchiveAttachments, customerArchiveFiles);
+                }
+
                 return new StatusDto { Success = true, Message = "保存成功" };
             }
             catch (Exception ex)
@@ -546,11 +594,78 @@ namespace JC.Core.Services.AppServices.OtherTasks
         }
 
         /// <summary>
+        /// 保存/更新客户档案公共附件（保留 + 新增）
+        /// </summary>
+        private async Task SaveOrUpdateCustomerArchiveAttachments(string customerArchivesId, List<AttachmentDto> existing, List<IFormFile> newFiles)
+        {
+            if (string.IsNullOrEmpty(customerArchivesId))
+            {
+                return;
+            }
+
+            var customerArchive = await _context.CustomerArchives
+                .Where(x => x.Id == customerArchivesId && !x.IsDeleted)
+                .FirstOrDefaultAsync();
+
+            if (customerArchive == null)
+            {
+                return;
+            }
+
+            var allAttachments = existing != null ? new List<AttachmentDto>(existing) : new List<AttachmentDto>();
+
+            // 处理新上传文件
+            if (newFiles != null && newFiles.Count > 0)
+            {
+                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CustomerArchives");
+                if (!Directory.Exists(uploadPath))
+                {
+                    Directory.CreateDirectory(uploadPath);
+                }
+
+                var allowedExtensions = new List<string> {
+                    ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+                };
+
+                foreach (var file in newFiles)
+                {
+                    var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                    if (!allowedExtensions.Contains(fileExtension))
+                    {
+                        continue;
+                    }
+
+                    var fileName = $"{Guid.NewGuid()}{fileExtension}";
+                    var filePath = Path.Combine(uploadPath, fileName);
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await file.CopyToAsync(stream);
+                    }
+
+                    allAttachments.Add(new AttachmentDto
+                    {
+                        FileName = file.FileName,
+                        FilePath = $"/UploadFile/CustomerArchives/{fileName}",
+                        FileSize = file.Length,
+                        FileType = fileExtension,
+                        UploadTime = DateTime.Now
+                    });
+                }
+            }
+
+            customerArchive.Enclosure = allAttachments != null && allAttachments.Any()
+                ? Newtonsoft.Json.JsonConvert.SerializeObject(allAttachments)
+                : null;
+
+            await _context.SaveChangesAsync();
+        }
+
+        /// <summary>
         /// 处理文件上传的公共方法
         /// </summary>
         /// <param name="files">文件集合</param>
         /// <returns></returns>
-        public async Task<List<AttachmentDto>> ProcessFileUploadAsync(IFormFileCollection files)
+        public async Task<List<AttachmentDto>> ProcessFileUploadAsync(IEnumerable<IFormFile> files)
         {
             var attachments = new List<AttachmentDto>();
             var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "TransferNetworkTask");
@@ -1200,24 +1315,31 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     break;
             }
 
-            dtoPage = await query.Select(x => new TransferNetworkTaskDto
-            {
-                Id = x.Id,
-                CarNum = x.CarNum,
-                Remarks = x.Remarks,
-                ProcessTime = x.ProcessTime,
-                ProcessName = x.ProcessName,
-                ProcessState = x.ProcessState,
-                BackType = x.BackType,
-                BackRemarks = x.BackRemarks,
-                SubmitStatus = x.SubmitStatus,
-                DataIntegrity = x.DataIntegrity,
-                ResultStatus = x.ResultStatus,
-                CreateDateTime = x.CreateDateTime,
-                Creator = x.Creator,
-                Updater = x.Updater,
-                UpdateTime = x.UpdateTime
-            }).PagingAsync(apiFilters.page, apiFilters.rows); 
+            dtoPage = await (from t in query
+                             join c in _context.CarDataLibrary.Where(z => !z.IsDeleted)
+                                on t.CarNum equals c.CarNum into tc
+                             from c in tc.DefaultIfEmpty()
+                             select new TransferNetworkTaskDto
+                             {
+                                 Id = t.Id,
+                                 CarNum = t.CarNum,
+                                 Remarks = t.Remarks,
+                                 ProcessTime = t.ProcessTime,
+                                 ProcessName = t.ProcessName,
+                                 ProcessState = t.ProcessState,
+                                 BackType = t.BackType,
+                                 BackRemarks = t.BackRemarks,
+                                 SubmitStatus = t.SubmitStatus,
+                                 DataIntegrity = t.DataIntegrity,
+                                 ResultStatus = t.ResultStatus,
+                                 CreateDateTime = t.CreateDateTime,
+                                 Creator = t.Creator,
+                                 Updater = t.Updater,
+                                 UpdateTime = t.UpdateTime,
+                                 CarType = c != null ? c.CarType : null,
+                                 CustomerUnit = c != null ? c.CustomerUnit : null,
+                                 ContactNumber = c != null ? c.ContactNumber : null
+                             }).PagingAsync(apiFilters.page, apiFilters.rows); 
 
             return dtoPage;
         }
