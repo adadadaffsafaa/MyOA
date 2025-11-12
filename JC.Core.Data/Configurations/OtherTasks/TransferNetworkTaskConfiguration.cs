@@ -22,6 +22,7 @@ namespace JC.Core.Data.Configurations.OtherTasks
             builder.Property(e => e.CarNum);
             builder.Property(e => e.CustomerUnit);
             builder.Property(e => e.CarType);
+            builder.Property(e => e.ContactNumber);
             builder.Property(e => e.Remarks);
             builder.Property(e => e.ProcessTime);
             builder.Property(e => e.ProcessName).HasMaxLength(100);
@@ -31,6 +32,7 @@ namespace JC.Core.Data.Configurations.OtherTasks
             builder.Property(e => e.DataIntegrity);
             builder.Property(e => e.ResultStatus);
             builder.Property(e => e.BackRemarks);
+            builder.Property(e => e.BatchPlaceOrderId);
         }
     }
 }

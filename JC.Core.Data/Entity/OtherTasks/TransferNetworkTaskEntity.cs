@@ -28,6 +28,12 @@ namespace JC.Core.Data.Entity.OtherTasks
         public string CarType { get; set; }
 
         /// <summary>
+        /// 车类型
+        /// </summary>
+        [Description("联系电话")]
+        public string ContactNumber { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         [Description("备注")]
@@ -80,5 +86,12 @@ namespace JC.Core.Data.Entity.OtherTasks
         /// </summary>
         [Description("退回备注")]
         public string BackRemarks { get; set; }
+
+
+        /// <summary>
+        /// 批量下单id
+        /// </summary>
+        [Description("批量下单id")]
+        public string BatchPlaceOrderId { get; set; }
     }
 }

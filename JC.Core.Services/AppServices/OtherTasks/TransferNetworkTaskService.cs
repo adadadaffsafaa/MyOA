@@ -56,32 +56,27 @@ namespace JC.Core.Services.AppServices.OtherTasks
             {
                 IQueryable<TransferNetworkTaskEntity> query = QueryTransferNetworkTask(filters);
 
-                // 关联车辆资料库以获取车类型、客户名称、联系方式
-                var querySelect = from t in query
-                                  join c in _context.CarDataLibrary.Where(z => !z.IsDeleted)
-                                      on t.CarNum equals c.CarNum into tc
-                                  from c in tc.DefaultIfEmpty()
-                                  select new TransferNetworkTaskDto
-                                  {
-                                      Id = t.Id,
-                                      CarNum = t.CarNum,
-                                      Remarks = t.Remarks,
-                                      ProcessTime = t.ProcessTime,
-                                      ProcessName = t.ProcessName,
-                                      ProcessState = t.ProcessState,
-                                      BackType = t.BackType,
-                                      BackRemarks = t.BackRemarks,
-                                      SubmitStatus = t.SubmitStatus,
-                                      DataIntegrity = t.DataIntegrity,
-                                      ResultStatus = t.ResultStatus,
-                                      CreateDateTime = t.CreateDateTime,
-                                      Creator = t.Creator,
-                                      Updater = t.Updater,
-                                      UpdateTime = t.UpdateTime,
-                                      CarType = c != null ? c.CarType : null,
-                                      CustomerUnit = c != null ? c.CustomerUnit : null,
-                                      ContactNumber = c != null ? c.ContactNumber : null
-                                  };
+                var querySelect = query.Select(x => new TransferNetworkTaskDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CarType = x.CarType,
+                    CustomerUnit = x.CustomerUnit,
+                    ContactNumber = x.ContactNumber,
+                    Remarks = x.Remarks,
+                    ProcessTime = x.ProcessTime,
+                    ProcessName = x.ProcessName,
+                    ProcessState = x.ProcessState,
+                    BackType = x.BackType,
+                    BackRemarks = x.BackRemarks,
+                    SubmitStatus = x.SubmitStatus,
+                    DataIntegrity = x.DataIntegrity,
+                    ResultStatus = x.ResultStatus,
+                    CreateDateTime = x.CreateDateTime,
+                    Creator = x.Creator,
+                    Updater = x.Updater,
+                    UpdateTime = x.UpdateTime
+                });
 
                 var skip = Math.Max((filters.page - 1) * filters.rows, 0);
 
@@ -175,31 +170,30 @@ namespace JC.Core.Services.AppServices.OtherTasks
         {
             try
             {
-                var entity = await (from t in _context.TransferNetworkTask.Where(x => x.Id == id)
-                                    join c in _context.CarDataLibrary.Where(z => !z.IsDeleted)
-                                        on t.CarNum equals c.CarNum into tc
-                                    from c in tc.DefaultIfEmpty()
-                                    select new TransferNetworkTaskDto
-                                    {
-                                        Id = t.Id,
-                                        CarNum = t.CarNum,
-                                        Remarks = t.Remarks,
-                                        ProcessTime = t.ProcessTime,
-                                        ProcessName = t.ProcessName,
-                                        ProcessState = t.ProcessState,
-                                        BackType = t.BackType,
-                                        BackRemarks = t.BackRemarks,
-                                        SubmitStatus = t.SubmitStatus,
-                                        DataIntegrity = t.DataIntegrity,
-                                        ResultStatus = t.ResultStatus,
-                                        CreateDateTime = t.CreateDateTime,
-                                        Creator = t.Creator,
-                                        Updater = t.Updater,
-                                        UpdateTime = t.UpdateTime,
-                                        CarType = c != null ? c.CarType : null,
-                                        CustomerUnit = c != null ? c.CustomerUnit : null,
-                                        ContactNumber = c != null ? c.ContactNumber : null
-                                    }).FirstOrDefaultAsync();
+                var entity = await _context.TransferNetworkTask
+                    .Where(x => x.Id == id)
+                    .Select(x => new TransferNetworkTaskDto
+                    {
+                        Id = x.Id,
+                        CarNum = x.CarNum,
+                        CarType = x.CarType,
+                        CustomerUnit = x.CustomerUnit,
+                        ContactNumber = x.ContactNumber,
+                        Remarks = x.Remarks,
+                        ProcessTime = x.ProcessTime,
+                        ProcessName = x.ProcessName,
+                        ProcessState = x.ProcessState,
+                        BackType = x.BackType,
+                        BackRemarks = x.BackRemarks,
+                        SubmitStatus = x.SubmitStatus,
+                        DataIntegrity = x.DataIntegrity,
+                        ResultStatus = x.ResultStatus,
+                        CreateDateTime = x.CreateDateTime,
+                        Creator = x.Creator,
+                        Updater = x.Updater,
+                        UpdateTime = x.UpdateTime
+                    })
+                    .FirstOrDefaultAsync();
 
                 if (entity != null)
                 {
@@ -222,7 +216,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
             }
             catch (Exception ex)
             {
-                log.Error($"查询转网任务详情失败：{ex.Message}", ex);
+                log.Error($"查询转网任务失败：{ex.Message}", ex);
                 throw;
             }
         }
@@ -247,6 +241,9 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     dto.NewRemarks = dto.Updater + "-" + DateTime.Now + "-" + dto.NewRemarks;
                     entity.Remarks = dto.NewRemarks + "\n" + entity.Remarks;
                 }
+                entity.CarType = dto.CarType;
+                entity.CustomerUnit = dto.CustomerUnit;
+                entity.ContactNumber = dto.ContactNumber;
                 entity.Updater = dto.Updater;
                 entity.UpdateTime = dto.UpdateTime;
                 entity.ProcessName = null;
@@ -289,6 +286,16 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 if (entity == null)
                 {
                     return false;
+                }
+
+                // 删除关联的 TransferNetworkTaskProcess 子表数据
+                var processRecords = await _context.TransferNetworkTaskProcess
+                    .Where(x => x.TaskId == id)
+                    .ToListAsync();
+                
+                if (processRecords != null && processRecords.Count > 0)
+                {
+                    _context.TransferNetworkTaskProcess.RemoveRange(processRecords);
                 }
 
                 entity.Updater = updater;

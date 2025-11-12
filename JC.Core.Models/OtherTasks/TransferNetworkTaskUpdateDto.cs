@@ -24,6 +24,24 @@ namespace JC.Core.Models.OtherTasks
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车类型
+        /// </summary>
+        [Display(Name = "车类型")]
+        public string CarType { get; set; }
+
+        /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public string CustomerUnit { get; set; }
+
+        /// <summary>
+        /// 联系电话
+        /// </summary>
+        [Display(Name = "联系电话")]
+        public string ContactNumber { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         [Display(Name = "备注")]
