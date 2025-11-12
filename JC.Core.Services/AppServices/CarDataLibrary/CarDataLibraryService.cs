@@ -879,7 +879,7 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     // 添加客户档案附件（如果是行业车且有客户附件，放在车牌文件夹/客户文件夹下）
                     if (customerArchiveAttachments != null && customerArchiveAttachments.Count > 0)
                     {
-                        var customerFolderName = "客户附件";
+                        var customerFolderName = GetSafeFileName(dto.CustomerUnit ?? "客户附件");
                         foreach (var attachment in customerArchiveAttachments)
                         {
                             var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
@@ -930,6 +930,53 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                     throw new Exception("请选择至少一个车辆资料");
                 }
 
+                // 获取所有车辆资料
+                var carDataLibraries = await _context.CarDataLibrary.Where(x => ids.Contains(x.Id)).ToListAsync();
+
+                if (carDataLibraries.Count == 0)
+                {
+                    throw new Exception("未找到车辆资料");
+                }
+
+                // 检查是否所有选中的车辆都是同一个客户且都是行业车
+                var industryCarList = carDataLibraries.Where(x => x.CarType == "行业车" && !string.IsNullOrEmpty(x.CustomerUnit)).ToList();
+                bool allSameCustomerAndIndustryCar = false;
+                string commonCustomerUnit = null;
+                
+                if (industryCarList.Count > 0 && industryCarList.Count == carDataLibraries.Count)
+                {
+                    // 所有车辆都是行业车，检查是否都是同一个客户
+                    var customerUnits = industryCarList.Select(x => x.CustomerUnit).Distinct().ToList();
+                    if (customerUnits.Count == 1)
+                    {
+                        allSameCustomerAndIndustryCar = true;
+                        commonCustomerUnit = customerUnits.First();
+                    }
+                }
+
+                // 获取所有需要的客户档案附件
+                var customerUnitList = carDataLibraries.Where(x => x.CarType == "行业车" && !string.IsNullOrEmpty(x.CustomerUnit))
+                    .Select(x => x.CustomerUnit)
+                    .Distinct()
+                    .ToList();
+                
+                var customerArchiveDict = new Dictionary<string, string>();
+                if (customerUnitList.Count > 0)
+                {
+                    var customerArchives = await _context.CustomerArchives
+                        .Where(x => customerUnitList.Contains(x.CustomerUnit) && !x.IsDeleted)
+                        .Select(x => new { x.CustomerUnit, x.Enclosure })
+                        .ToListAsync();
+                    
+                    foreach (var archive in customerArchives)
+                    {
+                        if (!string.IsNullOrEmpty(archive.CustomerUnit))
+                        {
+                            customerArchiveDict[archive.CustomerUnit] = archive.Enclosure;
+                        }
+                    }
+                }
+
                 // 创建临时压缩包
                 var tempZipPath = Path.Combine(Path.GetTempPath(), $"批量车辆附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
 
@@ -938,11 +985,45 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 					int addedFiles = 0;
 					var skippedPlates = new List<string>();
 					var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                    var carDataLibraries = await _context.CarDataLibrary.Where(x => ids.Contains(x.Id)).ToListAsync();
-                    var customerUnitList = carDataLibraries.Select(x => x.CustomerUnit).ToArray();
-                    var customerArchiveList = await _context.CustomerArchives
-                               .Where(x => customerUnitList.Contains(x.CustomerUnit) && !x.IsDeleted)
-                               .ToListAsync();
+                    
+                    // 如果所有都是同一客户且都是行业车，先添加客户附件到总文件夹
+                    if (allSameCustomerAndIndustryCar && !string.IsNullOrEmpty(commonCustomerUnit))
+                    {
+                        if (customerArchiveDict.TryGetValue(commonCustomerUnit, out var enclosure) && !string.IsNullOrEmpty(enclosure))
+                        {
+                            try
+                            {
+                                var customerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(enclosure);
+                                if (customerArchiveAttachments != null && customerArchiveAttachments.Count > 0)
+                                {
+                                    var customerFolderName = GetSafeFileName(commonCustomerUnit);
+                                    foreach (var attachment in customerArchiveAttachments)
+                                    {
+                                        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+
+                                        if (System.IO.File.Exists(filePath))
+                                        {
+                                            var safeName = GetSafeFileName(attachment.FileName);
+                                            var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, customerFolderName, safeName);
+                                            var entry = zipFile.CreateEntry(uniqueEntryName);
+                                            using (var entryStream = entry.Open())
+                                            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                            {
+                                                await fileStream.CopyToAsync(entryStream);
+                                            }
+                                            addedFiles++;
+                                        }
+                                    }
+                                }
+                            }
+                            catch
+                            {
+                                // 忽略解析错误
+                            }
+                        }
+                    }
+
+                    // 处理每个车辆资料
                     foreach (var dto in carDataLibraries)
                     {
                         // 解析附件信息
@@ -963,13 +1044,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                         List<AttachmentDto> customerArchiveAttachments = null;
                         if (dto.CarType == "行业车" && !string.IsNullOrEmpty(dto.CustomerUnit))
                         {
-                            var customerArchive = customerArchiveList.Where(x => x.CustomerUnit == dto.CustomerUnit && !x.IsDeleted).FirstOrDefault();
-                            
-                            if (customerArchive != null && !string.IsNullOrEmpty(customerArchive.Enclosure))
+                            if (customerArchiveDict.TryGetValue(dto.CustomerUnit, out var enclosure) && !string.IsNullOrEmpty(enclosure))
                             {
                                 try
                                 {
-                                    customerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(customerArchive.Enclosure);
+                                    customerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(enclosure);
                                     if (customerArchiveAttachments == null)
                                     {
                                         customerArchiveAttachments = new List<AttachmentDto>();
@@ -1005,7 +1084,6 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
 
                                 if (System.IO.File.Exists(filePath))
                                 {
-                                    // 在压缩包中创建以车牌号命名的文件夹，文件放在该文件夹下
                                     var safeName = GetSafeFileName(attachment.FileName);
                                     var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, folderName, safeName);
                                     var entry = zipFile.CreateEntry(uniqueEntryName);
@@ -1019,26 +1097,32 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                             }
                         }
 
-                        // 添加客户档案附件（如果是行业车且有客户附件，放在车牌文件夹/客户文件夹下）
+                        // 添加客户档案附件
+                        // 如果所有都是同一客户且都是行业车，客户附件已经添加到总文件夹，这里跳过
+                        // 否则，在每个车牌文件夹下创建客户文件夹
                         if (customerArchiveAttachments != null && customerArchiveAttachments.Count > 0)
                         {
-                            var customerFolderName = "客户附件";
-                            foreach (var attachment in customerArchiveAttachments)
+                            if (!allSameCustomerAndIndustryCar || dto.CustomerUnit != commonCustomerUnit)
                             {
-                                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
-
-                                if (System.IO.File.Exists(filePath))
+                                // 在车牌文件夹下创建客户文件夹
+                                var customerFolderName = GetSafeFileName(dto.CustomerUnit ?? "客户附件");
+                                foreach (var attachment in customerArchiveAttachments)
                                 {
-                                    var safeName = GetSafeFileName(attachment.FileName);
-                                    var customerFolderPath = $"{folderName}/{customerFolderName}";
-                                    var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, customerFolderPath, safeName);
-                                    var entry = zipFile.CreateEntry(uniqueEntryName);
-                                    using (var entryStream = entry.Open())
-                                    using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                    var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+
+                                    if (System.IO.File.Exists(filePath))
                                     {
-                                        await fileStream.CopyToAsync(entryStream);
+                                        var safeName = GetSafeFileName(attachment.FileName);
+                                        var customerFolderPath = $"{folderName}/{customerFolderName}";
+                                        var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, customerFolderPath, safeName);
+                                        var entry = zipFile.CreateEntry(uniqueEntryName);
+                                        using (var entryStream = entry.Open())
+                                        using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                                        {
+                                            await fileStream.CopyToAsync(entryStream);
+                                        }
+                                        addedFiles++;
                                     }
-                                    addedFiles++;
                                 }
                             }
                         }
