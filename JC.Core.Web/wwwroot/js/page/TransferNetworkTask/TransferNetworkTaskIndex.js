@@ -10,6 +10,10 @@ if (addRight == "'False'") {
     $("#btnBatchAdd").hide();
 }
 
+if (processRight == "'False'") {
+    $("#btnBatchProcess").hide();
+}
+
 $('#CreatorId').select2({
     placeholder: "",
     allowClear: true,
@@ -122,6 +126,43 @@ function processTask(id) {
             $("#table_list").trigger("reloadGrid");
         }
     });
+}
+
+// 批量处理任务
+function batchProcessTask() {
+    var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = batchEditDatas.Data;
+    if (batchEditDatas.Len > 0 && idsArray.length > 0) {
+        var ids = idsArray.join(',');
+        $.ajax({
+            url: '/TransferNetworkTask/ValidateBatchProcessCarNum',
+            type: 'GET',
+            data: {
+                ids: ids,
+            },
+            success: function (result) {
+                if (result.success) {
+                    parent.layer.open({
+                        title: "批量处理转网任务",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/TransferNetworkTask/BatchProcess?ids=' + ids],
+                        area: ['60%', '95%'],
+                        closeBtn: 1,
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        }
+                    });
+                } else {
+                    layer.msg(result.message);
+                }
+            },
+        });
+       
+    } else {
+        parent.layer.alert("请选择要处理的数据");
+    }
 }
 
 // 删除任务

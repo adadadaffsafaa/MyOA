@@ -62,7 +62,8 @@
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="batchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
-                <button id="btnBatchAdd" type="button" class="btn btn-info" onclick="batchAddModel()"><img src="/images/tianjia.png">&nbsp;批量下单</button>
+                <button id="btnBatchAdd" type="button" class="btn btn-warning" onclick="batchAddModel()"><img src="/images/tianjia.png">&nbsp;批量下单</button>
+                <button id="btnBatchProcess" type="button" class="btn btn-warning" onclick="batchProcessTask()"><img src="/images/tianjia.png">&nbsp;批量处理</button>
                 <button id="btnBatchDownload" type="button" class="btn btn-success" onclick="batchDownload()"><img src="/images/tianjia.png">&nbsp;批量下载</button>
             </div>
             <div id="SelectDiv" style="display: none;">
@@ -148,6 +149,7 @@
             <input id="ProcessRight" name="ProcessRight" hidden="hidden" value="'@ViewBag.ProcessRight'" />
             <input id="BackRight" name="BackRight" hidden="hidden" value="'@ViewBag.BackRight'" />
             <input id="DeleteRight" name="DeleteRight" hidden="hidden" value="'@ViewBag.DeleteRight'" />
+            <input id="BatchProcessRight" name="BatchProcessRight" hidden="hidden" value="'@ViewBag.ProcessRight'" />
         </div>
     </div>
 </div>

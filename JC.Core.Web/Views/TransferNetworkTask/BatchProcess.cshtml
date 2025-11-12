@@ -1,0 +1,143 @@
+@model JC.Core.Models.OtherTasks.TransferNetworkTaskDto
+@{
+    ViewBag.Title = "批量处理转网任务";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+    #loading img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        height: 80px;
+        margin-top: -50px;
+        margin-left: -50px;
+    }
+    .selected-tasks {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 10px;
+        background-color: #f9f9f9;
+        margin-bottom: 20px;
+    }
+    .task-item {
+        padding: 8px;
+        margin-bottom: 5px;
+        background-color: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+    }
+    .task-item:last-child {
+        margin-bottom: 0;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form id="batchProcessForm">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.Ids)
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="SubmitStatus">平台提交状态 <span class="text-danger">*</span></label>
+                                    <select id="SubmitStatus" name="SubmitStatus" class="form-control">
+                                        <option value="未提交">未提交</option>
+                                        <option value="已提交" selected>已提交</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="DataIntegrity">资料完整性 <span class="text-danger">*</span></label>
+                                    <select id="DataIntegrity" name="DataIntegrity" class="form-control">
+                                        <option value="完整" selected>完整</option>
+                                        <option value="不完整">不完整</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="ResultStatus">结果状态 <span class="text-danger">*</span></label>
+                                    <select id="ResultStatus" name="ResultStatus" class="form-control">
+                                        <option value="待补充">待补充</option>
+                                        <option value="退回">退回</option>
+                                        <option value="待完成">待完成</option>
+                                        <option value="完成" selected>完成</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="ProcessRemarks">处理备注：</label>
+                                    <textarea id="ProcessRemarks" name="ProcessRemarks" class="form-control" rows="3" placeholder="请输入处理备注"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-primary" onclick="saveBatchProcess()">
+                                        <i class="fa fa-save"></i> 提交
+                                    </button>
+                                    <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                        <i class="fa fa-times"></i> 取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="loading" style="display:none">
+                            <img src="~/img/loading.gif">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskBatchProcess.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskBatchProcess.min.js" asp-append-version="true"></script>
+    </environment>
+}
+

@@ -197,6 +197,13 @@ namespace JC.Core.Interfaces.OtherTasks
         Task<StatusDto> BatchSaveAddAsync(List<string> carNums, string carType, string customerUnit, string contactNumber, string remarks, string customerArchivesId, List<IFormFile> customerArchiveFiles, string existingCustomerArchiveAttachmentsJson, string creator);
 
         /// <summary>
+        /// 验证车牌号是否符合处理条件
+        /// </summary>
+        /// <param name="idList">id集合</param>
+        /// <returns></returns>
+        Task<StatusDto> ValidateBatchProcessCarNum(List<string>  idList);
+
+        /// <summary>
         /// 验证车牌号是否存在且匹配条件
         /// </summary>
         /// <param name="carNum">车牌号</param>
@@ -213,6 +220,18 @@ namespace JC.Core.Interfaces.OtherTasks
         /// <param name="customerUnit">客户名称</param>
         /// <returns>返回验证结果，包含成功和失败的车牌号列表</returns>
         Task<StatusDto> BatchValidateCarNumsAsync(List<string> carNums, string carType, string customerUnit);
+
+        /// <summary>
+        /// 批量保存处理结果
+        /// </summary>
+        /// <param name="ids">任务ID列表</param>
+        /// <param name="submitStatus">提交状态</param>
+        /// <param name="dataIntegrity">资料完整性</param>
+        /// <param name="resultStatus">结果状态</param>
+        /// <param name="processRemarks">处理备注</param>
+        /// <param name="processor">处理人</param>
+        /// <returns></returns>
+        Task<StatusDto> BatchSaveProcessAsync(List<string> ids, string submitStatus, string dataIntegrity, string resultStatus, string processRemarks, string processor);
     }
 }
 

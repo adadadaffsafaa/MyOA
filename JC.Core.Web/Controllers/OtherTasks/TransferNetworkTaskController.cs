@@ -373,6 +373,52 @@ namespace JC.Core.Web.Controllers.OtherTasks
         }
 
         /// <summary>
+        /// 批量处理页面
+        /// </summary>
+        /// <returns></returns>
+        [Description("转网任务-批量处理页面")]
+        [IgnoreRightFilter]
+        public IActionResult BatchProcess(string ids)
+        {
+            TransferNetworkTaskDto dto = new()
+            {
+                Ids = ids
+            };
+            return View(dto);
+        }
+
+        /// <summary>
+        /// 批量保存处理结果
+        /// </summary>
+        /// <param name="ids">任务ID列表（逗号分隔）</param>
+        /// <param name="submitStatus">提交状态</param>
+        /// <param name="dataIntegrity">资料完整性</param>
+        /// <param name="resultStatus">结果状态</param>
+        /// <param name="processRemarks">处理备注</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-批量保存处理结果")]
+        public async Task<IActionResult> BatchSaveProcess(string ids, string submitStatus, string dataIntegrity, string resultStatus, string processRemarks)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(ids))
+                {
+                    return Json(new StatusDto { Success = false, Message = "请选择至少一个转网任务" });
+                }
+
+                var idList = ids.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                var processor = User.Identity.GetLoginUserName();
+                var result = await _transferNetworkTaskService.BatchSaveProcessAsync(idList, submitStatus, dataIntegrity, resultStatus, processRemarks, processor);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                return Json(new StatusDto { Success = false, Message = ex.Message });
+            }
+        }
+
+        /// <summary>
         /// 退回任务
         /// </summary>
         /// <param name="id">主键</param>
@@ -433,6 +479,33 @@ namespace JC.Core.Web.Controllers.OtherTasks
             catch (Exception ex)
             {
                 return Json(new { value = new List<object>(), total = 0 });
+            }
+        }
+
+        /// <summary>
+        /// 验证车牌号是否符合处理条件
+        /// </summary>
+        /// <param name="ids">id集合</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-验证车牌号是否符合处理条件")]
+        public async Task<IActionResult> ValidateBatchProcessCarNum(string ids)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(ids))
+                {
+                    return Json(new StatusDto { Success = false, Message = "请选择至少一个转网任务" });
+                }
+
+                var idList = ids.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+
+                var result = await _transferNetworkTaskService.ValidateBatchProcessCarNum(idList);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"验证失败: {ex.Message}" });
             }
         }
 

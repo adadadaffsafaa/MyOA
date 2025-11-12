@@ -16,6 +16,12 @@ namespace JC.Core.Models.OtherTasks
         public string Id { get; set; }
 
         /// <summary>
+        /// 主键
+        /// </summary>
+        [Display(Name = "主键")]
+        public string Ids { get; set; }
+
+        /// <summary>
         /// 车牌号
         /// </summary>
         [Display(Name = "车牌号")]

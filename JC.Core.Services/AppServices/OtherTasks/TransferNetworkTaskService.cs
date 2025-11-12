@@ -1461,6 +1461,86 @@ namespace JC.Core.Services.AppServices.OtherTasks
         }
 
         /// <summary>
+        /// 批量保存处理结果
+        /// </summary>
+        /// <param name="ids">任务ID列表</param>
+        /// <param name="submitStatus">提交状态</param>
+        /// <param name="dataIntegrity">资料完整性</param>
+        /// <param name="resultStatus">结果状态</param>
+        /// <param name="processRemarks">处理备注</param>
+        /// <param name="processor">处理人</param>
+        /// <returns></returns>
+        public async Task<StatusDto> BatchSaveProcessAsync(List<string> ids, string submitStatus, string dataIntegrity, string resultStatus, string processRemarks, string processor)
+        {
+            try
+            {
+                int successCount = 0;
+                int failCount = 0;
+                var failMessages = new List<string>();
+
+                var entityList = await _context.TransferNetworkTask.Where(x => !x.IsDeleted && ids.Contains(x.Id)).ToListAsync();
+
+
+                // 批量处理每个任务
+                foreach (var entity in entityList)
+                {
+                    // 新增处理记录到子表
+                    var processEntity = new TransferNetworkTaskProcessEntity
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        TaskId = entity.Id,
+                        Processor = processor,
+                        ProcessTime = DateTime.Now,
+                        ActionType = resultStatus,
+                        Remarks = processRemarks
+                    };
+
+                    _context.TransferNetworkTaskProcess.Add(processEntity);
+
+                    // 更新主表
+                    entity.SubmitStatus = submitStatus;
+                    entity.DataIntegrity = dataIntegrity;
+                    entity.ResultStatus = resultStatus;
+                    entity.BackRemarks = processRemarks; // 将处理备注更新到BackRemarks字段
+                    entity.ProcessState = "已处理";
+                    entity.ProcessName = processor;
+                    entity.ProcessTime = DateTime.Now;
+
+                    successCount++;
+                }
+
+                // 一次性保存所有更改
+                await _context.SaveChangesAsync();
+
+                var message = $"批量处理完成。成功：{successCount} 个";
+                if (failCount > 0)
+                {
+                    message += $"，失败：{failCount} 个";
+                    if (failMessages.Count > 0 && failMessages.Count <= 5)
+                    {
+                        message += "。失败详情：" + string.Join("；", failMessages);
+                    }
+                    else if (failMessages.Count > 5)
+                    {
+                        message += "。失败详情：" + string.Join("；", failMessages.Take(5)) + "（还有 " + (failMessages.Count - 5) + " 个失败）";
+                    }
+                }
+
+                return new StatusDto 
+                { 
+                    Success = failCount == 0, 
+                    Message = message,
+                    DataList = new { successCount = successCount, failCount = failCount }
+                };
+            }
+            catch (Exception ex)
+            {
+                log.Error($"批量保存处理结果失败：{ex.Message}", ex);
+                return new StatusDto { Success = false, Message = $"批量处理失败：{ex.Message}" };
+            }
+        }
+
+        /// <summary>
         /// 获取任务数
         /// </summary>
         /// <param name="userId">用户id</param>
@@ -1837,6 +1917,41 @@ namespace JC.Core.Services.AppServices.OtherTasks
             {
                 log.Error($"处理客户公共附件失败：{ex.Message}", ex);
             }
+        }
+
+        /// <summary>
+        /// 验证车牌号是否符合处理条件
+        /// </summary>
+        /// <param name="idList">id集合</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ValidateBatchProcessCarNum(List<string> idList)
+        {
+            var tasks = await _context.TransferNetworkTask.Where(x => idList.Contains(x.Id)).ToListAsync();
+
+            var message = "";
+            var deleteList = tasks.Where(x => x.IsDeleted).Select(x => x.CarNum).ToList();
+            if(deleteList.Count > 0)
+            {
+                message += deleteList.Join(",") + "已被删除，请刷新页面重新选择";
+            }
+            var exitList = tasks.Where(x => x.ResultStatus == "退回").Select(x => x.CarNum).ToList();
+            if (exitList.Count > 0)
+            {
+                message += exitList.Join(",") + "已退回，请不要重复处理";
+            }
+            var completedList = tasks.Where(x => x.ResultStatus == "完成").Select(x => x.CarNum).ToList();
+            if (completedList.Count > 0)
+            {
+                message += completedList.Join(",") + "已完成，请不要重复处理";
+            }
+
+            StatusDto dto = new()
+            {
+                Success = message.IsBlank(),
+                Message = message
+            };
+
+            return dto;
         }
 
         /// <summary>
