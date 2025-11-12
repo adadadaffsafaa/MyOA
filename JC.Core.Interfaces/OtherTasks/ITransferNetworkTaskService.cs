@@ -169,6 +169,50 @@ namespace JC.Core.Interfaces.OtherTasks
         /// <param name="apiFilters">入参</param>
         /// <returns></returns>
         Task<PagedResult<TransferNetworkTaskDto>> GetTaskListAsync(ApiFilters apiFilters);
+
+        /// <summary>
+        /// 根据车类型和客户名称获取车辆列表（用于批量下单）
+        /// </summary>
+        /// <param name="search">搜索关键字</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="pageIndex">页码</param>
+        /// <param name="pageSize">每页数量</param>
+        /// <returns></returns>
+        Task<(List<object> Items, int TotalCount)> GetCarNumsByFilterAsync(string search, string carType, string customerUnit, int pageIndex, int pageSize);
+
+        /// <summary>
+        /// 批量保存新增
+        /// </summary>
+        /// <param name="carNums">车牌号列表</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="contactNumber">联系方式</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <param name="customerArchiveFiles">客户公共附件文件</param>
+        /// <param name="existingCustomerArchiveAttachmentsJson">已存在的客户公共附件JSON</param>
+        /// <param name="creator">创建者</param>
+        /// <returns></returns>
+        Task<StatusDto> BatchSaveAddAsync(List<string> carNums, string carType, string customerUnit, string contactNumber, string remarks, string customerArchivesId, List<IFormFile> customerArchiveFiles, string existingCustomerArchiveAttachmentsJson, string creator);
+
+        /// <summary>
+        /// 验证车牌号是否存在且匹配条件
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        Task<StatusDto> ValidateCarNumAsync(string carNum, string carType, string customerUnit);
+
+        /// <summary>
+        /// 批量验证车牌号是否存在且匹配条件
+        /// </summary>
+        /// <param name="carNums">车牌号列表</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns>返回验证结果，包含成功和失败的车牌号列表</returns>
+        Task<StatusDto> BatchValidateCarNumsAsync(List<string> carNums, string carType, string customerUnit);
     }
 }
 

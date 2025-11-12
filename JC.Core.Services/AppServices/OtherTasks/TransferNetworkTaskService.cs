@@ -1561,6 +1561,425 @@ namespace JC.Core.Services.AppServices.OtherTasks
 
             return dtoPage;
         }
+
+        /// <summary>
+        /// 根据车类型和客户名称获取车辆列表（用于批量下单）
+        /// </summary>
+        /// <param name="search">搜索关键字</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="pageIndex">页码</param>
+        /// <param name="pageSize">每页数量</param>
+        /// <returns></returns>
+        public async Task<(List<object> Items, int TotalCount)> GetCarNumsByFilterAsync(string search, string carType, string customerUnit, int pageIndex, int pageSize)
+        {
+            try
+            {
+                var query = _context.CarDataLibrary.Where(x => !x.IsDeleted);
+
+                // 根据车类型过滤
+                if (!string.IsNullOrEmpty(carType))
+                {
+                    query = query.Where(x => x.CarType == carType);
+                }
+
+                // 根据客户名称过滤
+                if (!string.IsNullOrEmpty(customerUnit))
+                {
+                    query = query.Where(x => x.CustomerUnit == customerUnit);
+                }
+
+                // 根据搜索关键字过滤
+                if (!string.IsNullOrEmpty(search))
+                {
+                    query = query.Where(x => x.CarNum.Contains(search));
+                }
+
+                var totalCount = await query.CountAsync();
+
+                var skip = Math.Max((pageIndex - 1) * pageSize, 0);
+                var carNums = await query
+                    .OrderBy(x => x.CarNum)
+                    .Skip(skip)
+                    .Take(pageSize)
+                    .Select(x => x.CarNum)
+                    .ToListAsync();
+
+                // 转换为 select2 需要的格式 - 使用匿名对象列表
+                var items = carNums.Select(x => (object)new { id = x, text = x }).ToList();
+
+                return (items, totalCount);
+            }
+            catch (Exception ex)
+            {
+                log.Error($"获取车辆列表失败：{ex.Message}", ex);
+                return (new List<object>(), 0);
+            }
+        }
+
+        /// <summary>
+        /// 批量保存新增
+        /// </summary>
+        /// <param name="carNums">车牌号列表</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="contactNumber">联系方式</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <param name="customerArchiveFiles">客户公共附件文件</param>
+        /// <param name="existingCustomerArchiveAttachmentsJson">已存在的客户公共附件JSON</param>
+        /// <param name="creator">创建者</param>
+        /// <returns></returns>
+        public async Task<StatusDto> BatchSaveAddAsync(List<string> carNums, string carType, string customerUnit, string contactNumber, string remarks, string customerArchivesId, List<IFormFile> customerArchiveFiles, string existingCustomerArchiveAttachmentsJson, string creator)
+        {
+            try
+            {
+                if (carNums == null || carNums.Count == 0)
+                {
+                    return new StatusDto { Success = false, Message = "请至少选择一辆车" };
+                }
+
+                int successCount = 0;
+                int failCount = 0;
+                var failMessages = new List<string>();
+
+                // 处理客户公共附件（行业车）
+                if (!string.IsNullOrEmpty(carType) && carType == "行业车" && !string.IsNullOrEmpty(customerArchivesId))
+                {
+                    await ProcessCustomerArchiveAttachments(customerArchivesId, existingCustomerArchiveAttachmentsJson, customerArchiveFiles);
+                }
+                var batchPlaceOrderId = Guid.NewGuid().ToString("N");
+
+                // 批量创建转网任务
+                foreach (var carNum in carNums)
+                {
+                    try
+                    {
+                        var cleanedCarNum = CleanCarNum(carNum);
+                        if (string.IsNullOrEmpty(cleanedCarNum))
+                        {
+                            failCount++;
+                            failMessages.Add($"车牌号 {carNum} 无效");
+                            continue;
+                        }
+
+                        // 验证车辆是否存在且匹配条件
+                        var carDataLibrary = await ValidateCarDataLibrary(cleanedCarNum, carType, customerUnit);
+                        if (carDataLibrary == null)
+                        {
+                            failCount++;
+                            failMessages.Add($"车牌号 {cleanedCarNum} 不存在或不匹配车类型、客户名称");
+                            continue;
+                        }
+
+                        // 创建转网任务DTO
+                        var dto = CreateTransferNetworkTaskDto(batchPlaceOrderId, cleanedCarNum, carType, customerUnit, contactNumber, remarks, creator);
+
+                        // 保存转网任务
+                        var taskId = await AddAsync(dto);
+                        if (string.IsNullOrEmpty(taskId))
+                        {
+                            failCount++;
+                            failMessages.Add($"车牌号 {cleanedCarNum} 创建转网任务失败");
+                            continue;
+                        }
+
+                        // 处理车辆附件（从车辆资料库复制）
+                        await CopyCarDataLibraryAttachments(cleanedCarNum, creator);
+
+                        successCount++;
+                    }
+                    catch (Exception ex)
+                    {
+                        failCount++;
+                        failMessages.Add($"车牌号 {carNum} 处理失败: {ex.Message}");
+                        log.Error($"批量下单处理车牌号 {carNum} 失败：{ex.Message}", ex);
+                    }
+                }
+
+                var message = $"批量下单完成。成功: {successCount} 个，失败: {failCount} 个";
+                if (failCount > 0 && failMessages.Count > 0)
+                {
+                    message += $"\n失败详情: {string.Join("; ", failMessages.Take(10))}";
+                    if (failMessages.Count > 10)
+                    {
+                        message += $"（还有 {failMessages.Count - 10} 条失败信息）";
+                    }
+                }
+
+                return new StatusDto
+                {
+                    Success = successCount > 0,
+                    Message = message,
+                    DataList = new
+                    {
+                        successCount = successCount,
+                        failCount = failCount,
+                        failMessages = failMessages
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                log.Error($"批量下单失败：{ex.Message}", ex);
+                return new StatusDto { Success = false, Message = $"批量下单失败: {ex.Message}" };
+            }
+        }
+
+        /// <summary>
+        /// 验证车辆资料库是否存在且匹配条件
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        private async Task<CarDataLibraryEntity> ValidateCarDataLibrary(string carNum, string carType, string customerUnit)
+        {
+            try
+            {
+                var query = _context.CarDataLibrary.Where(x => !x.IsDeleted && x.CarNum == carNum);
+
+                if (!string.IsNullOrEmpty(carType))
+                {
+                    query = query.Where(x => x.CarType == carType);
+                }
+
+                if (!string.IsNullOrEmpty(customerUnit))
+                {
+                    query = query.Where(x => x.CustomerUnit == customerUnit);
+                }
+
+                return await query.FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                log.Error($"验证车辆资料库失败：{ex.Message}", ex);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 创建转网任务DTO
+        /// </summary>
+        /// <param name="batchPlaceOrderId">批量下单id</param>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="contactNumber">联系方式</param>
+        /// <param name="remarks">备注</param>
+        /// <param name="creator">创建者</param>
+        /// <returns></returns>
+        private TransferNetworkTaskAddDto CreateTransferNetworkTaskDto(string batchPlaceOrderId, string carNum, string carType, string customerUnit, string contactNumber, string remarks, string creator)
+        {
+            return new TransferNetworkTaskAddDto
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                BatchPlaceOrderId = batchPlaceOrderId,
+                CarNum = carNum,
+                CarType = carType,
+                CustomerUnit = customerUnit,
+                ContactNumber = contactNumber,
+                Remarks = remarks,
+                Creator = creator,
+                CreateDateTime = DateTime.Now
+            };
+        }
+
+        /// <summary>
+        /// 复制车辆资料库附件到转网任务
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="creator">创建者</param>
+        /// <returns></returns>
+        private async Task CopyCarDataLibraryAttachments(string carNum, string creator)
+        {
+            try
+            {
+                var attachments = await GetCarDataLibraryAttachmentsAsync(carNum);
+                if (attachments != null && attachments.Count > 0)
+                {
+                    // 附件已经在车辆资料库中，转网任务会引用这些附件
+                    // 这里不需要额外操作，因为UpdateOrCreateCarDataLibraryAsync会处理
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Error($"复制车辆资料库附件失败：{ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        /// 处理客户公共附件
+        /// </summary>
+        /// <param name="customerArchivesId">客户档案ID</param>
+        /// <param name="existingCustomerArchiveAttachmentsJson">已存在的客户公共附件JSON</param>
+        /// <param name="customerArchiveFiles">新上传的客户公共附件文件</param>
+        /// <returns></returns>
+        private async Task ProcessCustomerArchiveAttachments(string customerArchivesId, string existingCustomerArchiveAttachmentsJson, List<IFormFile> customerArchiveFiles)
+        {
+            try
+            {
+                List<AttachmentDto> existingCustomerArchiveAttachments = new List<AttachmentDto>();
+                if (!string.IsNullOrEmpty(existingCustomerArchiveAttachmentsJson))
+                {
+                    try
+                    {
+                        existingCustomerArchiveAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(existingCustomerArchiveAttachmentsJson) ?? new List<AttachmentDto>();
+                    }
+                    catch
+                    {
+                        existingCustomerArchiveAttachments = new List<AttachmentDto>();
+                    }
+                }
+                await SaveOrUpdateCustomerArchiveAttachments(customerArchivesId, existingCustomerArchiveAttachments, customerArchiveFiles);
+            }
+            catch (Exception ex)
+            {
+                log.Error($"处理客户公共附件失败：{ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        /// 验证车牌号是否存在且匹配条件
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        public async Task<StatusDto> ValidateCarNumAsync(string carNum, string carType, string customerUnit)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(carNum))
+                {
+                    return new StatusDto { Success = false, Message = "车牌号不能为空" };
+                }
+
+                var cleanedCarNum = CleanCarNum(carNum);
+                if (string.IsNullOrEmpty(cleanedCarNum))
+                {
+                    return new StatusDto { Success = false, Message = "车牌号格式无效" };
+                }
+
+                var carDataLibrary = await ValidateCarDataLibrary(cleanedCarNum, carType, customerUnit);
+                if (carDataLibrary == null)
+                {
+                    return new StatusDto { Success = false, Message = "车牌号不存在或不匹配车类型、客户名称" };
+                }
+
+                return new StatusDto { Success = true, Message = "验证通过" };
+            }
+            catch (Exception ex)
+            {
+                log.Error($"验证车牌号失败：{ex.Message}", ex);
+                return new StatusDto { Success = false, Message = $"验证失败: {ex.Message}" };
+            }
+        }
+
+        /// <summary>
+        /// 批量验证车牌号是否存在且匹配条件
+        /// </summary>
+        /// <param name="carNums">车牌号列表</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns>返回验证结果，包含成功和失败的车牌号列表</returns>
+        public async Task<StatusDto> BatchValidateCarNumsAsync(List<string> carNums, string carType, string customerUnit)
+        {
+            try
+            {
+                if (carNums == null || carNums.Count == 0)
+                {
+                    return new StatusDto { Success = false, Message = "车牌号列表不能为空" };
+                }
+
+                var validCarNums = new List<string>();
+                var failedCarNums = new Dictionary<string, List<string>>(); // 错误信息 -> 车牌号列表
+
+                // 批量查询所有车牌号
+                var cleanedCarNums = carNums.Select(c => CleanCarNum(c)).Where(c => !string.IsNullOrEmpty(c)).ToList();
+                
+                if (cleanedCarNums.Count == 0)
+                {
+                    return new StatusDto 
+                    { 
+                        Success = false, 
+                        Message = "所有车牌号格式无效",
+                        DataList = new { validCarNums = new List<string>(), failedCarNums = new Dictionary<string, List<string>>() }
+                    };
+                }
+
+                // 构建查询条件
+                var query = _context.CarDataLibrary.Where(x => !x.IsDeleted && cleanedCarNums.Contains(x.CarNum));
+
+                if (!string.IsNullOrEmpty(carType))
+                {
+                    query = query.Where(x => x.CarType == carType);
+                }
+
+                if (!string.IsNullOrEmpty(customerUnit))
+                {
+                    query = query.Where(x => x.CustomerUnit == customerUnit);
+                }
+
+                // 查询匹配的车辆
+                var matchedCars = await query.Select(x => x.CarNum).ToListAsync();
+
+                // 分类验证结果
+                foreach (var carNum in cleanedCarNums)
+                {
+                    if (matchedCars.Contains(carNum))
+                    {
+                        validCarNums.Add(carNum);
+                    }
+                    else
+                    {
+                        var errorMsg = "车牌号不存在或不匹配车类型、客户名称";
+                        if (!failedCarNums.ContainsKey(errorMsg))
+                        {
+                            failedCarNums[errorMsg] = new List<string>();
+                        }
+                        failedCarNums[errorMsg].Add(carNum);
+                    }
+                }
+
+                // 检查原始车牌号中是否有格式无效的
+                var invalidCarNums = new List<string>();
+                foreach (var carNum in carNums)
+                {
+                    var cleaned = CleanCarNum(carNum);
+                    if (string.IsNullOrEmpty(cleaned))
+                    {
+                        invalidCarNums.Add(carNum);
+                    }
+                }
+
+                if (invalidCarNums.Count > 0)
+                {
+                    var errorMsg = "车牌号格式无效";
+                    if (!failedCarNums.ContainsKey(errorMsg))
+                    {
+                        failedCarNums[errorMsg] = new List<string>();
+                    }
+                    failedCarNums[errorMsg].AddRange(invalidCarNums);
+                }
+
+                return new StatusDto
+                {
+                    Success = validCarNums.Count > 0,
+                    Message = $"验证完成。成功: {validCarNums.Count} 个，失败: {failedCarNums.Values.Sum(v => v.Count)} 个",
+                    DataList = new
+                    {
+                        validCarNums = validCarNums,
+                        failedCarNums = failedCarNums
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                log.Error($"批量验证车牌号失败：{ex.Message}", ex);
+                return new StatusDto { Success = false, Message = $"批量验证失败: {ex.Message}" };
+            }
+        }
     }
 }
 

@@ -50,6 +50,7 @@ namespace JC.Core.Web.Controllers.OtherTasks
         {
             var userid = User.Identity.GetLoginUserId();
             var addRight = _userService.HasRightAsync(userid, "/TransferNetworkTask/Add").Result;
+            var batchAddRight = _userService.HasRightAsync(userid, "/TransferNetworkTask/BatchAdd").Result;
             var editRight = _userService.HasRightAsync(userid, "/TransferNetworkTask/Edit").Result;
             var processRight = _userService.HasRightAsync(userid, "/TransferNetworkTask/Process").Result;
             var backRight = _userService.HasRightAsync(userid, "/TransferNetworkTask/Back").Result;
@@ -57,6 +58,7 @@ namespace JC.Core.Web.Controllers.OtherTasks
 
             @ViewBag.EditRight = editRight;
             @ViewBag.AddRight = addRight;
+            @ViewBag.BatchAddRight = batchAddRight;
             @ViewBag.ProcessRight = processRight;
             @ViewBag.BackRight = backRight;
             @ViewBag.DeleteRight = deleteRight;
@@ -95,6 +97,17 @@ namespace JC.Core.Web.Controllers.OtherTasks
         {
             var dto = new TransferNetworkTaskAddDto();
             return View(dto);
+        }
+
+        /// <summary>
+        /// 批量下单页面
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-批量下单页面")]
+        public IActionResult BatchAdd()
+        {
+            return View();
         }
 
         /// <summary>
@@ -398,6 +411,150 @@ namespace JC.Core.Web.Controllers.OtherTasks
             filters.rows = 50;
             var result = await _transferNetworkTaskService.GetCarNumListAsync(CarName, filters.page, filters.rows);
             return Json(new { value = result });
+        }
+
+        /// <summary>
+        /// 根据车类型和客户名称获取车辆列表（用于批量下单）
+        /// </summary>
+        /// <param name="search">搜索关键字</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <param name="page">页码</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-根据条件获取车辆列表")]
+        public async Task<IActionResult> GetCarNumsByFilter(string search, string carType, string customerUnit, int page = 1)
+        {
+            try
+            {
+                var result = await _transferNetworkTaskService.GetCarNumsByFilterAsync(search, carType, customerUnit, page, 20);
+                return Json(new { value = result.Items, total = result.TotalCount });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { value = new List<object>(), total = 0 });
+            }
+        }
+
+        /// <summary>
+        /// 验证车牌号是否存在且匹配条件
+        /// </summary>
+        /// <param name="carNum">车牌号</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-验证车牌号")]
+        public async Task<IActionResult> ValidateCarNum(string carNum, string carType, string customerUnit)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(carNum))
+                {
+                    return Json(new { success = false, message = "车牌号不能为空" });
+                }
+
+                var result = await _transferNetworkTaskService.ValidateCarNumAsync(carNum, carType, customerUnit);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"验证失败: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 批量验证车牌号是否存在且匹配条件
+        /// </summary>
+        /// <param name="carNumsJson">车牌号列表JSON</param>
+        /// <param name="carType">车类型</param>
+        /// <param name="customerUnit">客户名称</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-批量验证车牌号")]
+        [HttpPost]
+        public async Task<IActionResult> BatchValidateCarNums(string carNumsJson, string carType, string customerUnit)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(carNumsJson))
+                {
+                    return Json(new { success = false, message = "车牌号列表不能为空" });
+                }
+
+                List<string> carNums;
+                try
+                {
+                    carNums = Newtonsoft.Json.JsonConvert.DeserializeObject<List<string>>(carNumsJson);
+                }
+                catch
+                {
+                    return Json(new { success = false, message = "车牌号列表格式错误" });
+                }
+
+                if (carNums == null || carNums.Count == 0)
+                {
+                    return Json(new { success = false, message = "车牌号列表不能为空" });
+                }
+
+                var result = await _transferNetworkTaskService.BatchValidateCarNumsAsync(carNums, carType, customerUnit);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"批量验证失败: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// 批量保存新增
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("转网任务-批量保存新增")]
+        public async Task<IActionResult> BatchSaveAdd()
+        {
+            try
+            {
+                var carType = Request.Form.ContainsKey("CarType") ? Request.Form["CarType"].ToString() : "个人车";
+                var customerUnit = Request.Form.ContainsKey("CustomerUnit") ? Request.Form["CustomerUnit"].ToString() : "";
+                var contactNumber = Request.Form.ContainsKey("ContactNumber") ? Request.Form["ContactNumber"].ToString() : "";
+                var remarks = Request.Form.ContainsKey("Remarks") ? Request.Form["Remarks"].ToString() : "";
+                var customerArchivesId = Request.Form.ContainsKey("CustomerArchivesId") ? Request.Form["CustomerArchivesId"].ToString() : "";
+                var carNumsJson = Request.Form["CarNums"].FirstOrDefault();
+
+                // 客户公共附件相关
+                var customerArchiveFiles = Request.Form.Files.Where(f => f.Name == "customerArchiveFiles").ToList();
+                var existingCustomerArchiveAttachmentsJson = Request.Form["existingCustomerArchiveAttachments"].FirstOrDefault();
+
+                if (string.IsNullOrEmpty(carNumsJson))
+                {
+                    return Json(new StatusDto { Success = false, Message = "请至少选择一辆车" });
+                }
+
+                List<string> carNums;
+                try
+                {
+                    carNums = Newtonsoft.Json.JsonConvert.DeserializeObject<List<string>>(carNumsJson);
+                }
+                catch
+                {
+                    return Json(new StatusDto { Success = false, Message = "车辆列表格式错误" });
+                }
+
+                if (carNums == null || carNums.Count == 0)
+                {
+                    return Json(new StatusDto { Success = false, Message = "请至少选择一辆车" });
+                }
+
+                var creator = User.Identity.GetLoginUserName();
+                var result = await _transferNetworkTaskService.BatchSaveAddAsync(carNums, carType, customerUnit, contactNumber, remarks, customerArchivesId, customerArchiveFiles, existingCustomerArchiveAttachmentsJson, creator);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                return Json(new StatusDto { Success = false, Message = $"批量下单失败: {ex.Message}" });
+            }
         }
 
         /// <summary>

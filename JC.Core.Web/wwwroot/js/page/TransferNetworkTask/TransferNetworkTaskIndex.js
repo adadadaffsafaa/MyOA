@@ -1,4 +1,5 @@
 var addRight = $("#AddRight").val();
+var batchAddRight = $("#BatchAddRight").val();
 var editRight = $("#EditRight").val();
 var processRight = $("#ProcessRight").val();
 var backRight = $("#BackRight").val();
@@ -6,6 +7,7 @@ var deleteRight = $("#DeleteRight").val();
 
 if (addRight == "'False'") {
     $("#btnAdd").hide();
+    $("#btnBatchAdd").hide();
 }
 
 $('#CreatorId').select2({
@@ -54,6 +56,22 @@ function addModel() {
         type: 2,
         content: ['/TransferNetworkTask/Add'],
         area: ['60%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
+// 批量下单
+function batchAddModel() {
+    parent.layer.open({
+        title: "批量转网任务下单",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/TransferNetworkTask/BatchAdd'],
+        area: ['70%', '95%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");

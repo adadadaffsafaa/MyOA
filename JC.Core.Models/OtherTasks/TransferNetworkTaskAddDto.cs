@@ -59,6 +59,13 @@ namespace JC.Core.Models.OtherTasks
         [Display(Name = "主键")]
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
+
+        /// <summary>
+        /// 批量下单id
+        /// </summary>
+        [Display(Name = "批量下单id")]
+        public string BatchPlaceOrderId { get; set; }
+
         /// <summary>
         /// 附件列表
         /// </summary>

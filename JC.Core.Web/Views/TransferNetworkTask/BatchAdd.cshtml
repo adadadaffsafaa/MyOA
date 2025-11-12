@@ -1,0 +1,258 @@
+@{
+    ViewBag.Title = "批量转网任务下单";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .form-group .input-group {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+    #loading img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        height: 80px;
+        margin-top: -50px;
+        margin-left: -50px;
+    }
+    .batch-upload-link {
+        margin-top: 8px;
+        display: inline-block;
+    }
+    /* 车牌录入方式面板样式优化 */
+    .panel-primary .panel-heading,
+    .panel-info .panel-heading {
+        border-radius: 0;
+    }
+    .panel-primary,
+    .panel-info {
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    /* 已选择车牌号标签样式 */
+    #selectedCarNumsList label {
+        display: block;
+        margin-bottom: 10px;
+    }
+    /* 警告提示框样式 */
+    .alert-warning {
+        border-radius: 4px;
+    }
+    .alert-warning a {
+        transition: color 0.3s;
+    }
+    .alert-warning a:hover {
+        color: #d58512 !important;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <form id="batchAddForm" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CarType">车类型：<span class="red">*</span></label>
+                                    <select id="CarType" name="CarType" class="form-control">
+                                        <option value="个人车">个人车</option>
+                                        <option value="行业车">行业车</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="CustomerUnit">客户名称：<span class="red">*</span></label>
+                                    <input type="hidden" id="CustomerArchivesId" name="CustomerArchivesId" />
+
+                                    <div id="PersonalCustomerUnitDiv">
+                                        <div class="input-group">
+                                            <input id="CustomerUnit" name="CustomerUnit" class="form-control" placeholder="请选择或输入客户名称..." />
+                                            <div class="input-group-btn">
+                                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                                    <span class="caret"></span>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-right"></ul>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="IndustryCustomerUnitDiv" style="display:none;">
+                                        <select id="IndustryCustomerUnit" name="IndustryCustomerUnit" class="form-control"></select>
+                                    </div>
+                                    <small id="customerTip" class="form-text text-info" style="display:none;">
+                                        <i class="fa fa-info-circle"></i> 提示：新客户需要新建客户档案
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="row" id="customerArchiveUploadDiv" style="display:none;">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label" for="customerArchiveFileInput">客户公共附件：</label>
+                                    <input type="file" id="customerArchiveFileInput" name="customerArchiveFiles" multiple accept=".jpg,.jpeg,.png,.gif,.bmp,.pdf,.doc,.docx,.xls,.xlsx" class="form-control" style="display:none;" />
+                                    <input type="hidden" id="existingCustomerArchiveAttachments" name="existingCustomerArchiveAttachments" />
+                                    <div style="margin-top:8px;margin-bottom:12px;">
+                                        <button type="button" id="selectCustomerArchiveFileBtn" class="btn btn-primary" style="margin-right:10px;">
+                                            <i class="fa fa-file"></i> 选择文件
+                                        </button>
+                                        <small class="text-muted">
+                                            <i class="fa fa-info-circle"></i> 已存在的客户公共附件将显示在下方，您可以查看、下载、删除或补充
+                                        </small>
+                                    </div>
+                                    <div id="existingCustomerArchiveFileList" style="margin-top:8px;margin-bottom:16px;"></div>
+                                    <div id="customerArchiveFileList" style="margin-top:8px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="ContactNumber">联系方式：</label>
+                                    <input id="ContactNumber" name="ContactNumber" class="form-control" placeholder="请输入联系电话..." />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="Remarks">备注：</label>
+                                    <textarea id="Remarks" name="Remarks" class="form-control" rows="2" placeholder="请输入备注信息..." style="resize: vertical;"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label style="font-size: 16px; font-weight: bold; margin-bottom: 15px; color: #333;">
+                                        <i class="fa fa-car"></i> 车牌录入方式
+                                    </label>
+                                    
+                                    <!-- 重要提示 -->
+                                    <div class="alert alert-warning" style="margin-bottom: 20px; padding: 12px 15px; border-left: 4px solid #f0ad4e;">
+                                        <strong><i class="fa fa-exclamation-triangle"></i> 重要提示：</strong>
+                                        <span>新车辆资料需要点击“</span>
+                                        <a href="javascript:void(0);" onclick="openBatchUpload()" style="color: #007bff; font-weight: bold; text-decoration: underline; margin: 0 3px;">
+                                            <i class="fa fa-upload"></i> 批量上传车辆资料
+                                        </a>
+                                        <span>”进行上传，上传成功后才能在此页面选择使用。</span>
+                                    </div>
+
+                                    <!-- 方式一：批量输入 -->
+                                    <div class="panel panel-primary" style="margin-bottom: 20px; border: 2px solid #337ab7;">
+                                        <div class="panel-heading" style="background-color: #337ab7; color: #fff; padding: 10px 15px;">
+                                            <h4 class="panel-title" style="margin: 0; font-size: 14px; font-weight: bold;">
+                                                <i class="fa fa-keyboard-o"></i> 方式一：批量输入车牌号
+                                            </h4>
+                                        </div>
+                                        <div class="panel-body" style="padding: 15px;">
+                                            <p class="text-muted" style="margin-bottom: 10px; font-size: 13px;">
+                                                <i class="fa fa-info-circle"></i> 支持用逗号、换行或空格分隔多个车牌号
+                                            </p>
+                                            <textarea id="batchCarNumInput" class="form-control" rows="4" placeholder="例如：&#10;琼A12345,琼B67890&#10;或每行一个车牌号：&#10;琼A12345&#10;琼B67890&#10;琼C11111"></textarea>
+                                            <button type="button" id="btnBatchAddCarNums" class="btn btn-primary" style="margin-top: 10px;" onclick="batchAddCarNums()">
+                                                <i class="fa fa-plus-circle"></i> 批量添加车牌号
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 方式二：下拉选择 -->
+                                    <div class="panel panel-info" style="margin-bottom: 20px; border: 2px solid #5bc0de;">
+                                        <div class="panel-heading" style="background-color: #5bc0de; color: #fff; padding: 10px 15px;">
+                                            <h4 class="panel-title" style="margin: 0; font-size: 14px; font-weight: bold;">
+                                                <i class="fa fa-list"></i> 方式二：从车辆资料库选择（选中后自动添加）
+                                            </h4>
+                                        </div>
+                                        <div class="panel-body" style="padding: 15px;">
+                                            <p class="text-muted" style="margin-bottom: 10px; font-size: 13px;">
+                                                <i class="fa fa-info-circle"></i> 只能选择与车类型、客户名称匹配的车辆资料库车辆
+                                                <a href="javascript:void(0);" onclick="openBatchUpload()" style="color: #5bc0de; text-decoration: none;">
+                                                    <i class="fa fa-upload"></i> 新车辆资料？点击这里批量上传
+                                                </a>
+                                            </p>
+                                            <select id="CarNums" name="CarNums" class="form-control" style="width: 100%;"></select>
+                                            <div style="margin-top: 10px;">
+                                              
+                                            </div>
+                                        </div>
+                                    </div>
+                                        
+                                    <!-- 已选择的车牌号 -->
+                                    <div id="selectedCarNumsList" style="margin-top: 20px;">
+                                        <label style="font-size: 14px; font-weight: bold; color: #333; margin-bottom: 10px;">
+                                            <i class="fa fa-check-circle"></i> 已选择的车牌号：<span class="red">*</span>
+                                            <span id="selectedCarNumsCount" style="color: #5cb85c; font-weight: normal; margin-left: 10px;">(0个)</span>
+                                        </label>
+                                        <div id="carNumsContainer" style="margin-top: 8px; min-height: 60px; padding: 15px; border: 2px solid #ddd; border-radius: 4px; background: #f9f9f9;">
+                                            <div style="color: #999; font-style: italic; text-align: center;">暂无选择的车牌号</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <button type="button" id="btnBatchAdd" class="btn btn-primary" onclick="saveBatchAdd()">
+                                        <i class="fa fa-save"></i> 批量下单
+                                    </button>
+                                    <button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">
+                                        <i class="fa fa-times"></i> 取消
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="loading" style="display:none">
+                            <img src="~/img/loading.gif">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/jquery.validate.js"></script>
+        <script src="~/js/jquery.validate.unobtrusive.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskBatchAdd.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/validate.min.js" asp-append-version="true"></script>
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/TransferNetworkTask/TransferNetworkTaskBatchAdd.min.js" asp-append-version="true"></script>
+    </environment>
+}
+
+
