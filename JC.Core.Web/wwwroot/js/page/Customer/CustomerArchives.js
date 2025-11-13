@@ -271,22 +271,87 @@ $("#btnSave").click(function () {
         return false;
     }
 
-    $.ajax({
-        url: '/CustomerArchives/Edit',
-        dataType: "json",
-        async: true,
-        type: "POST",
-        data: $('#FromCustomerArchives').serialize(),
-        success: function (result) {
-            if (result) {
-                parent.layer.msg('保存成功！');
-                var index = parent.layer.getFrameIndex(window.name);
-                parent.layer.close(index);
-            } else {
+    // 检查是否有附件上传功能（Edit页面）
+    if (typeof selectedFiles !== 'undefined' && selectedFiles.length > 0) {
+        var formData = new FormData();
+        var form = $('#FromCustomerArchives')[0];
+
+        // 添加表单字段
+        $(form).find('input, select, textarea').each(function () {
+            var $field = $(this);
+            var name = $field.attr('name');
+            var type = $field.attr('type');
+
+            if (name && type !== 'file' && type !== 'button' && type !== 'submit') {
+                if (type === 'checkbox' || type === 'radio') {
+                    if ($field.is(':checked')) {
+                        formData.append(name, $field.val());
+                    }
+                } else {
+                    formData.append(name, $field.val() || '');
+                }
+            }
+        });
+
+        // 添加已存在的附件
+        var existingAttachmentsJson = $('#existingAttachments').val();
+        if (existingAttachmentsJson) {
+            formData.append('existingAttachments', existingAttachmentsJson);
+        }
+
+        // 添加新上传的文件
+        for (var i = 0; i < selectedFiles.length; i++) {
+            formData.append('files', selectedFiles[i]);
+        }
+
+        // 添加防伪标记
+        var token = $('input[name="__RequestVerificationToken"]').val();
+        if (token) {
+            formData.append('__RequestVerificationToken', token);
+        }
+
+        $('#loading').show();
+
+        $.ajax({
+            url: '/CustomerArchives/Edit',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (result) {
+                $('#loading').hide();
+                if (result) {
+                    parent.layer.msg('保存成功！');
+                    var index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                } else {
+                    parent.layer.msg('保存失败！');
+                }
+            },
+            error: function () {
+                $('#loading').hide();
                 parent.layer.msg('保存失败！');
             }
-        },
-    });
+        });
+    } else {
+        // 没有新附件，使用原来的方式
+        $.ajax({
+            url: '/CustomerArchives/Edit',
+            dataType: "json",
+            async: true,
+            type: "POST",
+            data: $('#FromCustomerArchives').serialize(),
+            success: function (result) {
+                if (result) {
+                    parent.layer.msg('保存成功！');
+                    var index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                } else {
+                    parent.layer.msg('保存失败！');
+                }
+            },
+        });
+    }
 });
 
 $("#btnBack").bind("click", function (e) {

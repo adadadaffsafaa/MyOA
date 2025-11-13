@@ -323,6 +323,20 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Customer/CustomerArchivesAdd.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Customer/CustomerArchivesAdd.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Customer/CustomerArchivesAttachment.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Customer/CustomerArchivesAttachment.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Customer/ViewContracts.min.js",
     "inputFiles": [
       "wwwroot/js/page/Customer/ViewContracts.js"

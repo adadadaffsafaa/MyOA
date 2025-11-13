@@ -1,6 +1,7 @@
 ﻿using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -103,5 +104,29 @@ namespace JC.Core.Interfaces
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
         Task<string> ImportExcelInstallExpirationCarDetail(InstallAccountFilters filter);
+
+        /// <summary>
+        /// 添加客户档案（带附件）
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <param name="files">文件集合</param>
+        /// <returns></returns>
+        Task<string> AddWithFilesAsync(CustomerArchivesAddDto dto, IFormFileCollection files);
+
+        /// <summary>
+        /// 保存附件
+        /// </summary>
+        /// <param name="id">客户档案ID</param>
+        /// <param name="files">新上传的文件</param>
+        /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
+        /// <returns></returns>
+        Task<bool> SaveAttachmentsAsync(string id, IFormFileCollection files, string existingAttachmentsJson);
+
+        /// <summary>
+        /// 下载所有附件（压缩包）
+        /// </summary>
+        /// <param name="id">客户档案ID</param>
+        /// <returns></returns>
+        Task<(byte[] fileBytes, string fileName)> DownloadAllFilesAsync(string id);
     }
 }

@@ -7,14 +7,17 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Models;
+using JC.Core.Models.Customer;
 using JC.Core.Models.Filters;
 using JctsSafe.Core.Infrastructure.Utilities;
 using log4net;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -1617,6 +1620,264 @@ namespace JC.Core.Services.AppServices
             {
                 return "导出失败";
             }
+        }
+
+        /// <summary>
+        /// 添加客户档案（带附件）
+        /// </summary>
+        /// <param name="dto">模型</param>
+        /// <param name="files">文件集合</param>
+        /// <returns></returns>
+        public async Task<string> AddWithFilesAsync(CustomerArchivesAddDto dto, IFormFileCollection files)
+        {
+            dto.CustomerUnit = dto.CustomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+            if (_context.CustomerArchives.Any(u => !u.IsDeleted && u.CustomerUnit == dto.CustomerUnit))
+            {
+                return "exist";
+            }
+            dto.BelongingBusiness = dto.BelongingBusinessExt;
+            dto.FirstSigner = dto.FirstSignerExt;
+            var entity = _mapper.Map<CustomerArchivesAddDto, CustomerArchivesEntity>(dto);
+            entity.DataSource = DataSourceType.PC;
+
+            // 处理附件上传
+            if (files != null && files.Count > 0)
+            {
+                var attachments = await ProcessFileUploadAsync(files);
+                if (attachments != null && attachments.Count > 0)
+                {
+                    entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(attachments);
+
+                }
+            }
+            _context.CustomerArchives.Add(entity);
+
+            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+        }
+
+        /// <summary>
+        /// 处理文件上传
+        /// </summary>
+        /// <param name="files">文件集合</param>
+        /// <returns></returns>
+        private async Task<List<AttachmentDto>> ProcessFileUploadAsync(IFormFileCollection files)
+        {
+            var attachments = new List<AttachmentDto>();
+            var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "UploadFile", "CustomerArchives");
+
+            if (!Directory.Exists(uploadPath))
+            {
+                Directory.CreateDirectory(uploadPath);
+            }
+
+            if (files == null)
+            {
+                return attachments;
+            }
+
+            var allowedExtensions = new List<string> {
+                ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+            };
+
+            foreach (var file in files)
+            {
+                if (file == null || file.Length == 0)
+                {
+                    continue;
+                }
+
+                var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                if (!allowedExtensions.Contains(fileExtension))
+                {
+                    continue;
+                }
+
+                var fileName = $"{Guid.NewGuid()}{fileExtension}";
+                var filePath = Path.Combine(uploadPath, fileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                attachments.Add(new AttachmentDto
+                {
+                    FileName = file.FileName,
+                    FilePath = $"/UploadFile/CustomerArchives/{fileName}",
+                    FileSize = file.Length,
+                    FileType = fileExtension,
+                    UploadTime = DateTime.Now
+                });
+            }
+
+            return attachments;
+        }
+
+        /// <summary>
+        /// 保存附件
+        /// </summary>
+        /// <param name="id">客户档案ID</param>
+        /// <param name="files">新上传的文件</param>
+        /// <param name="existingAttachmentsJson">已存在的附件JSON</param>
+        /// <returns></returns>
+        public async Task<bool> SaveAttachmentsAsync(string id, IFormFileCollection files, string existingAttachmentsJson)
+        {
+            try
+            {
+                var entity = await _context.CustomerArchives.FindAsync(id);
+                if (entity == null)
+                {
+                    return false;
+                }
+
+                var allAttachments = new List<AttachmentDto>();
+
+                // 解析已存在的附件
+                if (!string.IsNullOrEmpty(existingAttachmentsJson))
+                {
+                    try
+                    {
+                        allAttachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(existingAttachmentsJson);
+                        if (allAttachments == null)
+                        {
+                            allAttachments = new List<AttachmentDto>();
+                        }
+                    }
+                    catch
+                    {
+                        allAttachments = new List<AttachmentDto>();
+                    }
+                }
+
+                // 处理新上传的文件
+                if (files != null && files.Count > 0)
+                {
+                    var newAttachments = await ProcessFileUploadAsync(files);
+                    if (newAttachments != null && newAttachments.Count > 0)
+                    {
+                        allAttachments.AddRange(newAttachments);
+                    }
+                }
+
+                // 更新附件字段
+                entity.Enclosure = Newtonsoft.Json.JsonConvert.SerializeObject(allAttachments);
+                await _context.SaveChangesAsync();
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                log.Error($"保存客户档案附件失败：{ex.Message}", ex);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 下载所有附件（压缩包）
+        /// </summary>
+        /// <param name="id">客户档案ID</param>
+        /// <returns></returns>
+        public async Task<(byte[] fileBytes, string fileName)> DownloadAllFilesAsync(string id)
+        {
+            try
+            {
+                var entity = await _context.CustomerArchives.FindAsync(id);
+                if (entity == null)
+                {
+                    throw new Exception("客户档案不存在");
+                }
+
+                var attachments = new List<AttachmentDto>();
+                if (!string.IsNullOrEmpty(entity.Enclosure))
+                {
+                    try
+                    {
+                        attachments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<AttachmentDto>>(entity.Enclosure);
+                    }
+                    catch
+                    {
+                        attachments = new List<AttachmentDto>();
+                    }
+                }
+
+                if (attachments == null || attachments.Count == 0)
+                {
+                    throw new Exception("没有附件可下载");
+                }
+
+                var folderName = GetSafeFileName(entity.CustomerUnit ?? "客户附件");
+                var tempZipPath = Path.Combine(Path.GetTempPath(), $"{entity.CustomerUnit}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip");
+
+                using (var zipFile = new ZipArchive(File.Create(tempZipPath), ZipArchiveMode.Create))
+                {
+                    var entryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var attachment in attachments)
+                    {
+                        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/'));
+
+                        if (File.Exists(filePath))
+                        {
+                            var safeName = GetSafeFileName(attachment.FileName);
+                            var uniqueEntryName = GetUniqueEntryNameFromSet(entryNames, folderName, safeName);
+                            var entry = zipFile.CreateEntry(uniqueEntryName);
+                            using (var entryStream = entry.Open())
+                            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                            {
+                                await fileStream.CopyToAsync(entryStream);
+                            }
+                        }
+                    }
+                }
+
+                var fileBytes = await File.ReadAllBytesAsync(tempZipPath);
+                var fileName = $"{entity.CustomerUnit}_附件_{DateTime.Now:yyyyMMddHHmmss}.zip";
+
+                File.Delete(tempZipPath);
+
+                return (fileBytes, fileName);
+            }
+            catch (Exception ex)
+            {
+                log.Error($"下载客户档案附件失败：{ex.Message}", ex);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// 获取安全的文件名（移除非法字符）
+        /// </summary>
+        private string GetSafeFileName(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return "未命名";
+
+            var invalidChars = Path.GetInvalidFileNameChars();
+            foreach (var c in invalidChars)
+            {
+                fileName = fileName.Replace(c, '_');
+            }
+            return fileName;
+        }
+
+        /// <summary>
+        /// 从集合中获取唯一的条目名称
+        /// </summary>
+        private string GetUniqueEntryNameFromSet(HashSet<string> entryNames, string folderName, string fileName)
+        {
+            var entryName = $"{folderName}/{fileName}";
+            var baseName = Path.GetFileNameWithoutExtension(fileName);
+            var extension = Path.GetExtension(fileName);
+            var counter = 1;
+
+            while (entryNames.Contains(entryName))
+            {
+                entryName = $"{folderName}/{baseName}_{counter}{extension}";
+                counter++;
+            }
+
+            entryNames.Add(entryName);
+            return entryName;
         }
     }
 }

@@ -133,7 +133,7 @@ function editModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/CustomerArchives/edit?id=' + id],
-            area: ['70%', '65%'],
+            area: ['90%', '95%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
@@ -152,7 +152,7 @@ function partFieldEditModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/CustomerArchives/PartFieldEdit?id=' + id],
-            area: ['70%', '65%'],
+            area: ['90%', '95%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
@@ -235,7 +235,7 @@ function addModel() {
         type: 2,
         content: ['/CustomerArchives/Add'],
         shadeClose: true,
-        area: ['80%', '65%'],
+        area: ['90%', '95%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");
@@ -443,6 +443,22 @@ function viewContracts(customerArchivesId) {
     });
 }
 
+// 查看附件
+function viewAttachments(customerArchivesId) {
+    parent.layer.open({
+        title: "附件管理",
+        offset: 'auto',
+        skin: 'demo-class',
+        type: 2,
+        content: ['/CustomerArchives/AttachmentPage?id=' + customerArchivesId],
+        area: ['90%', '95%'],
+        closeBtn: 1,
+        end: function () {
+            $("#table_list").trigger("reloadGrid");
+        }
+    });
+}
+
 $(document).ready(function () {
     var config = {
         title: '列表',
@@ -451,9 +467,9 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/CustomerArchives/GetListWithPager',
-        colNames: ['操作', '合同数量','客户单位', '车辆数', '总回款', '总欠款', '服务费欠款', '安装费欠款', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
+        colNames: ['操作', '合同数量', '客户单位', '车辆数', '总回款', '总欠款', '服务费欠款', '安装费欠款', '客户分类', '客户级别', '客户类型', '负责人姓名', '负责人电话', '负责人职务', '第一签约人', '第一签约时间', '合同开始时间', '合同结束时间', '所属业务员', '地址'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 220, frozen: false, sortable: false },
             { name: 'arcovenantNum', index: 'arcovenantNum', width: 180, hidden: true },
             { name: 'customerUnit', index: 'customerUnit', width: 180, hidden: common.fieldVisible('CustomerUnit') },
             {
@@ -541,14 +557,16 @@ $(document).ready(function () {
                 }
 
                 if (editRight == "'True'") {
-                    auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
+                    auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
                 }
 
                 if (partFieldEditRight == "'True'") {
-                    auditAction += "<a onclick=\"partFieldEditModel('" + id[0] + "')\" style='color:#337ab7;margin-left:25px'>编辑</a>";
+                    auditAction += "<a onclick=\"partFieldEditModel('" + id[0] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>";
                 }
 
-                auditAction += "<a onclick=\"viewContracts('" + id[0] + "')\" style='color:#28a745;margin-left:25px'>" + viewContractsName + "</a>";
+                auditAction += "<a onclick=\"viewContracts('" + id[0] + "')\" style='color:#28a745;margin-left:15px'>" + viewContractsName + "</a>";
+
+                auditAction += "<a onclick=\"viewAttachments('" + id[0] + "')\" style='color:#5cb85c;margin-left:15px'>附件</a>";
 
                 auditAction += "</div>";
 

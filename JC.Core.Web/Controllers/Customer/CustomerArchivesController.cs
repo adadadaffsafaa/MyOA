@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace JC.Core.Web.Controllers.Customer
@@ -161,14 +162,16 @@ namespace JC.Core.Web.Controllers.Customer
         /// </summary>
         /// <returns></returns>
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [IgnoreRightFilter]
+        [RequestSizeLimit(104857600)]
         [Description("客户档案--添加保存")]
         public async Task<IActionResult> Add(CustomerArchivesAddDto dto)
         {
             dto.Creator = User.Identity.GetLoginUserName();
             if (ModelState.IsValid)
             {
-                var result = await _customerarchivesService.AddAsync(dto).ConfigureAwait(false);
+                var files = Request.Form.Files;
+                var result = await _customerarchivesService.AddWithFilesAsync(dto, files).ConfigureAwait(false);
                 if (result.IsNotBlank())
                     return Json(result);
             }
@@ -484,6 +487,82 @@ namespace JC.Core.Web.Controllers.Customer
         {
             var result = await _customerArcovenantService.SearchAsync(filters);
             return Json(result);
+        }
+
+        /// <summary>
+        /// 附件管理页面
+        /// </summary>
+        /// <param name="id">客户档案ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-附件管理页面")]
+        public async Task<IActionResult> AttachmentPage(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return NotFound("客户档案ID不能为空");
+            }
+
+            var userId = User.Identity.GetLoginUserId();
+            var dto = await _customerarchivesService.FindAsync(id, userId).ConfigureAwait(false);
+            if (dto == null)
+            {
+                return NotFound("客户档案不存在");
+            }
+
+            ViewBag.CustomerArchivesId = id;
+            ViewBag.ExistingAttachments = dto.Enclosure ?? "[]";
+
+            return View();
+        }
+
+        /// <summary>
+        /// 保存附件
+        /// </summary>
+        /// <param name="id">客户档案ID</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [RequestSizeLimit(104857600)]
+        [Description("客户档案-保存附件")]
+        public async Task<IActionResult> SaveAttachments(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return Json(new { success = false, message = "客户档案ID不能为空" });
+            }
+
+            try
+            {
+                var files = Request.Form.Files;
+                var existingAttachmentsJson = Request.Form["existingAttachments"].FirstOrDefault();
+                var result = await _customerarchivesService.SaveAttachmentsAsync(id, files, existingAttachmentsJson).ConfigureAwait(false);
+                return Json(new { success = result, message = result ? "保存成功" : "保存失败" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "保存失败: " + ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// 下载所有附件（压缩包）
+        /// </summary>
+        /// <param name="id">客户档案ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("客户档案-下载所有附件")]
+        public async Task<IActionResult> DownloadAllFiles(string id)
+        {
+            try
+            {
+                var (fileBytes, fileName) = await _customerarchivesService.DownloadAllFilesAsync(id).ConfigureAwait(false);
+                return File(fileBytes, "application/zip", fileName);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "下载失败: " + ex.Message });
+            }
         }
 
         /// <summary>
