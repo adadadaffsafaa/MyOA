@@ -161,6 +161,7 @@ $(document).ready(function () {
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
         frozen: true,
+        rowList: [ 15, 30, 50, 100, 200, 500],
         url: '/CarDataLibrary/GetListWithPager',
         colNames: ['操作', '主键', '车牌号', '客户名称', '车类型', '联系电话', '创建人', '创建时间', '备注'],
         colModel: [

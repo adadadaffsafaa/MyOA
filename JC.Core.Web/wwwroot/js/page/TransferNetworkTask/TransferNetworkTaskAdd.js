@@ -1002,6 +1002,18 @@ function validateForm() {
         return false;
     }
 
+    // 行业车必须选择客户名称
+    var carType = $("#CarType").val();
+    if (carType === "行业车") {
+        var customerArchivesId = $("#CustomerArchivesId").val();
+        var industryCustomerUnit = $("#IndustryCustomerUnit").val();
+        if (!customerArchivesId && !industryCustomerUnit) {
+            layer.msg('行业车必须选择客户名称');
+            $("#IndustryCustomerUnit").focus();
+            return false;
+        }
+    }
+
     return true;
 }
 

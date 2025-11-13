@@ -1177,6 +1177,8 @@
   {
     "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryEdit.min.js",
     "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
       "wwwroot/js/page/CarDataLibrary/CarDataLibraryEdit.js"
     ]
   },

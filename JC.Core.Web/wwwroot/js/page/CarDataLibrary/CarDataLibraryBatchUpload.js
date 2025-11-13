@@ -736,6 +736,18 @@ function saveBatchUpload() {
         return;
     }
 
+    // 行业车必须选择客户名称
+    var carType = $("#CarType").val();
+    if (carType === "行业车") {
+        var customerArchivesId = $("#CustomerArchivesId").val();
+        var industryCustomerUnit = $("#IndustryCustomerUnit").val();
+        if (!customerArchivesId && !industryCustomerUnit) {
+            layer.msg('行业车必须选择客户名称');
+            $("#IndustryCustomerUnit").focus();
+            return;
+        }
+    }
+
     layer.confirm('确定要批量上传 ' + Object.keys(folderStructure).length + ' 个车牌号的资料吗？', {
         btn: ['确定', '取消']
     }, function (index) {
