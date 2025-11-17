@@ -3649,30 +3649,25 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
-        /// 检查是否已存在车牌号和终端ID都相同的基础资料数据
+        /// 检查是否已存在终端ID的基础资料数据
         /// </summary>
         /// <param name="carNum">车牌号</param>
         /// <param name="equipmentID">终端ID</param>
         /// <returns></returns>
         public async Task<bool> CheckBasicInformation(string carNum, string equipmentID)
         {
-            if(equipmentID != null && equipmentID.Length < 12)
-            {
+            if (string.IsNullOrWhiteSpace(equipmentID) || equipmentID.Length < 12)
                 return true;
-            }
 
-            carNum = carNum?.Trim();
             equipmentID = equipmentID?.Trim();
 
-            var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum.Equals(carNum) && x.TerminalID.Equals(equipmentID));
+            var entity = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.TerminalID.Equals(equipmentID));
             if (null != entity)
             {
                 return true;
             }
-            else
-            {
-                return false;
-            }
+
+            return false;
         }
     }
 }
