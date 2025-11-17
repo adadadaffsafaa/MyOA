@@ -235,6 +235,42 @@ $("#writeOff").click(function () {
     }
 });
 
+//添加备注操作方法
+function addRemarksModel(id) {
+    layer.prompt({
+        formType: 2,
+        value: "",
+        title: "对证明进行备注",
+        area: ['400px', '200px'],
+        btn: ['确定', '取消'],
+        btnAlign: 'c',
+        success: function (layero) {
+            // 设置占位符文本颜色
+            layero.find(".layui-layer-input").attr("placeholder", "请输入备注(必填)");
+        }
+    }, function (value, index) {
+        layer.close(index);
+        $('#loading').show();
+        layer.msg("正在处理中...");
+        $.ajax({
+            type: 'POST',
+            url: '/GpsRenewalProve/AddRemarks',	//这是后端接口的url
+            data: { id: id, remarks: value },
+            dataType: 'json',
+            success: function (res) {
+                $('#loading').hide();
+                if (res) {
+                    layer.msg("处理完成");
+                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    layer.msg("处理失败");
+                    return false;
+                }
+            }
+        });
+    });
+}
+
 //导入
 function Upload() {
     if (uploadRight != "'True'") {
@@ -374,7 +410,7 @@ $(document).ready(function () {
         url: '/GpsRenewalProve/GpsRenewalProveSelectDataList',
         colNames: ['操作', '是否作废', '入账状态', '回款状态', '证明编号', '车牌号', '车载号', '金额', '业主/车主', '下次缴费时间', '服务有效期开始时间', '服务有效期结束时间', '所属业务员', '下单业务员', '下单时间', '打印处理状态', '货运处理状态', '电子档生成状态', '备注', '已回款金额', '未回款金额', '已作废证明数量', '证明数量'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 80, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 160, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80, hidden: common.fieldVisible('IsInvalidatedStr') },
             { name: 'entryState', index: 'entryState', width: 100, hidden: common.fieldVisible('EntryState') },
             { name: 'paymentState', index: 'paymentState', width: 100, hidden: common.fieldVisible('PaymentState') },
@@ -448,6 +484,7 @@ $(document).ready(function () {
                 auditAction += "<div style='text-align: center;'>";
 
                 auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>";
+                auditAction += "<a onclick=\"addRemarksModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>备注</a>";
 
                 auditAction += "</div>";
 

@@ -752,6 +752,23 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 添加备注
+        /// </summary>
+        /// <param name="id">主键id数组</param>
+        /// <param name="remarks">备注</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-校验续费证明数据")]
+        public async Task<IActionResult> AddRemarks(string id, string remarks)
+        {
+            var userName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.AddRemarksAsync(id, remarks, userName).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 导出
         /// </summary>
         /// <param name="filters">查询参数</param>

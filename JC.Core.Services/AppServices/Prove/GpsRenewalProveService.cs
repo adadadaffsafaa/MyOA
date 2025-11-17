@@ -2154,6 +2154,24 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 添加备注
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="remarks">备注</param>
+        /// <returns></returns>
+        public async Task<bool> AddRemarksAsync(string id, string remarks, string userName)
+        {
+            if (id.IsBlank())
+                return false;
+
+            var query = await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            query.Remarks = userName + "在" + DateTime.Now + "备注：" + remarks + "\n" + query.Remarks;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
         /// 导出
         /// </summary>
         /// <param name="filters">查询参数</param>

@@ -634,6 +634,42 @@ $("#BatchInvalidated").click(function () {
     }
 });
 
+//添加备注操作方法
+function addRemarksModel(id) {
+    layer.prompt({
+        formType: 2,
+        value: "",
+        title: "对证明进行备注",
+        area: ['400px', '200px'],
+        btn: ['确定', '取消'],
+        btnAlign: 'c',
+        success: function (layero) {
+            // 设置占位符文本颜色
+            layero.find(".layui-layer-input").attr("placeholder", "请输入备注(必填)");
+        }
+    }, function (value, index) {
+        layer.close(index);
+        $('#loading').show();
+        layer.msg("正在处理中...");
+        $.ajax({
+            type: 'POST',
+            url: '/GpsRenewalProve/AddRemarks',	//这是后端接口的url
+            data: { id: id, remarks: value },
+            dataType: 'json',
+            success: function (res) {
+                $('#loading').hide();
+                if (res) {
+                    layer.msg("处理完成");
+                    $("#table_list").trigger("reloadGrid");
+                } else {
+                    layer.msg("处理失败");
+                    return false;
+                }
+            }
+        });
+    });
+}
+
 $(document).ready(function () {
     var batchPlaceAnOrderId = $("#BatchPlaceAnOrderId").val();
 
@@ -721,6 +757,8 @@ $(document).ready(function () {
                 auditAction += "<div style='text-align: center;'>";
 
                 auditAction += "<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>";
+
+                auditAction += "<a onclick=\"addRemarksModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>备注</a>";
 
                 //作废后或者正在申请作废中不能进行任何操作
                 if (isInvalidatedStr == "否" && invalidatedState != "待处理" && invalidatedState != "已处理") {

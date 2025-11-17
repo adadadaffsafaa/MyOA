@@ -339,21 +339,21 @@ $(document).ready(function () {
 
                 // ResultStatus不等于完成 且 SubmitStatus不等于已提交，都可以编辑以及删除
                 // SubmitStatus等于已提交，可以编辑不能删除
-                var canEdit = false;
-                var canDelete = false;
+                var canEdit = true;
+                var canDelete = true;
 
-                if (resultStatus != "完成" && resultStatus != "待完成" && submitStatus != "已提交") {
-                    canEdit = true;
-                    canDelete = true;
-                } else if (submitStatus == "已提交") {
-                    canEdit = true;
+                if (resultStatus == "完成" || resultStatus == "待完成" || submitStatus == "已提交") {
+                    canEdit = false;
+                }
+
+                if (submitStatus == "已提交") {
                     canDelete = false;
                 }
 
-                if (canEdit && editRight == "'True'") {
+                if (canEdit == true && editRight == "'True'") {
                     auditAction += "<a onclick=\"editModel('" + id[0] + "')\" style='color:#337ab7;margin-right:10px'>编辑</a>";
                 }
-                if (canDelete && deleteRight == "'True'") {
+                if (canDelete == true && deleteRight == "'True'") {
                     auditAction += "<a onclick=\"deleteTask('" + id[0] + "')\" style='color:#d9534f;margin-right:10px'>删除</a>";
                 }
 

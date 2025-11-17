@@ -238,6 +238,15 @@ namespace JC.Core.Interfaces.Prove
         Task<bool> WriteOffGpsRenewalProveDataAsync(string[] ids, string invalidatedRemarks, string userName);
 
         /// <summary>
+        /// 添加备注
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="remarks">备注</param>
+        /// <returns></returns>
+        Task<bool> AddRemarksAsync(string id, string remarks, string userName);
+
+        /// <summary>
         /// 导出
         /// </summary>
         /// <param name="filters">查询参数</param>
