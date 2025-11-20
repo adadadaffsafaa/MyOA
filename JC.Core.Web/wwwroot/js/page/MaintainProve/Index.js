@@ -207,6 +207,37 @@ function auditModel(id) {
     }
 }
 
+function cancelAuditModel(id) {
+    if (id != null) {
+        parent.layer.confirm("是否要取消审核该条数据", {
+            title: ['取消审核操作', 'font-size:11px;background:#62A1DD'],
+            area: ['400px', '200px'],
+            btn: ['确认', '取消']
+        }, function (index) {
+            parent.layer.close(index);
+            $('#loading').show();
+            $.ajax({
+                type: 'POST',
+                traditional: true,
+                url: '/MaintainProve/CancelAudit?id=' + id,
+                data: { id: id },
+                success: function (data) {
+                    $('#loading').hide();
+                    if (data.success) {
+                        layer.msg("取消审核完成");
+                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg(data.message);
+                    }
+                    $("#table_list").trigger("reloadGrid");
+                },
+            });
+        });
+    } else {
+        parent.layer.alert("请选择要取消审核的数据");
+    }
+}
+
 function invalidatedModel(id) {
     if (id != null) {
         layer.prompt({
@@ -292,7 +323,7 @@ $(document).ready(function () {
         url: '/MaintainProve/GetListWithPager',
         colNames: ['操作', '是否作废', '审核状态', '打印状态', '电子章', '证明编号', '车牌号', '业主/车主', '报修时间', '修复时间', '下单人', '下单时间', '备注'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 230, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 260, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80 },
             { name: 'auditState', index: 'auditState', width: 100 },
             { name: 'printedHandleState', index: 'printedHandleState', width: 100 },
@@ -350,6 +381,9 @@ $(document).ready(function () {
                 if (auditRight == "'True'" && auditState == "待审核" && isInvalidated == "否") {
                     btns.push("<a onclick=\"auditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>审核</a>");
                     btns.push("<a onclick=\"returnModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>退回</a>");
+                }
+                if (auditRight == "'True'" && auditState == "已审核") {
+                    btns.push("<a onclick=\"cancelAuditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>");
                 }
 
                 let auditAction = `<div style="text-align:center;">${btns.join("")}</div>`;

@@ -175,6 +175,18 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 取消审核操作
+        /// </summary>
+        [IgnoreRightFilter]
+        [Description("取消审核操作")]
+        public async Task<IActionResult> CancelAudit(string id)
+        {
+            var userName = User.Identity.GetLoginUserName();
+            var result = await _maintainProveService.CancelAuditAsync(id, userName).ConfigureAwait(false);
+            return Json(result);
+        }
+
+        /// <summary>
         /// 退回操作
         /// </summary>
         [IgnoreRightFilter]
