@@ -20,6 +20,7 @@ namespace JC.Core.Interfaces.Prove
 		Task<StatusDto> SavePrintFilesAsync(string id, string userName);
 		Task<StatusDto> InvalidatedAsync(string id, string invalidatedRemarks, string userName);
 		Task<StatusDto> AuditAsync(string id, string userName);
+		Task<StatusDto> CancelAuditAsync(string id, string userName);
 		Task<StatusDto> ReturnProveAsync(string id, string auditRemarks, string userName);
 		Task<(byte[] fileBytes, string fileName)> DownloadSelectedFilesAsync(string id, string fileFields);
 	}

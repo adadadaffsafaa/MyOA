@@ -152,6 +152,38 @@ function auditModel(id) {
     } else { parent.layer.alert("请选择要审核的数据"); }
 }
 
+
+function cancelAuditModel(id) {
+    if (id != null) {
+        parent.layer.confirm("是否要取消审核该条数据", {
+            title: ['取消审核操作', 'font-size:11px;background:#62A1DD'],
+            area: ['400px', '200px'],
+            btn: ['确认', '取消']
+        }, function (index) {
+            parent.layer.close(index);
+            $('#loading').show();
+            $.ajax({
+                type: 'POST',
+                traditional: true,
+                url: '/ReplaceGpsDeviceModeProve/CancelAudit?id=' + id,
+                data: { id: id },
+                success: function (data) {
+                    $('#loading').hide();
+                    if (data.success) {
+                        layer.msg("取消审核完成");
+                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg(data.message);
+                    }
+                    $("#table_list").trigger("reloadGrid");
+                },
+            });
+        });
+    } else {
+        parent.layer.alert("请选择要取消审核的数据");
+    }
+}
+
 function invalidatedModel(id) {
     if (id != null) {
         layer.prompt({ formType: 2, value: "", title: "是否对该证明进行作废", area: ['400px', '200px'], btn: ['确定', '取消'], btnAlign: 'c', success: function (layero) { layero.find(".layui-layer-input").attr("placeholder", "请输入作废原因(必填)"); } }, function (value, index) {
@@ -193,7 +225,7 @@ $(document).ready(function () {
         url: '/ReplaceGpsDeviceModeProve/GetListWithPager',
         colNames: ['操作', '是否作废', '审核状态', '打印状态', '电子章', '证明编号', '车牌号', '业主/车主', '更换时间', '下单人', '下单时间', '备注'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 230, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 260, frozen: false, sortable: false },
             { name: 'isInvalidatedStr', index: 'isInvalidatedStr', width: 80 },
             { name: 'auditState', index: 'auditState', width: 100 },
             { name: 'printedHandleState', index: 'printedHandleState', width: 100 },
@@ -216,12 +248,27 @@ $(document).ready(function () {
                 let btns = [];
                 let id = dataIDs[i];
                 btns.push("<a onclick=\"selectModel('" + dataIDs[i] + "')\" style='color:#337ab7'>查看</a>");
-                if (editRight == "'True'" && auditState != "已审核" && isInvalidated == "否") { btns.push("<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>"); }
-                if (deleteRight == "'True'" && auditState != "已审核" && isInvalidated == "否") { btns.push("<a onclick=\"deleteModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>删除</a>"); }
-                if (invalidatedRight == "'True'" && auditState == "已审核" && isInvalidated == "否") { btns.push("<a onclick=\"invalidatedModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>作废</a>"); }
-                if (printedRight == "'True'" && auditState == "已审核" && isInvalidated == "否") { btns.push("<a onclick=\"printedModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>打印</a>"); }
-                if (auditState == "已审核" && isInvalidated == "否") { btns.push("<a onclick=\"downloadMode('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>下载</a>"); }
-                if (auditRight == "'True'" && auditState == "待审核" && isInvalidated == "否") { btns.push("<a onclick=\"auditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>审核</a>"); btns.push("<a onclick=\"returnModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>退回</a>"); }
+                if (editRight == "'True'" && auditState != "已审核" && isInvalidated == "否") {
+                    btns.push("<a onclick=\"editModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>编辑</a>");
+                }
+                if (deleteRight == "'True'" && auditState != "已审核" && isInvalidated == "否") {
+                    btns.push("<a onclick=\"deleteModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>删除</a>");
+                }
+                if (invalidatedRight == "'True'" && auditState == "已审核" && isInvalidated == "否") {
+                    btns.push("<a onclick=\"invalidatedModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>作废</a>");
+                }
+                if (printedRight == "'True'" && auditState == "已审核" && isInvalidated == "否") {
+                    btns.push("<a onclick=\"printedModel('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>打印</a>");
+                }
+                if (auditState == "已审核" && isInvalidated == "否") {
+                    btns.push("<a onclick=\"downloadMode('" + dataIDs[i] + "')\" style='color:#337ab7;margin-left:15px'>下载</a>");
+                }
+                if (auditRight == "'True'" && auditState == "待审核" && isInvalidated == "否") {
+                    btns.push("<a onclick=\"auditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>审核</a>"); btns.push("<a onclick=\"returnModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>退回</a>");
+                }
+                if (auditRight == "'True'" && auditState == "已审核") {
+                    btns.push("<a onclick=\"cancelAuditModel('" + dataIDs[i] + "')\" style='color:#ed5565;margin-left:15px'>取消审核</a>");
+                }
                 let auditAction = `<div style="text-align:center;">${btns.join("")}</div>`;
                 jQuery("#table_list").jqGrid('setRowData', id, { auditAction: auditAction });
             }

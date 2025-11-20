@@ -256,6 +256,31 @@ namespace JC.Core.Services.AppServices.Prove
 			return new StatusDto { Success = await _context.SaveChangesAsync() > 0 };
 		}
 
+		public async Task<StatusDto> CancelAuditAsync(string id, string userName)
+		{
+			var prove = await _context.ReplaceGpsDeviceModeProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+			if (prove == null)
+				return Fail("未找到该证明，取消审核失败。");
+
+			if (prove.AuditState != "已审核")
+				return Fail("该证明未审核，不能进行取消审核");
+
+			prove.AuditState = "待审核";
+			prove.AuditTime = DateTime.Now;
+			prove.AuditName = userName;
+			prove.ProveNumber = null;
+			prove.CarOwnerAllyProveUrlAddress = null;
+			prove.CarOwnerAllyImageUrlAddress = null;
+			prove.CarrierAllyProveUrlAddress = null;
+			prove.CarrierAllyImageUrlAddress = null;
+			prove.RegulatoryAuthorityAllyProveUrlAddress = null;
+			prove.RegulatoryAuthorityAllyImageUrlAddress = null;
+
+			_context.ReplaceGpsDeviceModeProve.Update(prove);
+			return new StatusDto { Success = await _context.SaveChangesAsync() > 0 };
+		}
+
+
 		public async Task<StatusDto> ReturnProveAsync(string id, string auditRemarks, string userName)
 		{
 			var prove = await _context.ReplaceGpsDeviceModeProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
