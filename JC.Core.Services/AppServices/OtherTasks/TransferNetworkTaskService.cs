@@ -1893,8 +1893,8 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     query = query.Where(x => x.CarType == carType);
                 }
 
-                // 根据客户名称过滤
-                if (!string.IsNullOrEmpty(customerUnit))
+                // 根据客户名称过滤（个人车不过滤客户名称，因为个人车没有固定的客户名）
+                if (!string.IsNullOrEmpty(customerUnit) && carType != "个人车")
                 {
                     query = query.Where(x => x.CustomerUnit == customerUnit);
                 }
@@ -2054,7 +2054,8 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     query = query.Where(x => x.CarType == carType);
                 }
 
-                if (!string.IsNullOrEmpty(customerUnit))
+                // 个人车不过滤客户名称，因为个人车没有固定的客户名
+                if (!string.IsNullOrEmpty(customerUnit) && carType != "个人车")
                 {
                     query = query.Where(x => x.CustomerUnit == customerUnit);
                 }
@@ -2261,7 +2262,8 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     query = query.Where(x => x.CarType == carType);
                 }
 
-                if (!string.IsNullOrEmpty(customerUnit))
+                // 个人车不过滤客户名称，因为个人车没有固定的客户名
+                if (!string.IsNullOrEmpty(customerUnit) && carType != "个人车")
                 {
                     query = query.Where(x => x.CustomerUnit == customerUnit);
                 }

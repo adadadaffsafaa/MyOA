@@ -148,10 +148,16 @@ function initCarNumsSelect() {
             dataType: 'json',
             delay: 250,
             data: function (params) {
+                var carType = $("#CarType").val() || '';
+                var customerUnit = getCustomerUnit() || '';
+                // 个人车填写客户名称后，不过滤该客户的车牌
+                if (carType === "个人车") {
+                    customerUnit = '';
+                }
                 return {
                     search: params.term || '',
-                    carType: $("#CarType").val() || '',
-                    customerUnit: getCustomerUnit() || '',
+                    carType: carType,
+                    customerUnit: customerUnit,
                     page: params.page || 1
                 };
             },
@@ -235,7 +241,8 @@ function validateAndAddCarNum(carNum) {
     var carType = $("#CarType").val();
     var customerUnit = getCustomerUnit();
 
-    if (!customerUnit) {
+    // 个人车不必填写客户名称
+    if (carType !== "个人车" && !customerUnit) {
         layer.msg('请先选择客户名称');
         return;
     }
@@ -250,7 +257,7 @@ function validateAndAddCarNum(carNum) {
         data: {
             carNum: carNum,
             carType: carType,
-            customerUnit: customerUnit
+            customerUnit: carType === "个人车" ? '' : customerUnit  // 个人车不过滤客户名称
         },
         success: function (result) {
             // 从正在验证列表中移除
@@ -372,7 +379,8 @@ function batchAddCarNums() {
     var carType = $("#CarType").val();
     var customerUnit = getCustomerUnit();
 
-    if (!customerUnit) {
+    // 个人车不必填写客户名称
+    if (carType !== "个人车" && !customerUnit) {
         layer.msg('请先选择客户名称');
         return;
     }
@@ -384,7 +392,7 @@ function batchAddCarNums() {
         data: {
             carNumsJson: JSON.stringify(newCarNums),
             carType: carType,
-            customerUnit: customerUnit
+            customerUnit: carType === "个人车" ? '' : customerUnit  // 个人车不过滤客户名称
         },
         success: function (result) {
             // 即使result.success为false，只要dataList存在，也要处理失败信息
@@ -786,8 +794,9 @@ function validateForm() {
         return false;
     }
 
+    // 个人车客户名称不是必填项
     var customerUnit = getCustomerUnit();
-    if (!customerUnit) {
+    if (carType !== "个人车" && !customerUnit) {
         layer.msg('请选择或输入客户名称');
         return false;
     }

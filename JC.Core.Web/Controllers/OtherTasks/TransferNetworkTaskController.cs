@@ -18,6 +18,7 @@ using JC.Core.Models.Enum;
 using JC.Core.Data;
 using Microsoft.EntityFrameworkCore;
 using JC.Core.Models.Customer;
+using System.IO;
 
 namespace JC.Core.Web.Controllers.OtherTasks
 {
