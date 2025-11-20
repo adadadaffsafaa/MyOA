@@ -78,6 +78,14 @@ namespace JC.Core.Interfaces.Prove
         Task<StatusDto> AuditAsync(string id, string userName);
 
         /// <summary>
+        /// 取消审核操作
+        /// </summary>
+        /// <param name="id">id</param>
+        /// <param name="userName">操作人</param>
+        /// <returns></returns>
+        Task<StatusDto> CancelAuditAsync(string id, string userName);
+
+        /// <summary>
         /// 退回操作
         /// </summary>
         /// <param name="id">id</param>
