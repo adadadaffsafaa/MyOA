@@ -140,6 +140,13 @@ namespace JC.Core.Interfaces.CarDataLibrary
         Task<(byte[] fileBytes, string fileName)> BatchDownloadFilesAsync(List<string> ids);
 
         /// <summary>
+        /// 批量下载多个车辆的文件（流式返回，适用于大文件）
+        /// </summary>
+        /// <param name="ids">车辆资料ID列表</param>
+        /// <returns>返回临时文件路径和文件名，调用者负责清理临时文件</returns>
+        Task<(string tempFilePath, string fileName)> BatchDownloadFilesAsStreamAsync(List<string> ids);
+
+        /// <summary>
         /// 批量保存新增（根据二级文件夹名称作为车牌号）
         /// </summary>
         /// <param name="files">文件集合</param>
