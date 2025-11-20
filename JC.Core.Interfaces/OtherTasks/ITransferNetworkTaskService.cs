@@ -128,6 +128,13 @@ namespace JC.Core.Interfaces.OtherTasks
         Task<(byte[] fileBytes, string fileName)> BatchDownloadFilesAsync(List<string> ids);
 
         /// <summary>
+        /// 批量下载多个任务的文件（流式返回，适用于大文件）
+        /// </summary>
+        /// <param name="ids">转网任务ID列表</param>
+        /// <returns>返回临时文件路径和文件名，调用者负责清理临时文件</returns>
+        Task<(string tempFilePath, string fileName)> BatchDownloadFilesAsStreamAsync(List<string> ids);
+
+        /// <summary>
         /// 更新或创建CarDataLibrary的附件
         /// </summary>
         /// <param name="carNum">车牌号</param>

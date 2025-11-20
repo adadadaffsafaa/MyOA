@@ -673,14 +673,21 @@ namespace JC.Core.Web.Controllers.OtherTasks
         /// <summary>
         /// 批量下载多个任务的文件（压缩包，每个车牌一个文件夹）
         /// </summary>
-        /// <param name="ids">转网任务ID列表，用逗号分隔</param>
+        /// <param name="ids">转网任务ID列表，用逗号分隔（支持GET和POST）</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("转网任务-批量下载文件")]
+        [AcceptVerbs("GET", "POST")]
         public async Task<IActionResult> BatchDownloadFiles(string ids)
         {
             try
             {
+                // 支持POST请求（从FormData获取）
+                if (string.IsNullOrEmpty(ids) && Request.Method == "POST")
+                {
+                    ids = Request.Form["ids"].ToString();
+                }
+
                 if (string.IsNullOrEmpty(ids))
                 {
                     return Json(new { success = false, message = "请选择至少一个转网任务" });
@@ -692,8 +699,28 @@ namespace JC.Core.Web.Controllers.OtherTasks
                     return Json(new { success = false, message = "请选择至少一个转网任务" });
                 }
 
-                var (fileBytes, fileName) = await _transferNetworkTaskService.BatchDownloadFilesAsync(idList);
-                return File(fileBytes, "application/zip", fileName);
+                // 对于大文件，使用流式下载
+                var (tempFilePath, fileName) = await _transferNetworkTaskService.BatchDownloadFilesAsStreamAsync(idList);
+                
+                try
+                {
+                    // 使用流式返回，避免将整个文件加载到内存
+                    var fileStream = new FileStream(tempFilePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
+                    return File(fileStream, "application/zip", fileName);
+                }
+                catch
+                {
+                    // 如果流式返回失败，尝试清理临时文件
+                    try
+                    {
+                        if (System.IO.File.Exists(tempFilePath))
+                        {
+                            System.IO.File.Delete(tempFilePath);
+                        }
+                    }
+                    catch { }
+                    throw;
+                }
             }
             catch (Exception ex)
             {

@@ -159,7 +159,7 @@ function batchProcessTask() {
                 }
             },
         });
-       
+
     } else {
         parent.layer.alert("请选择要处理的数据");
     }
@@ -210,17 +210,86 @@ function batchDownload() {
         layer.confirm('确定要下载选中的 ' + idsArray.length + ' 个转网任务的所有附件吗？', {
             btn: ['确定', '取消']
         }, function (index) {
-            $('#loading').show();
-            var downloadUrl = '/TransferNetworkTask/BatchDownloadFiles?ids=' + idsArray;
-            downloadZipOrShowError_TNT(downloadUrl);
             layer.close(index);
+            $('#loading').show();
+            // 使用POST请求，避免URL过长，并支持大文件下载
+            batchDownloadFiles_TNT(idsArray);
         });
     } else {
         parent.layer.alert("请选择要下载的数据");
     }
 }
 
-// 统一下载处理（转网任务）：若返回zip则下载；若返回JSON错误则提示
+// 批量下载文件（使用POST请求和blob下载，支持大文件）
+async function batchDownloadFiles_TNT(idsArray) {
+    try {
+        const formData = new FormData();
+        formData.append('ids', idsArray.join(','));
+
+        const resp = await fetch('/TransferNetworkTask/BatchDownloadFiles', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include'
+        });
+
+        const contentType = resp.headers.get('content-type') || '';
+
+        if (!resp.ok) {
+            let msg = '下载失败';
+            try {
+                const data = await resp.json();
+                if (data && data.message) msg = data.message;
+            } catch (e) { }
+            layer.msg(msg, { icon: 2 });
+            $('#loading').hide();
+            return;
+        }
+
+        // 检测到zip：使用blob下载
+        if (contentType.indexOf('application/zip') !== -1 || contentType.indexOf('application/octet-stream') !== -1) {
+            const blob = await resp.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+
+            // 从响应头获取文件名，如果没有则使用默认名称
+            const contentDisposition = resp.headers.get('content-disposition');
+            let fileName = '批量转网任务附件.zip';
+            if (contentDisposition) {
+                const fileNameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                if (fileNameMatch && fileNameMatch[1]) {
+                    fileName = fileNameMatch[1].replace(/['"]/g, '');
+                    // 处理UTF-8编码的文件名
+                    if (fileName.startsWith('UTF-8\'\'')) {
+                        fileName = decodeURIComponent(fileName.replace('UTF-8\'\'', ''));
+                    }
+                }
+            }
+
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            layer.msg('开始下载附件...', { icon: 1 });
+        } else {
+            // 非zip：当作JSON错误提示
+            let msg = '未获取到压缩包';
+            try {
+                const data = await resp.json();
+                if (data && data.message) msg = data.message;
+            } catch (e) { }
+            layer.msg(msg, { icon: 2 });
+        }
+    } catch (err) {
+        console.error('下载错误:', err);
+        layer.msg('网络异常，下载失败: ' + err.message, { icon: 2 });
+    } finally {
+        $('#loading').hide();
+    }
+}
+
+// 统一下载处理（转网任务）：若返回zip则下载；若返回JSON错误则提示（用于单个文件下载）
 async function downloadZipOrShowError_TNT(url) {
     try {
         const resp = await fetch(url, { method: 'GET', credentials: 'include' });
@@ -235,10 +304,32 @@ async function downloadZipOrShowError_TNT(url) {
             $('#loading').hide();
             return;
         }
-        // 检测到zip：交给浏览器直接下载，不做任何重命名
+        // 检测到zip：使用blob下载
         if (contentType.indexOf('application/zip') !== -1 || contentType.indexOf('application/octet-stream') !== -1) {
-            window.open(url, '_blank');
-            layer.msg('开始下载附件...');
+            const blob = await resp.blob();
+            const downloadUrl = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+
+            // 从响应头获取文件名
+            const contentDisposition = resp.headers.get('content-disposition');
+            let fileName = '附件.zip';
+            if (contentDisposition) {
+                const fileNameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                if (fileNameMatch && fileNameMatch[1]) {
+                    fileName = fileNameMatch[1].replace(/['"]/g, '');
+                    if (fileName.startsWith('UTF-8\'\'')) {
+                        fileName = decodeURIComponent(fileName.replace('UTF-8\'\'', ''));
+                    }
+                }
+            }
+
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(downloadUrl);
+            layer.msg('开始下载附件...', { icon: 1 });
         } else {
             // 非zip：当作JSON错误提示
             let msg = '未获取到压缩包';
