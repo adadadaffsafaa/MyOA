@@ -2169,7 +2169,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     if (queryExitWebTask.ChangeCarNum.IsNotBlank() && queryBasicInformation.CarNum != queryExitWebTask.ChangeCarNum)
                     {
                         queryBasicInformation.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将车牌号由" + queryBasicInformation.CarNum + "更改为" + queryExitWebTask.ChangeCarNum + "】" + "\n" + queryBasicInformation.Remarks;
-                        queryBasicInformation.CarNum = queryExitWebTask.ChangeCarNum;
+                        var changeCarNum = queryExitWebTask.ChangeCarNum?.Trim();
+                        queryBasicInformation.CarNum = changeCarNum;
                     }
 
                     //当变更后的客户名称不为空时，说明业务员填写了需要变更客户名称
@@ -2266,7 +2267,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                     if (queryExitWebTask.ChangeCarNum.IsNotBlank() && queryInstallAccount.CarNum != queryExitWebTask.ChangeCarNum)
                     {
                         queryInstallAccount.Remarks = " 【本次批量操作号为：" + batchId + "；在" + updateTime + "时刻，" + loginName + "处理了" + taskType + "任务，并更新了数据，将车牌号由" + queryInstallAccount.CarNum + "更改为" + queryExitWebTask.ChangeCarNum + "】" + "\n" + queryInstallAccount.Remarks;
-                        queryInstallAccount.CarNum = queryExitWebTask.ChangeCarNum;
+                        var changeCarNum = queryExitWebTask.ChangeCarNum?.Trim();
+                        queryInstallAccount.CarNum = changeCarNum;
                     }
 
                     //当变更后的客户名称不为空时，说明业务员填写了需要变更客户名称

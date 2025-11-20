@@ -342,7 +342,7 @@ $(document).ready(function () {
                 var canEdit = true;
                 var canDelete = true;
 
-                if (resultStatus == "完成" || resultStatus == "待完成" || submitStatus == "已提交") {
+                if (resultStatus == "完成" || resultStatus == "待完成") {
                     canEdit = false;
                 }
 
