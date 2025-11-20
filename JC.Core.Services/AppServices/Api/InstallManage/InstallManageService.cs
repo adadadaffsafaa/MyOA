@@ -1600,13 +1600,16 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
             foreach (var item in carAbnormalList)
             {
                 var motorCadeInfo = motorCadeInfoList.Where(x => x.Id == item.MotorCadeInfoId).FirstOrDefault();
-                var xJUser = xJUserList.Where(x => x.Id == motorCadeInfo.XJUserId).FirstOrDefault();
-                MaintainDataDto maintainDataDto = new();
-                if (xJUser != null)
+                if (motorCadeInfo != null)
                 {
-                    maintainDataDto.CostomerName = xJUser.CostomerName;
+                    var xJUser = xJUserList.Where(x => x.Id == motorCadeInfo.XJUserId).FirstOrDefault();
+                    MaintainDataDto maintainDataDto = new();
+                    if (xJUser != null)
+                    {
+                        maintainDataDto.CostomerName = xJUser.CostomerName;
+                    }
+                    maintainDataDtoList.Add(maintainDataDto);
                 }
-                maintainDataDtoList.Add(maintainDataDto);
             }
 
             maintainDataDtoList = maintainDataDtoList.GroupBy(x => x.CostomerName).Select(x => x.First()).ToList();
