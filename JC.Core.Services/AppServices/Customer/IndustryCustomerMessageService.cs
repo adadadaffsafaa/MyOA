@@ -1252,7 +1252,7 @@ namespace JC.Core.Services.AppServices.Customer
                         Id = x.Id,
                         CarNum = x.CarNum,
                         TerminalID = x.TerminalID,
-                        NextTimePayDate = x.NextTimePayDate,
+                        NextTimePayDate = StartServiceFee.GetStartServiceFeeDate(x.InstallDate.Value, x.PaymentMode),
                         InstallDate = x.InstallDate,
                         ServiceFee = x.ServiceFee,
                         InstallFee = x.InstallFee,
@@ -1348,7 +1348,7 @@ namespace JC.Core.Services.AppServices.Customer
                     else
                     {
                         row["安装时间"] = ve.InstallDate?.ToString("yyyy-MM-dd") ?? "";
-                        row["服务截止时间"] = ve.ThisTimePayDate?.ToString("yyyy-MM-dd") ?? "";
+                        row["服务截止时间"] = ve.NextTimePayDate?.ToString("yyyy-MM-dd") ?? "";
                         row["设备费/年"] = ve.InstallFee?.ToString("N2");
                     }
                     row["备注"] = "";
