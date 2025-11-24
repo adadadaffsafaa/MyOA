@@ -192,14 +192,10 @@ function deleteTask(id) {
 
 // 下载全部附件
 function downloadAllAttachments(id) {
-    layer.confirm('确定要下载该转网任务的所有附件吗？', {
-        btn: ['确定', '取消']
-    }, function (index) {
-        $('#loading').show();
-        var downloadUrl = '/TransferNetworkTask/DownloadAllFiles?id=' + id;
-        downloadZipOrShowError_TNT(downloadUrl);
-        layer.close(index);
-    });
+    $('#loading').show();
+    var downloadUrl = '/TransferNetworkTask/DownloadAllFiles?id=' + id;
+    window.open(downloadUrl, '_blank');
+    $('#loading').hide();
 }
 
 // 批量下载
@@ -252,19 +248,7 @@ async function batchDownloadFiles_TNT(idsArray) {
             const a = document.createElement('a');
             a.href = url;
 
-            // 从响应头获取文件名，如果没有则使用默认名称
-            const contentDisposition = resp.headers.get('content-disposition');
             let fileName = '批量转网任务附件.zip';
-            if (contentDisposition) {
-                const fileNameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-                if (fileNameMatch && fileNameMatch[1]) {
-                    fileName = fileNameMatch[1].replace(/['"]/g, '');
-                    // 处理UTF-8编码的文件名
-                    if (fileName.startsWith('UTF-8\'\'')) {
-                        fileName = decodeURIComponent(fileName.replace('UTF-8\'\'', ''));
-                    }
-                }
-            }
 
             a.download = fileName;
             document.body.appendChild(a);
@@ -284,63 +268,6 @@ async function batchDownloadFiles_TNT(idsArray) {
     } catch (err) {
         console.error('下载错误:', err);
         layer.msg('网络异常，下载失败: ' + err.message, { icon: 2 });
-    } finally {
-        $('#loading').hide();
-    }
-}
-
-// 统一下载处理（转网任务）：若返回zip则下载；若返回JSON错误则提示（用于单个文件下载）
-async function downloadZipOrShowError_TNT(url) {
-    try {
-        const resp = await fetch(url, { method: 'GET', credentials: 'include' });
-        const contentType = resp.headers.get('content-type') || '';
-        if (!resp.ok) {
-            let msg = '下载失败';
-            try {
-                const data = await resp.json();
-                if (data && data.message) msg = data.message;
-            } catch (e) { }
-            layer.msg(msg, { icon: 2 });
-            $('#loading').hide();
-            return;
-        }
-        // 检测到zip：使用blob下载
-        if (contentType.indexOf('application/zip') !== -1 || contentType.indexOf('application/octet-stream') !== -1) {
-            const blob = await resp.blob();
-            const downloadUrl = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = downloadUrl;
-
-            // 从响应头获取文件名
-            const contentDisposition = resp.headers.get('content-disposition');
-            let fileName = '附件.zip';
-            if (contentDisposition) {
-                const fileNameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-                if (fileNameMatch && fileNameMatch[1]) {
-                    fileName = fileNameMatch[1].replace(/['"]/g, '');
-                    if (fileName.startsWith('UTF-8\'\'')) {
-                        fileName = decodeURIComponent(fileName.replace('UTF-8\'\'', ''));
-                    }
-                }
-            }
-
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(downloadUrl);
-            layer.msg('开始下载附件...', { icon: 1 });
-        } else {
-            // 非zip：当作JSON错误提示
-            let msg = '未获取到压缩包';
-            try {
-                const data = await resp.json();
-                if (data && data.message) msg = data.message;
-            } catch (e) { }
-            layer.msg(msg, { icon: 2 });
-        }
-    } catch (err) {
-        layer.msg('网络异常，下载失败', { icon: 2 });
     } finally {
         $('#loading').hide();
     }
