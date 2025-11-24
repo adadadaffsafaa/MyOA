@@ -794,16 +794,36 @@ namespace JC.Core.Services.AppServices.Customer
         /// <summary>
         /// 向数据库存储客户信息数组
         /// </summary>
-        /// <param name="customerArray">前端数组</param>
+        /// <param name="userName">操作人</param>
+        /// <param name="customerArray">前端车辆信息集合</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
         /// <returns></returns>
-        public async Task<bool> StorageCustomerArray(List<IndustryCustomerMessageEntity> customerArray)
+        public async Task<bool> StorageCustomerArray(string userName, List<IndustryCustomerMessageEntity> customerArray, string industryCustomerAccountId)
         {
             foreach(var item in customerArray)
             {
                 //去掉客户名称中的空格、回车、tab以及空行
                 item.CostomerUnit = item.CostomerUnit.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "");
+                item.Creator = userName;
+                item.CreateDateTime = DateTime.Now;
+                item.BasicinformationId = item.Id;
+                item.Id = Guid.NewGuid().ToString("N");
+                item.EntryAuditState = "未入账";
+                item.DataSource = DataSourceType.PC;
+                item.IndustryCustomerAccountId = industryCustomerAccountId;
             }
+
             _context.IndustryCustomerMessage.AddRange(customerArray);
+
+            PaymentSingleExportRecordEntity entity = new PaymentSingleExportRecordEntity()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                CreateDateTime = DateTime.Now,
+                Creator = userName,
+                CostomerUnit = customerArray.Select(x => x.CostomerUnit).FirstOrDefault().Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "")
+            };
+             _context.PaymentSingleExportRecord.Add(entity);
+
             return await _context.SaveChangesAsync() > 0;
         }
 
@@ -1005,13 +1025,14 @@ namespace JC.Core.Services.AppServices.Customer
         /// <summary>
         /// 下载付款申请单
         /// </summary>
+        /// <param name="userName">操作人</param>
         /// <param name="allArray">前端数组</param>
         /// <param name="costomerUnit">客户全称</param>
         /// <param name="fileName">导出表格名称</param>
         ///  <param name="industryCustomerAccountId">入账id</param>
         ///  <param name="isDownloadSelfMadeNumber">是否导出自编号</param>
         /// <returns></returns>
-        public async Task<bool> DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName,string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
+        public async Task<bool> DownloadApplicationForm(string userName, List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName,string industryCustomerAccountId, bool isDownloadSelfMadeNumber)
         {
             bool flag = false;
             try
@@ -1219,13 +1240,14 @@ namespace JC.Core.Services.AppServices.Customer
         /// <summary>
         /// 导出付款申请
         /// </summary>
+        /// <param name="userName">操作人</param>
         /// <param name="ids">id数组</param>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="feeType">费用类型</param>
         /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
         /// <param name="fileName">导出表格名称</param>
         /// <returns></returns>
-        public async Task<bool> ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName)
+        public async Task<bool> ExportPaymentRequestForm(string userName, string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName)
         {
             bool flag = false;
             try
@@ -1374,6 +1396,18 @@ namespace JC.Core.Services.AppServices.Customer
                 }
 
                 flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, feeType, smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+                if (flag)
+                {
+                    PaymentSingleExportRecordEntity entity = new PaymentSingleExportRecordEntity()
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        CreateDateTime = DateTime.Now,
+                        Creator = userName,
+                        CostomerUnit = costomerUnit
+                    };
+                    await _context.PaymentSingleExportRecord.AddAsync(entity);
+                    await _context.SaveChangesAsync();
+                }
             }
             catch (Exception ex)
             {

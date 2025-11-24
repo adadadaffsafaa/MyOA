@@ -68,9 +68,11 @@ namespace JC.Core.Interfaces.Customer
         /// <summary>
         /// 向数据库存储客户信息数组
         /// </summary>
+        /// <param name="userName">操作人</param>
         /// <param name="customerArray">前端车辆信息集合</param>
+        /// <param name="industryCustomerAccountId">入账id</param>
         /// <returns></returns>
-        Task<bool> StorageCustomerArray(List<IndustryCustomerMessageEntity> customerArray);
+        Task<bool> StorageCustomerArray(string userName, List<IndustryCustomerMessageEntity> customerArray, string industryCustomerAccountId);
 
         /// <summary>
         /// 添加付款的车辆信息
@@ -83,13 +85,14 @@ namespace JC.Core.Interfaces.Customer
         /// <summary>
         /// 下载付款申请单
         /// </summary>
+        /// <param name="userName">操作人</param>
         /// <param name="allArray">前端车辆信息数组</param>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="fileName">导出表格名称</param>
         /// <param name="industryCustomerAccountId">入账id</param>
         /// <param name="isDownloadSelfMadeNumber">是否导出自编号</param>
         /// <returns></returns>
-        Task<bool> DownloadApplicationForm(List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName, string industryCustomerAccountId, bool isDownloadSelfMadeNumber);
+        Task<bool> DownloadApplicationForm(string userName, List<IndustryCustomerMessageEntity> allArray, string costomerUnit, string fileName, string industryCustomerAccountId, bool isDownloadSelfMadeNumber);
 
         /// <summary>
         /// 导出车辆明细
@@ -104,13 +107,14 @@ namespace JC.Core.Interfaces.Customer
         /// <summary>
         /// 导出付款申请
         /// </summary>
+        /// <param name="userName">操作人</param>
         /// <param name="ids">id数组</param>
         /// <param name="costomerUnit">客户名称</param>
         /// <param name="feeType">费用类型</param>
         /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
         /// <param name="fileName">导出表格名称</param>
         /// <returns></returns>
-        Task<bool> ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName);
+        Task<bool> ExportPaymentRequestForm(string userName, string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName);
 
         /// <summary>
         /// 查询该客户是否存在申请单

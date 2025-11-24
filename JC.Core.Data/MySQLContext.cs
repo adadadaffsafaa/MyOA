@@ -919,6 +919,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<TransferNetworkTaskProcessEntity> TransferNetworkTaskProcess { get; set; }
 
+        /// <summary>
+        /// 实体类--付款单导出记录
+        /// </summary>
+        public DbSet<PaymentSingleExportRecordEntity> PaymentSingleExportRecord { get; set; }
+
         #endregion
     }
 }

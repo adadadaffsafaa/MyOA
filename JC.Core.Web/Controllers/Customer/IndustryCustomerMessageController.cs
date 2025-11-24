@@ -145,17 +145,9 @@ namespace JC.Core.Web.Controllers.Customer
         {
             //客户信息数组
             var customerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
-            foreach (var item in customerArray)
-            {
-                item.Creator = User.Identity.GetLoginUserName();
-                item.CreateDateTime = DateTime.Now;
-                item.BasicinformationId = item.Id;
-                item.Id = Guid.NewGuid().ToString("N");
-                item.EntryAuditState = "未入账";
-                item.DataSource = DataSourceType.PC;
-                item.IndustryCustomerAccountId = industryCustomerAccountId;
-            }
-            var result = await _industryCustomerMessageService.StorageCustomerArray(customerArray).ConfigureAwait(false);
+            
+            var userName = User.Identity.GetLoginUserName();
+            var result = await _industryCustomerMessageService.StorageCustomerArray(userName, customerArray, industryCustomerAccountId).ConfigureAwait(false);
             return Json(result);
         }
 
@@ -187,7 +179,8 @@ namespace JC.Core.Web.Controllers.Customer
             string fileName = $"付款申请单-{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
             //客户信息数组
             var CustomerArray = JsonConvert.DeserializeObject<List<IndustryCustomerMessageEntity>>(allArray);
-            var result =await _industryCustomerMessageService.DownloadApplicationForm(CustomerArray, costomerUnit, fileName, industryCustomerAccountId, isDownloadSelfMadeNumber);
+            var userName = User.Identity.GetLoginUserName();
+            var result =await _industryCustomerMessageService.DownloadApplicationForm(userName, CustomerArray, costomerUnit, fileName, industryCustomerAccountId, isDownloadSelfMadeNumber);
             return result ? Json(fileName) : Json("");
         }
 
@@ -220,7 +213,9 @@ namespace JC.Core.Web.Controllers.Customer
         public async Task<IActionResult> ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber)
         {
             string fileName = $"付款申请明细-{Guid.NewGuid():N}.xlsx";
-            var result =await _industryCustomerMessageService.ExportPaymentRequestForm(ids, costomerUnit, feeType, isDownloadSelfMadeNumber, fileName);
+            var userName = User.Identity.GetLoginUserName();
+
+            var result =await _industryCustomerMessageService.ExportPaymentRequestForm(userName, ids, costomerUnit, feeType, isDownloadSelfMadeNumber, fileName);
             return result ? Json(fileName) : Json("");
         }
 
