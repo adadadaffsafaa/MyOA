@@ -1755,6 +1755,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 if (appCarCostInformationList.Count > 0)
                 {
+                    var costomerUnitList = appCarCostInformationList.Select(x => x.CostomerUnit).ToList();
+                    var paymentSingleExportRecords = await _context.PaymentSingleExportRecord.Where(x => costomerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+                    var paymentSingleExportRecordGroupBys = paymentSingleExportRecords.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.CostomerUnit).Select(x => x.First()).ToList();
 
                     //添加Excel列头
                     DataTable dt = new();
@@ -1763,9 +1766,12 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     dt.Columns.Add("服务费总欠款", typeof(string));
                     dt.Columns.Add("业务员", typeof(string));
                     dt.Columns.Add("最近跟进时间", typeof(string));
+                    dt.Columns.Add("最近导出对账时间", typeof(string));
 
                     foreach (AppCarCostInformationDto ve in appCarCostInformationList)
                     {
+                        var paymentSingleExportRecord = paymentSingleExportRecordGroupBys.FirstOrDefault(x => x.CostomerUnit == ve.CostomerUnit);
+
                         //添加Excel值
                         DataRow row = dt.NewRow();
                         row["客户名称"] = ve.CostomerUnit;
@@ -1773,7 +1779,8 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         row["服务费总欠款"] = ve.ServiceExpirationFee;
                         row["业务员"] = ve.BelongingBusiness;
                         row["最近跟进时间"] = ve.LastFollowUpDateStr??"";
-                       
+                        row["最近导出对账时间"] = paymentSingleExportRecord?.CreateDateTime;
+
                         dt.Rows.Add(row);
                     }
                     var fileName = "IndustryServiceDebt";
@@ -2166,6 +2173,9 @@ namespace JC.Core.Services.AppServices.Api.Cost
             {
                 if (appCarCostInformationList.Count > 0)
                 {
+                    var costomerUnitList = appCarCostInformationList.Select(x => x.CostomerUnit).ToList();
+                    var paymentSingleExportRecords = await _context.PaymentSingleExportRecord.Where(x => costomerUnitList.Contains(x.CostomerUnit)).ToListAsync();
+                    var paymentSingleExportRecordGroupBys = paymentSingleExportRecords.OrderByDescending(x => x.CreateDateTime).GroupBy(x => x.CostomerUnit).Select(x=>x.First()).ToList();
 
                     //添加Excel列头
                     DataTable dt = new();
@@ -2174,9 +2184,12 @@ namespace JC.Core.Services.AppServices.Api.Cost
                     dt.Columns.Add("安装总欠款", typeof(string));
                     dt.Columns.Add("业务员", typeof(string));
                     dt.Columns.Add("最近跟进时间", typeof(string));
+                    dt.Columns.Add("最近导出对账时间", typeof(string));
 
                     foreach (AppCarCostInformationDto ve in appCarCostInformationList)
                     {
+                        var paymentSingleExportRecord = paymentSingleExportRecordGroupBys.FirstOrDefault(x => x.CostomerUnit == ve.CostomerUnit);
+
                         //添加Excel值
                         DataRow row = dt.NewRow();
                         row["客户名称"] = ve.CostomerUnit;
@@ -2184,6 +2197,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         row["安装总欠款"] = ve.InstallExpirationFee;
                         row["业务员"] = ve.BelongingBusiness;
                         row["最近跟进时间"] = ve.LastFollowUpDateStr??"";
+                        row["最近导出对账时间"] = paymentSingleExportRecord?.CreateDateTime;
 
                         dt.Rows.Add(row);
                     }
