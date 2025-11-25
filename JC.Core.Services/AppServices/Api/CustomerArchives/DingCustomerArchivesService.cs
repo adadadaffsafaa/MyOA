@@ -482,7 +482,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     row["车牌号"] = ve.CarNum;
                     row["车载号"] = ve.TerminalID;
                     row["安装时间"] = ve.InstallDate?.ToString("yyyy-MM-dd") ?? "";
-                    row["服务截止时间"] = "";
+                    row["服务截止时间"] = StartServiceFee.GetStartServiceFeeDate(ve.InstallDate.Value, ve.PaymentMode);
                     row["设备费/年"] = ve.InstallFee?.ToString("N2");
                     row["备注"] = "";
 
