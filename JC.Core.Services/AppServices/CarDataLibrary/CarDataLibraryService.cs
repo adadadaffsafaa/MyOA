@@ -230,6 +230,11 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
                 entity.CustomerUnit = dto.CustomerUnit;
                 entity.CarType = dto.CarType;
                 entity.ContactNumber = dto.ContactNumber;
+                if(dto.CarNum != entity.CarNum)
+                {
+                    entity.Remarks = dto.Updater + "-" + DateTime.Now + "-修改车牌号，原：" + entity.CarNum + "-新：" + dto.CarNum + "\n" + entity.Remarks;
+                    entity.CarNum = dto.CarNum;
+                }
                 if (dto.NewRemarks.IsNotBlank())
                 {
                     dto.NewRemarks = dto.Updater + "-" + DateTime.Now + "-" + dto.NewRemarks;
@@ -645,6 +650,13 @@ namespace JC.Core.Services.AppServices.CarDataLibrary
         {
             try
             {
+                dto.CarNum = CleanCarNum(dto.CarNum);
+                var entity = await _context.CarDataLibrary.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id != dto.Id && x.CarNum == dto.CarNum);
+                if (entity != null)
+                {
+                    return new StatusDto { Success = false, Message = "编辑失败，该车牌已存在资料库，不能重复创建" };
+                }
+
                 var allAttachments = new List<AttachmentDto>();
                 var customerArchiveFiles = new List<IFormFile>();
 

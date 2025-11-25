@@ -1779,7 +1779,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         row["服务费总欠款"] = ve.ServiceExpirationFee;
                         row["业务员"] = ve.BelongingBusiness;
                         row["最近跟进时间"] = ve.LastFollowUpDateStr??"";
-                        row["最近导出对账时间"] = paymentSingleExportRecord?.CreateDateTime;
+                        row["最近导出对账时间"] = paymentSingleExportRecord?.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
 
                         dt.Rows.Add(row);
                     }
@@ -2197,7 +2197,7 @@ namespace JC.Core.Services.AppServices.Api.Cost
                         row["安装总欠款"] = ve.InstallExpirationFee;
                         row["业务员"] = ve.BelongingBusiness;
                         row["最近跟进时间"] = ve.LastFollowUpDateStr??"";
-                        row["最近导出对账时间"] = paymentSingleExportRecord?.CreateDateTime;
+                        row["最近导出对账时间"] = paymentSingleExportRecord?.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss");
 
                         dt.Rows.Add(row);
                     }
