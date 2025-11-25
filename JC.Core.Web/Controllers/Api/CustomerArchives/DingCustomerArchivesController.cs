@@ -67,7 +67,7 @@ namespace JC.Core.Web.Controllers.Api.CustomerArchives
         [HttpPost]
         public async Task<IActionResult> ExportCustomerArchivesAllCarMessageList([FromBody] ApiFilters apiFilters)
         {
-            var count = await _dingCustomerArchivesService.ExportCustomerArchivesAllCarMessageListAsync(apiFilters.CustomerUnit, apiFilters.BelongingBusinessIdArray);
+            var count = await _dingCustomerArchivesService.ExportCustomerArchivesAllCarMessageListAsync(apiFilters.CustomerUnit, apiFilters.UserId,  apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -93,7 +93,7 @@ namespace JC.Core.Web.Controllers.Api.CustomerArchives
         [HttpPost]
         public async Task<IActionResult> ExportCustomerArchivesInstallExpirationCarMessageList([FromBody] ApiFilters apiFilters)
         {
-            var count = await _dingCustomerArchivesService.ExportCustomerArchivesInstallExpirationCarMessageListAsync(apiFilters.CustomerUnit, apiFilters.CarType, apiFilters.BelongingBusinessIdArray);
+            var count = await _dingCustomerArchivesService.ExportCustomerArchivesInstallExpirationCarMessageListAsync(apiFilters.CustomerUnit, apiFilters.CarType, apiFilters.UserId, apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }
@@ -119,7 +119,7 @@ namespace JC.Core.Web.Controllers.Api.CustomerArchives
         [HttpPost]
         public async Task<IActionResult> ExportCustomerArchivesServiceExpirationCarMessageList([FromBody] ApiFilters apiFilters)
         {
-            var count = await _dingCustomerArchivesService.ExportCustomerArchivesServiceExpirationCarMessageListAsync(apiFilters.CustomerUnit, apiFilters.CarType, apiFilters.BelongingBusinessIdArray);
+            var count = await _dingCustomerArchivesService.ExportCustomerArchivesServiceExpirationCarMessageListAsync(apiFilters.CustomerUnit, apiFilters.CarType, apiFilters.UserId, apiFilters.BelongingBusinessIdArray);
 
             return Json(count);
         }

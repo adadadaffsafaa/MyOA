@@ -37,9 +37,10 @@ namespace JC.Core.Interfaces.Api.CustomerArchives
         /// 导出客户所有车辆付款申请
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
+        /// <param name="userId">操作人</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<StatusDto> ExportCustomerArchivesAllCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray);
+        Task<StatusDto> ExportCustomerArchivesAllCarMessageListAsync(string customerUnit, string userId, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取客户新装欠款车辆信息
@@ -57,9 +58,10 @@ namespace JC.Core.Interfaces.Api.CustomerArchives
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
         /// <param name="carType">车类型</param>
+        /// <param name="userId">操作人</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<StatusDto> ExportCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray);
+        Task<StatusDto> ExportCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string userId, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取客户服务欠款车辆信息
@@ -77,9 +79,10 @@ namespace JC.Core.Interfaces.Api.CustomerArchives
         /// </summary>
         /// <param name="customerUnit">客户名称</param>
         /// <param name="carType">车类型</param>
+        /// <param name="userId">操作人</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        Task<StatusDto> ExportCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray);
+        Task<StatusDto> ExportCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string userId, string[] belongingBusinessIdArray);
 
         /// <summary>
         /// 获取客户回款信息

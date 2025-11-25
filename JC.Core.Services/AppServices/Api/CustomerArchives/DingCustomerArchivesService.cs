@@ -1,5 +1,6 @@
 ﻿using JC.Core.Data;
 using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Customer;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
@@ -246,7 +247,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
         /// <param name="customerUnit">客户名称</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<StatusDto> ExportCustomerArchivesAllCarMessageListAsync(string customerUnit, string[] belongingBusinessIdArray)
+        public async Task<StatusDto> ExportCustomerArchivesAllCarMessageListAsync(string customerUnit, string userId, string[] belongingBusinessIdArray)
         {
             StatusDto dto = new();
             if (customerUnit == null || customerUnit.IsBlank())
@@ -356,6 +357,19 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     }
 
                     var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "服务费", smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+                    if (flag)
+                    {
+                        var uesr = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                        PaymentSingleExportRecordEntity entity = new PaymentSingleExportRecordEntity()
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            CreateDateTime = DateTime.Now,
+                            Creator = uesr?.RealName,
+                            CostomerUnit = customerUnit
+                        };
+                        await _context.PaymentSingleExportRecord.AddAsync(entity);
+                        await _context.SaveChangesAsync();
+                    }
 
                     dto.Success = flag;
                     dto.Url = getpath;
@@ -436,7 +450,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
             };
         }
 
-        public async Task<StatusDto> ExportCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray)
+        public async Task<StatusDto> ExportCustomerArchivesInstallExpirationCarMessageListAsync(string customerUnit, string carType, string userId, string[] belongingBusinessIdArray)
         {
 
             StatusDto dto = new();
@@ -510,6 +524,19 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                 }
 
                 var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "安装费", smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+                if (flag)
+                {
+                    var uesr = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                    PaymentSingleExportRecordEntity entity = new PaymentSingleExportRecordEntity()
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        CreateDateTime = DateTime.Now,
+                        Creator = uesr?.RealName,
+                        CostomerUnit = customerUnit
+                    };
+                    await _context.PaymentSingleExportRecord.AddAsync(entity);
+                    await _context.SaveChangesAsync();
+                }
 
                 dto.Success = flag;
                 dto.Url = getpath;
@@ -570,7 +597,7 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
         /// <param name="carType">车类型</param>
         /// <param name="belongingBusinessIdArray">所属业务员Id数组</param>
         /// <returns></returns>
-        public async Task<StatusDto> ExportCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string[] belongingBusinessIdArray)
+        public async Task<StatusDto> ExportCustomerArchivesServiceExpirationCarMessageListAsync(string customerUnit, string carType, string userId, string[] belongingBusinessIdArray)
         {
             StatusDto dto = new();
             if(customerUnit == null || customerUnit.IsBlank())
@@ -671,6 +698,19 @@ namespace JC.Core.Services.AppServices.Api.CustomerArchives
                     }
 
                     var flag = EPPlusExcelExportHelper.ExportPaymentRequestExcel(dt, file, customerUnit, "服务费", smallMoney, bigMoney, businessContacts, "", sheetName, false, null);
+                    if (flag)
+                    {
+                        var uesr = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                        PaymentSingleExportRecordEntity entity = new PaymentSingleExportRecordEntity()
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            CreateDateTime = DateTime.Now,
+                            Creator = uesr?.RealName,
+                            CostomerUnit = customerUnit
+                        };
+                        await _context.PaymentSingleExportRecord.AddAsync(entity);
+                        await _context.SaveChangesAsync();
+                    }
 
                     dto.Success = flag;
                     dto.Url = getpath;
