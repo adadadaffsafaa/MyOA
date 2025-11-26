@@ -85,13 +85,14 @@
                             var installLevelOptions = new[] { "立即", "常规"};
                             var isInstallLevelFreight = Model?.installLevel;
                         }
-                        <select id="GpsDeviceMode" name="GpsDeviceMode" class="form-control">
+                        <select id="installLevel" name="installLevel" class="form-control">
                             <option value="" selected="@(string.IsNullOrEmpty(isInstallLevelFreight) || !installLevelOptions.Contains(isInstallLevelFreight))">请选择</option>
                             @foreach (var installLevelOption in installLevelOptions)
                             {
                                 <option value="@installLevelOption" selected="@(isInstallLevelFreight == installLevelOption)">@installLevelOption</option>
                             }
                         </select>
+                        <span asp-validation-for="installLevel"></span>
                     </div>
                 </div>
                 
@@ -269,11 +270,16 @@
         var installTime = '@(Model.installTime?.ToString("yyyy-MM-dd") ?? "")';
 
         // 设置安装时间（如果有值则使用，否则使用当前日期）
+        var finalInstallTime = '';
         if (installTime && installTime != '') {
-            $("#installTime").val(installTime);
+            finalInstallTime = installTime;
         } else {
-            $("#installTime").val(ddr);
+            finalInstallTime = ddr;
         }
+        // 设置值并更新日期选择器
+        $("#installTime").val(finalInstallTime);
+        // 调用 update 方法更新日期选择器的内部状态
+        $('#installTime').datetimepicker('update', finalInstallTime);
 
         // 设置技术人员（如果已派单且有技术人员ID）
         if (technicalServiceID && technicalServiceID != '') {
