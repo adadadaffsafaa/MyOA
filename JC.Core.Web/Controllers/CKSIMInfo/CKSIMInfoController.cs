@@ -242,18 +242,37 @@ namespace JC.Core.Web.CKSIMInfo.Controllers
 
 
         /// <summary>
-        /// 导入excel
+        /// 校验导入的ID是否已存在于basicinformation的TerminalID，以及Excel表格本身是否有重复的ID
         /// </summary>
         /// <param name="files"></param>
         /// <returns></returns>
         [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
-        public async Task<IActionResult> UploadFiles(List<IFormFile> files,string id)
+        public async Task<IActionResult> CheckUploadFiles(List<IFormFile> files)
+        {
+            var file = Request.Form.Files;
+            foreach (var f in file)
+            {
+                var result = await _cksiminfoService.CheckUploadFiles(f);
+                return Json(result);
+            }
+            return Json(new CheckUploadFilesResult());
+        }
+
+        /// <summary>
+        /// 导入excel
+        /// </summary>
+        /// <param name="files"></param>
+        /// <param name="id"></param>
+        /// <param name="importAll">是否导入全部（包含已存在的ID），true=导入全部，false=仅导入未存在的ID</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]//权限：加上无权限，默认为需要权限.
+        public async Task<IActionResult> UploadFiles(List<IFormFile> files, string id, bool importAll = false)
         {
             var file = Request.Form.Files;
             var username = User.Identity.GetLoginUserName();
             foreach (var f in file)
             {
-                var flg = await _cksiminfoService.UploadFiles(f, id, username);
+                var flg = await _cksiminfoService.UploadFiles(f, id, username, importAll);
                 return Json(flg);
             }
             return Json("导入失败");

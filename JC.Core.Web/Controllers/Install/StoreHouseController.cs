@@ -115,52 +115,50 @@ namespace JC.Core.Web.Controllers
         {
             var result = await _storeHouseService.SearchAsync(filters);
 
-            foreach (var item_ in result.rows)
+            var idList = result.rows.Select(x => x.Id).ToList();
+            var allParts = await _context.parts
+                            .Where(x => !x.IsDeleted && idList.Contains(x.InstallID))
+                            .ToListAsync();
+
+            var partGroup = allParts
+                            .GroupBy(x => x.InstallID)
+                            .ToDictionary(g => g.Key, g => g.ToList());
+
+            foreach (var item in result.rows)
             {
-                //-------读取配件表为查询数据来源------
-                var partsSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id && x.PartsType == "设备").ToList();
-                var SBName = "";
-                var SBNum = "";
-                foreach (var item in partsSB)
-                {
-                    SBName += item.PartsName + ",";
-                    SBNum += item.PartsNum + ",";
-                }
-                item_.Equipment = SBName;
-                item_.EquipmentNumber = SBNum;
+                partGroup.TryGetValue(item.Id, out var parts);
 
-                var partsCGPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id && x.PartsType == "常规配件").ToList();
-                var CGPJName = "";
-                var CGPJNum = "";
-                foreach (var item in partsCGPJ)
-                {
-                    CGPJName += item.PartsName + ",";
-                    CGPJNum += item.PartsNum + ",";
-                }
-                item_.RegularAccessories = CGPJName;
-                item_.RegularAccessoriesNumber = CGPJNum;
+                // 设备
+                item.Equipment = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "设备").Select(x => x.PartsName))
+                    : string.Empty;
+                item.EquipmentNumber = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "设备").Select(x => x.PartsNum))
+                    : string.Empty;
 
-                var partsSXTPJ = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id && x.PartsType == "摄像头配件").ToList();
-                var SXTPJName = "";
-                var SXTPJNum = "";
-                foreach (var item in partsSXTPJ)
-                {
-                    SXTPJName += item.PartsName + ",";
-                    SXTPJNum += item.PartsNum + ",";
-                }
-                item_.CameraAccessories = SXTPJName;
-                item_.CameraAccessoriesNumber = SXTPJNum;
+                // 常规配件
+                item.RegularAccessories = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "常规配件").Select(x => x.PartsName))
+                    : string.Empty;
+                item.RegularAccessoriesNumber = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "常规配件").Select(x => x.PartsNum))
+                    : string.Empty;
 
-                var partsCCSB = _context.parts.Where(x => !x.IsDeleted && x.InstallID == item_.Id && x.PartsType == "存储配件").ToList();
-                var CCPJName = "";
-                var CCPJNum = "";
-                foreach (var item in partsSXTPJ)
-                {
-                    CCPJName += item.PartsName + ",";
-                    CCPJNum += item.PartsNum + ",";
-                }
-                item_.StorageAccessories = CCPJName;
-                item_.StorageAccessoriesNumber = CCPJNum;
+                // 摄像头配件
+                item.CameraAccessories = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "摄像头配件").Select(x => x.PartsName))
+                    : string.Empty;
+                item.CameraAccessoriesNumber = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "摄像头配件").Select(x => x.PartsNum))
+                    : string.Empty;
+
+                // 存储配件
+                item.StorageAccessories = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "存储配件").Select(x => x.PartsName))
+                    : string.Empty;
+                item.StorageAccessoriesNumber = parts != null
+                    ? string.Join(",", parts.Where(x => x.PartsType == "存储配件").Select(x => x.PartsNum))
+                    : string.Empty;
             }
 
             return Json(result);

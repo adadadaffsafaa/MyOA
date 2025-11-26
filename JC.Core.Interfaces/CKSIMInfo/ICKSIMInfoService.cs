@@ -57,8 +57,18 @@ namespace JC.Core.Interfaces.CKSIMInfo
         /// 导入excel
         /// </summary>
         /// <param name="files"></param>
+        /// <param name="id"></param>
+        /// <param name="username"></param>
+        /// <param name="importAll">是否导入全部（包含已存在的ID），true=导入全部，false=仅导入未存在的ID</param>
         /// <returns></returns>
-        Task<string> UploadFiles(IFormFile files, string id,string username);
+        Task<string> UploadFiles(IFormFile files, string id, string username, bool importAll = false);
+
+        /// <summary>
+        /// 校验导入的ID是否已存在于basicinformation的TerminalID，以及Excel表格本身是否有重复的ID
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns>返回校验结果</returns>
+        Task<CheckUploadFilesResult> CheckUploadFiles(IFormFile files);
 
     }
 }

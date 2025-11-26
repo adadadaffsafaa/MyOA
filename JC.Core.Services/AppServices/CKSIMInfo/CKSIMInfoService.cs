@@ -605,11 +605,93 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
 
 
         /// <summary>
+        /// 校验导入的ID是否已存在于basicinformation的TerminalID，以及Excel表格本身是否有重复的ID
+        /// </summary>
+        /// <param name="files"></param>
+        /// <returns>返回校验结果</returns>
+        public async Task<CheckUploadFilesResult> CheckUploadFiles(IFormFile files)
+        {
+            var result = new CheckUploadFilesResult();
+            try
+            {
+                var formFile = files;
+                if (formFile.Length > 0)
+                {
+                    string column = "车牌/佳创号(必填),ID(必填),SIM,合同号,证明编号";
+                    DataTable data = ExcelHelper.ExcelToDataTable(formFile.FileName, "ID-SIM等资料表", true, formFile.OpenReadStream());
+                    
+                    // 验证列表字段
+                    bool flag = ExcelHelper.ContainAllColumns(data, column);
+                    if (!flag)
+                    {
+                        result.Success = false;
+                        result.ErrorMessage = "列表字段不符合，请核对ID-SIM等资料表列表字段";
+                        return result;
+                    }
+
+                    // 收集所有ID
+                    List<string> ids = new List<string>();
+                    int sum = 0;
+                    foreach (DataRow rows in data.Rows)
+                    {
+                        if (sum == 0)
+                        {
+                            sum++;
+                            continue;
+                        }
+                        sum++;
+
+                        string equipmentId = rows["ID(必填)"]?.ToString()?.Trim();
+                        if (!string.IsNullOrEmpty(equipmentId))
+                        {
+                            ids.Add(equipmentId);
+                        }
+                    }
+
+                    // 检查Excel表格本身是否有重复的ID
+                    var duplicateIds = ids.GroupBy(x => x)
+                        .Where(g => g.Count() > 1)
+                        .Select(g => g.Key)
+                        .ToList();
+
+                    if (duplicateIds.Any())
+                    {
+                        result.Success = false;
+                        result.ErrorMessage = "导入失败，以下ID重复：" + string.Join("、", duplicateIds);
+                        result.DuplicateIds = duplicateIds;
+                        return result;
+                    }
+
+                    // 查询basicinformation表中已存在的TerminalID
+                    if (ids.Any())
+                    {
+                        result.ExistingIds = await _context.BasicInformation
+                            .Where(x => !x.IsDeleted && ids.Contains(x.TerminalID))
+                            .Select(x => x.TerminalID)
+                            .Distinct()
+                            .ToListAsync();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Success = false;
+                result.ErrorMessage = "文件校验错误：" + ex.Message;
+                throw;
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// 导入excel
         /// </summary>
         /// <param name="files"></param>
+        /// <param name="id"></param>
+        /// <param name="username"></param>
+        /// <param name="importAll">是否导入全部（包含已存在的ID），true=导入全部，false=仅导入未存在的ID</param>
         /// <returns></returns>
-        public async Task<string> UploadFiles(IFormFile files, string id, string username)
+        public async Task<string> UploadFiles(IFormFile files, string id, string username, bool importAll = false)
         {
             //导入数据总数
             int sum = 0;
@@ -634,6 +716,50 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                     //列表字段不符合直接返回
                     if (!flag) return "列表字段不符合，请核对ID-SIM等资料表列表字段";
 
+                    // 先收集所有ID，检查Excel表格本身是否有重复的ID
+                    List<string> allIds = new List<string>();
+                    int tempSum = 0;
+                    foreach (DataRow tempRow in data.Rows)
+                    {
+                        if (tempSum == 0)
+                        {
+                            tempSum++;
+                            continue;
+                        }
+                        tempSum++;
+                        string equipmentId = tempRow["ID(必填)"]?.ToString()?.Trim();
+                        if (!string.IsNullOrEmpty(equipmentId))
+                        {
+                            allIds.Add(equipmentId);
+                        }
+                    }
+
+                    // 检查Excel表格本身是否有重复的ID
+                    var duplicateIds = allIds.GroupBy(x => x)
+                        .Where(g => g.Count() > 1)
+                        .Select(g => g.Key)
+                        .ToList();
+
+                    if (duplicateIds.Any())
+                    {
+                        return "导入失败，以下ID重复：" + string.Join("、", duplicateIds);
+                    }
+
+                    // 如果importAll为false，需要先校验并获取已存在的ID列表
+                    List<string> existingIds = new List<string>();
+                    if (!importAll)
+                    {
+                        // 查询basicinformation表中已存在的TerminalID
+                        if (allIds.Any())
+                        {
+                            existingIds = await _context.BasicInformation
+                                .Where(x => !x.IsDeleted && allIds.Contains(x.TerminalID))
+                                .Select(x => x.TerminalID)
+                                .Distinct()
+                                .ToListAsync();
+                        }
+                    }
+
                     foreach (DataRow rows in data.Rows)
                     {
                         if (sum == 0)
@@ -643,6 +769,14 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                         }
                         dr = rows;
                         sum++;
+
+                        string equipmentId = rows["ID(必填)"]?.ToString()?.Trim();
+                        
+                        // 如果importAll为false，且当前ID已存在，则跳过
+                        if (!importAll && !string.IsNullOrEmpty(equipmentId) && existingIds.Contains(equipmentId))
+                        {
+                            continue;
+                        }
 
                         CKSIMInfoEntity sptCKSIMInfo = new CKSIMInfoEntity();
 
@@ -656,14 +790,14 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                         {
                             sptCKSIMInfo.CarNum = rows["车牌/佳创号(必填)"].ToString();
                         }
-                        if (rows["ID(必填)"].ToString() == null || rows["ID(必填)"].ToString() == "")
+                        if (string.IsNullOrEmpty(equipmentId))
                         {
 
                             return "ID为必填";
                         }
                         else
                         {
-                            sptCKSIMInfo.EquipmentID = rows["ID(必填)"].ToString();
+                            sptCKSIMInfo.EquipmentID = equipmentId;
                         }
                         //if (rows["SIM(必填)"].ToString() != null|| rows["SIM(必填)"].ToString() != "")
                         //{

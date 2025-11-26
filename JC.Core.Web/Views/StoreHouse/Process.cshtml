@@ -362,6 +362,74 @@
 
              //导入
         function Upload() {
+            var fileUpload = $("#input-b9").get(0);
+            var files = fileUpload.files;
+            if (files.length === 0) {
+                alert("请选择要上传的文件");
+                return;
+            }
+
+            var data = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                data.append(files[i].name, files[i]);
+            }
+
+            // 先校验ID是否已存在
+            $.ajax({
+                type: "POST",
+                url: "/CKSIMInfo/CheckUploadFiles",
+                contentType: false,
+                processData: false,
+                data: data,
+                success: function (result) {
+                    // 检查Excel表格本身是否有重复的ID
+                    if (!result.success) {
+                        // Excel表格中有重复的ID，直接显示错误信息
+                        alert(result.errorMessage || "导入失败，表格中存在重复的ID");
+                        return;
+                    }
+
+                    // 检查basicinformation表中是否已存在ID
+                    if (result.existingIds && result.existingIds.length > 0) {
+                        // 有已存在的ID，弹窗让用户选择
+                        var idsText = result.existingIds.join("、");
+                        var message = "检测到以下ID已存在于基础资料表中：<br/>" + idsText + "<br/><br/>请选择导入方式：";
+                        
+                        var content = '<div style="padding: 20px;">' + message + '</div>';
+                        parent.layer.open({
+                            type: 1,
+                            title: '导入确认',
+                            area: ['500px', '300px'],
+                            content: content,
+                            btn: ['导入全部（包含已存在的）', '仅导入未存在的ID', '取消'],
+                            btn1: function(index) {
+                                // 导入全部
+                                parent.layer.close(index);
+                                doUpload(true);
+                            },
+                            btn2: function(index) {
+                                // 仅导入未存在的ID
+                                parent.layer.close(index);
+                                doUpload(false);
+                            },
+                            btn3: function(index) {
+                                // 取消
+                                parent.layer.close(index);
+                            }
+                        });
+                    } else {
+                        // 没有已存在的ID，直接导入
+                        doUpload(true);
+                    }
+                },
+                error: function () {
+                    alert("文件校验错误");
+                }
+            });
+        }
+
+        // 执行导入
+        function doUpload(importAll) {
             $("#btnUpload1").show();
             $("#btnUpload").hide();
             var height = $(window).height();
@@ -373,27 +441,24 @@
             var files = fileUpload.files;
             var data = new FormData();
             for (var i = 0; i < files.length; i++) {
-                data.append(files[i].name,files[i]);
+                data.append(files[i].name, files[i]);
             }
             var id = $("#installId").val();//获得当前单id
             console.log(id);
             $.ajax({
                 type: "POST",
-
-                url:"/CKSIMInfo/UploadFiles?id=" + id,
+                url: "/CKSIMInfo/UploadFiles?id=" + id + "&importAll=" + importAll,
                 contentType: false,
                 processData: false,
                 data: data,
                 success: function (message) {
-
                     alert(message);
                     console.log("返回的信息：" + message);
                     $("#btnUpload").show();
                     $("#btnUpload1").hide();
                     var str = message.indexOf("导入成功");
 
-                    if (str != -1)
-                    {
+                    if (str != -1) {
                         window.location.href = "/StoreHouse/Process?id=" + id;
                     }
                 },
@@ -401,8 +466,7 @@
                     $("#btnUpload").show();
                     $("#btnUpload1").hide();
                     alert("文件上传错误");
-
-                 }
+                }
             });
         }
 
