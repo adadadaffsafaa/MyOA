@@ -77,15 +77,22 @@
                         </div>
                     </div>
 
-                    <label class="col-sm-2 control-label">安装级别：</label>
+                    <label class="col-sm-2 control-label">
+                        安装级别：
+                    </label>
                     <div class="col-sm-3">
-                        <select id="installLevel" name="installLevel" class="form-control" placeholder="">
-                            <option value="立即" selected="selected">立即</option>
-                            <option value="常规">常规</option>
+                        @{
+                            var installLevelOptions = new[] { "立即", "常规"};
+                            var isInstallLevelFreight = Model?.installLevel;
+                        }
+                        <select id="GpsDeviceMode" name="GpsDeviceMode" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isInstallLevelFreight) || !installLevelOptions.Contains(isInstallLevelFreight))">请选择</option>
+                            @foreach (var installLevelOption in installLevelOptions)
+                            {
+                                <option value="@installLevelOption" selected="@(isInstallLevelFreight == installLevelOption)">@installLevelOption</option>
+                            }
                         </select>
-                        <span asp-validation-for="installLevel"></span>
                     </div>
-
                 </div>
                 
                 <div class="form-group">
@@ -255,7 +262,64 @@
 
         //var ddr = year + "-" + month + "-" + date + " " + hour + ":" + miunte + ":" + second;
         var ddr = year + "-" + month + "-" + date
-        $("#installTime").val(ddr);
+        
+        // 如果已派单，加载已派单的数据到页面
+        var technicalServiceID = '@(Model.TechnicalServiceID ?? "")';
+        var technicalService = '@(Model.TechnicalService ?? "")';
+        var installTime = '@(Model.installTime?.ToString("yyyy-MM-dd") ?? "")';
+
+        // 设置安装时间（如果有值则使用，否则使用当前日期）
+        if (installTime && installTime != '') {
+            $("#installTime").val(installTime);
+        } else {
+            $("#installTime").val(ddr);
+        }
+
+        // 设置技术人员（如果已派单且有技术人员ID）
+        if (technicalServiceID && technicalServiceID != '') {
+            // 将隐藏字段的值设置好
+            $("#TechnicalServiceID").val(technicalServiceID);
+            $("#TechnicalService").val(technicalService);
+            
+            // 根据ID加载技术人员下拉框
+            var technicalServiceIDArray = technicalServiceID.split(',');
+            var technicalServiceArray = technicalService ? technicalService.split(',') : [];
+            
+            // 获取技术人员列表
+            $.ajax({
+                url: "/Install/GetJFUser",
+                dataType: "json",
+                async: true,
+                type: "Post",
+                success: function (req) {
+                    // 为每个技术人员ID创建下拉框
+                    for (var i = 0; i < technicalServiceIDArray.length; i++) {
+                        var techId = technicalServiceIDArray[i].trim();
+                        if (techId) {
+                            // 创建技术人员行
+                            var tables = $('#addDIV_JF');
+                            var addtr = $("<div class='form-group repTechnicalService' id='HDiv" + numJF + "' name='HDiv'>" +
+                                "<label class='col-sm-2 control-label'>技术姓名：</label>" +
+                                "<div class='col-sm-3'>" +
+                                "<select id='TechnicalService" + numJF + "' name='TechnicalService_' class='form-control'>" +
+                                "</select>" +
+                                "</div >" +
+                                "<button class='btn btn-danger ' style='width:10%;height:10%'  type='button' onclick='del_JF($(this))'><i class='layui-icon layui-icon-delete'></i>删除</button>" +
+                                "</div>");
+                            addtr.appendTo(tables);
+
+                            // 填充下拉框选项
+                            for (var j = 0; j < req.length; j++) {
+                                var isSelected = req[j].id == techId ? "selected" : "";
+                                $("#TechnicalService" + numJF).append("<option " + isSelected + " value='" + req[j].id + "'>" + req[j].value + "</option>");
+                            }
+                            numJF += 1;
+                        }
+                    }
+                }
+            });
+        }
+
         //表单校验
         function checkData() {
             console.log("正在校验表单...");

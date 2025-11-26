@@ -516,6 +516,19 @@ namespace JC.Core.Web.Controllers
                     technicalServiceSmsNoticeTelephone = install?.VehicleOwnerTel;
                 }
                 model.TechnicalServiceSmsNoticeTelephone = technicalServiceSmsNoticeTelephone;
+
+                // 如果已派单，加载已派单的数据
+                if (data.XTYNDistributeLeaflets == "是")
+                {
+                    model.XMPerson = data.XMPerson;
+                    model.TechnicalServiceID = data.TechnicalServiceID;
+                    model.TechnicalService = data.TechnicalService;
+                    model.installLevelRegion = data.installLevelRegion;
+                    model.installLevel = data.installLevel ?? "立即";
+                    model.InstallAddress = data.InstallAddress;
+                    model.installTime = data.installTime;
+                    model.VehicleUserPhone = data.VehicleUserPhone;
+                }
             }
             return View(model);
         }
