@@ -476,7 +476,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 }
 
                 // 更新或创建CarDataLibrary的附件（完全替换，不合并）
-                await UpdateOrCreateCarDataLibraryAsync(dto.CarNum, allAttachments, creator, true);
+                await UpdateOrCreateCarDataLibraryAsync(dto.CarNum, dto.CarType, dto.CustomerUnit, allAttachments, creator, true);
 
                 // 处理客户公共附件（行业车）
                 if (!string.IsNullOrEmpty(carType) && carType == "行业车" && !string.IsNullOrEmpty(customerArchivesId))
@@ -571,7 +571,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 }
 
                 // 更新或创建CarDataLibrary的附件（完全替换，不合并）
-                await UpdateOrCreateCarDataLibraryAsync(newCarNum, allAttachments, updater, true);
+                await UpdateOrCreateCarDataLibraryAsync(newCarNum, dto.CarType, dto.CustomerUnit, allAttachments, updater, true);
 
                 // 处理客户公共附件（行业车）
                 if (!string.IsNullOrEmpty(carType) && carType == "行业车" && !string.IsNullOrEmpty(customerArchivesId))
@@ -1318,7 +1318,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
         /// <param name="userId">操作人</param>
         /// <param name="replaceAll">是否完全替换（true：完全替换，false：合并）</param>
         /// <returns></returns>
-        public async Task<bool> UpdateOrCreateCarDataLibraryAsync(string carNum, List<AttachmentDto> attachments, string userId, bool replaceAll = false)
+        public async Task<bool> UpdateOrCreateCarDataLibraryAsync(string carNum, string carType, string customerUnit, List<AttachmentDto> attachments, string userId, bool replaceAll = false)
         {
             try
             {
@@ -1340,6 +1340,8 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     carDataLibrary = new CarDataLibraryEntity
                     {
                         CarNum = carNum,
+                        CarType = carType,
+                        CustomerUnit = customerUnit,
                         Remarks = $"从转网任务创建 - {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
                     };
                     carDataLibrary.Init();

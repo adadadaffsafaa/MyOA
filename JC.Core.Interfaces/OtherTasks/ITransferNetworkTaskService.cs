@@ -135,16 +135,6 @@ namespace JC.Core.Interfaces.OtherTasks
         Task<(string tempFilePath, string fileName)> BatchDownloadFilesAsStreamAsync(List<string> ids);
 
         /// <summary>
-        /// 更新或创建CarDataLibrary的附件
-        /// </summary>
-        /// <param name="carNum">车牌号</param>
-        /// <param name="attachments">附件列表</param>
-        /// <param name="userId">操作人</param>
-        /// <param name="replaceAll">是否完全替换（true：完全替换，false：合并）</param>
-        /// <returns></returns>
-        Task<bool> UpdateOrCreateCarDataLibraryAsync(string carNum, List<AttachmentDto> attachments, string userId, bool replaceAll = false);
-
-        /// <summary>
         /// 获取处理页面DTO
         /// </summary>
         /// <param name="id">主键</param>
