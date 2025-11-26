@@ -666,10 +666,12 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                     if (ids.Any())
                     {
                         result.ExistingIds = await _context.BasicInformation
-                            .Where(x => !x.IsDeleted && ids.Contains(x.TerminalID))
-                            .Select(x => x.TerminalID)
-                            .Distinct()
-                            .ToListAsync();
+                                             .Where(x => !x.IsDeleted
+                                                 && x.TerminalID.Length >= 12
+                                                 && ids.Contains(x.TerminalID))
+                                             .Select(x => x.TerminalID)
+                                             .Distinct()
+                                             .ToListAsync();
                     }
                 }
             }
@@ -753,7 +755,9 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                         if (allIds.Any())
                         {
                             existingIds = await _context.BasicInformation
-                                .Where(x => !x.IsDeleted && allIds.Contains(x.TerminalID))
+                                 .Where(x => !x.IsDeleted
+                                            && x.TerminalID.Length >= 12
+                                            && allIds.Contains(x.TerminalID))
                                 .Select(x => x.TerminalID)
                                 .Distinct()
                                 .ToListAsync();

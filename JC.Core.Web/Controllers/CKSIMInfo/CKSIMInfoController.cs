@@ -287,7 +287,7 @@ namespace JC.Core.Web.CKSIMInfo.Controllers
         [IgnoreRightFilter]
         public async Task<IActionResult> CheckEquipmentId(string equipmentId)
         {
-            if (equipmentId.IsBlank())
+            if (equipmentId.IsBlank() || equipmentId.Length < 12)
             {
                 return Json(new { exists = false });
             }
