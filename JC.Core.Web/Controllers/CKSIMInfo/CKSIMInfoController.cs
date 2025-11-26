@@ -278,5 +278,25 @@ namespace JC.Core.Web.CKSIMInfo.Controllers
             return Json("导入失败");
         }
 
+        /// <summary>
+        /// 校验设备ID是否已存在于基础资料的TerminalID
+        /// </summary>
+        /// <param name="equipmentId">设备ID</param>
+        /// <returns></returns>
+        [HttpGet]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> CheckEquipmentId(string equipmentId)
+        {
+            if (equipmentId.IsBlank())
+            {
+                return Json(new { exists = false });
+            }
+
+            var exists = await _context.BasicInformation
+                .AnyAsync(x => !x.IsDeleted && x.TerminalID == equipmentId);
+
+            return Json(new { exists });
+        }
+
     }
 }

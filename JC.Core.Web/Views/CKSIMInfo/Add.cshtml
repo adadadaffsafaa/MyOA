@@ -235,7 +235,25 @@
                 return false;
             }
 
+            var existsInBasicInformation = false;
+            $.ajax({
+                url: "@Url.Action("CheckEquipmentId", "CKSIMInfo")",
+                type: "GET",
+                data: { equipmentId: $("#EquipmentID").val() },
+                async: false,
+                success: function (res) {
+                    existsInBasicInformation = res && res.exists;
+                },
+                error: function () {
+                    existsInBasicInformation = false;
+                }
+            });
 
+            if (existsInBasicInformation) {
+                return confirm("该设备ID在基础资料中已存在，是否继续添加？");
+            }
+
+            return true;
         }
 
 
