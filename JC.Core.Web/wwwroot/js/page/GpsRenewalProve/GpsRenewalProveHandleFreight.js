@@ -297,6 +297,10 @@ $(document).ready(function () {
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
             }
         },
+        // 设置默认查询参数，默认显示"待处理"状态的数据
+        postData: {
+            FreightHandleState: "待处理"
+        }
     };
     JucheapGrid.Load(config);
 
@@ -306,4 +310,12 @@ $(document).ready(function () {
     $("#table_list").jqGrid('setFrozenColumns');
     $(".frozen-div").css("top", "0px");
     $(".frozen-bdiv").css("top", "38.5px");
+
+    // 页面加载时默认显示"待处理"状态的数据
+    // 设置默认查询条件并触发搜索
+    $("#FreightHandleState").val("待处理");
+    // 延迟执行搜索，确保表格已初始化完成
+    setTimeout(function () {
+        searchData();
+    }, 100);
 });
