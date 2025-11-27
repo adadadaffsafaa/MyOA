@@ -1,136 +1,71 @@
 ﻿@model JC.Core.Models.CustomerArchivesDto
 
 @{
-    ViewBag.Title = "编辑";
+    ViewBag.Title = "查看";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
 
 <style>
-    .form-group .input-group {
-        padding-left: 15px;
-        padding-right: 15px;
-    }
-
-     .form-control, input[type="text"] {
-        background-color: #e5e6e7;
-    }
+    .customer-archives-detail p { margin: 8px 0; }
+    .customer-archives-detail hr { margin: 16px 0; }
+    .break-all { word-break: break-all; white-space: pre-wrap; }
 </style>
 
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
-        <div class="ibox-content" style="width:98%">
-            @using (Html.BeginForm("Edit", "CustomerArchives", FormMethod.Post, new { @class = "form-horizontal" }))
+        <div class="ibox-content customer-archives-detail" style="width:98%">
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>@Html.DisplayNameFor(m => m.CustomerUnit)：</strong>@Model.CustomerUnit</p>
+                    <p><strong>@Html.DisplayNameFor(m => m.CustomerType)：</strong>@Model.CustomerType</p>
+                    <p><strong>客户分类：</strong>@Model.IsIntentionStr</p>
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>客户级别：</strong>@Model.CustomerLevelStr</p>
+                    <p><strong>@Html.DisplayNameFor(m => m.BelongingBusiness)：</strong>@Model.BelongingBusiness</p>
+                    <p><strong>@Html.DisplayNameFor(m => m.CarSum)：</strong>@Model.CarSum</p>
+                </div>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>@Html.DisplayNameFor(m => m.Principal)：</strong>@Model.Principal</p>
+                    <p><strong>@Html.DisplayNameFor(m => m.PrincipalPhone)：</strong>@Model.PrincipalPhone</p>
+                    <p><strong>@Html.DisplayNameFor(m => m.PrincipalDuty)：</strong>@Model.PrincipalDuty</p>
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>@Html.DisplayNameFor(m => m.FirstSigner)：</strong>@Model.FirstSigner</p>
+                    <p><strong>第一签约时间：</strong>@Model.FirstSigningTimeStr</p>
+                </div>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>合同开始时间：</strong>@Model.ContractStartDateStr</p>
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>合同结束时间：</strong>@Model.ContractExpireDateStr</p>
+                </div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.Address))
             {
-                @Html.HiddenFor(m => m.Id)
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerUnit)</label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.CustomerUnit, new { @class = "form-control", placeholder = "" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">客户分类</label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.IsIntentionStr, new { @class = "form-control", placeholder = "" })
-                        </div>
-                        <label class="col-sm-2 control-label">客户级别</label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.CustomerLevelStr, new { @class = "form-control", placeholder = "" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CustomerType)</label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.CustomerType, new { @class = "form-control", placeholder = "" })
-                        </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.Principal)</label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.Principal, new { @class = "form-control", placeholder = "" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalPhone)</label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.PrincipalPhone, new { @class = "form-control", placeholder = "" })
-                        </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.PrincipalDuty)</label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.PrincipalDuty, new { @class = "form-control", placeholder = "" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigner)</label>
-                        <div class="col-sm-3 input-group">
-                            @Html.TextBoxFor(m => m.FirstSigner, new { @class = "form-control", placeholder = "" })
-                        </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.FirstSigningTime)</label>
-                        <div class="col-sm-3">
-                            <input id="FirstSigningTime" name="FirstSigningTime" class="form-control" value="@Model.FirstSigningTimeStr" />
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractStartDate)</label>
-                        <div class="col-sm-3">
-                            <input id="ContractStartDate" name="ContractStartDate" class="form-control" value="@Model.ContractStartDateStr" />
-                        </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ContractExpireDate)</label>
-                        <div class="col-sm-3">
-                            <input id="ContractExpireDate" name="ContractExpireDate" class="form-control" value="@Model.ContractExpireDateStr" />
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
-                        <div class="col-sm-3">
-                            @Html.TextBoxFor(m => m.BelongingBusiness, new { @class = "form-control", placeholder = "" })
-                        </div>
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.CarSum)</label>
-                        <div class="col-sm-3">
-                            <input id="CarSum" name="CarSum" class="form-control" value="@Model.CarSum" />
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">客户地址:</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = "", rows = "2" })
-                            @Html.ValidationMessageFor(m => m.Address)
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">车牌信息</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.CarNumArrayStr, new { @class = "form-control", placeholder = "", rows = "5" })
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.ModifiedContents)</label>
-                        <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.ModifiedContents, new { @class = "form-control", placeholder = "", rows = "7" })
-                        </div>
-                    </div>
-                </div>
-                <div style="margin-bottom:165px;"></div>
-                <div class="box_btm" style="margin-top:100px">
-                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
-                </div>
+                <hr />
+                <p class="break-all"><strong>@Html.DisplayNameFor(m => m.Address)：</strong>@Model.Address</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.CarNumArrayStr))
+            {
+                <hr />
+                <p class="break-all"><strong>车牌信息：</strong>@Model.CarNumArrayStr</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Enclosure))
+            {
+                <hr />
+                <p class="break-all"><strong>@Html.DisplayNameFor(m => m.Enclosure)：</strong>@Model.Enclosure</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.ModifiedContents))
+            {
+                <hr />
+                <p class="break-all"><strong>@Html.DisplayNameFor(m => m.ModifiedContents)：</strong>@Model.ModifiedContents</p>
             }
         </div>
     </div>
@@ -139,20 +74,15 @@
 @section styles{
     <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
 }
+
 @section scripts{
     <environment names="Development">
         <script src="~/js/jquery.validate.js"></script>
         <script src="~/js/jquery.validate.unobtrusive.js"></script>
-        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/base.js"></script>
     </environment>
     <environment names="Staging,Production">
         <script src="~/js/validate.min.js" asp-append-version="true"></script>
         <script src="~/js/base.min.js" asp-append-version="true"></script>
     </environment>
-    <script>
-        $("#btnBack").bind("click", function (e) {
-            var index = parent.layer.getFrameIndex(window.name); //先得到当前iframe层的索引
-            parent.layer.close(index); //再执行关闭
-        });
-    </script>
 }

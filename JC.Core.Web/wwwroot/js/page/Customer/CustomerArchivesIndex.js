@@ -348,7 +348,7 @@ function selectModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/CustomerArchives/select?id=' + id],
-            area: ['90%', '95%'],
+            area: ['50%', '95%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
