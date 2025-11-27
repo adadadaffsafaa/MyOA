@@ -81,7 +81,7 @@ function selectModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/InstallAccount/select?id=' + id],
-            area: ['90%', '97%'],
+            area: ['50%', '80%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
