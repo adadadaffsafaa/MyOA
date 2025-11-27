@@ -1338,11 +1338,10 @@ namespace JC.Core.Services.AppServices
             var queryList = await query.ToListAsync();
             if (!queryList.Any())
                 return new PagedResult<InstallPaymentDto>(filters.page, 0);
-
             // 查询 InstallAccount，字典化避免重复查找
-            var installAccountIds = queryList.Select(x => x.InstallAccountId).Distinct().ToList();
+            var installAccountIds = queryList.Where(x => x.InstallAccountId != null).Select(x => x.InstallAccountId).Distinct().ToList();
             var installAccountDict = await _context.InstallAccount
-                .Where(x => installAccountIds.Contains(x.Id))
+                .Where(x => x.Id != null && installAccountIds.Contains(x.Id))
                 .ToDictionaryAsync(x => x.Id, x => x.InstallFee);
 
             var querySelect = queryList.Select(x => new InstallPaymentDto
@@ -1368,7 +1367,7 @@ namespace JC.Core.Services.AppServices
                 FirstSigningTime = x.FirstSigningTime,
                 InstallDate = x.InstallDate,
                 InstallFee = x.InstallFee,
-                InstallAccountFee = installAccountDict.TryGetValue(x.InstallAccountId, out var fee) ? fee : 0,
+                InstallAccountFee = x.InstallAccountId.IsNotBlank() ? (installAccountDict.TryGetValue(x.InstallAccountId, out var fee) ? fee : 0) : 0,
                 NextTimePayDate = x.NextTimePayDate,
                 EntryAmount = x.EntryAmount,
                 EntryDate = x.EntryDate,
