@@ -248,7 +248,7 @@ function selectModel(id) {
             skin: 'demo-class',
             type: 2,
             content: ['/BasicInformation/select?id=' + id],
-            area: ['90%', '95%'],
+            area: ['50%', '90%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
