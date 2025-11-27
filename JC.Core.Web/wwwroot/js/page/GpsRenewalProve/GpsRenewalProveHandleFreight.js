@@ -67,31 +67,80 @@ function searchData() {
 
 //处理操作方法
 function handleModel(id, carNum) {
+    //创建自定义弹窗HTML
+    var html = '<div style="padding: 20px;">' +
+        '<div style="margin-bottom: 15px;">' +
+        '<label style="display: block; margin-bottom: 5px;">处理状态：</label>' +
+        '<select id="handleFreightState" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 4px;">' +
+        '<option value="已处理" selected>已处理</option>' +
+        '<option value="缺资料">缺资料</option>' +
+        '</select>' +
+        '</div>' +
+        '<div style="margin-bottom: 15px;">' +
+        '<label style="display: block; margin-bottom: 5px;">备注：</label>' +
+        '<textarea id="handleRemarks" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 4px; min-height: 80px; resize: vertical;" placeholder="当选择缺资料时，备注为必填项"></textarea>' +
+        '</div>' +
+        '</div>';
+
     //弹窗提示信息框
-    parent.layer.confirm("是否已经更改车牌号为" + carNum + "的货运时间了", {
-        title: ['处理操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-        area: ['400px', '200px'],
-        btn: ['确认', '取消']
-    }, function (index) {
-        parent.layer.close(index);
-        $('#loading').show();
-        layer.msg("正在处理中...");
-        $.ajax({
-            type: 'POST',
-            url: '/GpsRenewalProve/HandleGpsRenewalProveFreightData',	//这是后端接口的url
-            data: { id: id },
-            dataType: 'json',
-            success: function (res) {
-                $('#loading').hide();
-                if (res) {
-                    layer.msg("处理完成");
-                    $("#table_list").trigger("reloadGrid");
-                } else {
-                    layer.msg("处理失败");
-                    return false;
-                }
+    var layerIndex = parent.layer.open({
+        type: 1,
+        title: ['处理操作', 'font-size:11px;background:#62A1DD'],
+        area: ['450px', '380px'],
+        content: html,
+        btn: ['确认', '取消'],
+        yes: function (index) {
+            // 从弹窗DOM中获取值，使用parent.$在父窗口中查找
+            var freightHandleState = parent.$('#handleFreightState').val();
+            var remarks = parent.$('#handleRemarks').val() || '';
+
+            //验证：当选择缺资料时，备注必填
+            if (freightHandleState === '缺资料' && (!remarks || remarks.trim() === '')) {
+                layer.msg("选择缺资料时，备注为必填项", { icon: 2 });
+                return false; // 返回false阻止弹窗关闭
             }
-        });
+
+            parent.layer.close(index);
+            $('#loading').show();
+            layer.msg("正在处理中...");
+            $.ajax({
+                type: 'POST',
+                url: '/GpsRenewalProve/HandleGpsRenewalProveFreightData',	//这是后端接口的url
+                data: {
+                    id: id,
+                    freightHandleState: freightHandleState,
+                    freightHandleRemarks: remarks || '' // 确保备注不为undefined
+                },
+                dataType: 'json',
+                success: function (res) {
+                    $('#loading').hide();
+                    if (res) {
+                        layer.msg("处理完成");
+                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg("处理失败");
+                        return false;
+                    }
+                }
+            });
+        },
+        btn2: function (index) {
+            parent.layer.close(index);
+        },
+        success: function (layero, index) {
+            //监听下拉框变化，控制备注必填
+            parent.$('#handleFreightState').on('change', function () {
+                var state = parent.$(this).val();
+                var remarksInput = parent.$('#handleRemarks');
+                if (state === '缺资料') {
+                    remarksInput.attr('required', 'required');
+                    remarksInput.css('border-color', '#f56c6c');
+                } else {
+                    remarksInput.removeAttr('required');
+                    remarksInput.css('border-color', '#ddd');
+                }
+            });
+        }
     });
 }
 
@@ -107,31 +156,79 @@ $("#BatchHandle").click(function () {
             dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    parent.layer.confirm("是否已经更改选中" + idsArray.length + "条证明的货运时间", {
-                        title: ['处理操作', 'font-size:11px;background:#62A1DD'], //背景色为#62A1DD，字体为15px
-                        area: ['400px', '200px'],
-                        btn: ['确认', '取消']
-                    }, function (index) {
-                        parent.layer.close(index);
+                    //创建自定义弹窗HTML
+                    var html = '<div style="padding: 20px;">' +
+                        '<div style="margin-bottom: 15px;">' +
+                        '<label style="display: block; margin-bottom: 5px;">处理状态：</label>' +
+                        '<select id="batchHandleFreightState" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 4px;">' +
+                        '<option value="已处理" selected>已处理</option>' +
+                        '<option value="缺资料">缺资料</option>' +
+                        '</select>' +
+                        '</div>' +
+                        '<div style="margin-bottom: 15px;">' +
+                        '<label style="display: block; margin-bottom: 5px;">备注：</label>' +
+                        '<textarea id="batchHandleRemarks" style="width: 100%; padding: 5px; border: 1px solid #ddd; border-radius: 4px; min-height: 80px; resize: vertical;" placeholder="当选择缺资料时，备注为必填项"></textarea>' +
+                        '</div>' +
+                        '</div>';
 
-                        $('#loading').show();
-                        layer.msg("正在处理中...");
-                        $.ajax({
-                            type: 'POST',
-                            url: '/GpsRenewalProve/HandleGpsRenewalProveFreightData',	//这是后端接口的url
-                            data: { idArray: idsArray },
-                            dataType: 'json',
-                            success: function (res) {
-                                $('#loading').hide();
-                                if (res) {
-                                    layer.msg("处理完成");
-                                    $("#table_list").trigger("reloadGrid");
-                                } else {
-                                    layer.msg("处理失败");
-                                    return false;
-                                }
+                    parent.layer.open({
+                        type: 1,
+                        title: ['批量处理操作', 'font-size:11px;background:#62A1DD'],
+                        area: ['450px', '380px'],
+                        content: html,
+                        btn: ['确认', '取消'],
+                        yes: function (index) {
+                            // 从弹窗DOM中获取值，使用parent.$在父窗口中查找
+                            var freightHandleState = parent.$('#batchHandleFreightState').val();
+                            var remarks = parent.$('#batchHandleRemarks').val() || '';
+
+                            //验证：当选择缺资料时，备注必填
+                            if (freightHandleState === '缺资料' && (!remarks || remarks.trim() === '')) {
+                                layer.msg("选择缺资料时，备注为必填项", { icon: 2 });
+                                return false; // 返回false阻止弹窗关闭
                             }
-                        });
+
+                            parent.layer.close(index);
+                            $('#loading').show();
+                            layer.msg("正在处理中...");
+                            $.ajax({
+                                type: 'POST',
+                                url: '/GpsRenewalProve/HandleGpsRenewalProveFreightData',	//这是后端接口的url
+                                data: {
+                                    idArray: idsArray,
+                                    freightHandleState: freightHandleState,
+                                    freightHandleRemarks: remarks || '' // 确保备注不为undefined
+                                },
+                                dataType: 'json',
+                                success: function (res) {
+                                    $('#loading').hide();
+                                    if (res) {
+                                        layer.msg("处理完成");
+                                        $("#table_list").trigger("reloadGrid");
+                                    } else {
+                                        layer.msg("处理失败");
+                                        return false;
+                                    }
+                                }
+                            });
+                        },
+                        btn2: function (index) {
+                            parent.layer.close(index);
+                        },
+                        success: function (layero, index) {
+                            //监听下拉框变化，控制备注必填
+                            parent.$('#batchHandleFreightState').on('change', function () {
+                                var state = parent.$(this).val();
+                                var remarksInput = parent.$('#batchHandleRemarks');
+                                if (state === '缺资料') {
+                                    remarksInput.attr('required', 'required');
+                                    remarksInput.css('border-color', '#f56c6c');
+                                } else {
+                                    remarksInput.removeAttr('required');
+                                    remarksInput.css('border-color', '#ddd');
+                                }
+                            });
+                        }
                     });
                 } else {
                     layer.msg(res.message);
@@ -174,7 +271,7 @@ $(document).ready(function () {
                 hidden: common.fieldVisible('ServeValidLastDate')
             },
             { name: 'terminalID', index: 'terminalID', width: 120, hidden: common.fieldVisible('TerminalID') },
-            { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },{ name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
+            { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') }, { name: 'belongingBusiness', index: 'belongingBusiness', width: 100, hidden: common.fieldVisible('BelongingBusiness') },
             { name: 'creator', index: 'creator', width: 100, hidden: common.fieldVisible('Creator') },
             { name: 'createDateTime', index: 'createDateTime', width: 150, hidden: common.fieldVisible('CreateDateTime') },
         ],
@@ -192,7 +289,7 @@ $(document).ready(function () {
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
                 if (handleRight == "'True'" && freightHandleState == "待处理") {
-                    auditAction += "<a onclick=\"handleModel('" + dataIDs[i] + "','" + carNum  + "')\" style='color:#337ab7'>处理</a>";
+                    auditAction += "<a onclick=\"handleModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#337ab7'>处理</a>";
                 }
 
                 auditAction += "</div>";

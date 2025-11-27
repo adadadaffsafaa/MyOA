@@ -112,6 +112,12 @@ namespace JC.Core.Data.Entity.Prove
         public string FreightHandleState { get; set; }
 
         /// <summary>
+        /// 货运处理备注
+        /// </summary>
+        [Description("货运处理备注")]
+        public string FreightHandleRemarks { get; set; }
+
+        /// <summary>
         /// 还原货运时间处理状态
         /// </summary>
         [Description("还原货运时间处理状态")]

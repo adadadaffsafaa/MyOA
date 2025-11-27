@@ -1450,7 +1450,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// <returns></returns>
         public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveHandleFreightDataListAsync(GpsRenewalProveFiters filters)
         {
-            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.IsFreight && x.FreightHandleState != "无需处理");
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.IsFreight && (x.FreightHandleState == "待处理" || x.FreightHandleState == "已处理"));
 
             query =await QueryGpsRenewalProve(query, filters, true);
 
@@ -1505,11 +1505,21 @@ namespace JC.Core.Services.AppServices.Prove
 
                 var queryList = query.ToList();
 
-                foreach(var item in queryList)
+                // 获取处理状态，默认为"已处理"
+                var freightHandleState = filters.FreightHandleState.IsNotBlank() ? filters.FreightHandleState : "已处理";
+                var currentTime = DateTime.Now;
+                var timeStr = currentTime.ToString("yyyy-MM-dd HH:mm:ss");
+
+                foreach (var item in queryList)
                 {
                     item.Freight = filters.UserName;
-                    item.FreightHandleState = "已处理";
-                    item.FreightTime = DateTime.Now;
+                    item.FreightHandleState = freightHandleState;
+                    item.FreightTime = currentTime;
+
+                    var remarkContent = $"{filters.UserName} - {timeStr} - {freightHandleState} - {filters.FreightHandleRemarks}";
+
+                    item.FreightHandleRemarks = string.Join("\n",
+                        new[] { remarkContent, item.FreightHandleRemarks}.Where(x => x.IsNotBlank()));
                 }
 
                 return await _context.SaveChangesAsync() > 0;
@@ -1517,7 +1527,7 @@ namespace JC.Core.Services.AppServices.Prove
             else
             {
                 return false;
-            }                    
+            }
 
         }
 
