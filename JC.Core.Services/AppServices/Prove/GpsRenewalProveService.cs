@@ -523,6 +523,7 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.PrintedTime = query.PrintedTime;
                 dto.IsFreightStr = query.IsFreight ? "是" : "否";
                 dto.FreightHandleState = query.FreightHandleState;
+                dto.FreightHandleRemarks = query.FreightHandleRemarks;
                 dto.Freight = query.Freight;
                 dto.FreightTime = query.FreightTime;
                 dto.GeneratedState = query.GeneratedState;
@@ -1484,6 +1485,47 @@ namespace JC.Core.Services.AppServices.Prove
         }
 
         /// <summary>
+        /// 缺资料页面
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        public async Task<PagedResult<GpsRenewalProveDto>> GpsRenewalProveMissingDataListAsync(GpsRenewalProveFiters filters)
+        {
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.InvalidatedState != "待处理" && x.IsFreight && x.FreightHandleState == "缺资料");
+
+            query = await QueryGpsRenewalProve(query, filters, true);
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+
+            var queryList = await (from g in query
+                                   select new GpsRenewalProveDto
+                                   {
+                                       Id = g.Id,
+                                       IsInvalidatedStr = g.IsInvalidated ? "是" : "否",
+                                       FreightHandleState = g.FreightHandleState,
+                                       ProveNumber = g.ProveNumber,
+                                       CarNum = g.CarNum,
+                                       TerminalID = g.TerminalID,
+                                       CarOwner = g.CarOwner,
+                                       OldServeValidLastDate = g.OldServeValidLastDate,
+                                       ServeValidStartDate = g.ServeValidStartDate,
+                                       ServeValidLastDate = g.ServeValidLastDate,
+                                       BelongingBusiness = g.BelongingBusiness,
+                                       Creator = g.Creator,
+                                       CreateDateTime = g.CreateDateTime,
+                                       FreightHandleRemarks = g.FreightHandleRemarks
+                                   }).OrderByDescending(x => x.CreateDateTime).Skip(skip).Take(filters.rows).ToListAsync();
+
+            return new PagedResult<GpsRenewalProveDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
         /// 处理GPS续费证明货运数据
         /// </summary>
         /// <param name="filters">查询过滤</param>
@@ -1508,7 +1550,7 @@ namespace JC.Core.Services.AppServices.Prove
                 // 获取处理状态，默认为"已处理"
                 var freightHandleState = filters.FreightHandleState.IsNotBlank() ? filters.FreightHandleState : "已处理";
                 var currentTime = DateTime.Now;
-                var timeStr = currentTime.ToString("yyyy-MM-dd HH:mm:ss");
+                var timeStr = currentTime.ToString("yyyy-MM-dd");
 
                 foreach (var item in queryList)
                 {
@@ -1528,6 +1570,23 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 return false;
             }
+
+        }
+
+        /// <summary>
+        /// 补充GPS续费证明货运数据
+        /// </summary>
+        /// <param name="filters">查询过滤</param>
+        /// <returns></returns>
+        public async Task<bool> SupplementGpsRenewalProveDataAsync(GpsRenewalProveFiters filters)
+        {
+            if (filters.Id.IsBlank())
+                return false;
+
+            var query =await _context.GpsRenewalProve.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == filters.Id);
+            query.FreightHandleState = "待处理";
+
+            return await _context.SaveChangesAsync() > 0;
 
         }
 

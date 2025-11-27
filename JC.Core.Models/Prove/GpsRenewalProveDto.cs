@@ -196,6 +196,12 @@ namespace JC.Core.Models.Prove
         public DateTime? FreightTime { get; set; }
 
         /// <summary>
+        /// 货运处理备注
+        /// </summary>
+        [Display(Name = "货运处理备注")]
+        public String FreightHandleRemarks { get; set; }
+
+        /// <summary>
         /// 生成电子档人
         /// </summary>
         [Display(Name = "生成电子档人")]

@@ -237,6 +237,14 @@
                 </div>
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">货运处理备注 :</label>
+                        <div class="col-sm-10">
+                            @Html.TextAreaFor(m => m.FreightHandleRemarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">申请作废备注 :</label>
                         <div class="col-sm-10">
                             @Html.TextAreaFor(m => m.InvalidatedRemarks, new { @class = "form-control text-background-color", disabled = "disabled", rows = "3" })

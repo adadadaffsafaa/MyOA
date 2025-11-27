@@ -499,6 +499,34 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// GPS续费证明缺资料页面
+        /// </summary>
+        /// <returns></returns>
+        [Description("GPS续费证明-缺资料页面")]
+        public IActionResult GpsRenewalProveMissingData()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// 缺资料页面
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-缺资料页面")]
+        public async Task<IActionResult> GpsRenewalProveMissingDataList(GpsRenewalProveFiters filters)
+        {
+            filters.UserName = User.Identity.GetLoginUserName();
+            filters.UserId = User.Identity.GetLoginUserId();
+            filters.IsSuperAdminFlag = await _roleService.IsPossessRoleNameAsync(filters.UserId, "超级管理员").ConfigureAwait(false);
+
+            var result = await _gpsRenewalProveService.GpsRenewalProveMissingDataListAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+        /// <summary>
         /// 处理GPS续费证明货运数据
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -510,6 +538,23 @@ namespace JC.Core.Web.Controllers.Prove
             filters.UserName = User.Identity.GetLoginUserName();
 
             var result = await _gpsRenewalProveService.HandleGpsRenewalProveFreightDataAsync(filters).ConfigureAwait(false);
+
+            return Json(result);
+        }
+
+
+        /// <summary>
+        /// 补充GPS续费证明货运数据
+        /// </summary>
+        /// <param name="filters">查询参数</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("GPS续费证明-处理GPS续费证明货运数据")]
+        public async Task<IActionResult> SupplementGpsRenewalProveData(GpsRenewalProveFiters filters)
+        {
+            filters.UserName = User.Identity.GetLoginUserName();
+
+            var result = await _gpsRenewalProveService.SupplementGpsRenewalProveDataAsync(filters).ConfigureAwait(false);
 
             return Json(result);
         }
