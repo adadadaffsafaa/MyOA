@@ -86,6 +86,12 @@ namespace JC.Core.Models.Enum
         升级单北斗 = 9,
 
         /// <summary>
+        /// 车辆不在线提醒
+        /// </summary>
+        [Description("车辆不在线提醒")]
+        车辆不在线提醒 = 10,
+
+        /// <summary>
         /// 自定义短信
         /// </summary>
         [Description("自定义短信")]
