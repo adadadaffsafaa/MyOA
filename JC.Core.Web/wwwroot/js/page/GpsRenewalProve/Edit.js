@@ -26,7 +26,7 @@ function selectModel(id) {
         skin: 'demo-class',
         type: 2,
         content: ['/GpsRenewalProve/SelectDetail?id=' + id],
-        area: ['90%', '95%'],
+        area: ['50%', '95%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");

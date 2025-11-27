@@ -80,7 +80,7 @@ function selectModel(id) {
         skin: 'demo-class',
         type: 2,
         content: ['/ExitWebProve/SelectDetail?id=' + id],
-        area: ['60%', '95%'],
+        area: ['50%', '80%'],
         closeBtn: 1,
         end: function () {
             $("#table_list").trigger("reloadGrid");

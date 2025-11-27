@@ -68,34 +68,34 @@
             <hr />
             <div class="row">
                 <div class="col-sm-6">
-                    <p><strong>是否打印实体证明：</strong>@Model.IsPrintedStr</p>
-                    <p><strong>打印状态：</strong>@Model.PrintedHandleState</p>
+                    <p><strong>生成电子档状态：</strong>@Model.GeneratedState</p>
+                    @if (!string.IsNullOrWhiteSpace(Model.Generated)) { <p><strong>生成电子档人：</strong>@Model.Generated</p> }
                 </div>
                 <div class="col-sm-6">
-                    @if (!string.IsNullOrWhiteSpace(Model.Printed)) { <p><strong>打印人：</strong>@Model.Printed</p> }
-                    @if (Model.PrintedTime.HasValue) { <p><strong>打印时间：</strong>@Model.PrintedTime?.ToString("yyyy-MM-dd")</p> }
+                    @if (Model.GeneratedTime.HasValue) { <p><strong>生成电子档时间：</strong>@Model.GeneratedTime?.ToString("yyyy-MM-dd")</p> }
                 </div>
             </div>
             <hr />
             <div class="row">
                 <div class="col-sm-6">
                     <p><strong>是否修改货运时间：</strong>@Model.IsFreightStr</p>
-                    <p><strong>处理修改货运时间状态：</strong>@Model.FreightHandleState</p>
+                    <p><strong>修改货运时间状态：</strong>@Model.FreightHandleState</p>
                 </div>
                 <div class="col-sm-6">
-                    @if (!string.IsNullOrWhiteSpace(Model.Freight)) { <p><strong>处理修改货运时间人：</strong>@Model.Freight</p> }
-                    @if (Model.FreightTime.HasValue) { <p><strong>处理修改货运时间：</strong>@Model.FreightTime?.ToString("yyyy-MM-dd")</p> }
+                    @if (!string.IsNullOrWhiteSpace(Model.Freight)) { <p><strong>修改货运时间人：</strong>@Model.Freight</p> }
+                    @if (Model.FreightTime.HasValue) { <p><strong>修改货运时间：</strong>@Model.FreightTime?.ToString("yyyy-MM-dd")</p> }
                 </div>
             </div>
             @if (!string.IsNullOrWhiteSpace(Model.FreightHandleRemarks)) { <p class="break-all"><strong>货运处理备注：</strong>@Model.FreightHandleRemarks</p> }
             <hr />
             <div class="row">
                 <div class="col-sm-6">
-                    <p><strong>生成电子档状态：</strong>@Model.GeneratedState</p>
-                    @if (!string.IsNullOrWhiteSpace(Model.Generated)) { <p><strong>生成电子档人：</strong>@Model.Generated</p> }
+                    <p><strong>是否打印实体证明：</strong>@Model.IsPrintedStr</p>
+                    <p><strong>打印状态：</strong>@Model.PrintedHandleState</p>
                 </div>
                 <div class="col-sm-6">
-                    @if (Model.GeneratedTime.HasValue) { <p><strong>生成电子档时间：</strong>@Model.GeneratedTime?.ToString("yyyy-MM-dd")</p> }
+                    @if (!string.IsNullOrWhiteSpace(Model.Printed)) { <p><strong>打印人：</strong>@Model.Printed</p> }
+                    @if (Model.PrintedTime.HasValue) { <p><strong>打印时间：</strong>@Model.PrintedTime?.ToString("yyyy-MM-dd")</p> }
                 </div>
             </div>
             <hr />

@@ -73,7 +73,7 @@ function selectModel(id) {
         title: "查看更换证明详情",
         offset: 'auto', skin: 'demo-class', type: 2,
         content: ['/ReplaceGpsDeviceModeProve/SelectDetail?id=' + id],
-        area: ['60%', '95%'], closeBtn: 1,
+        area: ['50%', '95%'], closeBtn: 1,
         end: function () { $("#table_list").trigger("reloadGrid"); }
     });
 }
