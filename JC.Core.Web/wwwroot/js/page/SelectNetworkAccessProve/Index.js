@@ -298,7 +298,7 @@ function selectModel(id, networkAccessProveType) {
             skin: 'demo-class',
             type: 2,
             content: ['/SelectNetworkAccessProve/SelectGPSNetworkAccessProve?id=' + id],
-            area: ['90%', '95%'],
+            area: ['50%', '95%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
@@ -312,7 +312,7 @@ function selectModel(id, networkAccessProveType) {
             skin: 'demo-class',
             type: 2,
             content: ['/SelectNetworkAccessProve/SelectIntelligentVideoNetworkAccessProve?id=' + id],
-            area: ['90%', '95%'],
+            area: ['50%', '95%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
