@@ -312,7 +312,7 @@ function selectModel(id, networkAccessProveType) {
             skin: 'demo-class',
             type: 2,
             content: ['/SelectNetworkAccessProve/SelectIntelligentVideoNetworkAccessProve?id=' + id],
-            area: ['50%', '95%'],
+            area: ['50%', '75%'],
             closeBtn: 1,
             end: function () {
                 $("#table_list").trigger("reloadGrid");
