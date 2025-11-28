@@ -2,9 +2,13 @@
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
 using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Api.DingTalk
 {
@@ -131,6 +135,83 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             }
 
             return userId;
+        }
+
+        /// <summary>
+        /// 发送钉钉工作通知给个人（支持 text / markdown）
+        /// </summary>
+        /// <param name="accessToken">token</param>
+        /// <param name="agentId">应用id</param>
+        /// <param name="userId">钉钉用户userid</param>
+        /// <param name="content">正文内容</param>
+        /// <param name="title">markdown 标题（text 模式可不传）</param>
+        /// <param name="useMarkdown">true=markdown格式，false=text格式</param>
+        public async Task<bool> SendWorkNoticeAsync(
+            string accessToken,
+            string agentId,
+            string userId,
+            string content,
+            string title,
+            bool useMarkdown)
+        {
+            var url = $"https://oapi.dingtalk.com/topapi/message/corpconversation/asyncsend_v2?access_token={accessToken}";
+
+            object msgBody;
+
+            if (useMarkdown)
+            {
+                msgBody = new
+                {
+                    msgtype = "markdown",
+                    markdown = new
+                    {
+                        title = title,
+                        text = content
+                    }
+                };
+            }
+            else
+            {
+                msgBody = new
+                {
+                    msgtype = "text",
+                    text = new
+                    {
+                        content = content
+                    }
+                };
+            }
+
+            var body = new
+            {
+                agent_id = agentId,
+                userid_list = userId,
+                msg = msgBody
+            };
+
+            var jsonBody = JsonConvert.SerializeObject(body);
+
+            using var client = new HttpClient();
+            var response = await client.PostAsync(
+                url,
+                new StringContent(jsonBody, Encoding.UTF8, "application/json")
+            );
+
+            var result = await response.Content.ReadAsStringAsync();
+            var jo = JsonConvert.DeserializeObject<DingTalkResponse>(result);
+
+            return jo != null && jo.errcode == 0;
+        }
+
+        /// <summary>
+        /// 钉钉通用响应格式
+        /// </summary>
+        private class DingTalkResponse
+        {
+            public int errcode { get; set; }
+            public string errmsg { get; set; }
+            public string request_id { get; set; }
+            public long task_id { get; set; }
         }
     }
 }

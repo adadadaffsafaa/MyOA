@@ -1,4 +1,5 @@
 ﻿using JC.Core.Infrastructure.Utilities;
+using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Api.DingTalk
 {
@@ -33,5 +34,21 @@ namespace JC.Core.Interfaces.Api.DingTalk
         /// <param name="token">调用接口凭证</param>
         /// <returns></returns>
         string GetDingTalkUserId(string code, string token);
+
+
+        /// <summary>
+        /// 发送钉钉工作通知给个人
+        /// </summary>
+        /// <param name="accessToken">token</param>
+        /// <param name="_agentId">应用id</param>
+        /// <param name="userId">钉钉用户userid</param>
+        /// <param name="content">发送内容</param>
+        Task<bool> SendWorkNoticeAsync(
+            string accessToken,
+            string agentId,
+            string userId,
+            string content,
+            string? title = "工单提醒",
+            bool useMarkdown = true);
     }
 }
