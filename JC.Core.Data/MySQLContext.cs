@@ -924,6 +924,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<PaymentSingleExportRecordEntity> PaymentSingleExportRecord { get; set; }
 
+        /// <summary>
+        /// 实体类--钉钉通知
+        /// </summary>
+        public DbSet<DingTalkNoticeEntity> DingTalkNotice { get; set; }
+
         #endregion
     }
 }
