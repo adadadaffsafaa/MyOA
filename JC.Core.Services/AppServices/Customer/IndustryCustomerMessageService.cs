@@ -1225,7 +1225,7 @@ namespace JC.Core.Services.AppServices.Customer
         /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
         /// <param name="fileName">导出表格名称</param>
         /// <returns></returns>
-        public async Task<bool> ExportPaymentRequestForm(string userName, string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName)
+        public async Task<bool> ExportPaymentRequestForm(string userName, string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName, string sidx = null, string sord = null)
         {
             bool flag = false;
             try
@@ -1299,6 +1299,23 @@ namespace JC.Core.Services.AppServices.Customer
                                 (x.NextTimePayDate.Value.Year - x.ThisTimePayDate.Value.Year) * x.ServiceFee.Value;
                         }
                     });
+                }
+
+                if (!string.IsNullOrWhiteSpace(sidx))
+                {
+                    var propertyName = sidx.Substring(0, 1).ToUpper() + (sidx.Length > 1 ? sidx.Substring(1) : string.Empty);
+                    if (string.Equals(sord, "asc", StringComparison.OrdinalIgnoreCase))
+                    {
+                        queryList = queryList.OrderBy(x => ToolUtil.GetPropertyValue(x, propertyName)).ToList();
+                    }
+                    else
+                    {
+                        queryList = queryList.OrderByDescending(x => ToolUtil.GetPropertyValue(x, propertyName)).ToList();
+                    }
+                }
+                else
+                {
+                    queryList = queryList.OrderByDescending(x => x.CarNum).ToList();
                 }
 
                 //添加Excel列头

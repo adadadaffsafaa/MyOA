@@ -108,12 +108,21 @@ function exportPaymentRequestForm(isDownloadSelfMadeNumber, idsArray, index) {
     layer.msg("正在导出...")
     var costomerUnit = $("#CostomerUnit").val();
     var feeType = $("#FeeType").val();
+    var sortName = $("#table_list").jqGrid('getGridParam', 'sortname') || '';
+    var sortOrder = $("#table_list").jqGrid('getGridParam', 'sortorder') || '';
 
     $.ajax({
         type: 'POST',
         traditional: true,
         url: '/IndustryCustomerMessage/ExportPaymentRequestForm',	//这是后端接口的url
-        data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, isDownloadSelfMadeNumber: isDownloadSelfMadeNumber },
+        data: {
+            ids: idsArray,
+            costomerUnit: costomerUnit,
+            feeType: feeType,
+            isDownloadSelfMadeNumber: isDownloadSelfMadeNumber,
+            sidx: sortName,
+            sord: sortOrder
+        },
         success: function (data) {
             $('#loading').hide();
             if (data) {

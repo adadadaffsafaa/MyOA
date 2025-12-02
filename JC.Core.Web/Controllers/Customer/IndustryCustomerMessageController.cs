@@ -210,12 +210,12 @@ namespace JC.Core.Web.Controllers.Customer
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("行业客户信息-导出付款申请")]
-        public async Task<IActionResult> ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber)
+        public async Task<IActionResult> ExportPaymentRequestForm(string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string sidx = null, string sord = null)
         {
             string fileName = $"付款申请明细-{Guid.NewGuid():N}.xlsx";
             var userName = User.Identity.GetLoginUserName();
 
-            var result =await _industryCustomerMessageService.ExportPaymentRequestForm(userName, ids, costomerUnit, feeType, isDownloadSelfMadeNumber, fileName);
+            var result =await _industryCustomerMessageService.ExportPaymentRequestForm(userName, ids, costomerUnit, feeType, isDownloadSelfMadeNumber, fileName, sidx, sord);
             return result ? Json(fileName) : Json("");
         }
 

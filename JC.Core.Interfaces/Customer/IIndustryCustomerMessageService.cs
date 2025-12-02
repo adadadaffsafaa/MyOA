@@ -112,7 +112,7 @@ namespace JC.Core.Interfaces.Customer
         /// <param name="isDownloadSelfMadeNumber">是否附带自编号</param>
         /// <param name="fileName">导出表格名称</param>
         /// <returns></returns>
-        Task<bool> ExportPaymentRequestForm(string userName, string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName);
+        Task<bool> ExportPaymentRequestForm(string userName, string[] ids, string costomerUnit, string feeType, bool isDownloadSelfMadeNumber, string fileName, string sidx = null, string sord = null);
 
         /// <summary>
         /// 查询该客户是否存在申请单
