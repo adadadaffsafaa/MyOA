@@ -19,6 +19,8 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Api.DingTalk;
 
 namespace JC.Core.Services.AppServices.OneStop
 {
@@ -26,16 +28,18 @@ namespace JC.Core.Services.AppServices.OneStop
     {
         private readonly MySQLContext _context;
         private readonly IExceptionHandlerService _exceptionHandlerService;
+        private readonly IDingTalkService _dingTalkService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="exceptionHandlerService"></param>
-        public OneStopService(MySQLContext context, IExceptionHandlerService exceptionHandlerService)
+        public OneStopService(MySQLContext context, IExceptionHandlerService exceptionHandlerService, IDingTalkService dingTalkService)
         {
             _context = context;
             _exceptionHandlerService = exceptionHandlerService;
+            _dingTalkService = dingTalkService;
         }
 
         /// <summary>
@@ -1214,12 +1218,25 @@ namespace JC.Core.Services.AppServices.OneStop
         /// <returns></returns>
         public async Task<bool> AuditAndCancelAuditAndBouncedExplain(string id, string feeType,string recordedState, string entryAuditStateRemarks, string updater, DateTime updateTime)
         {
+            var userId = string.Empty;
+            var message = string.Empty;
+            var entryTime = string.Empty;
+            decimal entryMoney = 0;
+
             if (feeType == "年审")
             {
                 var query = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
                 if (query != null)
                 {
                     var queryList = await _context.OneStopAnnualAudit.Where(x => !x.IsDeleted && x.BatchRecordedId == query.BatchRecordedId).ToListAsync();
+                    if (queryList.Any())
+                    {
+                        var first = queryList.First();
+                        userId = first.BelongsPersonId;
+                        entryTime = first.PurchaseDate.ToString("yyyy-MM-dd");
+                        entryMoney = queryList.Sum(x => x.AnnualAuditFees);
+                        message = string.Join(",", queryList.Select(x => x.CarNum));
+                    }
                     foreach (var item in queryList)
                     {
                         item.Updater = updater;
@@ -1236,6 +1253,11 @@ namespace JC.Core.Services.AppServices.OneStop
                 var query = await _context.OneStopAnnualDetection.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
                 if (query != null)
                 {
+                    userId = query.BelongsPersonId;
+                    entryTime = query.PurchaseDate.ToString("yyyy-MM-dd");
+                    entryMoney = query.DetectionFees;
+                    message = query.CarNum;
+
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
                     query.AuditName = updater;
@@ -1260,6 +1282,11 @@ namespace JC.Core.Services.AppServices.OneStop
                 var query = await _context.OneStopQualification.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
                 if (query != null)
                 {
+                    userId = query.BelongsPersonId;
+                    entryTime = query.PurchaseDate.ToString("yyyy-MM-dd");
+                    entryMoney = query.Amount;
+                    message = query.Name;
+
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
                     query.AuditName = updater;
@@ -1273,6 +1300,11 @@ namespace JC.Core.Services.AppServices.OneStop
                 var query = await _context.OneStopTransfer.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
                 if (query != null)
                 {
+                    userId = query.BelongsPersonId;
+                    entryTime = query.PurchaseDate.ToString("yyyy-MM-dd");
+                    entryMoney = query.TransferFees;
+                    message = query.CarNum;
+
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
                     query.AuditName = updater;
@@ -1286,6 +1318,11 @@ namespace JC.Core.Services.AppServices.OneStop
                 var query = await _context.OneStopBusinessLicense.Where(x => !x.IsDeleted && x.Id == id).FirstOrDefaultAsync();
                 if (query != null)
                 {
+                    userId = query.BelongsPersonId;
+                    entryTime = query.PurchaseDate.ToString("yyyy-MM-dd");
+                    entryMoney = query.BusinessLicenseFees;
+                    message = query.CarNum;
+
                     query.Updater = updater;
                     query.UpdateTime = updateTime;
                     query.AuditName = updater;
@@ -1295,7 +1332,26 @@ namespace JC.Core.Services.AppServices.OneStop
                 }
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            var result = await _context.SaveChangesAsync() > 0;
+
+            if (result && recordedState == "退回" && userId.IsNotBlank())
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                if (user != null && user.DUserId.IsNotBlank())
+                {
+                    var token = _dingTalkService.GetDingTalkAccessToken();
+                    string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                    string content =
+                                    $"**{message}入账退回提醒！**\n\n" +
+                                    $"入账类型：{feeType}\n\n" +
+                                    $"入账金额：{entryMoney}\n\n" +
+                                    $"入账时间：{entryTime}\n\n" +
+                                    $"{entryAuditStateRemarks}。";
+                    await _dingTalkService.SendWorkNoticeAsync(token, agentId, user.RealName, userId, user.DUserId, id, 6, content, "入账退回提醒", true);
+                }
+            }
+
+            return result;
         }
         
         /// <summary>

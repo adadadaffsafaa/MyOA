@@ -40,13 +40,23 @@ namespace JC.Core.Interfaces.Api.DingTalk
         /// 发送钉钉工作通知给个人
         /// </summary>
         /// <param name="accessToken">token</param>
-        /// <param name="_agentId">应用id</param>
-        /// <param name="userId">钉钉用户userid</param>
-        /// <param name="content">发送内容</param>
+        /// <param name="agentId">应用id</param>
+        /// <param name="userName">用户名称</param>
+        /// <param name="userId">用户userid</param>
+        /// <param name="dUserId">钉钉用户userid</param>
+        /// <param name="associationId">关联表id</param>
+        /// <param name="type">类型（0-安装、1-维护、2-入账、3-转网、4-续费、5、变更、6、一站式、7、定时）</param>
+        /// <param name="content">正文内容</param>
+        /// <param name="title">markdown 标题（text 模式可不传）</param>
+        /// <param name="useMarkdown">true=markdown格式，false=text格式</param>
         Task<bool> SendWorkNoticeAsync(
             string accessToken,
             string agentId,
+            string userName,
             string userId,
+            string dUserId,
+            string associationId,
+            int type,
             string content,
             string? title = "工单提醒",
             bool useMarkdown = true);

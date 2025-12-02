@@ -6,6 +6,7 @@ using JC.Core.Data.Entity.OneStop;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.Finance;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
@@ -25,14 +26,16 @@ namespace JC.Core.Services.AppServices.Finance
     public class IndustryCustomerRecordedAuditService : IIndustryCustomerRecordedAuditService
     {
         private readonly MySQLContext _context;
+        private readonly IDingTalkService _dingTalkService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public IndustryCustomerRecordedAuditService(MySQLContext context)
+        public IndustryCustomerRecordedAuditService(MySQLContext context, IDingTalkService dingTalkService)
         {
             _context = context;
+            _dingTalkService = dingTalkService;
         }
 
         /// <summary>
@@ -658,10 +661,28 @@ namespace JC.Core.Services.AppServices.Finance
         /// <returns></returns>
         public async Task<bool> BouncedExplainAsync(string entryAuditStateRemarks, string industryCustomerAccountId, string updater)
         {
+            var userId = string.Empty;
+            var feeType = string.Empty;
+            var message = string.Empty;
+            var entryTime = string.Empty;
+            decimal entryMoney = 0;
             using (var transaction = _context.Database.BeginTransaction())
             {
                 var updateTime = DateTime.Now;
                 var queryIndustryCustomerMessage = _context.IndustryCustomerMessage.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId)).ToList();
+                if (queryIndustryCustomerMessage.Any())
+                {
+                    var first = queryIndustryCustomerMessage.First();
+                    userId = first.EntryBusinessId;
+                    feeType = first.FeeType;
+                    entryTime = first.EntryTime?.ToString("yyyy-MM-dd");
+                    entryMoney = first.EntryMoney ?? 0;
+
+                    message = first.CarType == "个人车辆"
+                        ? string.Join(",", queryIndustryCustomerMessage.Select(x => x.CarNum))
+                        : first.CostomerUnit;
+                }
+
                 var queryIndustryRecordedDetails = _context.IndustryRecordedDetails.Where(x => !x.IsDeleted && x.IndustryCustomerAccountId.Equals(industryCustomerAccountId)).ToList();
                 //修改行业客户信息表的车辆审核状态
                 foreach (var ent in queryIndustryCustomerMessage)
@@ -679,10 +700,30 @@ namespace JC.Core.Services.AppServices.Finance
                 }
                 _context.IndustryCustomerMessage.UpdateRange(queryIndustryCustomerMessage);
                 _context.IndustryRecordedDetails.UpdateRange(queryIndustryRecordedDetails);
+
                 transaction.Commit();
             }
 
-            return await _context.SaveChangesAsync() > 0;
+            var result =  await _context.SaveChangesAsync() > 0;
+
+            if (result && userId.IsNotBlank())
+            {
+                var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
+                if (user != null && user.DUserId.IsNotBlank())
+                {
+                    var token = _dingTalkService.GetDingTalkAccessToken();
+                    string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                    string content =
+                                    $"**{message}入账退回提醒！**\n\n" +
+                                    $"入账类型：{feeType}\n\n" +
+                                    $"入账金额：{entryMoney}\n\n" +
+                                    $"入账时间：{entryTime}\n\n" +
+                                    $"原因：{entryAuditStateRemarks}。";
+                    await _dingTalkService.SendWorkNoticeAsync(token, agentId, user.RealName, userId, user.DUserId, industryCustomerAccountId, 2, content , "入账退回提醒",true);
+                }
+            }
+
+            return result;
         }
 
         /// <summary>

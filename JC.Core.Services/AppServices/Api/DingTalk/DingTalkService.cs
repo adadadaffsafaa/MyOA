@@ -1,4 +1,6 @@
 ﻿using DingTalk.Api.Response;
+using JC.Core.Data;
+using JC.Core.Data.Entity.DingTalkConfiguration;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
 using Microsoft.Extensions.Caching.Memory;
@@ -15,10 +17,12 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
     public class DingTalkService : IDingTalkService
     {
         private readonly IMemoryCache _memoryCache;
+        private readonly MySQLContext _context;
 
-        public DingTalkService(IMemoryCache memoryCache)
+        public DingTalkService(IMemoryCache memoryCache, MySQLContext context)
         {
             _memoryCache = memoryCache;
+            _context = context;
         }
 
         /// <summary>
@@ -142,14 +146,22 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
         /// </summary>
         /// <param name="accessToken">token</param>
         /// <param name="agentId">应用id</param>
-        /// <param name="userId">钉钉用户userid</param>
+        /// <param name="userName">用户名称</param>
+        /// <param name="userId">用户userid</param>
+        /// <param name="dUserId">钉钉用户userid</param>
+        /// <param name="associationId">关联表id</param>
+        /// <param name="type">类型（0-安装、1-维护、2-入账、3-转网、4-续费、5、变更、6、一站式、7、定时）</param>
         /// <param name="content">正文内容</param>
         /// <param name="title">markdown 标题（text 模式可不传）</param>
         /// <param name="useMarkdown">true=markdown格式，false=text格式</param>
         public async Task<bool> SendWorkNoticeAsync(
             string accessToken,
             string agentId,
+            string userName,
             string userId,
+            string dUserId,
+            string associationId,
+            int type,
             string content,
             string title,
             bool useMarkdown)
@@ -185,7 +197,7 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
             var body = new
             {
                 agent_id = agentId,
-                userid_list = userId,
+                userid_list = dUserId,
                 msg = msgBody
             };
 
@@ -199,6 +211,21 @@ namespace JC.Core.Services.AppServices.Api.DingTalk
 
             var result = await response.Content.ReadAsStringAsync();
             var jo = JsonConvert.DeserializeObject<DingTalkResponse>(result);
+
+            DingTalkNoticeEntity entity = new()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Content = content,
+                NoticeName = userName,
+                NoticeUserId = userId,
+                NoticeDUserId = dUserId,
+                NoticeTime = DateTime.Now,
+                AssociationId = associationId,
+                Type = type,
+                SendStatus = jo.errmsg
+            };
+            await _context.DingTalkNotice.AddAsync(entity);
+            await _context.SaveChangesAsync();
 
             return jo != null && jo.errcode == 0;
         }
