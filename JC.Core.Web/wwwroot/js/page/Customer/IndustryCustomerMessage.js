@@ -49,7 +49,7 @@ function allCarFiled() {
         type: 'POST',
         url: '/IndustryCustomerMessage/ExistRequestList',	//查询该客户下是否已经存在付款申请单
         traditional: true,
-        data: { costomerUnit: costomerUnit, carType: carType},
+        data: { costomerUnit: costomerUnit, carType: carType },
         dataType: 'json',
         success: function (res) {
             if (res) {
@@ -113,7 +113,7 @@ function selectedCarFiled() {
             type: 'POST',
             url: '/IndustryCustomerMessage/ExistRequestList',	//查询该客户下是否已经存在付款申请单
             traditional: true,
-            data: { costomerUnit: costomerUnit, carType: carType},
+            data: { costomerUnit: costomerUnit, carType: carType },
             dataType: 'json',
             success: function (res) {
                 if (res) {
@@ -121,7 +121,7 @@ function selectedCarFiled() {
                         type: 'POST',
                         url: '/IndustryCustomerMessage/GetSelectedCarFiled',	//这是后端接口的url
                         traditional: true,
-                        data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, carType: carType},
+                        data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, carType: carType },
                         dataType: 'json',
                         success: function (res) {
                             parent.layer.open({
@@ -160,12 +160,12 @@ function selectedCarFiled() {
                         area: ['420px', '200px'],
                         btn: ['确认', '取消']
                     }, function (index) {
-                          parent.layer.close(index); 
-                          $.ajax({
+                        parent.layer.close(index);
+                        $.ajax({
                             type: 'POST',
                             url: '/IndustryCustomerMessage/GetSelectedCarFiled',	//这是后端接口的url
                             traditional: true,
-                            data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, carType: carType},
+                            data: { ids: idsArray, costomerUnit: costomerUnit, feeType: feeType, carType: carType },
                             dataType: 'json',
                             success: function (res) {
                                 parent.layer.open({
@@ -198,7 +198,7 @@ function selectedCarFiled() {
                                 });
                             }
                         });
-                       }
+                    }
                     )
                 }
             }
@@ -213,12 +213,20 @@ function exportExcal() {
     var costomerUnit = $("#CostomerUnit").val();
     var carType = $("#CarType").val(); //车类型
     var feeType = $("#FeeType").val(); //服务类型
+    var sortName = $("#table_list").jqGrid('getGridParam', 'sortname') || '';
+    var sortOrder = $("#table_list").jqGrid('getGridParam', 'sortorder') || '';
+    var filters = filterJson();
+    filters.CostomerUnit = costomerUnit;
+    filters.CarType = carType;
+    filters.FeeType = feeType;
+    filters.sidx = sortName;
+    filters.sord = sortOrder;
     layer.msg("正在导出...")
     $.ajax({
         type: 'POST',
         traditional: true,
         url: '/IndustryCustomerMessage/ExportExcal',	//这是后端接口的url
-        data: { costomerUnit: costomerUnit, carType: carType, feeType: feeType },
+        data: filters,
         success: function (data) {
             if (data) {
                 window.location.href = "/UploadFile/" + data;//数据的文件路径
@@ -242,8 +250,8 @@ function filterJson() {
         EndNextTimePayDate: $("#EndNextTimePayDate").val(),
         UseState: $("#UseStateName").val(),
         Field: "",
-        Content:"",
-        Separator:"",
+        Content: "",
+        Separator: "",
     };
 }
 

@@ -97,12 +97,10 @@ namespace JC.Core.Interfaces.Customer
         /// <summary>
         /// 导出车辆明细
         /// </summary>
-        /// <param name="costomerUnit">客户名称</param>
+        /// <param name="filters">查询过滤参数</param>
         /// <param name="fileName">导出表格名称</param>
-        /// <param name="carType">车类型</param>
-        /// <param name="feeType">费用类型</param>
         /// <returns></returns>
-        Task<bool> ExportCarExcal(string costomerUnit, string fileName, string carType, string feeType);
+        Task<bool> ExportCarExcal(IndustryCustomerMessageEditFilters filters, string fileName);
 
         /// <summary>
         /// 导出付款申请

@@ -327,6 +327,7 @@ namespace JC.Core.Services.AppServices.Customer
             }
             var queryList = query.Select(x => new BasicInformationDto
             {
+                CostomerUnit = x.CostomerUnit,
                 CarNum = x.CarNum,
                 SelfMadeNumber = x.SelfMadeNumber,
                 TerminalID = x.TerminalID,
@@ -1148,46 +1149,23 @@ namespace JC.Core.Services.AppServices.Customer
         /// <param name="carType">车类型</param>
         /// <param name="feeType">费用类型</param>
         /// <returns></returns>
-        public async Task<bool> ExportCarExcal(string costomerUnit, string fileName, string carType, string feeType)
+        public Task<bool> ExportCarExcal(IndustryCustomerMessageEditFilters filters, string fileName)
         {
             bool flag = false;
-            if(carType == null)
-            {
-                carType = "行业车";
-            }
             try
             {
-                var queryBasicInformation = _context.BasicInformation.Where(x => x.CostomerUnit.Equals(costomerUnit) && x.CarType == carType && !x.IsDeleted);
-
-                //判断当前客户下的车辆是安装费还是服务费
-                if (feeType == "安装费")
+                if (filters == null)
                 {
-                    queryBasicInformation = from b in queryBasicInformation
-                            join a in _context.InstallAccount on b.Id equals a.BasicInformationId
-                            where !a.IsDeleted && a.CostomerUnit.Equals(costomerUnit) && a.PaymentState != "已回款"
-                            select b;
-                }
-                else if (feeType == "服务费")
-                {
-                    queryBasicInformation = queryBasicInformation.Where(x => x.ServiceFee != 0);
+                    filters = new IndustryCustomerMessageEditFilters();
                 }
 
-                var queryList = await (queryBasicInformation.Select(x => new BasicInformationDto
-                {
-                    CarNum = x.CarNum,
-                    SelfMadeNumber = x.SelfMadeNumber,
-                    TerminalID = x.TerminalID,
-                    NextTimePayDate = x.NextTimePayDate,
-                    LastPayDate = x.LastPayDate,
-                    UseState = x.UseState,
-                    Id = x.Id,
-                    CostomerUnit = x.CostomerUnit,
-                    MotorCade = x.MotorCade,
-                })).ToListAsync();
+                var queryList = FindAsync(filters);
 
                 //标题名称
-                string CostomerUnit = queryList.Select(x => x.CostomerUnit).FirstOrDefault();
-                string heading = "客户名称：" + CostomerUnit + "，车辆数：" + queryList.Count;
+                var costomerUnit = filters.CostomerUnit.IsNotBlank()
+                    ? filters.CostomerUnit
+                    : queryList.Select(x => x.CostomerUnit).FirstOrDefault();
+                string heading = "客户名称：" + costomerUnit + "，车辆数：" + queryList.Count;
 
                 //添加Excel列头
                 DataTable dt = new();
@@ -1234,7 +1212,7 @@ namespace JC.Core.Services.AppServices.Customer
                 flag = false;
                 log.Error("【车辆明细】" + ex.ToString());
             }
-            return flag;
+            return Task.FromResult(flag);
         }
 
         /// <summary>
