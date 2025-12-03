@@ -77,6 +77,7 @@ namespace JC.Core.Web.Controllers.Api.CarDataLibrary
         /// <param name="userId">操作人</param>
         /// <returns></returns>
         [HttpPost]
+        [RequestSizeLimit(104857600)]
         public async Task<IActionResult> AddCarDataLibrar(
             [FromForm] List<IFormFile> files, 
             [FromForm] string carNum, 
