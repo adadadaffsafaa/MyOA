@@ -24,6 +24,8 @@ using JC.Core.Infrastructure.Extentions;
 using Newtonsoft.Json;
 using JC.Core.Models.SMS;
 using JC.Core.Interfaces.SMS;
+using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Api.DingTalk;
 
 namespace JC.Core.Web.Controllers.Api
 {
@@ -37,8 +39,9 @@ namespace JC.Core.Web.Controllers.Api
         private readonly ITypeGroupService _TypeGroupService;
         private readonly IUserService _userService;
         private readonly ISMSDataService _smsDataService;
+        private readonly IDingTalkService _dingTalkService;
 
-        public AppMaintainDataController(IAppMaintainDataService appmaintaindataService,IMaintainDataService maintaindataService, IMapper mapper, MySQLContext context, ITypeGroupService _TypeGroupSvc, IUserService userService, ISMSDataService smsDataService)
+        public AppMaintainDataController(IAppMaintainDataService appmaintaindataService,IMaintainDataService maintaindataService, IMapper mapper, MySQLContext context, ITypeGroupService _TypeGroupSvc, IUserService userService, ISMSDataService smsDataService, IDingTalkService dingTalkService)
         {
             _maintaindataService = maintaindataService;
             _mapper = mapper;
@@ -47,6 +50,7 @@ namespace JC.Core.Web.Controllers.Api
             _userService = userService;
             _appmaintaindataService = appmaintaindataService;
             _smsDataService = smsDataService;
+            _dingTalkService = dingTalkService;
         }
 
         #region---F7移动端：【我的任务】模块---
@@ -973,6 +977,30 @@ namespace JC.Core.Web.Controllers.Api
             }
 
             var x = await _context.SaveChangesAsync();
+
+            if (x > 0)
+            {
+                var dingTalkNotice = await _context.DingTalkNotice.FirstOrDefaultAsync(x => x.AssociationId == Entity_MaintainData.Id && x.Type == 1);
+                if (dingTalkNotice == null)
+                {
+                    var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.CarNum == Entity_MaintainData.CarNum && x.UseState == "在网");
+                    if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
+                    {
+                        var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
+                        if (users != null && users.DUserId.IsNotBlank())
+                        {
+                            var token = _dingTalkService.GetDingTalkAccessToken();
+                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string content =
+                                            $"**车辆维护完成提醒！**\n\n" +
+                                            $"客户名称：{Entity_MaintainData.CostomerName}\n\n" +
+                                            $"车牌号：{Entity_MaintainData.CarNum}\n\n" +
+                                            $"异常类型：{Entity_MaintainData.AbnormalType}。";
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_MaintainData.Id, 1, content, "车辆维护完成提醒", true);
+                        }
+                    }
+                }
+            }
 
             //提交：成功返回true，否则false
             return Json(x);

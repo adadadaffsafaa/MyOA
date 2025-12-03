@@ -27,6 +27,8 @@ using JC.Core.Infrastructure.Enums;
 using JC.Core.Data.Entity.Customer;
 using JC.Core.Models.SMS;
 using JC.Core.Interfaces.SMS;
+using JC.Core.Interfaces.Api.DingTalk;
+using JC.Core.Infrastructure.Utilities;
 
 namespace JC.CoreServices.AppServices
 {
@@ -39,6 +41,7 @@ namespace JC.CoreServices.AppServices
         private readonly IMapper _mapper;
         private readonly ISysService _sysService;
         private readonly ISMSDataService _smsDataService;
+        private readonly IDingTalkService _dingTalkService;
         private readonly ITypeService _typeService;
 
         /// <summary>
@@ -48,13 +51,14 @@ namespace JC.CoreServices.AppServices
         /// <param name="mapper"></param>
         /// <param name="pathCodeService"></param>
         public MaintainDataService(MySQLContext context,
-            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService)
+            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService)
         {
             _mapper = mapper;
             _context = context;
             _sysService = sysService;
             _typeService = typeService;
             _smsDataService = smsDataService;
+            _dingTalkService = dingTalkService;
         }
 
         /// <summary>
@@ -418,6 +422,23 @@ namespace JC.CoreServices.AppServices
                 if (dto.IsOver == "已完成")
                 {
                     entity.IsOver = dto.IsOver;//技术是否完成
+
+                    var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.CarNum == dto.CarNum && x.UseState == "在网");
+                    if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
+                    {
+                        var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
+                        if (users != null && users.DUserId.IsNotBlank())
+                        {
+                            var token = _dingTalkService.GetDingTalkAccessToken();
+                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string content =
+                                            $"**车辆维护完成提醒！**\n\n" +
+                                            $"客户名称：{dto.CostomerName}\n\n" +
+                                            $"车牌号：{dto.CarNum}\n\n" +
+                                            $"异常类型：{dto.AbnormalType}。";
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, entity.Id, 1, content, "车辆维护完成提醒", true);
+                        }
+                    }
                 }
                 else
                 {
@@ -1720,6 +1741,27 @@ namespace JC.CoreServices.AppServices
             if (dto.IsOver == "已完成")
             {
                 Entity_MaintainData.IsOver = dto.IsOver;//技术是否完成
+
+                var dingTalkNotice = await _context.DingTalkNotice.FirstOrDefaultAsync(x => x.AssociationId == Entity_MaintainData.Id && x.Type == 1);
+                if (dingTalkNotice == null)
+                {
+                    var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.CarNum == Entity_MaintainData.CarNum && x.UseState == "在网");
+                    if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
+                    {
+                        var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
+                        if (users != null && users.DUserId.IsNotBlank())
+                        {
+                            var token = _dingTalkService.GetDingTalkAccessToken();
+                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string content =
+                                            $"**车辆维护完成提醒！**\n\n" +
+                                            $"客户名称：{Entity_MaintainData.CostomerName}\n\n" +
+                                            $"车牌号：{Entity_MaintainData.CarNum}\n\n" +
+                                            $"异常类型：{Entity_MaintainData.AbnormalType}。";
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_MaintainData.Id, 1, content, "车辆维护完成提醒", true);
+                        }
+                    }
+                }
             }
             else
             {
