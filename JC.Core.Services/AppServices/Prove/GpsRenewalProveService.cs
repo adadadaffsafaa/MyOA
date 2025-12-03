@@ -396,7 +396,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.LastOnlineDate = null;
                     dto.ServeValidStartDate = item.NextTimePayDate;
                     dto.ServeValidLastDate = item.NextTimePayDate.Value.AddYears(1);
-                    dto.ProveRemarks = "";
+                    dto.ProveRemarks = "24小时服务热线0898-66669549  66679549";
                     dto.Remarks = "";
 
                     list.Add(dto);
