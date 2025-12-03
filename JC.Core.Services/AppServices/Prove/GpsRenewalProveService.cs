@@ -37,6 +37,7 @@ using JC.Core.Interfaces.Sys;
 using JC.Core.Models.XJData;
 using Aspose.Pdf;
 using JC.Core.Services.AppServices.Utilities;
+using JC.Core.Interfaces.Api.DingTalk;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -48,17 +49,19 @@ namespace JC.Core.Services.AppServices.Prove
         private readonly MySQLContext _context;
         private readonly ISysService _sysService;
         private readonly IDataCacheService _dataCacheService;
+        private readonly IDingTalkService _dingTalkService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public GpsRenewalProveService(MySQLContext context, IDataCacheService dataCacheService, ISysService sysService)
+        public GpsRenewalProveService(MySQLContext context, IDataCacheService dataCacheService, ISysService sysService, IDingTalkService dingTalkService)
         {
             _context = context;
             _dataCacheService = dataCacheService;
             _sysService = sysService;
+            _dingTalkService = dingTalkService;
         }
 
         /// <summary>
@@ -1532,6 +1535,8 @@ namespace JC.Core.Services.AppServices.Prove
         /// <returns></returns>
         public async Task<bool> HandleGpsRenewalProveFreightDataAsync(GpsRenewalProveFiters filters)
         {
+            var result = false;
+
             if (filters.Id.IsNotBlank() || (filters.IdArray != null && filters.IdArray.Length > 0))
             {
                 var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && x.FreightHandleState == "待处理");
@@ -1564,12 +1569,31 @@ namespace JC.Core.Services.AppServices.Prove
                         new[] { remarkContent, item.FreightHandleRemarks}.Where(x => x.IsNotBlank()));
                 }
 
-                return await _context.SaveChangesAsync() > 0;
+                result = await _context.SaveChangesAsync() > 0;
+
+                if (result && freightHandleState == "缺资料")
+                {
+                    var userIdList = queryList.Select(x => x.BelongingBusinessId).ToList();
+                    var userList = await _context.Users.Where(x => userIdList.Contains(x.Id)).ToListAsync();
+                    foreach(var item in userList)
+                    {
+                        if (item.DUserId.IsNotBlank())
+                        {
+                            var userProveList = queryList.Where(x => x.BelongingBusinessId == item.Id).ToList();
+                            var token = _dingTalkService.GetDingTalkAccessToken();
+                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string content =
+                                            $"**证明缺资料提醒！**\n\n" +
+                                            $"证明编号：{string.Join(",", userProveList.Select(x => x.ProveNumber))}\n\n" +
+                                            $"车牌号：{string.Join(",", userProveList.Select(x => x.CarNum))}\n\n" +
+                                            $"原因：{filters.FreightHandleRemarks}。";
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, item.RealName, item.Id, item.DUserId, "", 4, content, "证明缺资料提醒", true);
+                        }
+                    }
+                }
             }
-            else
-            {
-                return false;
-            }
+
+            return result;
 
         }
 

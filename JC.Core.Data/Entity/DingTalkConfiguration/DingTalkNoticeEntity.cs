@@ -56,9 +56,9 @@ namespace JC.Core.Data.Entity.DingTalkConfiguration
         public string AssociationId { get; set; }
 
         /// <summary>
-        /// 类型（0-安装、1-维护、2-入账、3-转网、4-续费、5、变更、6、一站式、7、定时）
+        /// 类型（0-安装、1-维护、2-入账、3-转网、4-续费证明、5、变更、6、一站式、7、定时）
         /// </summary>
-        [Description("类型（0-安装、1-维护、2-入账、3-转网、4-续费、5、变更、6、一站式、7、定时）")]
+        [Description("类型（0-安装、1-维护、2-入账、3-转网、4-续费证明、5、变更、6、一站式、7、定时）")]
         public int Type { get; set; }
 
         /// <summary>
