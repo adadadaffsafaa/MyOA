@@ -1,0 +1,47 @@
+@model JC.Core.Models.Prove.EquipmentMessageBindDto
+
+@{
+    ViewBag.Title = "查看设备信息绑定";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .replace-gps-detail p { margin: 8px 0; }
+    .replace-gps-detail hr { margin: 16px 0; }
+    .break-all { word-break: break-all; white-space: pre-wrap; }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content replace-gps-detail" style="width:98%">
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><strong>设备名称：</strong>@Model.EquipmentName</p>
+                    <p><strong>设备型号：</strong>@Model.EquipmentModel</p>
+                    <p><strong>批次：</strong>@Model.Batch</p>
+                    <p><strong>卫星定位模块型号：</strong>@Model.GpsDeviceType</p>
+                </div>
+                <div class="col-sm-6">
+                    <p><strong>生产厂家：</strong>@Model.Manufacturer</p>
+                    <p><strong>卫星定位装置模式：</strong>@Model.GpsDeviceMode</p>
+                    <p><strong>创建者：</strong>@Model.Creator</p>
+                    <p><strong>创建时间：</strong>@Model.CreateDateTime.ToString("yyyy-MM-dd HH:mm:ss")</p>
+                    @if (!string.IsNullOrEmpty(Model.Updater))
+                    {
+                        <p><strong>更新人：</strong>@Model.Updater</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/base.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/base.min.js" asp-append-version="true"></script>
+    </environment>
+}
+

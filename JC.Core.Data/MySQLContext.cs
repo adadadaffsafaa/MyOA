@@ -929,6 +929,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<DingTalkNoticeEntity> DingTalkNotice { get; set; }
 
+        /// <summary>
+        /// 实体类--设备信息绑定
+        /// </summary>
+        public DbSet<EquipmentMessageBindEntity> EquipmentMessageBind { get; set; }
+
         #endregion
     }
 }
