@@ -180,6 +180,21 @@ namespace JC.Core.Web.Controllers.Prove
             };
             return Json(depts);
         }
+
+        /// <summary>
+        /// 判断设备名称是否存在
+        /// </summary>
+        /// <param name="equipmentName">设备名称</param>
+        /// <param name="id">当前记录ID（编辑时使用，用于排除自身）</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("判断设备名称是否存在")]
+        public async Task<IActionResult> IsEquipmentNameExists(string equipmentName, string id = null)
+        {
+            var result = await _equipmentMessageBindService.IsEquipmentNameAvailable(equipmentName, id).ConfigureAwait(false);
+            // 返回false表示可以使用（不存在），true表示不能使用（已存在）
+            return Json(!result);
+        }
     }
 }
 

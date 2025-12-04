@@ -49,6 +49,14 @@ namespace JC.Core.Interfaces.Prove
         /// <param name="filters">查询参数</param>
         /// <returns></returns>
         Task<bool> EditEquipmentMessageBind(EquipmentMessageBindFilters filters);
+
+        /// <summary>
+        /// 判断设备名称是否存在
+        /// </summary>
+        /// <param name="equipmentName">设备名称</param>
+        /// <param name="excludeId">排除的ID（用于编辑时排除当前记录）</param>
+        /// <returns>true表示不存在（可以使用），false表示已存在（不能使用）</returns>
+        Task<bool> IsEquipmentNameAvailable(string equipmentName, string excludeId = null);
     }
 }
 

@@ -73,8 +73,32 @@ $("#btnAddSave").click(function (e) {
         return false;
     }
 
-    Add();
+    // 校验设备名称是否已存在
+    CheckEquipmentNameExists(equipmentName, null);
 });
+
+// 校验设备名称是否存在
+function CheckEquipmentNameExists(equipmentName, excludeId) {
+    $.ajax({
+        url: '/EquipmentMessageBind/IsEquipmentNameExists',
+        dataType: "json",
+        async: true,
+        type: "GET",
+        data: { equipmentName: equipmentName, id: excludeId },
+        success: function (exists) {
+            if (exists) {
+                layer.msg('该设备名称已经存在，不能重复绑定！');
+                return false;
+            } else {
+                // 设备名称不存在，可以继续保存
+                Add();
+            }
+        },
+        error: function () {
+            layer.msg('校验设备名称时发生错误，请重试！');
+        }
+    });
+}
 
 function Add() {
     $.ajax({

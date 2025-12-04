@@ -86,6 +86,13 @@ namespace JC.Core.Services.AppServices.Prove
         /// <returns></returns>
         public async Task<bool> AddEquipmentMessageBind(EquipmentMessageBindFilters filters)
         {
+            // 校验设备名称是否已存在
+            var isAvailable = await IsEquipmentNameAvailable(filters.EquipmentName, null);
+            if (!isAvailable)
+            {
+                return false;
+            }
+
             EquipmentMessageBindEntity entity = new();
             entity.Init();
             entity.Creator = filters.UserName;
@@ -161,6 +168,16 @@ namespace JC.Core.Services.AppServices.Prove
 
             if(query != null)
             {
+                // 如果设备名称发生变化，需要校验新名称是否已存在
+                if (query.EquipmentName != filters.EquipmentName)
+                {
+                    var isAvailable = await IsEquipmentNameAvailable(filters.EquipmentName, filters.Id);
+                    if (!isAvailable)
+                    {
+                        return false;
+                    }
+                }
+
                 query.EquipmentName = filters.EquipmentName;
                 query.EquipmentMessageId = filters.EquipmentMessageId;
                 query.Updater = filters.UserName;
@@ -168,6 +185,30 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 判断设备名称是否存在
+        /// </summary>
+        /// <param name="equipmentName">设备名称</param>
+        /// <param name="excludeId">排除的ID（用于编辑时排除当前记录）</param>
+        /// <returns>true表示不存在（可以使用），false表示已存在（不能使用）</returns>
+        public async Task<bool> IsEquipmentNameAvailable(string equipmentName, string excludeId = null)
+        {
+            if (string.IsNullOrEmpty(equipmentName))
+            {
+                return false;
+            }
+
+            var query = _context.EquipmentMessageBind.Where(x => !x.IsDeleted && x.EquipmentName == equipmentName);
+
+            if (!string.IsNullOrEmpty(excludeId))
+            {
+                query = query.Where(x => x.Id != excludeId);
+            }
+
+            var exists = await query.AnyAsync();
+            return !exists;
         }
     }
 }
