@@ -411,6 +411,10 @@ function GetGPSNetworkAccessProveDataArray(idArrayStr) {
                 obj.FrameNumber = element.frameNumber;
                 obj.SimCardNumber = element.simCardNumber;
                 obj.EquipmentName = element.equipmentName;
+                obj.VehicleTerminalModel = element.vehicleTerminalModel;
+                obj.ProduceFactory = element.produceFactory;
+                obj.AnnouncementBatch = element.announcementBatch;
+                obj.GpsDeviceType = element.gpsDeviceType;
                 //对入网时间进行格式化只保留年月日
                 let networkAccessDate = '';
                 if (element.networkAccessDate != null) {
@@ -427,10 +431,6 @@ function GetGPSNetworkAccessProveDataArray(idArrayStr) {
                 obj.QuasiTractionTotalMass = element.quasiTractionTotalMass;
                 obj.ApprovedLoadCapacity = element.approvedLoadCapacity;
                 obj.ApprovedPassengerCapacity = element.approvedPassengerCapacity;
-                obj.VehicleTerminalModel = element.vehicleTerminalModel;
-                obj.ProduceFactory = element.produceFactory;
-                obj.AnnouncementBatch = element.announcementBatch;
-                obj.GpsDeviceType = element.gpsDeviceType;
                 obj.HandledBy = element.handledBy;
                 obj.HandledByPhone = element.handledByPhone;
                 obj.Remarks = element.remarks;
@@ -455,7 +455,7 @@ function GetStr(gpsNetworkAccessProveData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "EquipmentName" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "BelongingBusiness" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "GpsDeviceType" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
+            if (key == "EquipmentName" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "GpsDeviceType" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "BelongingBusiness" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }
