@@ -983,7 +983,7 @@ namespace JC.Core.Web.Controllers.Api
                 var dingTalkNotice = await _context.DingTalkNotice.FirstOrDefaultAsync(x => x.AssociationId == Entity_MaintainData.Id && x.Type == 1);
                 if (dingTalkNotice == null)
                 {
-                    var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => x.CarNum == Entity_MaintainData.CarNum && x.UseState == "在网");
+                    var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum == Entity_MaintainData.CarNum && x.UseState == "在网");
                     if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
                     {
                         var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
