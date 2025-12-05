@@ -13,6 +13,12 @@ namespace JC.Core.Data.Entity.Prove
     public class NetworkAccessProveEquipmentMessageEntity : BaseEntity
     {
         /// <summary>
+        /// 设备名称
+        /// </summary>
+        [Description("设备名称")]
+        public string EquipmentName { get; set; }
+
+        /// <summary>
         /// 设备型号
         /// </summary>
         [Description("设备型号")]

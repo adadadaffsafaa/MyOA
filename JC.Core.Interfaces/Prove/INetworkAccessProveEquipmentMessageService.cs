@@ -24,11 +24,13 @@ namespace JC.Core.Interfaces.Prove
         /// <summary>
         /// 判断设备型号是否存在
         /// </summary>
+        /// <param name="equipmentName">设备名称</param>
         /// <param name="equipmentModel">设备型号</param>
         /// <param name="manufacturer">生产厂家</param>
         /// <param name="batch">批次</param>
+        /// <param name="id">id</param>
         /// <returns></returns>
-        Task<bool> IsExistEquipmentModel(string equipmentModel, string manufacturer, string batch);
+        Task<bool> IsExistEquipmentModel(string equipmentName, string equipmentModel, string manufacturer, string batch, string id);
 
         /// <summary>
         /// 添加设备

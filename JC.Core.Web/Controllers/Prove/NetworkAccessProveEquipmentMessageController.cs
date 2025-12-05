@@ -75,15 +75,17 @@ namespace JC.Core.Web.Controllers.Prove
         /// <summary>
         /// 判断该设备型号是否已经存在表里面了
         /// </summary>
+        /// <param name="equipmentName">设备名称</param>
         /// <param name="equipmentModel">设备型号</param>
         /// <param name="manufacturer">生产厂家</param>
         /// <param name="batch">批次</param>
+        /// <param name="id">id</param>
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("判断设备名称是否存在")]
-        public async Task<IActionResult> IsExistEquipmentModel(string equipmentModel, string manufacturer, string batch)
+        public async Task<IActionResult> IsExistEquipmentModel(string equipmentName, string equipmentModel, string manufacturer, string batch, string id = null)
         {
-            var result = await _networkAccessProveEquipmentMessageService.IsExistEquipmentModel(equipmentModel, manufacturer, batch).ConfigureAwait(false);
+            var result = await _networkAccessProveEquipmentMessageService.IsExistEquipmentModel(equipmentName, equipmentModel, manufacturer, batch, id).ConfigureAwait(false);
 
             return Json(result);
         }

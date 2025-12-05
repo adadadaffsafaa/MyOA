@@ -27,6 +27,12 @@ namespace JC.Core.Models.Prove
 		public String EquipmentModelAndBatch { get; set; }
 
 		/// <summary>
+		/// 设备名称
+		/// </summary>
+		[Display(Name = "设备名称")]
+		public String EquipmentName { get; set; }
+
+		/// <summary>
 		/// 设备型号
 		/// </summary>
 		[Display(Name = "设备型号")]

@@ -36,8 +36,12 @@ namespace JC.Core.Services.AppServices.Prove
         public async Task<PagedResult<NetworkAccessProveEquipmentMessageDto>> SearchAsync(NetworkAccessProveEquipmentMessageFiters filters)
         {
             var query = _context.NetworkAccessProveEquipmentMessage.Where(x => !x.IsDeleted);
+            if (filters.EquipmentName.IsNotBlank())
+            {
+                query = query.Where(x => x.EquipmentName.Contains(filters.EquipmentName));
+            }
 
-            if(filters.EquipmentModel.IsNotBlank())
+            if (filters.EquipmentModel.IsNotBlank())
             {
                 query = query.Where(x => x.EquipmentModel.Contains(filters.EquipmentModel));
             }
@@ -55,6 +59,7 @@ namespace JC.Core.Services.AppServices.Prove
                                        Creator = q.Creator,
                                        CreateDateTime = q.CreateDateTime,
                                        Updater = q.Updater,
+                                       EquipmentName = q.EquipmentName,
                                        EquipmentModel = q.EquipmentModel,
                                        Manufacturer = q.Manufacturer,
                                        Batch = q.Batch,
@@ -75,18 +80,28 @@ namespace JC.Core.Services.AppServices.Prove
         /// <summary>
         /// 判断设备型号是否存在
         /// </summary>
+        /// <param name="equipmentName">设备名称</param>
         /// <param name="equipmentModel">设备型号</param>
         /// <param name="manufacturer">生产厂家</param>
         /// <param name="batch">批次</param>
+        /// <param name="id">id</param>
         /// <returns></returns>
-        public async Task<bool> IsExistEquipmentModel(string equipmentModel, string manufacturer, string batch)
+        public async Task<bool> IsExistEquipmentModel(string equipmentName, string equipmentModel, string manufacturer, string batch, string id)
         {
-            var query = await _context.NetworkAccessProveEquipmentMessage.FirstOrDefaultAsync(x => !x.IsDeleted && x.EquipmentModel == equipmentModel && x.Manufacturer == manufacturer && x.Batch == batch);
-            if (query != null)
+            if (string.IsNullOrEmpty(equipmentName))
             {
                 return false;
             }
-            return true;
+
+            var query = _context.NetworkAccessProveEquipmentMessage.Where(x => !x.IsDeleted && x.EquipmentName == equipmentName && x.EquipmentModel == equipmentModel && x.Manufacturer == manufacturer && x.Batch == batch);
+            
+            if (!string.IsNullOrEmpty(id))
+            {
+                query = query.Where(x => x.Id != id);
+            }
+
+            var exists = await query.AnyAsync();
+            return !exists;
         }
 
         /// <summary>
@@ -99,6 +114,7 @@ namespace JC.Core.Services.AppServices.Prove
             NetworkAccessProveEquipmentMessageEntity entity = new();
             entity.Init();
             entity.Creator = filters.UserName;
+            entity.EquipmentName = filters.EquipmentName;
             entity.EquipmentModel = filters.EquipmentModel;
             entity.Manufacturer = filters.Manufacturer;
             entity.Batch = filters.Batch;
@@ -144,6 +160,7 @@ namespace JC.Core.Services.AppServices.Prove
             if(query != null)
             {
                 dto.Id = query.Id;
+                dto.EquipmentName = query.EquipmentName;
                 dto.EquipmentModel = query.EquipmentModel;
                 dto.Manufacturer = query.Manufacturer;
                 dto.Batch = query.Batch;
@@ -165,6 +182,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             if(query != null)
             {
+                query.EquipmentName = filters.EquipmentName;
                 query.EquipmentModel = filters.EquipmentModel;
                 query.Manufacturer = filters.Manufacturer;
                 query.Batch = filters.Batch;

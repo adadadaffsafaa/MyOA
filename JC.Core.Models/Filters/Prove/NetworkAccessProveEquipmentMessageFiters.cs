@@ -22,6 +22,11 @@ namespace JC.Core.Models.Filters.Prove
         public string UserName { get; set; }
 
         /// <summary>
+        /// 设备名称
+        /// </summary>
+        public string EquipmentName { get; set; }
+
+        /// <summary>
         /// 生产厂家
         /// </summary>
         public string Manufacturer { get; set; }

@@ -15,6 +15,7 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.Creator).IsRequired();
 			builder.Property(e => e.UpdateTime);
 			builder.Property(e => e.Updater);
+			builder.Property(e => e.EquipmentName);
 			builder.Property(e => e.EquipmentModel);
 			builder.Property(e => e.Manufacturer);
 			builder.Property(e => e.Batch);
