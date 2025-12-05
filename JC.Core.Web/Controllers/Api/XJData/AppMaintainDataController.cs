@@ -673,9 +673,21 @@ namespace JC.Core.Web.Controllers.Api
                     }
                 }
 
+                var allCarNums = MaintainData
+                 .Select(x => x.CarNum)
+                 .Concat(CarAbnormalData_List.Select(x => x.CarNum))
+                 .Where(x => !string.IsNullOrWhiteSpace(x))
+                 .Distinct()
+                 .ToList();
+
+                var basicInfoDict = await _context.BasicInformation
+                                    .Where(x => !x.IsDeleted && x.UseState != "退网" && allCarNums.Contains(x.CarNum))
+                                    .ToDictionaryAsync(x => x.CarNum, x => x.BelongingBusiness);
+
                 //判断此车队下车辆是否属于巡检车队（添加巡检中存在的车，或者直接添加车）
                 if (MotorCadeInfoData.Count() > 0)
                 {
+
                     //循环添加维护跟进的车辆
                     foreach (var item in MaintainData)
                     {
@@ -688,6 +700,7 @@ namespace JC.Core.Web.Controllers.Api
                             AbnormalType = item.AbnormalType,
                             CarNumber = item.CarNumber,
                             MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
+                            BelongingBusiness = basicInfoDict.TryGetValue(item.CarNum, out var biz) ? biz : "",
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);
@@ -702,6 +715,7 @@ namespace JC.Core.Web.Controllers.Api
                             thisDriverTel = item_.thisDriverTel,
                             CarNumber = item_.CarNumber,
                             MaintainDateString = Convert.ToDateTime(item_.MaintainDate).ToString("yyyy-MM-dd"),
+                            BelongingBusiness = basicInfoDict.TryGetValue(item_.CarNum, out var biz) ? biz : "",
                             Remarks = item_.Remarks
                         };
                         _List.Add(ab);
@@ -719,6 +733,7 @@ namespace JC.Core.Web.Controllers.Api
                             AbnormalType = item.AbnormalType,
                             CarNumber = item.CarNumber,
                             MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
+                            BelongingBusiness = basicInfoDict.TryGetValue(item.CarNum, out var biz) ? biz : "",
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);
@@ -772,6 +787,17 @@ namespace JC.Core.Web.Controllers.Api
                     }
                 }
 
+                var allCarNums = MaintainData
+                 .Select(x => x.CarNum)
+                 .Concat(CarAbnormalData_List.Select(x => x.CarNum))
+                 .Where(x => !string.IsNullOrWhiteSpace(x))
+                 .Distinct()
+                 .ToList();
+
+                var basicInfoDict = await _context.BasicInformation
+                                    .Where(x => !x.IsDeleted && x.UseState != "退网" && allCarNums.Contains(x.CarNum))
+                                    .ToDictionaryAsync(x => x.CarNum, x => x.BelongingBusiness);
+
                 //判断此车队下车辆是否属于巡检车队（添加巡检中存在的车，或者直接添加车）
                 if (MotorCadeInfoData.Count() > 0)
                 {
@@ -787,6 +813,7 @@ namespace JC.Core.Web.Controllers.Api
                             AbnormalType = item.AbnormalType,
                             CarNumber = item.CarNumber,
                             MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
+                            BelongingBusiness = basicInfoDict.TryGetValue(item.CarNum, out var biz) ? biz : "",
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);
@@ -801,6 +828,7 @@ namespace JC.Core.Web.Controllers.Api
                             thisDriverTel = item_.thisDriverTel,
                             CarNumber = item_.CarNumber,
                             MaintainDateString = Convert.ToDateTime(item_.MaintainDate).ToString("yyyy-MM-dd"),
+                            BelongingBusiness = basicInfoDict.TryGetValue(item_.CarNum, out var biz) ? biz : "",
                             Remarks = item_.Remarks
                         };
                         _List.Add(ab);
@@ -818,6 +846,7 @@ namespace JC.Core.Web.Controllers.Api
                             AbnormalType = item.AbnormalType,
                             CarNumber = item.CarNumber,
                             MaintainDateString = Convert.ToDateTime(item.MaintainDate).ToString("yyyy-MM-dd"),
+                            BelongingBusiness = basicInfoDict.TryGetValue(item.CarNum, out var biz) ? biz : "",
                             Remarks = item.Remarks
                         };
                         _List.Add(ab);

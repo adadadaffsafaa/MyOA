@@ -388,6 +388,12 @@ namespace JC.Core.Models
         public string Count { get; set; }
 
         /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public string BelongingBusiness { get; set; }
+
+        /// <summary>
         /// 第三方监控id
         /// </summary>
         public string ThirdPartyMonitorId { get; set; }
