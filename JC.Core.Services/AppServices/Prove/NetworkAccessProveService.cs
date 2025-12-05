@@ -439,12 +439,11 @@ namespace JC.Core.Services.AppServices.Prove
 
                 if (equipmentNames.Any())
                 {
-                    var equipmentMessageList = await (from bind in _context.EquipmentMessageBind
-                                                      join equipment in _context.NetworkAccessProveEquipmentMessage on bind.EquipmentMessageId equals equipment.Id
-                                                      where !bind.IsDeleted && !equipment.IsDeleted && equipmentNames.Contains(bind.EquipmentName)
+                    var equipmentMessageList = await (from equipment in _context.NetworkAccessProveEquipmentMessage
+                                                      where !equipment.IsDeleted && equipmentNames.Contains(equipment.EquipmentName)
                                                       select new
                                                       {
-                                                          bind.EquipmentName,
+                                                          equipment.EquipmentName,
                                                           equipment.EquipmentModel,
                                                           equipment.Manufacturer,
                                                           equipment.Batch,
@@ -566,6 +565,40 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
 
+                var equipmentNames = queryBasicInformationList
+                   .Where(x => x.EquipmentName.IsNotBlank())
+                   .Select(x => x.EquipmentName)
+                   .Distinct()
+                   .ToList();
+                var equipmentMessageDict = new Dictionary<string, (string EquipmentModel, string Manufacturer, string Batch, string GpsDeviceType)>();
+
+                if (equipmentNames.Any())
+                {
+                    var equipmentMessageList = await (from equipment in _context.NetworkAccessProveEquipmentMessage
+                                                      where !equipment.IsDeleted && equipmentNames.Contains(equipment.EquipmentName)
+                                                      select new
+                                                      {
+                                                          equipment.EquipmentName,
+                                                          equipment.EquipmentModel,
+                                                          equipment.Manufacturer,
+                                                          equipment.Batch,
+                                                          equipment.GpsDeviceType
+                                                      }).ToListAsync();
+
+                    equipmentMessageDict = equipmentMessageList
+                        .GroupBy(x => x.EquipmentName)
+                        .ToDictionary(g => g.Key, g =>
+                        {
+                            var first = g.FirstOrDefault();
+                            return (
+                                EquipmentModel: first?.EquipmentModel,
+                                Manufacturer: first?.Manufacturer,
+                                Batch: first?.Batch,
+                                GpsDeviceType: first?.GpsDeviceType
+                            );
+                        });
+                }
+
                 foreach (var item in queryBasicInformationList)
                 {
                     NetworkAccessProveDto dto = new();
@@ -595,6 +628,14 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为0898-66669549，后续发生变化请在此处更改
                     dto.HandledByPhone = "0898-66669549";
                     dto.Remarks = "";
+
+                    if (dto.EquipmentName.IsNotBlank() && equipmentMessageDict.TryGetValue(dto.EquipmentName, out var equipmentMessage))
+                    {
+                        dto.VehicleTerminalModel = equipmentMessage.EquipmentModel ?? "";
+                        dto.ProduceFactory = equipmentMessage.Manufacturer ?? "";
+                        dto.AnnouncementBatch = equipmentMessage.Batch ?? "";
+                        dto.GpsDeviceType = equipmentMessage.GpsDeviceType ?? "";
+                    }
 
                     list.Add(dto);
                 }

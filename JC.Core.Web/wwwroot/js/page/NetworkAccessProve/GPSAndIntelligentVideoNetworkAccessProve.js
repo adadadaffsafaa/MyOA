@@ -159,6 +159,10 @@ function Edit(id) {
                     item.BelongingBusiness = res["BelongingBusiness"];
                     item.BelongingBusinessId = res["BelongingBusinessId"];
                     item.EquipmentName = res["EquipmentName"];
+                    item.VehicleTerminalModel = res["VehicleTerminalModel"];
+                    item.ProduceFactory = res["ProduceFactory"];
+                    item.AnnouncementBatch = res["AnnouncementBatch"];
+                    item.GpsDeviceType = res["GpsDeviceType"];
                     item.SimCardNumber = res["SimCardNumber"];
                     item.FrameNumber = res["FrameNumber"];
                     item.CarOwner = res["CarOwner"];
@@ -170,10 +174,6 @@ function Edit(id) {
                     item.QuasiTractionTotalMass = res["QuasiTractionTotalMass"];
                     item.ApprovedLoadCapacity = res["ApprovedLoadCapacity"];
                     item.ApprovedPassengerCapacity = res["ApprovedPassengerCapacity"];
-                    item.VehicleTerminalModel = res["VehicleTerminalModel"];
-                    item.ProduceFactory = res["ProduceFactory"];
-                    item.AnnouncementBatch = res["AnnouncementBatch"];
-                    item.GpsDeviceType = res["GpsDeviceType"];
                     item.CameraNum = res["CameraNum"];
                     item.HandledBy = res["HandledBy"];
                     item.HandledByPhone = res["HandledByPhone"];
@@ -421,6 +421,10 @@ function GetGPSAndIntelligentVideoNetworkAccessProveDataArray(idArrayStr) {
                 obj.FrameNumber = element.frameNumber;
                 obj.SimCardNumber = element.simCardNumber;
                 obj.EquipmentName = element.equipmentName;
+                obj.VehicleTerminalModel = element.vehicleTerminalModel;
+                obj.ProduceFactory = element.produceFactory;
+                obj.AnnouncementBatch = element.announcementBatch;
+                obj.GpsDeviceType = element.gpsDeviceType;
                 //对入网时间进行格式化只保留年月日
                 let networkAccessDate = '';
                 if (element.networkAccessDate != null) {
@@ -437,10 +441,6 @@ function GetGPSAndIntelligentVideoNetworkAccessProveDataArray(idArrayStr) {
                 obj.QuasiTractionTotalMass = element.quasiTractionTotalMass;
                 obj.ApprovedLoadCapacity = element.approvedLoadCapacity;
                 obj.ApprovedPassengerCapacity = element.approvedPassengerCapacity;
-                obj.VehicleTerminalModel = element.vehicleTerminalModel;
-                obj.ProduceFactory = element.produceFactory;
-                obj.AnnouncementBatch = element.announcementBatch;
-                obj.GpsDeviceType = element.gpsDeviceType;
                 obj.CameraNum = element.cameraNum;
                 obj.HandledBy = element.handledBy;
                 obj.HandledByPhone = element.handledByPhone;
@@ -466,7 +466,7 @@ function GetStr(gpsAndIntelligentVideoNetworkAccessProveData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "EquipmentName" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "BelongingBusiness" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "GpsDeviceType" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "CameraNum" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
+            if (key == "EquipmentName" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "GpsDeviceType"  || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "BelongingBusiness" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "CameraNum" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }
