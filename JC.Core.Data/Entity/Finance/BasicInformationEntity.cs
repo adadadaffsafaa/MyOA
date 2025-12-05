@@ -376,6 +376,12 @@ namespace JC.Core.Data.Entity
         public string MoveCompany { get; set; }
 
         /// <summary>
+        /// 卫星定位装置模式
+        /// </summary>
+        [Description("卫星定位装置模式")]
+        public string GpsDeviceMode { get; set; }
+
+        /// <summary>
         /// 是否手动取消挂账
         /// </summary>
         [Description("是否手动取消挂账")]

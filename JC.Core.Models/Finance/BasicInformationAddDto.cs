@@ -94,6 +94,12 @@ namespace JC.Core.Models
         public String EquipmentName { get; set; }
 
         /// <summary>
+        /// 定位装置模式
+        /// </summary>
+        [Display(Name = "定位装置模式")]
+        public string GpsDeviceMode { get; set; }
+
+        /// <summary>
         /// 安装日期
         /// </summary>
         [Display(Name = "安装日期")]

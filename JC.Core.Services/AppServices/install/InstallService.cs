@@ -514,6 +514,9 @@ namespace JC.Core.Services.AppServices.Install
             basicInformation.InstallId = entity.Id;
             basicInformation.CKSIMInfoId = cKSIMInfo.Id;
             basicInformation.TerminalID = cKSIMInfo.EquipmentID;
+            basicInformation.EquipmentName = cKSIMInfo.CKSimEquipment;
+            basicInformation.GpsDeviceMode = cKSIMInfo.GpsDeviceMode;
+            basicInformation.TerminalID = cKSIMInfo.EquipmentID;
             basicInformation.InstallDate = cKSIMInfo.installTime;
             basicInformation.Updater = cKSIMInfo.Creator;
             basicInformation.UpdateTime = DateTime.Now;
@@ -2090,6 +2093,7 @@ namespace JC.Core.Services.AppServices.Install
                 FrameNumber = CKSIMInfo.FrameNumber,
                 MotorCade = entity.SubjectionMotorcade,
                 EquipmentName = CKSIMInfo.CKSimEquipment,
+                GpsDeviceMode = CKSIMInfo.GpsDeviceMode,
                 InstallDate = installTime,
                 DepartmentId = departmentId,
                 DepartmentName = departmentName,
@@ -2384,6 +2388,7 @@ namespace JC.Core.Services.AppServices.Install
                             }
 
                             queryBasicInformation.EquipmentName = data.CKSimEquipment;
+                            queryBasicInformation.GpsDeviceMode = data.GpsDeviceMode;
                             queryBasicInformation.InstallFee = installdata.InstallFee;
                             queryBasicInformation.ServiceFee = installdata.ServiceFee;
                         }
