@@ -501,5 +501,11 @@ namespace JC.Core.Models.CKSIMInfo
         [Display(Name = "技服短信通知电话")]
         public string TechnicalServiceSmsNoticeTelephone { get; set; }
 
+        /// <summary>
+        /// 卫星定位装置模式
+        /// </summary>
+        [Display(Name = "卫星定位装置模式")]
+        public string GpsDeviceMode { get; set; }
+
     }
 }

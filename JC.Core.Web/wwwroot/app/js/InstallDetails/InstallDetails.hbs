@@ -3,6 +3,7 @@
         font-size: 19px;
         font-weight: bold;
     }
+
     .autochangeline {
         float: left;
         height: auto;
@@ -21,7 +22,7 @@
         <div class="list inline-labels no-hairlines-md">
             <input id="id" type="hidden" name="id" value="{{model.id}}" />
             <input id="userId" type="hidden" name="userId" value="{{userId}}" />
-			<input id="InstallID" type="hidden" name="InstallID" value="{{model.installID}}" />
+            <input id="InstallID" type="hidden" name="InstallID" value="{{model.installID}}" />
             <!--技服的结单-->
             <input id="jfsfwcaz_BS" type="hidden" name="jfsfwcaz_BS" value="{{model.jfsfwcaz}}" />
             <!--项目负责人的结单-->
@@ -35,7 +36,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">旧车牌号</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" type="text" id="UsedCar" name="UsedCar" placeholder="旧车牌号" value="{{model.usedCar}}">
+                            <input style="text-align:center" type="text" id="UsedCar" name="UsedCar" placeholder="旧车牌号"
+                                value="{{model.usedCar}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -44,7 +46,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">车牌号</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" type="text" id="CarNum" name="CarNum" placeholder="车牌号" value="{{model.carNum}}">
+                            <input style="text-align:center" type="text" id="CarNum" name="CarNum" placeholder="车牌号"
+                                value="{{model.carNum}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -53,7 +56,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">安装模式</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" type="text" id="InstallationMode" name="InstallationMode" placeholder="安装模式" value="{{model.installationMode}}" readonly>
+                            <input style="text-align:center;" type="text" id="InstallationMode" name="InstallationMode"
+                                placeholder="安装模式" value="{{model.installationMode}}" readonly>
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -62,7 +66,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">ID</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="EquipmentID" name="EquipmentID" type="text" placeholder="设备ID" value="{{model.equipmentID}}">
+                            <input style="text-align:center" id="EquipmentID" name="EquipmentID" type="text"
+                                placeholder="设备ID" value="{{model.equipmentID}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -71,7 +76,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">SIM</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="SimNumber" name="SimNumber" type="text" placeholder="sim卡号" value="{{model.simNumber}}">
+                            <input style="text-align:center" id="SimNumber" name="SimNumber" type="text"
+                                placeholder="sim卡号" value="{{model.simNumber}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -82,7 +88,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">车架号</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="FrameNumber" name="FrameNumber" type="text" placeholder="车架号" value="{{model.frameNumber}}">
+                            <input style="text-align:center" id="FrameNumber" name="FrameNumber" type="text"
+                                placeholder="车架号" value="{{model.frameNumber}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -92,7 +99,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">安装区域</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="installLevelRegion" name="installLevelRegion" type="text" placeholder="安装区域" value="{{model.installLevelRegion}}">
+                            <input style="text-align:center" id="installLevelRegion" name="installLevelRegion"
+                                type="text" placeholder="安装区域" value="{{model.installLevelRegion}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -102,11 +110,13 @@
                     <div class="item-inner">
                         <div class="item-title item-label">安装联系电话</div>
                         <div class="item-input-wrap">
-                            <a href="javascript:Callphone('{{model.vehicleUserPhone}}')" id="contactsPhone" class="item-link item-content">
-                                <input style="text-align:center" id="VehicleUserPhone" name="VehicleUserPhone" type="text" placeholder="安装联系电话" value="{{model.vehicleUserPhone}}">
+                            <a href="javascript:Callphone('{{model.vehicleUserPhone}}')" id="contactsPhone"
+                                class="item-link item-content">
+                                <input style="text-align:center" id="VehicleUserPhone" name="VehicleUserPhone"
+                                    type="text" placeholder="安装联系电话" value="{{model.vehicleUserPhone}}">
                             </a>
-                                <span class="input-clear-button"></span>
-</div>
+                            <span class="input-clear-button"></span>
+                        </div>
                     </div>
                 </li>
 
@@ -115,7 +125,8 @@
                     <div class="item-inner">
                         <div style="width:25%" class="item-title item-label">安装地址</div>
                         <div class="item-input-wrap">
-                            <textarea id="InstallAddress" name="InstallAddress" class="autochangeline" type="text" placeholder="安装地址">{{model.installAddress}}</textarea>
+                            <textarea id="InstallAddress" name="InstallAddress" class="autochangeline" type="text"
+                                placeholder="安装地址">{{model.installAddress}}</textarea>
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -135,7 +146,8 @@
                     <div class="item-inner">
                         <div style="width:25%" class="item-title item-label">现场要求</div>
                         <div class="item-input-wrap">
-                            <textarea readonly="readonly" placeholder="现场要求" id="SiteRequirements" name="SiteRequirements">{{model.siteRequirements}}</textarea>
+                            <textarea readonly="readonly" placeholder="现场要求" id="SiteRequirements"
+                                name="SiteRequirements">{{model.siteRequirements}}</textarea>
                         </div>
                     </div>
                 </li>
@@ -144,7 +156,8 @@
                     <div class="item-inner">
                         <div style="width:25%" class="item-title item-label">注意事项</div>
                         <div class="item-input-wrap">
-                            <textarea readonly="readonly" placeholder="注意事项" id="MattersNeedingAttention" name="MattersNeedingAttention">{{model.mattersNeedingAttention}}</textarea>
+                            <textarea readonly="readonly" placeholder="注意事项" id="MattersNeedingAttention"
+                                name="MattersNeedingAttention">{{model.mattersNeedingAttention}}</textarea>
                         </div>
                     </div>
                 </li>
@@ -157,17 +170,35 @@
                     <div class="item-inner">
                         <div class="item-title item-label" style="margin-top:2%;font-size:18px;width:30%">设备名称</div>
                         <div class="item-input-wrap input-dropdown-wrap">
-                            <select class="GetSBTypeBtn" id="CKSimEquipment" name="CKSimEquipment" placeholder="Please choose...">
+                            <select class="GetSBTypeBtn" id="CKSimEquipment" name="CKSimEquipment"
+                                placeholder="Please choose...">
                             </select>
                         </div>
-                        <input style="text-align:center;width:25%" id="CKSimEquipmentNumber" name="CKSimEquipmentNumber" type="number" placeholder="数量" value=1>
+                        <input style="text-align:center;width:25%" id="CKSimEquipmentNumber" name="CKSimEquipmentNumber"
+                            type="number" placeholder="数量" value=1>
+                    </div>
+                </li>
+                <li class="item-content item-input" id="GpsDeviceModeDiv" style="display:none">
+                    <div class="item-inner">
+                        <div class="item-title item-label">定位装置模式<span style="color:red">*</span></div>
+                        <div class="item-input-wrap input-dropdown-wrap">
+                            <select style="text-align:center" id="GpsDeviceMode" name="GpsDeviceMode"
+                                placeholder="Please choose...">
+                                <option value="">请选择</option>
+                                <option value="北斗">北斗</option>
+                                <option value="GPS">GPS</option>
+                                <option value="GPS/北斗双模">GPS/北斗双模</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
                     </div>
                 </li>
                 <li class="item-content item-input">
                     <div class="item-inner">
                         <div class="item-title item-label">设备型号</div>
                         <div class="item-input-wrap">
-                            <input id="EquipmentModel" name="EquipmentModel" type="text" value="{{model.equipmentModel}}" placeholder="设备型号">
+                            <input id="EquipmentModel" name="EquipmentModel" type="text"
+                                value="{{model.equipmentModel}}" placeholder="设备型号">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -187,7 +218,8 @@
                 <!--存放值-->
                 <input id="RegularAccessoriesID" name="RegularAccessoriesID" hidden="hidden" placeholder="常规配件ID存放值" />
                 <input id="RegularAccessories" name="RegularAccessories" hidden="hidden" placeholder="常规配件存放值" />
-                <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden" placeholder="常规配件数量存放值" />
+                <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden"
+                    placeholder="常规配件数量存放值" />
                 <hr />
 
                 <li class="item-content item-input">
@@ -198,7 +230,8 @@
                 <!--存放值-->
                 <input id="CameraAccessoriesID" name="CameraAccessoriesID" hidden="hidden" placeholder="摄像头配件ID存放值" />
                 <input id="CameraAccessories" name="CameraAccessories" hidden="hidden" placeholder="摄像头配件存放值" />
-                <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden" placeholder="摄像头配件数量存放值" />
+                <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden"
+                    placeholder="摄像头配件数量存放值" />
                 <hr />
 
                 <li class="item-content item-input">
@@ -209,7 +242,8 @@
                 <!--存放值-->
                 <input id="StorageAccessoriesID" name="StorageAccessoriesID" hidden="hidden" placeholder="存储配件ID存放值" />
                 <input id="StorageAccessories" name="StorageAccessories" hidden="hidden" placeholder="存储配件存放值" />
-                <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden" placeholder="存储配件数量存放值" />
+                <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden"
+                    placeholder="存储配件数量存放值" />
                 <hr />
 
                 <li class="item-content item-input">
@@ -217,15 +251,18 @@
                         <div style="width:20%" class="item-title item-label">油针【</div>
                         <div style="width:8%" class="item-title item-label">长</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" id="OilNeedle_C" name="OilNeedle_C" type="text" placeholder="" value="0">
+                            <input style="text-align:center;" id="OilNeedle_C" name="OilNeedle_C" type="text"
+                                placeholder="" value="0">
                         </div>
                         <div style="width:10%" class="item-title item-label">宽</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" id="OilNeedle_K" name="OilNeedle_K" type="text" placeholder="" value="0">
+                            <input style="text-align:center;" id="OilNeedle_K" name="OilNeedle_K" type="text"
+                                placeholder="" value="0">
                         </div>
                         <div style="width:10%" class="item-title item-label">高</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" id="OilNeedle_G" name="OilNeedle_G" type="text" placeholder="" value="0">
+                            <input style="text-align:center;" id="OilNeedle_G" name="OilNeedle_G" type="text"
+                                placeholder="" value="0">
                         </div>
                         <div style="width:15%" class="item-title item-label">】</div>
                     </div>
@@ -246,7 +283,8 @@
                     <div class="item-inner">
                         <div style="font-size:19px;font-weight:bold" class="item-title item-label">是否完成安装</div>
                         <div class="item-input-wrap input-dropdown-wrap">
-                            <select style="text-align:center" class="GetJFSFWCAZBtn" id="JFSFWCAZ" name="JFSFWCAZ" placeholder="Please choose...">
+                            <select style="text-align:center" class="GetJFSFWCAZBtn" id="JFSFWCAZ" name="JFSFWCAZ"
+                                placeholder="Please choose...">
                             </select>
                         </div>
                     </div>
@@ -269,7 +307,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">收款金额</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="AmountCollected" name="AmountCollected" type="text" placeholder="收款金额" value={{model.amountCollected}}>
+                            <input style="text-align:center" id="AmountCollected" name="AmountCollected" type="text"
+                                placeholder="收款金额" value={{model.amountCollected}}>
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -279,7 +318,8 @@
                     <div class="item-inner">
                         <div style="width:30%" class="item-title item-label">未收款原因</div>
                         <div class="item-input-wrap">
-                            <textarea id="UncollectedReason" name="UncollectedReason" placeholder="未收款原因">{{model.uncollectedReason}}</textarea>
+                            <textarea id="UncollectedReason" name="UncollectedReason"
+                                placeholder="未收款原因">{{model.uncollectedReason}}</textarea>
                         </div>
                     </div>
                 </li>
@@ -313,21 +353,22 @@
         <div class="list inline-labels no-hairlines-md">
             <input id="id" type="hidden" name="id" value="{{model.id}}" />
             <input id="userId" type="hidden" name="userId" value="{{userId}}" />
-			<input id="InstallID" type="hidden" name="InstallID" value="{{model.installID}}" />
+            <input id="InstallID" type="hidden" name="InstallID" value="{{model.installID}}" />
             <!--技服的结单-->
             <input id="jfsfwcaz_BS" type="hidden" name="jfsfwcaz_BS" value="{{model.jfsfwcaz}}" />
             <!--项目负责人的结单-->
             <input id="jsynComplete" type="hidden" name="jsynComplete" value="{{model.jsynComplete}}" />
             <!--项目负责人-->
             <input id="xmPerson" type="hidden" name="xmPerson" value="{{model.xmPerson}}" />
-			<!--客户付款情况-->
-			<input id="CustomerPayment" type="hidden" name="CustomerPayment" value="{{model.customerPayment}}" />
+            <!--客户付款情况-->
+            <input id="CustomerPayment" type="hidden" name="CustomerPayment" value="{{model.customerPayment}}" />
             <ul>
                 <li class="item-content item-input" id="Used_CarDiv" style="display: none">
                     <div class="item-inner">
                         <div class="item-title item-label">旧车牌号</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" type="text" id="UsedCar" name="UsedCar" placeholder="旧车牌号" value="{{model.usedCar}}">
+                            <input style="text-align:center;" type="text" id="UsedCar" name="UsedCar" placeholder="旧车牌号"
+                                value="{{model.usedCar}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -336,7 +377,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">车牌号</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" type="text" id="CarNum" name="CarNum" placeholder="车牌号" value="{{model.carNum}}">
+                            <input style="text-align:center" type="text" id="CarNum" name="CarNum" placeholder="车牌号"
+                                value="{{model.carNum}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -345,7 +387,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">安装模式</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" type="text" id="InstallationMode" name="InstallationMode" placeholder="安装模式" value="{{model.installationMode}}" readonly>
+                            <input style="text-align:center;" type="text" id="InstallationMode" name="InstallationMode"
+                                placeholder="安装模式" value="{{model.installationMode}}" readonly>
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -354,7 +397,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">ID</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="EquipmentID" name="EquipmentID" type="text" placeholder="设备ID" value="{{model.equipmentID}}">
+                            <input style="text-align:center" id="EquipmentID" name="EquipmentID" type="text"
+                                placeholder="设备ID" value="{{model.equipmentID}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -363,7 +407,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">SIM</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="SimNumber" name="SimNumber" type="text" placeholder="sim卡号" value="{{model.simNumber}}">
+                            <input style="text-align:center" id="SimNumber" name="SimNumber" type="text"
+                                placeholder="sim卡号" value="{{model.simNumber}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -374,7 +419,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">车架号</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="FrameNumber" name="FrameNumber" type="text" placeholder="车架号" value="{{model.frameNumber}}">
+                            <input style="text-align:center" id="FrameNumber" name="FrameNumber" type="text"
+                                placeholder="车架号" value="{{model.frameNumber}}">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -395,7 +441,8 @@
                         iv
                         <div style="width:25%" class="item-title item-label">现场要求</div>
                         <div class="item-input-wrap">
-                            <textarea readonly="readonly" placeholder="现场要求" id="SiteRequirements" name="SiteRequirements">{{model.siteRequirements}}</textarea>
+                            <textarea readonly="readonly" placeholder="现场要求" id="SiteRequirements"
+                                name="SiteRequirements">{{model.siteRequirements}}</textarea>
                         </div>
                     </div>
                 </li>
@@ -404,7 +451,8 @@
                     <div class="item-inner">
                         <div style="width:25%" class="item-title item-label">注意事项</div>
                         <div class="item-input-wrap">
-                            <textarea readonly="readonly" placeholder="注意事项" id="MattersNeedingAttention" name="MattersNeedingAttention">{{model.mattersNeedingAttention}}</textarea>
+                            <textarea readonly="readonly" placeholder="注意事项" id="MattersNeedingAttention"
+                                name="MattersNeedingAttention">{{model.mattersNeedingAttention}}</textarea>
                         </div>
                     </div>
                 </li>
@@ -417,17 +465,35 @@
                     <div class="item-inner">
                         <div class="item-title item-label" style="margin-top:2%;font-size:18px;width:30%">设备名称</div>
                         <div class="item-input-wrap input-dropdown-wrap">
-                            <select class="GetSBTypeBtn" id="CKSimEquipment" name="CKSimEquipment" placeholder="Please choose...">
+                            <select class="GetSBTypeBtn" id="CKSimEquipment" name="CKSimEquipment"
+                                placeholder="Please choose...">
                             </select>
                         </div>
-                        <input style="text-align:center;width:25%" id="CKSimEquipmentNumber" name="CKSimEquipmentNumber" type="number" placeholder="数量" value=1>
+                        <input style="text-align:center;width:25%" id="CKSimEquipmentNumber" name="CKSimEquipmentNumber"
+                            type="number" placeholder="数量" value=1>
+                    </div>
+                </li>
+                <li class="item-content item-input" id="GpsDeviceModeDiv" style="display:none">
+                    <div class="item-inner">
+                        <div class="item-title item-label">卫星定位装置模式<span style="color:red">*</span></div>
+                        <div class="item-input-wrap input-dropdown-wrap">
+                            <select style="text-align:center" id="GpsDeviceMode" name="GpsDeviceMode"
+                                placeholder="Please choose...">
+                                <option value="">请选择</option>
+                                <option value="北斗">北斗</option>
+                                <option value="GPS">GPS</option>
+                                <option value="GPS/北斗双模">GPS/北斗双模</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
                     </div>
                 </li>
                 <li class="item-content item-input">
                     <div class="item-inner">
                         <div class="item-title item-label">设备型号</div>
                         <div class="item-input-wrap">
-                            <input id="EquipmentModel" name="EquipmentModel" type="text" value="{{model.equipmentModel}}" placeholder="设备型号">
+                            <input id="EquipmentModel" name="EquipmentModel" type="text"
+                                value="{{model.equipmentModel}}" placeholder="设备型号">
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -447,7 +513,8 @@
                 <!--存放值-->
                 <input id="RegularAccessoriesID" name="RegularAccessoriesID" hidden="hidden" placeholder="常规配件ID存放值" />
                 <input id="RegularAccessories" name="RegularAccessories" hidden="hidden" placeholder="常规配件存放值" />
-                <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden" placeholder="常规配件数量存放值" />
+                <input id="RegularAccessoriesNumber" name="RegularAccessoriesNumber" hidden="hidden"
+                    placeholder="常规配件数量存放值" />
                 <hr />
 
                 <li class="item-content item-input">
@@ -458,7 +525,8 @@
                 <!--存放值-->
                 <input id="CameraAccessoriesID" name="CameraAccessoriesID" hidden="hidden" placeholder="摄像头配件ID存放值" />
                 <input id="CameraAccessories" name="CameraAccessories" hidden="hidden" placeholder="摄像头配件存放值" />
-                <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden" placeholder="摄像头配件数量存放值" />
+                <input id="CameraAccessoriesNumber" name="CameraAccessoriesNumber" hidden="hidden"
+                    placeholder="摄像头配件数量存放值" />
                 <hr />
 
                 <li class="item-content item-input">
@@ -469,7 +537,8 @@
                 <!--存放值-->
                 <input id="StorageAccessoriesID" name="StorageAccessoriesID" hidden="hidden" placeholder="存储配件ID存放值" />
                 <input id="StorageAccessories" name="StorageAccessories" hidden="hidden" placeholder="存储配件存放值" />
-                <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden" placeholder="存储配件数量存放值" />
+                <input id="StorageAccessoriesNumber" name="StorageAccessoriesNumber" hidden="hidden"
+                    placeholder="存储配件数量存放值" />
                 <hr />
 
                 <li class="item-content item-input">
@@ -477,15 +546,18 @@
                         <div style="width:20%" class="item-title item-label">油针【</div>
                         <div style="width:8%" class="item-title item-label">长</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" id="OilNeedle_C" name="OilNeedle_C" type="text" placeholder="" value="0">
+                            <input style="text-align:center;" id="OilNeedle_C" name="OilNeedle_C" type="text"
+                                placeholder="" value="0">
                         </div>
                         <div style="width:10%" class="item-title item-label">宽</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" id="OilNeedle_K" name="OilNeedle_K" type="text" placeholder="" value="0">
+                            <input style="text-align:center;" id="OilNeedle_K" name="OilNeedle_K" type="text"
+                                placeholder="" value="0">
                         </div>
                         <div style="width:10%" class="item-title item-label">高</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center;" id="OilNeedle_G" name="OilNeedle_G" type="text" placeholder="" value="0">
+                            <input style="text-align:center;" id="OilNeedle_G" name="OilNeedle_G" type="text"
+                                placeholder="" value="0">
                         </div>
                         <div style="width:15%" class="item-title item-label">】</div>
                     </div>
@@ -506,7 +578,8 @@
                     <div class="item-inner">
                         <div style="font-size:19px;font-weight:bold" class="item-title item-label">是否完成安装</div>
                         <div class="item-input-wrap input-dropdown-wrap">
-                            <select style="text-align:center" class="GetJFSFWCAZBtn" id="JFSFWCAZ" name="JFSFWCAZ" placeholder="Please choose...">
+                            <select style="text-align:center" class="GetJFSFWCAZBtn" id="JFSFWCAZ" name="JFSFWCAZ"
+                                placeholder="Please choose...">
                             </select>
                         </div>
                     </div>
@@ -529,7 +602,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">收款金额</div>
                         <div class="item-input-wrap">
-                            <input style="text-align:center" id="AmountCollected" name="AmountCollected" type="text" placeholder="收款金额" value={{model.amountCollected}}>
+                            <input style="text-align:center" id="AmountCollected" name="AmountCollected" type="text"
+                                placeholder="收款金额" value={{model.amountCollected}}>
                             <span class="input-clear-button"></span>
                         </div>
                     </div>
@@ -539,7 +613,8 @@
                     <div class="item-inner">
                         <div style="width:30%" class="item-title item-label">未收款原因</div>
                         <div class="item-input-wrap">
-                            <textarea id="UncollectedReason" name="UncollectedReason" placeholder="未收款原因">{{model.uncollectedReason}}</textarea>
+                            <textarea id="UncollectedReason" name="UncollectedReason"
+                                placeholder="未收款原因">{{model.uncollectedReason}}</textarea>
                         </div>
                     </div>
                 </li>
@@ -569,17 +644,20 @@
             <td>
                 <p class="row">
                     <!--<a class="col button button-large button-raised button-fill Install-over-link">结单</a>-->
-                    <button class="col button button-large button-raised button-fill Install-over-link" id="GetOverBtn" type="button">结单</button>
+                    <button class="col button button-large button-raised button-fill Install-over-link" id="GetOverBtn"
+                        type="button">结单</button>
                 </p>
             </td>
             <td>
                 <p class="row">
-                    <button class="col button button-large button-raised button-fill Install-save-link" id="SaveBtn" type="button">保存</button>
+                    <button class="col button button-large button-raised button-fill Install-save-link" id="SaveBtn"
+                        type="button">保存</button>
                 </p>
             </td>
             <td>
                 <p class="row">
-                    <a class="col button button-large button-raised button-fill " href="/InstallAbnormalRegistration/id/{{model.id}}/">异常登记</a>
+                    <a class="col button button-large button-raised button-fill "
+                        href="/InstallAbnormalRegistration/id/{{model.id}}/">异常登记</a>
                 </p>
             </td>
         </tr>
@@ -588,12 +666,14 @@
     <td>
         <p class="row">
             <!--<a class="col button button-large button-raised button-fill Install-save-link" id="SaveBtn">保存</a>-->
-            <button class="col button button-large button-raised button-fill Install-save-JFlink" id="JFSaveBtn" type="button">保存</button>
+            <button class="col button button-large button-raised button-fill Install-save-JFlink" id="JFSaveBtn"
+                type="button">保存</button>
         </p>
     </td>
     <td>
         <p class="row">
-            <a class="col button button-large button-raised button-fill " href="/InstallAbnormalRegistration/id/{{model.id}}/">异常登记</a>
+            <a class="col button button-large button-raised button-fill "
+                href="/InstallAbnormalRegistration/id/{{model.id}}/">异常登记</a>
         </p>
     </td>
     {{/if}}

@@ -130,11 +130,17 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
                     //转换为json标准格式
                     console.log("初始化加载设备名称：" + JSON.parse(data).ckSimEquipment);
                     //设备加载
-                    if (JSON.parse(data).ckSimEquipment != null) {
+                    if (JSON.parse(data).ckSimEquipment != null && JSON.parse(data).ckSimEquipment != "") {
                         console.log("设备不为空");
                         //加载仓库Sim卡设备
                         $("#CKSimEquipment").append("<option selected value='" + JSON.parse(data).ckSimEquipment + "'>" + JSON.parse(data).ckSimEquipment + "</option>");
                         $("#CKSimEquipmentNumber").val(JSON.parse(data).ckSimEquipmentNumber);
+                        //显示卫星定位装置模式下拉框 - 使用 show() 方法确保显示
+                        $("#GpsDeviceModeDiv").show();
+                        //加载卫星定位装置模式的值
+                        if (JSON.parse(data).gpsDeviceMode != null && JSON.parse(data).gpsDeviceMode != "") {
+                            $("#GpsDeviceMode").val(JSON.parse(data).gpsDeviceMode);
+                        }
                         //加载字典设备名称
                         app.f7.request({
                             url: app.postUrl + 'APPInstall/GetInstallSBName?id=' + GetCKid,
@@ -153,6 +159,8 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
                         });
                     } else {
                         console.log("设备为空");
+                        //隐藏卫星定位装置模式下拉框
+                        $("#GpsDeviceModeDiv").hide();
                         //加载字典设备名称
                         app.f7.request({
                             url: app.postUrl + 'APPInstall/GetInstallSBName?id=' + GetCKid,
@@ -168,6 +176,31 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
                             }
                         });
                     }
+
+                    //在设备名称加载完成后，再次检查并显示/隐藏卫星定位装置模式下拉框
+                    setTimeout(function () {
+                        var currentEquipmentValue = $("#CKSimEquipment").val();
+                        console.log("检查设备名称当前值：" + currentEquipmentValue);
+                        if (currentEquipmentValue != null && currentEquipmentValue != "") {
+                            $("#GpsDeviceModeDiv").show();
+                        } else {
+                            $("#GpsDeviceModeDiv").hide();
+                        }
+                    }, 200);
+
+                    //监听设备名称变化事件
+                    $("#CKSimEquipment").on('change', function () {
+                        var selectedValue = $(this).val();
+                        console.log("设备名称变化，当前值：" + selectedValue);
+                        if (selectedValue != null && selectedValue != "") {
+                            //显示卫星定位装置模式下拉框
+                            $("#GpsDeviceModeDiv").show();
+                        } else {
+                            //隐藏卫星定位装置模式下拉框
+                            $("#GpsDeviceModeDiv").hide();
+                            $("#GpsDeviceMode").val("");
+                        }
+                    });
 
                     //加载油针长宽高
                     if (JSON.parse(data).oilNeedle != null) {
@@ -875,6 +908,16 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
                     $("#InstallersPeople").val(Stringarr_AZR);
                     console.log("安装人：" + Stringarr_AZR);
 
+                    //校验卫星定位装置模式：当设备名称不为空时，GpsDeviceMode 必填
+                    var ckSimEquipment = $("#CKSimEquipment").val();
+                    var gpsDeviceMode = $("#GpsDeviceMode").val();
+                    if (ckSimEquipment != null && ckSimEquipment != "") {
+                        if (gpsDeviceMode == null || gpsDeviceMode == "") {
+                            app.f7.dialog.alert("设备名称不为空时，请选择卫星定位装置模式...");
+                            return;
+                        }
+                    }
+
                     //客户付款情况
                     var HKFK = $("#CustomerPayment").val();
                     console.log("客户付款情况" + HKFK);
@@ -886,7 +929,7 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
                     console.log("B" + ddb);
                     console.log("C" + ddc);
 
-                    //技服代收需要进行“金额”跟“原因”的校验
+                    //技服代收需要进行"金额"跟"原因"的校验
                     if (HKFK == "技服代收") {
                         if (dda == null) {
                             app.f7.dialog.alert("请选择是否收款");
@@ -993,6 +1036,16 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
     //(项目负责人)修改提交Edit
     function saveInstall(inputValues) {
         console.log("项目负责人进入修改事件-----------------------------");
+
+        //校验卫星定位装置模式：当设备名称不为空时，GpsDeviceMode 必填
+        var ckSimEquipment = $("#CKSimEquipment").val();
+        var gpsDeviceMode = $("#GpsDeviceMode").val();
+        if (ckSimEquipment != null && ckSimEquipment != "") {
+            if (gpsDeviceMode == null || gpsDeviceMode == "") {
+                app.f7.dialog.alert("设备名称不为空时，请选择卫星定位装置模式...");
+                return;
+            }
+        }
 
         //【常规配件拼接】
         var CGPJ_ID = [];
@@ -1251,6 +1304,16 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
         $("#InstallersPeople").val(Stringarr_AZR);
         console.log("安装人：" + Stringarr_AZR);
 
+        //校验卫星定位装置模式：当设备名称不为空时，GpsDeviceMode 必填
+        var ckSimEquipment = $("#CKSimEquipment").val();
+        var gpsDeviceMode = $("#GpsDeviceMode").val();
+        if (ckSimEquipment != null && ckSimEquipment != "") {
+            if (gpsDeviceMode == null || gpsDeviceMode == "") {
+                app.f7.dialog.alert("设备名称不为空时，请选择卫星定位装置模式...");
+                return;
+            }
+        }
+
         //客户付款情况
         var HKFK = $("#CustomerPayment").val();
         console.log("客户付款情况" + HKFK);
@@ -1262,7 +1325,7 @@ define(["app", "js/InstallDetails/InstallDetailsView", "jquery"], function (app,
         console.log("B" + ddb);
         console.log("C" + ddc);
 
-        //技服代收需要进行“金额”跟“原因”的校验
+        //技服代收需要进行"金额"跟"原因"的校验
         if (HKFK == "技服代收") {
             if (dda == null) {
                 app.f7.dialog.alert("请选择是否收款");

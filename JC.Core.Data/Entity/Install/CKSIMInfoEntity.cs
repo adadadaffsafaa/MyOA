@@ -490,6 +490,12 @@ namespace JC.Core.Data.Entity.XJData
         [Description("技服短信通知电话")]
         public string TechnicalServiceSmsNoticeTelephone { get; set; }
 
+        /// <summary>
+        /// 卫星定位装置模式
+        /// </summary>
+        [Description("卫星定位装置模式")]
+        public string GpsDeviceMode { get; set; }
+
         ////_________________表关联________________
         ///// <summary>
         ///// 安装表关联ID：主

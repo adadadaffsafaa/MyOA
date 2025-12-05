@@ -566,6 +566,7 @@ namespace JC.Core.Web.Controllers.Api
             Entity_CKSIMInfo.CKSimEquipment = dto.CKSimEquipment;//设备名称
             Entity_CKSIMInfo.CKSimEquipmentNumber = dto.CKSimEquipmentNumber;//设备数量
             Entity_CKSIMInfo.EquipmentModel = dto.EquipmentModel;
+            Entity_CKSIMInfo.GpsDeviceMode = dto.GpsDeviceMode;//卫星定位装置模式
             Entity_CKSIMInfo.installLevelRegion = dto.installLevelRegion;//安装区域
             Entity_CKSIMInfo.InstallAddress = dto.InstallAddress;//安装地址
             Entity_CKSIMInfo.VehicleUserPhone = dto.VehicleUserPhone;//安装联系电话
@@ -1452,6 +1453,7 @@ namespace JC.Core.Web.Controllers.Api
             Entity_CKSIMInfo.CKSimEquipment = dto.CKSimEquipment;
             Entity_CKSIMInfo.CKSimEquipmentNumber = dto.CKSimEquipmentNumber;
             Entity_CKSIMInfo.EquipmentModel = dto.EquipmentModel;
+            Entity_CKSIMInfo.GpsDeviceMode = dto.GpsDeviceMode;//卫星定位装置模式
 
             //常规配件
             Entity_CKSIMInfo.RegularAccessories = dto.RegularAccessories;
@@ -3235,6 +3237,7 @@ namespace JC.Core.Web.Controllers.Api
             Entity_CKSIMInfo.CKSimEquipment = dto.CKSimEquipment;
             Entity_CKSIMInfo.CKSimEquipmentNumber = dto.CKSimEquipmentNumber;
             Entity_CKSIMInfo.EquipmentModel = dto.EquipmentModel;
+            Entity_CKSIMInfo.GpsDeviceMode = dto.GpsDeviceMode;//卫星定位装置模式
 
             //常规配件
             Entity_CKSIMInfo.RegularAccessories = dto.RegularAccessories;
