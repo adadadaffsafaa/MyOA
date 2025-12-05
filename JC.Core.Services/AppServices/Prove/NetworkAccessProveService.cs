@@ -189,6 +189,7 @@ namespace JC.Core.Services.AppServices.Prove
                 gps.ProduceFactory = data.ProduceFactory;
                 gps.AnnouncementBatch = data.AnnouncementBatch;
                 gps.GpsDeviceType = data.GpsDeviceType;
+                gps.GpsDeviceMode = data.GpsDeviceMode;
                 gps.ProveNumber = (math + i).ToString();
                 gps.PrintedTime = data.PrintedTime;
                 gps.Printed = data.Printed;
@@ -269,6 +270,7 @@ namespace JC.Core.Services.AppServices.Prove
                 gps.VehicleTerminalModel = data.VehicleTerminalModel;
                 gps.AnnouncementBatch = data.AnnouncementBatch;
                 gps.GpsDeviceType = data.GpsDeviceType;
+                gps.GpsDeviceMode = data.GpsDeviceMode;
                 gps.ProduceFactory = data.ProduceFactory;
                 gps.ProveNumber = (Convert.ToInt64(data.ProveNumber)).ToString();
                 gps.PrintedTime = data.PrintedTime;
@@ -475,6 +477,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.SimCardNumber = item.SimID.IsNotBlank() ? item.SimID : "";
                     dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
                     dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
+                    dto.GpsDeviceMode = item.GpsDeviceMode.IsNotBlank() ? item.GpsDeviceMode : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
                     dto.QuasiTractionTotalMass = "";
@@ -683,6 +686,7 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.ProduceFactory = item.ProduceFactory;
                 entity.AnnouncementBatch = item.AnnouncementBatch;
                 entity.GpsDeviceType = item.GpsDeviceType;
+                entity.GpsDeviceMode = item.GpsDeviceMode;
                 entity.HandledBy = item.HandledBy;
                 entity.HandledByPhone = item.HandledByPhone;
                 entity.HandleState = "已下单,未处理";
@@ -892,6 +896,7 @@ namespace JC.Core.Services.AppServices.Prove
                 ProduceFactory = x.ProduceFactory,
                 AnnouncementBatch = x.AnnouncementBatch,
                 GpsDeviceType = x.GpsDeviceType,
+                GpsDeviceMode = x.GpsDeviceMode,
                 HandledBy = x.HandledBy,
                 HandledByPhone = x.HandledByPhone,
                 PrintedTime = x.PrintedTime,
@@ -1012,6 +1017,7 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.ProduceFactory = query.ProduceFactory;
                 dto.AnnouncementBatch = query.AnnouncementBatch;
                 dto.GpsDeviceType = query.GpsDeviceType;
+                dto.GpsDeviceMode = query.GpsDeviceMode;
                 dto.HandledBy = query.HandledBy;
                 dto.HandledByPhone = query.HandledByPhone;
                 dto.Printed = query.Printed;
@@ -1091,6 +1097,7 @@ namespace JC.Core.Services.AppServices.Prove
                 query.ProduceFactory = data.ProduceFactory;
                 query.AnnouncementBatch = data.AnnouncementBatch;
                 query.GpsDeviceType = data.GpsDeviceType;
+                query.GpsDeviceMode = data.GpsDeviceMode;
                 query.HandledBy = data.HandledBy;
                 query.HandledByPhone = data.HandledByPhone;
                 query.Remarks = data.Remarks;
@@ -1170,6 +1177,7 @@ namespace JC.Core.Services.AppServices.Prove
                         query.AnnouncementBatch = data.AnnouncementBatch;
                         query.GpsDeviceType = data.GpsDeviceType;
                     }
+                    query.GpsDeviceMode = data.GpsDeviceMode.IsNotBlank() ? data.GpsDeviceMode : query.GpsDeviceMode;
                     if (data.BelongingBusiness.IsNotBlank())
                     {
                         query.BelongingBusiness = data.BelongingBusiness;
@@ -1311,7 +1319,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// <returns></returns>
         public async Task<bool> GPSProveIsNotProcessedDataAsync(string[] idsArray)
         {
-            var qeury = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && idsArray.Contains(x.Id) && x.HandleState != "已下单,未处理");
+            var qeury = await _context.GpsNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && idsArray.Contains(x.Id) && x.HandleState != "已下单,未处理" && x.HandleState != "无需处理");
             if(qeury != null)
             {
                 return true;
@@ -1327,7 +1335,7 @@ namespace JC.Core.Services.AppServices.Prove
         /// <returns></returns>
         public async Task<bool> IntelligentVideoProveIsNotProcessedDataAsync(string[] idsArray)
         {
-            var qeury = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && idsArray.Contains(x.Id) && x.HandleState != "已下单,未处理");
+            var qeury = await _context.IntelligentVideoNetworkAccessProve.FirstOrDefaultAsync(x => !x.IsDeleted && idsArray.Contains(x.Id) && x.HandleState != "已下单,未处理" && x.HandleState != "无需处理");
             if (qeury != null)
             {
                 return true;
@@ -1384,7 +1392,7 @@ namespace JC.Core.Services.AppServices.Prove
             bool isAddBool = false; //用于判断是否存储成功
 
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,卫星定位模块型号,经办人,经办人手机,备注";
+            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,卫星定位模块型号,卫星定位装置模式,经办人,经办人手机,备注";
             try
             {
                 if (files.Length > 0)
@@ -1756,6 +1764,25 @@ namespace JC.Core.Services.AppServices.Prove
                 {
                     return "第" + sum + "条数据 -" + "系统不存在设备型号为：" + vehicleTerminalModel + "的数据，请联系管理员添加";
                 }
+            }
+            if (rows["卫星定位装置模式"].ToString() != null && rows["卫星定位装置模式"].ToString() != "")
+            {
+                var gpsDeviceMode = rows["卫星定位装置模式"].ToString().Replace(" ", "");
+                var gpsDeviceModeSet = new HashSet<string>
+                                       {
+                                           "GPS",
+                                           "北斗",
+                                           "GPS/北斗双模",
+                                           "其他"
+                                       };
+
+                // 校验
+                if (!gpsDeviceModeSet.Contains(gpsDeviceMode))
+                {
+                    return $"第{sum}条数据 {gpsDeviceMode}- 卫星定位装置模式不符合 {string.Join(",", gpsDeviceModeSet)}";
+                }
+
+                entity.GpsDeviceMode = gpsDeviceMode;
             }
             entity.HandledBy = rows["经办人"].ToString();
             entity.HandledByPhone = rows["经办人手机"].ToString();

@@ -309,6 +309,12 @@ namespace JC.Core.Models.Prove
         public string EquipmentName { get; set; }
 
         /// <summary>
+        /// 卫星定位装置模式
+        /// </summary>
+        [Display(Name = "卫星定位装置模式")]
+        public string GpsDeviceMode { get; set; }
+
+        /// <summary>
         /// 批量查询分隔符
         /// </summary>
         [Display(Name = "批量查询分隔符")]

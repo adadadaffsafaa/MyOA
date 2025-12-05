@@ -102,6 +102,7 @@ function editModel(id) {
             obj.ProduceFactory = res["ProduceFactory"];
             obj.AnnouncementBatch = res["AnnouncementBatch"];
             obj.GpsDeviceType = res["GpsDeviceType"];
+            obj.GpsDeviceMode = res["GpsDeviceMode"];
             obj.HandledBy = res["HandledBy"];
             obj.HandledByPhone = res["HandledByPhone"];
             obj.Remarks = res["Remarks"];
@@ -131,7 +132,7 @@ function editModel(id) {
 //编辑操作方法
 function intelligentEditModel(id) {
     layer.open({
-        title: "补充GPS入网证明信息",
+        title: "补充智能视频入网证明信息",
         type: 2,
         area: ['90%', '90%'],
         content: ['/SelectNetworkAccessProve/EditIntelligentNetworkAccessProve?id=' + id],

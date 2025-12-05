@@ -30,7 +30,7 @@ function editModel(id) {
                 title: "修改GPS入网证明信息",
                 type: 2,
                 area: ['90%', '90%'],
-                content: ['/NetworkAccessProve/EditGPSPage?CarNum=' + result.carNum + "&BelongingBusinessId=" + result.belongingBusinessId + "&BelongingBusiness=" + result.belongingBusiness + "&FrameNumber=" + result.frameNumber + "&SimCardNumber=" + result.simCardNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&CarType=" + result.carType + "&CarBrand=" + result.carBrand + "&CarModel=" + result.carModel + "&VehicleTerminalModel=" + result.vehicleTerminalModel + "&ProduceFactory=" + result.produceFactory + "&AnnouncementBatch=" + result.announcementBatch + "&GpsDeviceType=" + result.gpsDeviceType + "&QuasiTractionTotalMass=" + result.quasiTractionTotalMass + "&ApprovedLoadCapacity=" + result.approvedLoadCapacity + "&ApprovedPassengerCapacity=" + result.approvedPassengerCapacity + "&HandledBy=" + result.handledBy + "&HandledByPhone=" + result.handledByPhone + "&Remarks=" + result.remarks],
+                content: ['/NetworkAccessProve/EditGPSPage?CarNum=' + result.carNum + "&BelongingBusinessId=" + result.belongingBusinessId + "&BelongingBusiness=" + result.belongingBusiness + "&FrameNumber=" + result.frameNumber + "&SimCardNumber=" + result.simCardNumber + "&EquipmentName=" + result.equipmentName + "&NetworkAccessDate=" + result.networkAccessDate + "&CarOwner=" + result.carOwner + "&Contacts=" + result.contacts + "&ContactPhone=" + result.contactPhone + "&CarType=" + result.carType + "&CarBrand=" + result.carBrand + "&CarModel=" + result.carModel + "&VehicleTerminalModel=" + result.vehicleTerminalModel + "&ProduceFactory=" + result.produceFactory + "&AnnouncementBatch=" + result.announcementBatch + "&GpsDeviceType=" + result.gpsDeviceType + "&GpsDeviceMode=" + result.gpsDeviceMode + "&QuasiTractionTotalMass=" + result.quasiTractionTotalMass + "&ApprovedLoadCapacity=" + result.approvedLoadCapacity + "&ApprovedPassengerCapacity=" + result.approvedPassengerCapacity + "&HandledBy=" + result.handledBy + "&HandledByPhone=" + result.handledByPhone + "&Remarks=" + result.remarks],
                 btn: ['保存', '返回'],
                 yes: function (index) {
                     //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -55,6 +55,7 @@ function editModel(id) {
                     obj.ProduceFactory = res["ProduceFactory"];
                     obj.AnnouncementBatch = res["AnnouncementBatch"];
                     obj.GpsDeviceType = res["GpsDeviceType"];
+                    obj.GpsDeviceMode = res["GpsDeviceMode"];
                     obj.HandledBy = res["HandledBy"];
                     obj.HandledByPhone = res["HandledByPhone"];
                     obj.Remarks = res["Remarks"];
@@ -94,7 +95,7 @@ function editBlankModel(id) {
                 title: "修改GPS入网证明信息",
                 type: 2,
                 area: ['90%', '90%'],
-                content: ['/NetworkAccessProve/EditBlankGPSPage?BelongingBusinessId=' + result.belongingBusinessId + "&BelongingBusiness=" + result.belongingBusiness + "&VehicleTerminalModel=" + result.vehicleTerminalModel + "&ProduceFactory=" + result.produceFactory + "&AnnouncementBatch=" + result.announcementBatch + "&GpsDeviceType=" + result.gpsDeviceType + "&ProveNumber=" + result.proveNumber + "&PrintedTime=" + result.printedTime + "&Printed=" + result.printed + "&Remarks=" + result.remarks],
+                content: ['/NetworkAccessProve/EditBlankGPSPage?BelongingBusinessId=' + result.belongingBusinessId + "&BelongingBusiness=" + result.belongingBusiness + "&VehicleTerminalModel=" + result.vehicleTerminalModel + "&ProduceFactory=" + result.produceFactory + "&AnnouncementBatch=" + result.announcementBatch + "&GpsDeviceType=" + result.gpsDeviceType + "&GpsDeviceMode=" + result.gpsDeviceMode + "&ProveNumber=" + result.proveNumber + "&PrintedTime=" + result.printedTime + "&Printed=" + result.printed + "&Remarks=" + result.remarks],
                 btn: ['保存', '返回'],
                 yes: function (index) {
                     //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -107,6 +108,7 @@ function editBlankModel(id) {
                     obj.ProduceFactory = res["ProduceFactory"];
                     obj.AnnouncementBatch = res["AnnouncementBatch"];
                     obj.GpsDeviceType = res["GpsDeviceType"];
+                    obj.GpsDeviceMode = res["GpsDeviceMode"];
                     obj.ProveNumber = res["ProveNumber"];
                     obj.PrintedTime = res["PrintedTime"];
                     obj.Printed = res["Printed"];
@@ -189,7 +191,7 @@ $("#BatchEdit").click(function () {
                             //当点击‘确定’按钮的时候，获取弹出层返回的值
                             const res = window["layui-layer-iframe" + index].callbackdata();
 
-                            if (res["BelongingBusiness"] == "" && res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
+                            if (res["BelongingBusiness"] == "" && res["NetworkAccessDate"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["GpsDeviceMode"] == "" && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
                                 layer.msg("不能全都为空");
                                 return false;
                             } else {
@@ -233,6 +235,9 @@ $("#BatchEdit").click(function () {
                                     obj.ProduceFactory = res["ProduceFactory"];
                                     obj.AnnouncementBatch = res["AnnouncementBatch"];
                                     obj.GpsDeviceType = res["GpsDeviceType"];
+                                }
+                                if (res["GpsDeviceMode"] != "") {
+                                    obj.GpsDeviceMode = res["GpsDeviceMode"];
                                 }
                                 if (res["HandledBy"] != "") {
                                     obj.HandledBy = res["HandledBy"];
@@ -284,7 +289,7 @@ $(document).ready(function () {
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
         url: '/NetworkAccessProve/GetGPSNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
-        colNames: ['操作', '处理状态', '证明编号', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '卫星定位模块型号', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
+        colNames: ['操作', '处理状态', '证明编号', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '卫星定位模块型号', '卫星定位装置模式', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
@@ -316,6 +321,7 @@ $(document).ready(function () {
             { name: 'produceFactory', index: 'produceFactory', width: 250, hidden: common.fieldVisible('ProduceFactory') },
             { name: 'announcementBatch', index: 'announcementBatch', width: 150, hidden: common.fieldVisible('AnnouncementBatch') },
             { name: 'gpsDeviceType', index: 'gpsDeviceType', width: 150, hidden: common.fieldVisible('GpsDeviceType') },
+            { name: 'gpsDeviceMode', index: 'gpsDeviceMode', width: 150, hidden: common.fieldVisible('GpsDeviceMode') },
             { name: 'handledBy', index: 'handledBy', width: 100, hidden: common.fieldVisible('HandledBy') },
             { name: 'handledByPhone', index: 'handledByPhone', width: 130, hidden: common.fieldVisible('HandledByPhone') },
             { name: 'printed', index: 'printed', width: 100, hidden: common.fieldVisible('Printed') },

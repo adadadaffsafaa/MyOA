@@ -121,6 +121,7 @@ $("#btnBlankAdd").click(function () {
                 obj.ProduceFactory = res["ProduceFactory"];
                 obj.AnnouncementBatch = res["AnnouncementBatch"];
                 obj.GpsDeviceType = res["GpsDeviceType"];
+                obj.GpsDeviceMode = res["GpsDeviceMode"];
                 obj.ProveNum = res["ProveNum"];
                 obj.PrintedTime = res["PrintedTime"];
                 obj.Printed = res["Printed"];
