@@ -1,4 +1,63 @@
-﻿$("#btnAddSave").click(function (e) {
+﻿const equipmentTypeSourceMap = {
+    设备: "/Type/GetTypeListWithTypeCode?typeGroupCode=Equipment&typeGroupName=",
+    常规配件: "/Type/GetTypeListWithTypeCode?typeGroupCode=RegularAccessories&typeGroupName=",
+    摄像头配件: "/Type/GetTypeListWithTypeCode?typeGroupCode=CameraAccessories&typeGroupName=",
+    存储配件: "/Type/GetTypeListWithTypeCode?typeGroupCode=StorageAccessories&typeGroupName="
+};
+
+function initEquipmentTypeSelect() {
+    $("#EquipmentType").select2({
+        placeholder: "请选择设备类型",
+        allowClear: true,
+        width: "100%"
+    });
+}
+
+function initEquipmentNameSelect() {
+    $("#EquipmentName").select2({
+        placeholder: "请选择设备名称",
+        allowClear: true,
+        width: "100%"
+    });
+}
+
+// 根据设备类型加载名称
+function loadEquipmentNames(typeCode) {
+    $("#EquipmentName").empty().append("<option value=''>请选择</option>");
+
+    var requestUrl = equipmentTypeSourceMap[typeCode];
+    if (common.isEmpty(typeCode) || common.isEmpty(requestUrl)) {
+        $("#EquipmentName").trigger("change");
+        return;
+    }
+
+    $.ajax({
+        url: requestUrl,
+        dataType: "json",
+        async: true,
+        type: "POST",
+        success: function (req) {
+            for (var k in req) {
+                if (!req.hasOwnProperty(k)) continue;
+                for (var i = 0; i < req[k].length; i++) {
+                    var typeName = req[k][i]["typeName"];
+                    $("#EquipmentName").append("<option value='" + typeName + "'>" + typeName + "</option>");
+                }
+            }
+            $("#EquipmentName").trigger("change");
+        }
+    });
+}
+
+$(document).ready(function () {
+    initEquipmentTypeSelect();
+    initEquipmentNameSelect();
+    $("#EquipmentType").on("change", function () {
+        loadEquipmentNames($(this).val());
+    });
+});
+
+$("#btnAddSave").click(function (e) {
     var equipmentName = $("#EquipmentName").val();
     if (common.isEmpty(equipmentName)) {
         layer.msg("设备名称不能为空");

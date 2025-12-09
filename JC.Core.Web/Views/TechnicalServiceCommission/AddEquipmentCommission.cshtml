@@ -31,9 +31,27 @@
             {
                 <div class="row">
                     <div class="form-group">
+                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EquipmentType)<span class="red">*</span></label>
+                        <div class="col-sm-4">
+                            <select id="EquipmentType" name="EquipmentType" class="form-control">
+                                <option value="">请选择</option>
+                                <option value="设备">设备</option>
+                                <option value="常规配件">常规配件</option>
+                                <option value="摄像头配件">摄像头配件</option>
+                                <option value="存储配件">存储配件</option>
+                            </select>
+                            @Html.ValidationMessageFor(m => m.EquipmentType)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
                         <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EquipmentName)<span class="red">*</span></label>
                         <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.EquipmentName, new { @class = "form-control", placeholder = "设备名称" })
+                            <select id="EquipmentName" name="EquipmentName" class="form-control">
+                                <option value="">请选择</option>
+                            </select>
                             @Html.ValidationMessageFor(m => m.EquipmentName)
                         </div>
 
@@ -41,15 +59,6 @@
                         <div class="col-sm-4">
                             @Html.TextBoxFor(m => m.EquipmentCommission, new { @class = "form-control", placeholder = "设备提成" })
                             @Html.ValidationMessageFor(m => m.EquipmentCommission)
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">@Html.LabelFor(m => m.EquipmentType)<span class="red">*</span></label>
-                        <div class="col-sm-4">
-                            @Html.TextBoxFor(m => m.EquipmentType, new { @class = "form-control", placeholder = "设备类型" })
-                            @Html.ValidationMessageFor(m => m.EquipmentType)
                         </div>
                     </div>
                 </div>
