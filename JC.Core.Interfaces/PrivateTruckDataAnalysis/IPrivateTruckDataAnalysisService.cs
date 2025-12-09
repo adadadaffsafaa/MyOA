@@ -105,14 +105,14 @@ namespace JC.Core.Interfaces.PrivateTruckDataAnalysis
         /// </summary>
         /// <param name="month">月份</param>
         /// <returns></returns>
-        Task<List<PrivateTruckDataAnalysisDto>> GetBasicInformationNextTimePayDateMonthCountAsync(int month);
+        Task<List<PrivateTruckDataAnalysisDto>> GetBasicInformationNextTimePayDateMonthCountAsync(int month,int year);
 
         /// <summary>
         /// 获取下次跟进时间指定月份即将到期的数量
         /// </summary>
         /// <param name="month">月份</param>
         /// <returns></returns>
-        Task<string> GetBasicInformationNextFollowTimeCountAsync(int month);
+        Task<string> GetBasicInformationNextFollowTimeCountAsync(int month,int year);
 
         /// <summary>
         /// 返回待跟进明细数据

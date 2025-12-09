@@ -6,13 +6,14 @@ $(document).ready(function () {
     createDateTimeStart = $("#DateStart").val();
     createDateTimeEnd = $("#DateEnd").val();
     followUserId = $("#FollowUserId").val();
+    year = $("#Year").val();
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
         frozen: true,
-        url: '/PrivateTruckDataAnalysis/GetAlreadyFollowUpDetailsDate?Month=' + month + "&&OldFollowUpType=" + oldFollowUpType + "&&TimeType=" + timeType + "&&CreateDateTimeStart=" + createDateTimeStart + "&&CreateDateTimeEnd=" + createDateTimeEnd + "&&FollowUserId=" + followUserId,
+        url: '/PrivateTruckDataAnalysis/GetAlreadyFollowUpDetailsDate?Month=' + month + "&&OldFollowUpType=" + oldFollowUpType + "&&TimeType=" + timeType + "&&CreateDateTimeStart=" + createDateTimeStart + "&&CreateDateTimeEnd=" + createDateTimeEnd + "&&FollowUserId=" + followUserId + "&&Year=" + year,
         colNames: [ '客户全称', '车牌号', '车载号', '跟进人', '跟进时间', '跟进方式', '跟进内容'],
         colModel: [
             { name: 'costomerUnit', index: 'costomerUnit', width: 250, hidden: common.fieldVisible('CustomerUnit') },

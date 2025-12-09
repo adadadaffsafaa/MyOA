@@ -208,10 +208,11 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车数据分析控制器-待跟进统计页面")]
-        public IActionResult AwaitFollowUpStatsPage(int month)
+        public IActionResult AwaitFollowUpStatsPage(int month,int year = 0)
         {
             PrivateTruckDataAnalysisDto privateTruckDataAnalysisDto = new();
             privateTruckDataAnalysisDto.Month = month;
+            privateTruckDataAnalysisDto.Year = year == 0 ? DateTime.Now.Year : year;
 
             return View(privateTruckDataAnalysisDto);
         }
@@ -223,10 +224,10 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车数据分析控制器-获取下次缴费时间指定月份即将到期的数量")]
-        public async Task<IActionResult> GetBasicInformationNextTimePayDateMonthCount(int month)
+        public async Task<IActionResult> GetBasicInformationNextTimePayDateMonthCount(int month,int year)
         {
 
-            var result = await _privateTruckDataAnalysisService.GetBasicInformationNextTimePayDateMonthCountAsync(month).ConfigureAwait(false);
+            var result = await _privateTruckDataAnalysisService.GetBasicInformationNextTimePayDateMonthCountAsync(month,year).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -238,10 +239,10 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车数据分析控制器-获取下次跟进时间时间指定月份即将到期的数量")]
-        public async Task<IActionResult> GetBasicInformationNextFollowTimeCount(int month)
+        public async Task<IActionResult> GetBasicInformationNextFollowTimeCount(int month,int year)
         {
 
-            var result = await _privateTruckDataAnalysisService.GetBasicInformationNextFollowTimeCountAsync(month).ConfigureAwait(false);
+            var result = await _privateTruckDataAnalysisService.GetBasicInformationNextFollowTimeCountAsync(month,year).ConfigureAwait(false);
 
             return Json(result);
         }
@@ -253,12 +254,13 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车数据分析控制器-待跟进明细页面")]
-        public IActionResult AwaitFollowUpDetailsPage(int month, int frontFewYear,bool isOnNextTimePayDate)
+        public IActionResult AwaitFollowUpDetailsPage(int month, int frontFewYear,bool isOnNextTimePayDate,int year)
         {
             PrivateTruckDataAnalysisDto privateTruckDataAnalysisDto = new();
             privateTruckDataAnalysisDto.Month = month;
             privateTruckDataAnalysisDto.FrontFewYear = frontFewYear;
             privateTruckDataAnalysisDto.IsOnNextTimePayDate = isOnNextTimePayDate;
+            privateTruckDataAnalysisDto.Year = year == 0 ? DateTime.Now.Year : year;
 
             return View(privateTruckDataAnalysisDto);
         }
@@ -271,7 +273,7 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
         /// <returns></returns>
         [IgnoreRightFilter]
         [Description("个人货车数据分析控制器-已跟进明细页面")]
-        public IActionResult AlreadyFollowUpPage(int month, string followUpType, string timeType, DateTime? dateEnd, DateTime? dateStart, string followUserId)
+        public IActionResult AlreadyFollowUpPage(int month, string followUpType, string timeType, DateTime? dateEnd, DateTime? dateStart, string followUserId,int year)
         {
             PrivateTruckDataAnalysisDto privateTruckDataAnalysisDto = new();
             privateTruckDataAnalysisDto.Month = month;
@@ -280,6 +282,7 @@ namespace JC.Core.Web.Controllers.PrivateTruckDataAnalysis
             privateTruckDataAnalysisDto.DateStart = dateEnd;
             privateTruckDataAnalysisDto.DateEnd = dateStart;
             privateTruckDataAnalysisDto.FollowUserId = followUserId;
+            privateTruckDataAnalysisDto.Year = year == 0 ? DateTime.Now.Year : year;
 
             return View(privateTruckDataAnalysisDto);
         }

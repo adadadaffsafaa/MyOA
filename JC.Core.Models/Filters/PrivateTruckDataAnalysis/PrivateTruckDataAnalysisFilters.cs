@@ -54,6 +54,11 @@ namespace JC.Core.Models.Filters.PrivateTruckDataAnalysis
         public int FrontFewYear { get; set; }
 
         /// <summary>
+        /// 年份
+        /// </summary>
+        public int Year { get; set; }
+
+        /// <summary>
         /// 是否点击待跟进
         /// </summary>
         public bool IsOnNextTimePayDate { get; set; }

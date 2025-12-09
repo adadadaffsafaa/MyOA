@@ -19,6 +19,12 @@ namespace JC.Core.Models.PrivateTruckDataAnalysis
         public int Month { get; set; }
 
         /// <summary>
+        /// 年份
+        /// </summary>
+        [Display(Name = "年份")]
+        public int Year { get; set; }
+
+        /// <summary>
         /// 年月份
         /// </summary>
         [Display(Name = "年月份")]

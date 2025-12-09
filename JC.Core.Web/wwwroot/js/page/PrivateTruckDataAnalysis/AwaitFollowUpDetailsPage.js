@@ -209,6 +209,7 @@ function filterJson() {
         Month: $("#Month").val(),
         FrontFewYear: $("#FrontFewYear").val(),
         IsOnNextTimePayDate: $("#IsOnNextTimePayDate").val(),
+        Year: $("#Year").val(),
         CarNum: $("#CarNum").val(),
         TerminalID: $("#TerminalID").val(),
         ContactMode: $("#ContactMode").val(),
@@ -249,13 +250,14 @@ $(document).ready(function () {
     month = $("#Month").val();
     frontFewYear= $("#FrontFewYear").val();
     isOnNextTimePayDate= $("#IsOnNextTimePayDate").val();
+    year= $("#Year").val();
     var config = {
         title: '列表',
         shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
         autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
         autoScroll: false,
         frozen: true,
-        url: '/PrivateTruckDataAnalysis/GetAwaitFollowUpDetailsDate?Month=' + month + "&&FrontFewYear=" + frontFewYear + "&&IsOnNextTimePayDate=" + isOnNextTimePayDate,
+        url: '/PrivateTruckDataAnalysis/GetAwaitFollowUpDetailsDate?Month=' + month + "&&FrontFewYear=" + frontFewYear + "&&IsOnNextTimePayDate=" + isOnNextTimePayDate + "&&Year=" + year,
         colNames: ['操作', '跟进状态', '最后跟进时间', '客户全称', '车牌号', '车载号', '一站式购买记录', '车主联系方式', '下次缴费时间', '续费结束时间', '最近三次跟进状态', '最近三次跟进状态缩写', '下次跟进时间', '行驶证到期时间', '车辆状态', '客户类型', '最后开证明时间', '最后回款时间', '使用状态'],
         colModel: [
             { name: 'All', index: 'All', width: 220, frozen: false, sortable: false },

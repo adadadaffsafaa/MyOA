@@ -149,14 +149,14 @@ function followStates() {
     });
 }
 
-function onAwaitFollowUp(month) {
+function onAwaitFollowUp(year, month) {
     if (month != null) {
         parent.layer.open({
             title: month+"月份待跟进统计页面",
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/PrivateTruckDataAnalysis/AwaitFollowUpStatsPage?month=' + month],
+            content: ['/PrivateTruckDataAnalysis/AwaitFollowUpStatsPage?month=' + month + "&year=" + year],
             area: ['60%', '55%'],
             closeBtn: 1,
             end: function () {
@@ -178,7 +178,7 @@ $("#onTotalPhoneFollow").click(function () {
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "电话" + "&dateStart=" + dateStart + "&dateEnd=" + dateEnd + "&followUserId=" + followUserId],
+            content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "电话" + "&dateStart=" + dateStart + "&dateEnd=" + dateEnd + "&followUserId=" + followUserId + "&year=" + rootFullYear],
         area: ['95%', '90%'],
         closeBtn: 1,
         end: function () {
@@ -197,7 +197,7 @@ $("#onTotalWeChatFollow").click(function () {
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "微信" + "&dateStart=" + dateStart + "&dateEnd=" + dateEnd + "&followUserId=" + followUserId],
+            content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "微信" + "&dateStart=" + dateStart + "&dateEnd=" + dateEnd + "&followUserId=" + followUserId + "&year=" + rootFullYear],
         area: ['95%', '90%'],
         closeBtn: 1,
         end: function () {
@@ -208,13 +208,14 @@ $("#onTotalWeChatFollow").click(function () {
 
 $("#onToDayPhoneFollow").click(function () {
     var followUserId = $("#FollowUserId").val();
+    var currentYear = new Date().getFullYear();
 
     parent.layer.open({
         title: "今天电话已跟进列表",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "电话" + '&timeType=' + "今天" + "&followUserId=" + followUserId],
+        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "电话" + '&timeType=' + "今天" + "&followUserId=" + followUserId + "&year=" + currentYear],
         area: ['95%', '90%'],
         closeBtn: 1,
         end: function () {
@@ -225,13 +226,14 @@ $("#onToDayPhoneFollow").click(function () {
 
 $("#onToDayWeChatFollow").click(function () {
     var followUserId = $("#FollowUserId").val();
+    var currentYear = new Date().getFullYear();
 
     parent.layer.open({
         title: "今天微信已跟进列表",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "微信" + '&timeType=' + "今天" + "&followUserId=" + followUserId],
+        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "微信" + '&timeType=' + "今天" + "&followUserId=" + followUserId + "&year=" + currentYear],
         area: ['95%', '90%'],
         closeBtn: 1,
         end: function () {
@@ -242,13 +244,14 @@ $("#onToDayWeChatFollow").click(function () {
 
 $("#onYesterDayPhoneFollow").click(function () {
     var followUserId = $("#FollowUserId").val();
+    var currentYear = new Date().getFullYear();
 
     parent.layer.open({
         title: "昨天电话已跟进列表",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "电话" + '&timeType=' + "昨天" + "&followUserId=" + followUserId],
+        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "电话" + '&timeType=' + "昨天" + "&followUserId=" + followUserId + "&year=" + currentYear],
         area: ['95%', '90%'],
         closeBtn: 1,
         end: function () {
@@ -259,13 +262,14 @@ $("#onYesterDayPhoneFollow").click(function () {
 
 $("#onYesterDayWeChatFollow").click(function () {
     var followUserId = $("#FollowUserId").val();
+    var currentYear = new Date().getFullYear();
 
     parent.layer.open({
         title: "昨天微信已跟进列表",
         offset: 'auto',
         skin: 'demo-class',
         type: 2,
-        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "微信" + '&timeType=' + "昨天" + "&followUserId=" + followUserId],
+        content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + 1 + '&followUpType=' + "微信" + '&timeType=' + "昨天" + "&followUserId=" + followUserId + "&year=" + currentYear],
         area: ['95%', '90%'],
         closeBtn: 1,
         end: function () {
@@ -275,7 +279,7 @@ $("#onYesterDayWeChatFollow").click(function () {
 });
 
 
-function onAlreadyFollowUp(month, followUpType) {
+function onAlreadyFollowUp(year, month, followUpType) {
     if (month != null) {
         var followUserId = $("#FollowUserId").val();
 
@@ -284,7 +288,7 @@ function onAlreadyFollowUp(month, followUpType) {
             offset: 'auto',
             skin: 'demo-class',
             type: 2,
-            content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + month + '&followUpType=' + followUpType + "&followUserId=" + followUserId ],
+            content: ['/PrivateTruckDataAnalysis/AlreadyFollowUpPage?month=' + month + '&followUpType=' + followUpType + "&followUserId=" + followUserId + "&year=" + year ],
             area: ['95%', '90%'],
             closeBtn: 1,
             end: function () {
@@ -305,9 +309,11 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/PrivateTruckDataAnalysis/GetListWithPager',
-        colNames: ['月份', '待跟进', '待跟进数量', '已跟进', '已跟进数量', '电话已跟进', '电话已跟进数量', '微信已跟进', '微信已跟进数量', '退网', '报废', '暂停', '转卖', '续费'],
+        colNames: ['年月','年份', '月份', '待跟进', '待跟进数量', '已跟进', '已跟进数量', '电话已跟进', '电话已跟进数量', '微信已跟进', '微信已跟进数量', '退网', '报废', '暂停', '转卖', '续费'],
         colModel: [
-            { name: 'month', index: 'month', width: 120, hidden: common.fieldVisible('Month') },
+            { name: 'yearMonth', index: 'yearMonth', width: 140, hidden: false },
+            { name: 'year', index: 'year', width: 90, hidden: true },
+            { name: 'month', index: 'month', width: 120, hidden: true },
             { name: 'awaitFollowUp', index: 'awaitFollowUp', width: 100, frozen: false, sortable: false },
             { name: 'awaitFollowUpCount', index: 'awaitFollowUpCount', width: 100, hidden: true },
             { name: 'alreadyFollowUp', index: 'alreadyFollowUp', width: 100, frozen: false, sortable: false },
@@ -333,15 +339,17 @@ $(document).ready(function () {
                 var phoneFollowCount = allRowsInGrid[i].phoneFollowCount;
                 var weChatFollowCount = allRowsInGrid[i].weChatFollowCount;
                 var month = allRowsInGrid[i].month;
+                var year = allRowsInGrid[i].year;
+                var yearMonth = allRowsInGrid[i].yearMonth;
                 //更新行的值，rowid为行id。
                 //data值格式：{ name1: value1, name2: value2… } name为colModel中名称；
                 //cssprop：如果是string则会使用addClass方法将其加入到行的css中，如果是array或者对象 则会直接加到style属性中
                 jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
 
-                var awaitFollowUp = "<div style='text-align: center;'>" + "<a onclick=\"onAwaitFollowUp('" + month + "')\" style='color:green'>" + awaitFollowUpCount + "</a>" + "</div>";
-                var alreadyFollowUp = "<div style='text-align: center;'>" + "<a onclick=\"onAlreadyFollowUp('" + month + "','" + "" + "')\" style='color:green'>" + alreadyFollowUpCount + "</a>" + "</div>";
-                var phoneFollow = "<div style='text-align: center;'>" + "<a onclick=\"onAlreadyFollowUp('" + month + "','" + "电话" + "')\" style='color:green'>" + phoneFollowCount + "</a>" + "</div>";
-                var weChatFollow = "<div style='text-align: center;'>" + "<a onclick=\"onAlreadyFollowUp('" + month + "','" + "微信" + "')\" style='color:green'>" + weChatFollowCount + "</a>" + "</div>";
+                var awaitFollowUp = "<div style='text-align: center;'>" + "<a onclick=\"onAwaitFollowUp('" + year + "','" + month + "')\" style='color:green'>" + awaitFollowUpCount + "</a>" + "</div>";
+                var alreadyFollowUp = "<div style='text-align: center;'>" + "<a onclick=\"onAlreadyFollowUp('" + year + "','" + month + "','" + "" + "')\" style='color:green'>" + alreadyFollowUpCount + "</a>" + "</div>";
+                var phoneFollow = "<div style='text-align: center;'>" + "<a onclick=\"onAlreadyFollowUp('" + year + "','" + month + "','" + "电话" + "')\" style='color:green'>" + phoneFollowCount + "</a>" + "</div>";
+                var weChatFollow = "<div style='text-align: center;'>" + "<a onclick=\"onAlreadyFollowUp('" + year + "','" + month + "','" + "微信" + "')\" style='color:green'>" + weChatFollowCount + "</a>" + "</div>";
 
 
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { awaitFollowUp: awaitFollowUp });
