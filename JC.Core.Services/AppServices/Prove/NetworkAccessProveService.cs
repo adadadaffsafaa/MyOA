@@ -613,6 +613,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.SimCardNumber = item.SimID.IsNotBlank() ? item.SimID : "";
                     dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
                     dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
+                    dto.GpsDeviceMode = item.GpsDeviceMode.IsNotBlank() ? item.GpsDeviceMode : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
                     dto.QuasiTractionTotalMass = "";
@@ -790,6 +791,7 @@ namespace JC.Core.Services.AppServices.Prove
                     gpsEntity.ProduceFactory = item.ProduceFactory;
                     gpsEntity.AnnouncementBatch = item.AnnouncementBatch;
                     gpsEntity.GpsDeviceType = item.GpsDeviceType;
+                    gpsEntity.GpsDeviceMode = item.GpsDeviceMode;
                     gpsEntity.HandledBy = item.HandledBy;
                     gpsEntity.HandledByPhone = item.HandledByPhone;
                     gpsEntity.HandleState = "已下单,未处理";
@@ -1580,7 +1582,7 @@ namespace JC.Core.Services.AppServices.Prove
             bool isAddBool = false; //用于判断是否存储成功
 
             //验证车辆信息表列表字段  间隔符用英文，
-            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,卫星定位模块型号,摄像头数量,经办人,经办人手机,备注";
+            string column = "所属人(必填),车牌号,车载号,车架号,SIM卡号,设备名称,入网时间,车主,联系人,联系电话,车辆类型,车辆品牌,车辆型号,准牵引总质量(Kg),核定载质量(Kg),核定载客数(人),车载终端型号,生产厂家,交通运输部公告批次,卫星定位模块型号,卫星定位装置模式,摄像头数量,经办人,经办人手机,备注";
             try
             {
                 if (files.Length > 0)

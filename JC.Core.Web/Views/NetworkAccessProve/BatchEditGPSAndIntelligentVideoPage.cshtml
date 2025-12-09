@@ -99,6 +99,25 @@
                         @Html.ValidationMessageFor(m => m.GpsDeviceType)
                     </div>
                 </div>
+
+                 <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">
+                        卫星定位装置模式：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var gpsDeviceModeOptions = new[] { "北斗", "GPS", "GPS/北斗双模", "其他" };
+                            var isGpsDeviceModeFreight = Model?.GpsDeviceMode;
+                        }
+                        <select id="GpsDeviceMode" name="GpsDeviceMode" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isGpsDeviceModeFreight) || !gpsDeviceModeOptions.Contains(isGpsDeviceModeFreight))">请选择</option>
+                            @foreach (var gpsDeviceModeOption in gpsDeviceModeOptions)
+                            {
+                                <option value="@gpsDeviceModeOption" selected="@(isGpsDeviceModeFreight == gpsDeviceModeOption)">@gpsDeviceModeOption</option>
+                            }
+                        </select>
+                    </div>
+                 </div>
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
@@ -293,6 +312,7 @@
                 ProduceFactory: $('#ProduceFactory').val(),
                 AnnouncementBatch: $('#AnnouncementBatch').val(),
                 GpsDeviceType: $('#GpsDeviceType').val(),
+                GpsDeviceMode: $('#GpsDeviceMode').val(),
                 CameraNum: $('#CameraNum').val(),
                 HandledBy: $('#HandledBy').val(),
                 HandledByPhone: $('#HandledByPhone').val(),

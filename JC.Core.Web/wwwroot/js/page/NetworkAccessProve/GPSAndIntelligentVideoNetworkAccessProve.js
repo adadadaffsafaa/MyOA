@@ -148,7 +148,7 @@ function Edit(id) {
         title: "修改GPS入网证明信息",
         type: 2,
         area: ['90%', '90%'],
-        content: ['/NetworkAccessProve/EditGPSAndIntelligentVideoPage?CarNum=' + data.CarNum + "&BelongingBusiness=" + data.BelongingBusiness + "&BelongingBusinessId=" + data.BelongingBusinessId + "&FrameNumber=" + data.FrameNumber + "&SimCardNumber=" + data.SimCardNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&CarType=" + data.CarType + "&CarBrand=" + data.CarBrand + "&CarModel=" + data.CarModel + "&VehicleTerminalModel=" + data.VehicleTerminalModel + "&ProduceFactory=" + data.ProduceFactory + "&AnnouncementBatch=" + data.AnnouncementBatch + "&GpsDeviceType=" + data.GpsDeviceType + "&QuasiTractionTotalMass=" + data.QuasiTractionTotalMass + "&ApprovedLoadCapacity=" + data.ApprovedLoadCapacity + "&ApprovedPassengerCapacity=" + data.ApprovedPassengerCapacity + "&CameraNum=" + data.CameraNum + "&HandledBy=" + data.HandledBy + "&HandledByPhone=" + data.HandledByPhone + "&Remarks=" + data.Remarks],
+        content: ['/NetworkAccessProve/EditGPSAndIntelligentVideoPage?CarNum=' + data.CarNum + "&BelongingBusiness=" + data.BelongingBusiness + "&BelongingBusinessId=" + data.BelongingBusinessId + "&FrameNumber=" + data.FrameNumber + "&SimCardNumber=" + data.SimCardNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&CarType=" + data.CarType + "&CarBrand=" + data.CarBrand + "&CarModel=" + data.CarModel + "&VehicleTerminalModel=" + data.VehicleTerminalModel + "&ProduceFactory=" + data.ProduceFactory + "&AnnouncementBatch=" + data.AnnouncementBatch + "&GpsDeviceType=" + data.GpsDeviceType + "&GpsDeviceMode=" + data.GpsDeviceMode + "&QuasiTractionTotalMass=" + data.QuasiTractionTotalMass + "&ApprovedLoadCapacity=" + data.ApprovedLoadCapacity + "&ApprovedPassengerCapacity=" + data.ApprovedPassengerCapacity + "&CameraNum=" + data.CameraNum + "&HandledBy=" + data.HandledBy + "&HandledByPhone=" + data.HandledByPhone + "&Remarks=" + data.Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {
             //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -163,6 +163,7 @@ function Edit(id) {
                     item.ProduceFactory = res["ProduceFactory"];
                     item.AnnouncementBatch = res["AnnouncementBatch"];
                     item.GpsDeviceType = res["GpsDeviceType"];
+                    item.GpsDeviceMode = res["GpsDeviceMode"];
                     item.SimCardNumber = res["SimCardNumber"];
                     item.FrameNumber = res["FrameNumber"];
                     item.CarOwner = res["CarOwner"];
@@ -231,7 +232,7 @@ $("#BatchEdit").click(function (e) {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
                 const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["CameraNum"] == 0 && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
+                if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["CarType"] == "" && res["CarBrand"] == "" && res["CarModel"] == "" && res["QuasiTractionTotalMass"] == "" && res["ApprovedLoadCapacity"] == "" && res["ApprovedPassengerCapacity"] == "" && res["VehicleTerminalModel"] == "" && res["GpsDeviceMode"] == "" && res["CameraNum"] == 0 && res["HandledBy"] == "" && res["HandledByPhone"] == "" && res["Remarks"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -272,6 +273,9 @@ $("#BatchEdit").click(function (e) {
                                 item.ProduceFactory = res["ProduceFactory"];
                                 item.AnnouncementBatch = res["AnnouncementBatch"];
                                 item.GpsDeviceType = res["GpsDeviceType"];
+                            }
+                            if (res["GpsDeviceMode"] != "") {
+                                item.GpsDeviceMode = res["GpsDeviceMode"];
                             }
                             if (res["BelongingBusiness"] != "") {
                                 item.BelongingBusiness = res["BelongingBusiness"];
@@ -425,6 +429,7 @@ function GetGPSAndIntelligentVideoNetworkAccessProveDataArray(idArrayStr) {
                 obj.ProduceFactory = element.produceFactory;
                 obj.AnnouncementBatch = element.announcementBatch;
                 obj.GpsDeviceType = element.gpsDeviceType;
+                obj.GpsDeviceMode = element.gpsDeviceMode;
                 //对入网时间进行格式化只保留年月日
                 let networkAccessDate = '';
                 if (element.networkAccessDate != null) {
@@ -466,7 +471,7 @@ function GetStr(gpsAndIntelligentVideoNetworkAccessProveData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "EquipmentName" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "GpsDeviceType"  || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "BelongingBusiness" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "CameraNum" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
+            if (key == "EquipmentName" || key == "VehicleTerminalModel" || key == "ProduceFactory" || key == "AnnouncementBatch" || key == "GpsDeviceType" || key == "GpsDeviceMode"  || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "BelongingBusiness" || key == "CarNum" || key == "TerminalID" || key == "CarType" || key == "CarBrand" || key == "CarModel" || key == "QuasiTractionTotalMass" || key == "ApprovedLoadCapacity" || key == "ApprovedPassengerCapacity" || key == "FrameNumber" || key == "SimCardNumber" || key == "NetworkAccessDate" || key == "CameraNum" || key == "HandledBy" || key == "HandledByPhone" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }
