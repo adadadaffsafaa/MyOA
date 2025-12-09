@@ -122,7 +122,7 @@
                     <div class="form-group">
                         <label class="col-sm-2 control-label">备注（证明打印） :</label>
                         <div class="col-sm-10">
-                            @Html.TextAreaFor(m => m.ProveRemarks, new { @class = "form-control", placeholder = "备注（证明打印）", rows = "3" })
+                            @Html.TextAreaFor(m => m.ProveRemarks, new { @class = "form-control", placeholder = "不能超过32个字符", rows = "1", maxlength = "32" })
                             @Html.ValidationMessageFor(m => m.ProveRemarks)
                         </div>
                     </div>

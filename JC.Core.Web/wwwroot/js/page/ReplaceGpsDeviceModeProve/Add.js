@@ -60,6 +60,13 @@ $("#btnAddSave").click(function (e) {
         return false;
     }
 
+    // 备注（证明打印）长度校验
+    var proveRemarks = $("#ProveRemarks").val();
+    if (!common.isEmpty(proveRemarks) && proveRemarks.length > 32) {
+        layer.msg("备注（证明打印）长度不能超过32个字符");
+        return false;
+    }
+
     $.ajax({
         url: '/ReplaceGpsDeviceModeProve/AddDate',
         dataType: "json",
