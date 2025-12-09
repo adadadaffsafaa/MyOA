@@ -156,6 +156,20 @@ $('#WorkDate').datetimepicker({
     forceParse: 0
 });
 
+var proveRemarksMaxLength = 35;
+function updateProveRemarksCounter() {
+    var $proveRemarks = $("#ProveRemarks");
+    var currentLength = ($proveRemarks.val() || "").length;
+    var isOver = currentLength > proveRemarksMaxLength;
+    $("#proveRemarksCounter")
+        .text(currentLength + "/" + proveRemarksMaxLength)
+        .toggleClass("text-danger", isOver);
+    $proveRemarks.closest(".form-group").toggleClass("has-error", isOver);
+}
+$("#ProveRemarks").on("input", updateProveRemarksCounter);
+updateProveRemarksCounter();
+
+
 $("#btnAddSave").click(function (e) {
     var carNum = $("#CarNum").val();
     if (common.isEmpty(carNum)) {

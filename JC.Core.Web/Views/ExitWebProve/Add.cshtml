@@ -116,6 +116,7 @@
                         <div class="col-sm-10">
                             @Html.TextAreaFor(m => m.ProveRemarks, new { @class = "form-control", placeholder = "不能超过33个字符", rows = "1", maxlength = "33" })
                             @Html.ValidationMessageFor(m => m.ProveRemarks)
+                            <div class="text-right text-muted"><small id="proveRemarksCounter">0/33</small></div>
                         </div>
                     </div>
                 </div>
