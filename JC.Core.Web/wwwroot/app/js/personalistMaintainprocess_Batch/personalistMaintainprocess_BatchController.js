@@ -113,44 +113,68 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
             return;
         }
 
-        //选中的checkbox
-        var obj = document.getElementsByName("PartsInfoValue");
-        var check_val = [];
-        for (k in obj) {
-            if (obj[k].checked) {
-                check_val.push(obj[k].value);
-            }
-        }
-        //将选中的checkbox赋值给隐藏标签
-        $("#PartsInfo").val(check_val);
-        console.log("选中的checkbox：" + $("#PartsInfo").val());
-
-        //取到form表单的数据
-        var formData = $("#BatchMaintainDataForm").serialize();
-        console.log("取到表单数据:" + formData);
-        
-        // 确保参数名称与后端匹配
-        var ajaxUrl = app.postUrl + 'AppMaintainData/BatchUpdataMaintaindataList';
-        console.log("接口API:" + ajaxUrl);
-        app.f7.request({
-            url: ajaxUrl,
-            data: formData,
-            method: "Post",
-            async: false,//必须要同步，而不是异步
-            error: function (xhr, status) {
-                app.f7.alert(status);
-            },
-            success: function (data, status, xhr) {
-                console.log(data);
-                if (data > 0) {
-                    app.f7.dialog.alert("批量修改成功!", function() {
-                        //修改成功后返回上级页面
-                        app.mainView.router.back();
-                    });
-                } else {
-                    app.f7.dialog.alert("批量修改失败!");//提示框
+        // 询问用户是否确认提交
+        app.f7.dialog.confirm("确认要批量提交选中的维护单吗？", function () {
+            //选中的checkbox
+            var obj = document.getElementsByName("PartsInfoValue");
+            var check_val = [];
+            for (k in obj) {
+                if (obj[k].checked) {
+                    check_val.push(obj[k].value);
                 }
             }
+            //将选中的checkbox赋值给隐藏标签
+            $("#PartsInfo").val(check_val);
+            console.log("选中的checkbox：" + $("#PartsInfo").val());
+
+            //取到form表单的数据
+            var formData = $("#BatchMaintainDataForm").serialize();
+            console.log("取到表单数据:" + formData);
+            
+            // 确保参数名称与后端匹配
+            var ajaxUrl = app.postUrl + 'AppMaintainData/BatchUpdataMaintaindataList';
+            console.log("接口API:" + ajaxUrl);
+
+            // 显示加载中
+            app.f7.preloader.show();
+
+            app.f7.request({
+                url: ajaxUrl,
+                data: formData,
+                method: "Post",
+                async: false,//必须要同步，而不是异步
+                error: function (xhr, status) {
+                    app.f7.preloader.hide();
+                    app.f7.alert(status);
+                },
+                success: function (data, status, xhr) {
+                    app.f7.preloader.hide();
+                    console.log(data);
+                    if (data > 0) {
+                        // 提交成功后标记列表需要刷新
+                        sessionStorage.setItem('needRefreshPersonalistMaintain', '1');
+                        app.f7.dialog.alert("批量修改成功!", function() {
+                            //修改成功后返回上级页面并刷新上一列表
+                            app.mainView.router.back();
+                            setTimeout(function () {
+                                try {
+                                    if (app.mainView && app.mainView.router && app.mainView.router.refreshPage) {
+                                        app.mainView.router.refreshPage();
+                                    } else {
+                                        // 兜底：重新加载当前地址
+                                        window.location.reload();
+                                    }
+                                } catch (e) {
+                                    console.error("刷新列表时出错:", e);
+                                    window.location.reload();
+                                }
+                            }, 300);
+                        });
+                    } else {
+                        app.f7.dialog.alert("批量修改失败!");//提示框
+                    }
+                }
+            });
         });
     }
 

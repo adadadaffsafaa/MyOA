@@ -20,6 +20,8 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
 
     //设置DOm7
     var $$ = Dom7;
+    var lastQuery = null; // 记录上次的查询参数，便于刷新列表
+    var pageAfterInBound = false; // 防止重复绑定页面事件
 
     //初始化
     function init(query) {
@@ -28,6 +30,9 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         console.log("接收传值客户名称:" + query.CostomerName);
         console.log("接收传值维护级别:" + query.Maintainlevel);
         console.log("接收传值当天时间:" + query.Sameday);
+        // 记录查询参数
+        lastQuery = query;
+
         //调用事件
         var Personas = GetMaintenanceSheet_Car(query.CostomerName, query.Maintainlevel, query.Sameday,query.UserID);//绑定model实体
         var XJUserInfo = GetXJUserInfo(query.CostomerName);
@@ -55,6 +60,35 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         setTimeout(function() {
             bindCheckboxEvents();
         }, 100);
+
+        // 返回列表后如需刷新，监听页面进入事件（保证只绑定一次）
+        if (!pageAfterInBound) {
+            pageAfterInBound = true;
+            app.f7.on('pageAfterIn', function (page) {
+                if (page.name === 'personalistMaintain' && sessionStorage.getItem('needRefreshPersonalistMaintain') === '1') {
+                    sessionStorage.removeItem('needRefreshPersonalistMaintain');
+                    console.log("检测到需要刷新列表，重新加载数据");
+                    refreshList();
+                }
+            });
+        }
+    }
+
+    // 刷新列表数据并重新绑定事件
+    function refreshList() {
+        if (!lastQuery) return;
+        var Personas = GetMaintenanceSheet_Car(lastQuery.CostomerName, lastQuery.Maintainlevel, lastQuery.Sameday, lastQuery.UserID);
+        var XJUserInfo = GetXJUserInfo(lastQuery.CostomerName);
+        personalistMaintainView.render({
+            model: JSON.parse(Personas),
+            bindings: bindings,
+            CostomerName: lastQuery.CostomerName,
+            phone: JSON.parse(XJUserInfo),
+            Sameday: lastQuery.Sameday,
+        });
+        setTimeout(function() {
+            bindCheckboxEvents();
+        }, 50);
     }
 
     //获取客户下维护任务列表事件
