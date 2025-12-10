@@ -641,6 +641,11 @@ define(function () {
             path: '/personalistMaintainprocess_AddGet/carNum/:carNum/',
             templateUrl: './html/personalistMaintainprocess_AddGet/personalistMaintainprocess_AddGet.html',
         },
+        //批量维护单处理
+        {
+            path: '/personalistMaintainprocess_Batch/',
+            templateUrl: './html/personalistMaintainprocess_Batch/personalistMaintainprocess_Batch.html',
+        },
         //维护单异常车辆记录
         {
             path: '/AbnormalRegistration/MaintainDataID/:MaintainDataID/',

@@ -11,7 +11,11 @@
 
 
         <div class="sub_top">
-            <div>{{CostomerName}}<span class="f14 fl">{{maintainDate}}</span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>{{CostomerName}}<span class="f14 fl">{{maintainDate}}</span></div>
+                <a href="#" class="button button-small batch-close-btn" id="batchCloseBtn"
+                    style="display: none; margin-right: 10px; background-color: #fff; color: #007aff; border: 1px solid #007aff; padding: 5px 12px; border-radius: 4px; font-weight: bold; white-space: nowrap;">批量结单</a>
+            </div>
         </div>
 
         <div class="blank9 "></div>
@@ -20,53 +24,61 @@
             <ul>
 
                 {{#each model}}
-                <li data-id="{{id}}" class="contact-item">
-
-                    <div class="item-inner item-cell">
-                        {{#if this.id}}
-                        <a href="/personalistMaintainprocess/id/{{id}}/" class="item-link">
-                            {{else}}
-                            <a href="/personalistMaintainprocess_AddGet/carNum/{{carNum}}/" class="item-link">
-                                {{/if}}
-                                <div class="item-row">
-                                    <div class="item-title" style="padding-left:16px">{{carNum}}</div>
-
-                                    <div class="item-after item-title"><a href="javascript:Callphone('{{thisDriverTel}}')" id="contactsPhone" class="item-link">{{thisDriverTel}}</a></div>
-
-                                    {{#if abnormalType}}
-                                    <div class="item-after item-title">{{abnormalType}}</div>
-                                    {{else}}
-                                    <div class="item-after item-title">正常</div>
+                <li data-id="{{id}}" class="contact-item" style="display: flex; align-items: flex-start;">
+                    <div
+                        style="width: 50px; flex-shrink: 0; display: flex; justify-content: center; align-items: center; padding-top: 10px;">
+                        <input type="checkbox" class="batch-checkbox" data-id="{{id}}" data-carnum="{{carNum}}"
+                            data-carnumber="{{carNumber}}" data-abnormaltype="{{abnormalType}}"
+                            style="width: 20px; height: 20px;">
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="item-inner item-cell">
+                            {{#if this.id}}
+                            <a href="/personalistMaintainprocess/id/{{id}}/" class="item-link">
+                                {{else}}
+                                <a href="/personalistMaintainprocess_AddGet/carNum/{{carNum}}/" class="item-link">
                                     {{/if}}
-                                    {{#if this.id}}
+                                    <div class="item-row">
+                                        <div class="item-title" style="padding-left:16px">{{carNum}}</div>
 
-                                    {{else}}
-                                    <div class="chip color-red item-after">
-                                        <div class="chip-label">
-                                            <font style="vertical-align: inherit;">
-                                                <font style="vertical-align: inherit;">未安排维护</font>
-                                            </font>
+                                        <div class="item-after item-title"><a
+                                                href="javascript:Callphone('{{thisDriverTel}}')" id="contactsPhone"
+                                                class="item-link">{{thisDriverTel}}</a></div>
+
+                                        {{#if abnormalType}}
+                                        <div class="item-after item-title">{{abnormalType}}</div>
+                                        {{else}}
+                                        <div class="item-after item-title">正常</div>
+                                        {{/if}}
+                                        {{#if this.id}}
+
+                                        {{else}}
+                                        <div class="chip color-red item-after">
+                                            <div class="chip-label">
+                                                <font style="vertical-align: inherit;">
+                                                    <font style="vertical-align: inherit;">未安排维护</font>
+                                                </font>
+                                            </div>
+                                        </div>
+                                        {{/if}}
+                                    </div>
+
+                                    <div class="item-row">
+                                        <div class="item-title" style="padding-left:16px">自编号:{{carNumber}}</div>
+
+                                        <div class="item-after item-title">{{maintainDateString }}</div>
+                                    </div>
+                                    <div class="item-row">
+                                        <div class="item-title" style="padding-left:16px">所属业务员:{{belongingBusiness}}
                                         </div>
                                     </div>
-                                    {{/if}}
-                                </div>
+                                </a>
+                        </div>
 
-                                <div class="item-row">
-                                    <div class="item-title" style="padding-left:16px">自编号:{{carNumber}}</div>
-
-                                    <div class="item-after item-title">{{maintainDateString }}</div>
-                                </div>
-                                <div class="item-row">
-                                    <div class="item-title" style="padding-left:16px">所属业务员:{{belongingBusiness}}</div>
-                                </div>
-                            </a>
-                    </div>
-
-
-
-                    <div style="white-space: normal; word-break: break-all; overflow: hidden;font-size: 15px;padding-left: 10px;">
-                        {{remarks}}
-
+                        <div
+                            style="white-space: normal; word-break: break-all; overflow: hidden;font-size: 15px;padding-left: 10px;">
+                            {{remarks}}
+                        </div>
                     </div>
                 </li>
                 {{/each}}
@@ -89,4 +101,3 @@
     </div>
 
 </div>
-

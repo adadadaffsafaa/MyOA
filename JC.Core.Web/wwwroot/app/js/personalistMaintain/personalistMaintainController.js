@@ -5,6 +5,16 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         element: '.contact-add-link',
         event: 'click',
         handler: GetMaintenanceSheet_Car
+    },
+    {
+        element: '.batch-checkbox',
+        event: 'change',
+        handler: handleCheckboxChange
+    },
+    {
+        element: '.batch-close-btn',
+        event: 'click',
+        handler: handleBatchClose
     }
     ];
 
@@ -40,6 +50,11 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
 		    }
 		  },
 		  });
+        
+        // 延迟绑定复选框和批量结单按钮事件，确保DOM已渲染
+        setTimeout(function() {
+            bindCheckboxEvents();
+        }, 100);
     }
 
     //获取客户下维护任务列表事件
@@ -83,6 +98,88 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         //console.log("得到-置顶栏:" + GetXJUserInfo);
         return GetXJUserInfo;
 
+    }
+
+    // 处理复选框变化事件
+    function handleCheckboxChange() {
+        updateBatchCloseButton();
+    }
+
+    // 更新批量结单按钮显示状态
+    function updateBatchCloseButton() {
+        var checkedBoxes = $$('.batch-checkbox:checked');
+        var batchBtn = $$('#batchCloseBtn');
+        if (checkedBoxes.length > 0) {
+            batchBtn.show();
+        } else {
+            batchBtn.hide();
+        }
+    }
+
+    // 绑定复选框事件
+    function bindCheckboxEvents() {
+        // 先解绑，避免重复绑定
+        $$('.batch-checkbox').off('change');
+        $$('.batch-close-btn').off('click');
+        
+        // 重新绑定
+        $$('.batch-checkbox').on('change', function() {
+            updateBatchCloseButton();
+        });
+        
+        $$('.batch-close-btn').on('click', function(e) {
+            e.preventDefault();
+            handleBatchClose();
+        });
+    }
+
+    // 处理批量结单按钮点击
+    function handleBatchClose() {
+        var checkedBoxes = $$('.batch-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            app.f7.dialog.alert("请至少选择一条记录！");
+            return;
+        }
+
+        var selectedItems = [];
+        checkedBoxes.each(function() {
+            var $checkbox = $$(this);
+            var item = {
+                id: $checkbox.attr('data-id'),
+                carNum: $checkbox.attr('data-carnum'),
+                carNumber: $checkbox.attr('data-carnumber'),
+                abnormalType: $checkbox.attr('data-abnormaltype') || '正常'
+            };
+            console.log("选中的车辆项:", item);
+            selectedItems.push(item);
+        });
+
+        console.log("总共选中了", selectedItems.length, "辆车");
+        console.log("selectedItems数组:", selectedItems);
+
+        // 使用sessionStorage存储选中的数据，避免URL参数过长
+        var selectedDataJson = JSON.stringify(selectedItems);
+        console.log("JSON字符串:", selectedDataJson);
+        
+        // 存储到sessionStorage
+        sessionStorage.setItem('batchMaintainSelectedCars', selectedDataJson);
+        console.log("数据已存储到sessionStorage");
+        
+        var currentUrl = window.location.href;
+        var urlParams = new URLSearchParams(currentUrl.split('?')[1] || '');
+        var costomerName = urlParams.get('CostomerName') || '';
+        var maintainlevel = urlParams.get('Maintainlevel') || '';
+        var sameday = urlParams.get('Sameday') || '';
+        var userID = urlParams.get('UserID') || '';
+
+        // 只传递必要的参数，大数据通过sessionStorage传递
+        var navigateUrl = '/personalistMaintainprocess_Batch/?CostomerName=' + encodeURIComponent(costomerName) + 
+            '&Maintainlevel=' + encodeURIComponent(maintainlevel) + 
+            '&Sameday=' + encodeURIComponent(sameday) + 
+            '&UserID=' + encodeURIComponent(userID);
+        
+        console.log("准备跳转到:", navigateUrl);
+        app.mainView.router.navigate(navigateUrl);
     }
 
     //将数据返回

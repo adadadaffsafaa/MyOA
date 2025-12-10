@@ -2428,6 +2428,152 @@ namespace JC.Core.Web.Controllers.Api
         }
 
         /// <summary>
+        /// 维护单处理-批量修改维护单
+        /// </summary>
+        /// <returns></returns>
+        [AllowAnonymous]
+        [HttpPost]
+        [Description("App-F7移动端-批量修改维护单")]
+        public async Task<IActionResult> BatchUpdataMaintaindataList(string selectedIds, string userId, string technicalProposal, 
+            string ynArtificialDestruction, string photographURL, string ynReplacementParts, string partsInfo, 
+            string sbType, string sbtmodel, string sblx, string simNumber, string simOther, 
+            string maintainMatter, string processMess, 
+            string shareMess, string communicateExperience)
+        {
+            if (string.IsNullOrEmpty(selectedIds))
+            {
+                return Json(0);
+            }
+
+            var idList = selectedIds.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            if (idList.Length == 0)
+            {
+                return Json(0);
+            }
+
+            //当前登录人ID
+            var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (entity_User == null)
+            {
+                return Json(0);
+            }
+
+            int successCount = 0;
+
+            var Entity_MaintainDataList = await _context.MaintainData.Where(m => idList.Contains(m.Id)).ToListAsync();
+
+            // 批量更新每个维护单
+            foreach (var Entity_MaintainData in Entity_MaintainDataList)
+            {
+                // 更新共同字段
+                if (!string.IsNullOrEmpty(technicalProposal))
+                    Entity_MaintainData.TechnicalProposal = technicalProposal;
+                
+                Entity_MaintainData.YNArtificialDestruction = ynArtificialDestruction;
+                
+                if (!string.IsNullOrEmpty(photographURL))
+                    Entity_MaintainData.PhotographURL = photographURL;
+                
+                Entity_MaintainData.MaintainMatter = maintainMatter;
+                
+                //录单人
+                Entity_MaintainData.Recorder = entity_User.RealName;
+                //录单时间
+                Entity_MaintainData.RecorderTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+
+                Entity_MaintainData.YNReplacementParts = ynReplacementParts == null ? null : ynReplacementParts;
+                if (ynReplacementParts == "是")
+                {
+                    Entity_MaintainData.PartsInfo = partsInfo;
+                    Entity_MaintainData.SBType = sbType;
+                    Entity_MaintainData.SBTmodel = sbtmodel;
+                    Entity_MaintainData.SBLX = sblx;
+                    Entity_MaintainData.SimNumber = simNumber;
+                    Entity_MaintainData.SimOther = simOther;
+                }
+
+                Entity_MaintainData.ShareMess = shareMess;
+                Entity_MaintainData.CommunicateExperience = communicateExperience;
+                Entity_MaintainData.IsOver = "已完成";
+
+                if (!string.IsNullOrEmpty(processMess))
+                {
+                    Entity_MaintainData.ProcessMess = DateTime.Now.ToString("yyyy-MM-dd") + "  |  " + processMess + "  |  " + entity_User.RealName + "\r\n";
+                }
+
+                // 发送短信通知（如果需要）
+                if (Entity_MaintainData.TechnicalServiceSmsNoticeTelephone.IsNotBlank())
+                {
+                    var telephoneList = Entity_MaintainData.TechnicalServiceSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
+                    foreach (var item in telephoneList)
+                    {
+                        var templateParam = JsonConvert.SerializeObject(new { costomername = Entity_MaintainData.CostomerName, carnum = Entity_MaintainData.CarNum, abnormaltype = Entity_MaintainData.AbnormalType, currenttime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") });
+                        var content = "尊敬的" + Entity_MaintainData.CostomerName + "，您的" + Entity_MaintainData.CarNum + "关于" + Entity_MaintainData.AbnormalType + "的维护，于" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "已检查维修正常，祝您生活愉快，谢谢！";
+                        SMSDataAddDto sMSDataAdd = new();
+                        sMSDataAdd.Phone = item;
+                        sMSDataAdd.Sign = "佳创天狮";
+                        sMSDataAdd.TemplateCode = "SMS_491405397";
+                        sMSDataAdd.Content = content;
+                        sMSDataAdd.TemplateParamJson = templateParam;
+                        sMSDataAdd.Creator = entity_User.RealName;
+
+                        await _smsDataService.AutomaticSendSMSAsync(sMSDataAdd);
+                    }
+                }
+
+                _context.Entry(Entity_MaintainData).State = EntityState.Modified;
+                successCount++;
+            }
+
+            var entityIdList = Entity_MaintainDataList.Select(x => x.Id).ToList();
+            var noticedIdSet = (await _context.DingTalkNotice
+                        .Where(x => x.Type == 1
+                                    && x.AssociationId != null
+                                    && entityIdList.Contains(x.AssociationId))
+                        .Select(x => x.AssociationId)
+                        .Distinct()
+                        .ToListAsync())
+                        .ToHashSet();
+
+            var entityListNotInNotice = Entity_MaintainDataList
+                                        .Where(e => !noticedIdSet.Contains(e.Id))
+                                        .ToList();
+            var carNumList = entityListNotInNotice.Select(x => x.CarNum).ToList();
+
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && carNumList.Contains( x.CarNum ) && x.UseState == "在网").ToListAsync();
+            var belongingBusinessList = queryBasicInformationList
+                            .Select(x => x.BelongingBusinessId)
+                            .Distinct()
+                            .ToList();
+            var usersList = await _context.Users.Where(x => belongingBusinessList.Contains(x.Id)).ToListAsync();
+
+            var token = _dingTalkService.GetDingTalkAccessToken();
+            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+            foreach (var users in usersList)
+            {
+                if (users.DUserId.IsNotBlank())
+                {
+                    var basicInformationCarNumList = queryBasicInformationList.Where(x => x.BelongingBusinessId == users.Id).Select(x=>x.CarNum).ToList();
+                    var maintainDataList = Entity_MaintainDataList.Where(x => basicInformationCarNumList.Contains(x.CarNum)).ToList();
+
+                    var costomerName = maintainDataList.Select(x => x.CostomerName).FirstOrDefault();
+                    var carNumStr = string.Join(",", maintainDataList
+                                .Select(x => $"{x.CarNum} - {x.AbnormalType}"));
+
+                    string content =
+                                    $"**车辆维护完成提醒！**\n\n" +
+                                    $"客户名称：{costomerName}\n\n" +
+                                    $"车牌号以及异常类型：{carNumStr}\n\n";
+
+                    await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, "", 1, content, "车辆维护完成提醒", true);
+                }
+            }
+
+            var result = await _context.SaveChangesAsync();
+            return Json(successCount);
+        }
+
+        /// <summary>
         /// 获取当前小组超半月未完成维护的任务列表  董晓凤20210301添加
         /// </summary>
         /// <param name="groupmembers">当前小组人员的拼接，用逗号分隔</param>
