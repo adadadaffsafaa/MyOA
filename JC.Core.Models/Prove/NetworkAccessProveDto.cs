@@ -225,6 +225,12 @@ namespace JC.Core.Models.Prove
         public string VehicleTerminalModelExt { get; set; }
 
         /// <summary>
+        /// 入网类型（初次入网、转网接入）
+        /// </summary>
+        [Description("入网类型（初次入网、转网接入）")]
+        public string NetworkAccessType { get; set; }
+
+        /// <summary>
         /// 生产厂家
         /// </summary>
         [Display(Name = "生产厂家")]
@@ -241,6 +247,12 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "卫星定位模块型号")]
         public string GpsDeviceType { get; set; }
+
+        /// <summary>
+        /// 安装方式（前装后装）
+        /// </summary>
+        [Description("安装方式（前装后装）")]
+        public string InstallMethod { get; set; }
 
         /// <summary>
         /// Sim卡号
@@ -337,5 +349,11 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Display(Name = "证明类型")]
         public string ProveType { get; set; }
+
+        /// <summary>
+        /// 是否打印实体证明
+        /// </summary>
+        [Description("是否打印实体证明")]
+        public string IsPrintedStr { get; set; }
     }
 }

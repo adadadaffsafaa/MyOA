@@ -103,6 +103,12 @@ namespace JC.Core.Data.Entity.Prove
         public string VehicleTerminalModel { get; set; }
 
         /// <summary>
+        /// 入网类型（初次入网、转网接入）
+        /// </summary>
+        [Description("入网类型（初次入网、转网接入）")]
+        public string NetworkAccessType { get; set; }
+
+        /// <summary>
         /// 生产厂家
         /// </summary>
         [Description("生产厂家")]
@@ -125,6 +131,12 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("卫星定位模块型号")]
         public string GpsDeviceType { get; set; }
+
+        /// <summary>
+        /// 安装方式（前装后装）
+        /// </summary>
+        [Description("安装方式（前装后装）")]
+        public string InstallMethod { get; set; }
 
         /// <summary>
         /// Sim卡号
@@ -155,6 +167,12 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("经办人手机")]
         public string HandledByPhone { get; set; }
+
+        /// <summary>
+        /// 是否打印实体证明
+        /// </summary>
+        [Description("是否打印实体证明")]
+        public bool IsPrinted { get; set; }
 
         /// <summary>
         /// 处理状态
@@ -197,5 +215,17 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("备注")]
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 车主联证明电子档地址
+        /// </summary>
+        [Description("车主联证明电子档地址")]
+        public string CarOwnerAllyProveUrlAddress { get; set; }
+
+        /// <summary>
+        /// 运管机构联证明电子档地址
+        /// </summary>
+        [Description("运管机构联证明电子档地址")]
+        public string CarrierManageAllyProveUrlAddress { get; set; }
     }
 }

@@ -48,6 +48,10 @@ namespace JC.Core.Services.AppServices.Prove
             var queryGpsNetworkAccessProve = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted); //GPS入网数据
             var queryIntelligentVideoNetworkAccessProve = _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted); //智能视频入网数据
 
+            if (filters.IsPrinted != null)
+            {
+                queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.IsPrinted == filters.IsPrinted);
+            }
             if (filters.CarOwner.IsNotBlank())
             {
                 queryGpsNetworkAccessProve = queryGpsNetworkAccessProve.Where(x => x.CarOwner.Contains(filters.CarOwner));
@@ -495,6 +499,9 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.HandledBy = "林先业"; //GPS入网证明经办人默认为林先业，电话为0898-66669549，后续发生变化请在此处更改
                     dto.HandledByPhone = "0898-66669549";
                     dto.Remarks = "";
+                    dto.IsPrintedStr = "否";
+                    dto.NetworkAccessType = "";
+                    dto.InstallMethod = "";
 
                     if (dto.EquipmentName.IsNotBlank() && equipmentMessageDict.TryGetValue(dto.EquipmentName, out var equipmentMessage))
                     {
@@ -684,13 +691,16 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.ApprovedPassengerCapacity = item.ApprovedPassengerCapacity;
                 entity.CarModel = item.CarModel;
                 entity.VehicleTerminalModel = item.VehicleTerminalModel;
+                entity.NetworkAccessType = item.NetworkAccessType;
+                entity.InstallMethod = item.InstallMethod;
                 entity.ProduceFactory = item.ProduceFactory;
                 entity.AnnouncementBatch = item.AnnouncementBatch;
                 entity.GpsDeviceType = item.GpsDeviceType;
                 entity.GpsDeviceMode = item.GpsDeviceMode;
                 entity.HandledBy = item.HandledBy;
                 entity.HandledByPhone = item.HandledByPhone;
-                entity.HandleState = "已下单,未处理";
+                entity.IsPrinted = item.IsPrintedStr == "是";
+                entity.HandleState = item.IsPrintedStr == "是" ? "已下单,未处理" : "无需处理";
                 entity.ProveType = "完整信息单";
                 entity.Remarks = item.Remarks;
 
@@ -849,6 +859,10 @@ namespace JC.Core.Services.AppServices.Prove
             {
                 finalProveNumber = gpsNetworkAccessProve.ProveNumber;
             }
+            if (filters.IsPrinted != null)
+            {
+                query = query.Where(x => x.IsPrinted == filters.IsPrinted);
+            }
             if (filters.CarNum.IsNotBlank())
             {
                 query = query.Where(x => x.CarNum.Contains(filters.CarNum));
@@ -877,6 +891,7 @@ namespace JC.Core.Services.AppServices.Prove
                 Id = x.Id,
                 HandleState = x.HandleState,
                 ProveNumber = x.ProveNumber,
+                IsPrintedStr = x.IsPrinted ? "是" : "否",
                 BelongingBusiness = x.BelongingBusiness,
                 BelongingBusinessId = x.BelongingBusinessId,
                 CarNum = x.CarNum,
@@ -904,6 +919,8 @@ namespace JC.Core.Services.AppServices.Prove
                 PrintedTime = x.PrintedTime,
                 Printed = x.Printed,
                 Remarks = x.Remarks,
+                InstallMethod = x.InstallMethod,
+                NetworkAccessType = x.NetworkAccessType,
                 FinalProveNumber = (Convert.ToInt64(finalProveNumber) + 1).ToString(),
             }).OrderByDescending(x => x.ProveNumber).Skip(skip).Take(filters.rows).ToListAsync();
 
@@ -1026,6 +1043,9 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.ProveNumber = query.ProveNumber;
                 dto.PrintedTime = query.PrintedTime;
                 dto.Remarks = query.Remarks;
+                dto.IsPrintedStr = query.IsPrinted ? "是" : "否";
+                dto.InstallMethod = query.InstallMethod;
+                dto.NetworkAccessType = query.NetworkAccessType;
             }
 
             return dto;
@@ -1103,6 +1123,13 @@ namespace JC.Core.Services.AppServices.Prove
                 query.HandledBy = data.HandledBy;
                 query.HandledByPhone = data.HandledByPhone;
                 query.Remarks = data.Remarks;
+                query.InstallMethod = data.InstallMethod;
+                query.NetworkAccessType = data.NetworkAccessType;
+                if (data.IsPrintedStr.IsNotBlank())
+                {
+                    query.IsPrinted = data.IsPrintedStr == "是";
+                    query.HandleState = data.IsPrintedStr == "是" ? "已下单,未处理" : "无需处理";
+                }
 
                 return await _context.SaveChangesAsync() > 0;
             }
@@ -1188,6 +1215,14 @@ namespace JC.Core.Services.AppServices.Prove
                     query.HandledBy = data.HandledBy.IsNotBlank() ? data.HandledBy : query.HandledBy; ;
                     query.HandledByPhone = data.HandledByPhone.IsNotBlank() ? data.HandledByPhone : query.HandledByPhone;
                     query.Remarks = data.Remarks.IsNotBlank() ? data.Remarks : query.Remarks;
+                    if (data.IsPrintedStr.IsNotBlank())
+                    {
+                        query.IsPrinted = data.IsPrintedStr == "是";
+                        query.HandleState = data.IsPrintedStr == "是" ? "已下单,未处理" : "无需处理";
+
+                    }
+                    query.InstallMethod = data.InstallMethod.IsNotBlank() ? data.InstallMethod : query.InstallMethod;
+                    query.NetworkAccessType = data.NetworkAccessType.IsNotBlank() ? data.NetworkAccessType : query.NetworkAccessType;
                 }
 
                 return await _context.SaveChangesAsync() > 0;

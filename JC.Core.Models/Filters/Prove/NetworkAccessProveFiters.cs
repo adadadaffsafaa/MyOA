@@ -32,6 +32,11 @@ namespace JC.Core.Models.Filters.Prove
         public string UserName { get; set; }
 
         /// <summary>
+        /// 是否打印实体证明
+        /// </summary>
+        public bool? IsPrinted { get; set; }
+
+        /// <summary>
         /// 车主
         /// </summary>
         public string CarOwner { get; set; }

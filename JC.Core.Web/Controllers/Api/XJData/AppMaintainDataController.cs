@@ -654,6 +654,7 @@ namespace JC.Core.Web.Controllers.Api
                 //循环车队
                 foreach (var item in MotorCadeInfoData)
                 {
+                    var item1 = item;
                     var CarAbnormalData = _context.CarAbnormal.Where(y => !y.IsDeleted && y.MotorCadeInfoId == Convert.ToString(item) && (y.AbnormalType == "不定位" || y.AbnormalType == "离线")).ToList();
                     foreach (var item_ in CarAbnormalData)
                     {
@@ -673,16 +674,30 @@ namespace JC.Core.Web.Controllers.Api
                     }
                 }
 
-                var allCarNums = MaintainData
-                 .Select(x => x.CarNum)
-                 .Concat(CarAbnormalData_List.Select(x => x.CarNum))
-                 .Where(x => !string.IsNullOrWhiteSpace(x))
-                 .Distinct()
-                 .ToList();
+                var allCarNums = Enumerable.Empty<string>()
+                                  .Concat(MaintainData?.Select(x => x.CarNum) ?? Enumerable.Empty<string>())
+                                  .Concat(CarAbnormalData_List?.Select(x => x.CarNum) ?? Enumerable.Empty<string>())
+                                  .Where(x => !string.IsNullOrWhiteSpace(x))
+                                  .Distinct()
+                                  .ToList();
 
-                var basicInfoDict = await _context.BasicInformation
-                                    .Where(x => !x.IsDeleted && x.UseState != "退网" && allCarNums.Contains(x.CarNum))
-                                    .ToDictionaryAsync(x => x.CarNum, x => x.BelongingBusiness);
+                Dictionary<string, string> basicInfoDict = new();
+
+                if (allCarNums.Count > 0)
+                {
+                    // 查询 BasicInformation 并转换为字典
+                    var basicInfoList = await _context.BasicInformation
+                                        .Where(x => !x.IsDeleted
+                                                 && x.UseState != "退网"
+                                                 && allCarNums.Contains(x.CarNum))
+                                        .Select(x => new { x.CarNum, x.BelongingBusiness })
+                                        .ToListAsync();
+
+                    basicInfoDict = basicInfoList
+                                    .GroupBy(x => x.CarNum)
+                                    .ToDictionary(g => g.Key, g => g.First().BelongingBusiness);
+
+                }
 
                 //判断此车队下车辆是否属于巡检车队（添加巡检中存在的车，或者直接添加车）
                 if (MotorCadeInfoData.Count() > 0)
@@ -787,16 +802,30 @@ namespace JC.Core.Web.Controllers.Api
                     }
                 }
 
-                var allCarNums = MaintainData
-                 .Select(x => x.CarNum)
-                 .Concat(CarAbnormalData_List.Select(x => x.CarNum))
-                 .Where(x => !string.IsNullOrWhiteSpace(x))
-                 .Distinct()
-                 .ToList();
+                var allCarNums = Enumerable.Empty<string>()
+                                 .Concat(MaintainData?.Select(x => x.CarNum) ?? Enumerable.Empty<string>())
+                                 .Concat(CarAbnormalData_List?.Select(x => x.CarNum) ?? Enumerable.Empty<string>())
+                                 .Where(x => !string.IsNullOrWhiteSpace(x))
+                                 .Distinct()
+                                 .ToList();
 
-                var basicInfoDict = await _context.BasicInformation
-                                    .Where(x => !x.IsDeleted && x.UseState != "退网" && allCarNums.Contains(x.CarNum))
-                                    .ToDictionaryAsync(x => x.CarNum, x => x.BelongingBusiness);
+                Dictionary<string, string> basicInfoDict = new();
+
+                if (allCarNums.Count > 0)
+                {
+                     // 查询 BasicInformation 并转换为字典
+                     var basicInfoList = await _context.BasicInformation
+                                         .Where(x => !x.IsDeleted
+                                                  && x.UseState != "退网"
+                                                  && allCarNums.Contains(x.CarNum))
+                                         .Select(x => new { x.CarNum, x.BelongingBusiness })
+                                         .ToListAsync();
+
+                     basicInfoDict = basicInfoList
+                                     .GroupBy(x => x.CarNum)
+                                     .ToDictionary(g => g.Key, g => g.First().BelongingBusiness);
+                    
+                }
 
                 //判断此车队下车辆是否属于巡检车队（添加巡检中存在的车，或者直接添加车）
                 if (MotorCadeInfoData.Count() > 0)

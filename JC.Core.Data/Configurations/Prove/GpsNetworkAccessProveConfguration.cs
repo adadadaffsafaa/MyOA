@@ -30,13 +30,16 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.ApprovedLoadCapacity);
 			builder.Property(e => e.ApprovedPassengerCapacity);
 			builder.Property(e => e.VehicleTerminalModel);
+			builder.Property(e => e.NetworkAccessType);
 			builder.Property(e => e.ProduceFactory);
 			builder.Property(e => e.AnnouncementBatch);
 			builder.Property(e => e.GpsDeviceMode);
 			builder.Property(e => e.GpsDeviceType);
+			builder.Property(e => e.InstallMethod);
 			builder.Property(e => e.SimCardNumber);
 			builder.Property(e => e.EquipmentName);
 			builder.Property(e => e.NetworkAccessDate);
+			builder.Property(e => e.IsPrinted);
 			builder.Property(e => e.HandledBy);
 			builder.Property(e => e.HandledByPhone);
 			builder.Property(e => e.HandleState);
@@ -46,6 +49,8 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.ProveNumber);
 			builder.Property(e => e.ProveType);
 			builder.Property(e => e.Remarks);
+			builder.Property(e => e.CarOwnerAllyProveUrlAddress);
+			builder.Property(e => e.CarrierManageAllyProveUrlAddress);
 
 			builder.ToTable("GpsNetworkAccessProve");
 		}
