@@ -182,24 +182,90 @@ function openDownloadDialog(ids) {
         area: ['320px', '240px'],
         content: dialogHtml,
         btn: ['下载', '取消'],
-        yes: function (index) {
+        yes: async function (index) {
             var downloadType = $("input[name='gpsDownloadType']:checked").val();
             if (!downloadType) {
                 layer.msg("请选择下载类型");
                 return;
             }
-            var url = '/NetworkAccessProve/DownloadGPSProve?downloadType=' + downloadType;
-            if (ids && ids.length > 0) {
-                url += '&ids=' + ids.join(',');
-            }
-            window.open(url, '_blank');
             layer.close(index);
+            await downloadGpsProve(ids, downloadType);
         }
     });
 }
 
 function downloadSingle(id) {
     openDownloadDialog([id]);
+}
+
+// 入网证明下载（当前页下载并带加载提示）
+async function downloadGpsProve(ids, downloadType) {
+    var queryParams = [];
+    var url;
+
+    if (ids && ids.length > 0) {
+        queryParams.push('ids=' + encodeURIComponent(ids.join(',')));
+    }
+    if (downloadType) {
+        queryParams.push('downloadType=' + encodeURIComponent(downloadType));
+    }
+    url = '/NetworkAccessProve/DownloadGPSProve' + (queryParams.length ? '?' + queryParams.join('&') : '');
+
+    var loadingIndex = layer.load(2);
+    try {
+        const response = await fetch(url, { method: 'GET', credentials: 'include' });
+        const contentType = response.headers.get('content-type') || '';
+
+        // 如果返回json或状态异常，提示失败信息
+        if (!response.ok || contentType.indexOf('application/json') !== -1) {
+            let msg = "下载失败";
+            try {
+                const data = await response.json();
+                if (data && data.message) {
+                    msg = data.message;
+                }
+            } catch (err) { /* ignore json parse error */ }
+            layer.msg(msg, { icon: 2 });
+            return;
+        }
+
+        const blob = await response.blob();
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+
+        // 解析文件名
+        const disposition = response.headers.get('content-disposition');
+        let fileName = resolveFileName(disposition, '入网证明.zip');
+        link.download = fileName;
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(downloadUrl);
+
+        layer.msg("开始下载，请稍候...", { icon: 1 });
+    } catch (error) {
+        layer.msg("网络异常，下载失败:" + error.message, { icon: 2 });
+    } finally {
+        layer.close(loadingIndex);
+    }
+}
+
+// 解析 content-disposition 中的文件名，优先使用 UTF-8 的 filename*
+function resolveFileName(disposition, defaultName) {
+    if (!disposition) return defaultName;
+    // 收集所有 filename / filename* / filename_ 段，取最后出现的（通常 UTF-8）
+    const matches = [...disposition.matchAll(/filename\*?=([^;]+)/gi)];
+    if (matches.length === 0) return defaultName;
+    let raw = matches[matches.length - 1][1].trim();
+    // 移除 UTF-8'' 前缀和首尾引号
+    raw = raw.replace(/^UTF-8''/i, '').replace(/^"+|"+$/g, '');
+    try {
+        return decodeURIComponent(raw);
+    } catch (e) {
+        return raw || defaultName;
+    }
 }
 
 $("#BatchEdit").click(function () {
