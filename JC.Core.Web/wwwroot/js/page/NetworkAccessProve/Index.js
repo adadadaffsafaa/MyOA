@@ -252,6 +252,33 @@ function deleteModel(batchPlaceAnOrderId, carOwner, networkAccessProveType) {
     });
 }
 
+// 下载操作
+function downloadModel(batchPlaceAnOrderId) {
+    var dialogHtml = "<div style='padding:10px 20px;'>" +
+        "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='owner' checked> 业户（车主）联</label>" +
+        "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='manage'> 管理部门联</label>" +
+        "<label style='display:block;'><input type='radio' name='gpsDownloadType' value='all'> 全部</label>" +
+        "</div>";
+
+    layer.open({
+        title: "下载入网证明",
+        type: 1,
+        area: ['320px', '240px'],
+        content: dialogHtml,
+        btn: ['下载', '取消'],
+        yes: function (index) {
+            var downloadType = $("input[name='gpsDownloadType']:checked").val();
+            if (!downloadType) {
+                layer.msg("请选择下载类型");
+                return;
+            }
+            var url = '/NetworkAccessProve/DownloadGPSProve?batchPlaceAnOrderId=' + batchPlaceAnOrderId + '&downloadType=' + downloadType;
+            window.open(url, '_blank');
+            layer.close(index);
+        }
+    });
+}
+
 //编辑操作方法
 function editModel(batchPlaceAnOrderId, networkAccessProveType) {
     if (networkAccessProveType == "GPS入网证明") {
@@ -355,6 +382,7 @@ $(document).ready(function () {
                     auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
                 }
 
+                auditAction += "<a onclick=\"downloadModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7; margin-left:15px'>下载</a>";
                 auditAction += "</div>";
 
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });

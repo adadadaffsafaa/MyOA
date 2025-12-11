@@ -1,4 +1,7 @@
-﻿using JC.Core.Data;
+﻿using iText.Forms;
+using iText.Kernel.Font;
+using iText.Kernel.Pdf;
+using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Infrastructure;
@@ -7,8 +10,10 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Prove;
 using JC.Core.Models;
+using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.Prove;
 using JC.Core.Models.Prove;
+using JC.Core.Services.AppServices.Utilities;
 using Jcts.Core.Infrastructure.Utilities;
 using log4net;
 using Microsoft.AspNetCore.Http;
@@ -17,8 +22,12 @@ using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
+using static iText.Kernel.Font.PdfFontFactory;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -27,6 +36,8 @@ namespace JC.Core.Services.AppServices.Prove
         private readonly MySQLContext _context;
         private readonly IDataCacheService _dataCacheService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        StatusDto Fail(string msg) => new() { Success = false, Message = msg };
+
 
         /// <summary>
         /// ctor
@@ -919,6 +930,8 @@ namespace JC.Core.Services.AppServices.Prove
                 PrintedTime = x.PrintedTime,
                 Printed = x.Printed,
                 Remarks = x.Remarks,
+                CarOwnerAllyProveUrlAddress = x.CarOwnerAllyProveUrlAddress,
+                CarrierManageAllyProveUrlAddress = x.CarrierManageAllyProveUrlAddress,
                 InstallMethod = x.InstallMethod,
                 NetworkAccessType = x.NetworkAccessType,
                 FinalProveNumber = (Convert.ToInt64(finalProveNumber) + 1).ToString(),
@@ -1046,6 +1059,8 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.IsPrintedStr = query.IsPrinted ? "是" : "否";
                 dto.InstallMethod = query.InstallMethod;
                 dto.NetworkAccessType = query.NetworkAccessType;
+                dto.CarOwnerAllyProveUrlAddress = query.CarOwnerAllyProveUrlAddress;
+                dto.CarrierManageAllyProveUrlAddress = query.CarrierManageAllyProveUrlAddress;
             }
 
             return dto;
@@ -1379,6 +1394,353 @@ namespace JC.Core.Services.AppServices.Prove
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// 下载GPS入网证明电子档
+        /// </summary>
+        public async Task<(byte[] fileBytes, string fileName, string contentType)> DownloadGPSProveAsync(string batchPlaceAnOrderId, string[] ids, string downloadType)
+        {
+            downloadType = downloadType?.ToLower() ?? "owner";
+
+            var query = _context.GpsNetworkAccessProve.AsNoTracking().Where(x => !x.IsDeleted);
+            if (ids != null && ids.Length > 0)
+            {
+                query = query.Where(x => ids.Contains(x.Id));
+            }
+            else if (batchPlaceAnOrderId.IsNotBlank())
+            {
+                query = query.Where(x => x.BatchPlaceAnOrderId == batchPlaceAnOrderId);
+            }
+            else
+            {
+                throw new Exception("未指定需要下载的入网证明数据");
+            }
+
+            var proves = await query.ToListAsync();
+            if (proves == null || proves.Count == 0)
+            {
+                throw new Exception("未找到需要下载的入网证明数据");
+            }
+
+            var notProves = proves.Where(x => x.IsPrinted && (x.ProveNumber == "" || x.ProveNumber == null)).Select(x=>x.CarNum).ToList();
+            if (notProves.Count > 0)
+            {
+                throw new Exception(notProves.Join(",") + "财务未打印，不能进行下载");
+            }
+
+            var isAll = downloadType == "all";
+            var needZip = isAll || proves.Count > 1;
+
+            var gpsRenewalProve = await _context.GpsNetworkAccessProve
+                                  .AsNoTracking()
+                                  .Where(x => x.ProveNumber != null)
+                                  .OrderByDescending(x => Convert.ToInt64(x.ProveNumber))
+                                  .FirstOrDefaultAsync();
+
+            long maxProveNumber = gpsRenewalProve != null
+                ? long.Parse(gpsRenewalProve.ProveNumber)
+                : 50435051000;
+
+            if (!needZip)
+            {
+                var target = proves.First();
+                if (target.ProveNumber.IsBlank())
+                {
+                    target.ProveNumber = (maxProveNumber + 1).ToString();
+                }
+
+                var fileUrl = ResolveGpsFileUrl(target, downloadType);
+                if (fileUrl.IsBlank())
+                {
+                    throw new Exception("未找到可下载的文件");
+                }
+
+                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileUrl.TrimStart('/', '\\'));
+                if (!File.Exists(filePath))
+                {
+                    throw new Exception($"文件不存在:{fileUrl}");
+                }
+                _context.GpsNetworkAccessProve.Update(target);
+                await _context.SaveChangesAsync();
+
+                var bytes = await File.ReadAllBytesAsync(filePath);
+                var fileName = $"{target.CarNum}{Path.GetExtension(filePath)}";
+                return (bytes, fileName, "application/octet-stream");
+            }
+
+            var tempZipPath = Path.Combine(Path.GetTempPath(), $"GPS入网证明_{DateTime.Now:yyyyMMddHHmmss}.zip");
+            var filesAdded = 0;
+            var useFolder = isAll && proves.Count > 1;
+
+            using (var archive = ZipFile.Open(tempZipPath, ZipArchiveMode.Create))
+            {
+                var proNum = 1;
+
+                foreach (var item in proves)
+                {
+                    if (item.ProveNumber.IsBlank())
+                    {
+                        item.ProveNumber = (maxProveNumber + proNum).ToString();
+                        proNum++;
+                    }
+
+                    if (isAll || downloadType == "owner")
+                    {
+                        if (item.CarOwnerAllyProveUrlAddress.IsBlank())
+                        {
+                            var status = GeneratProveFiles(item, "CarOwner", "①联：业户（车主）");
+                            if (status.Success)
+                            {
+                                item.CarOwnerAllyProveUrlAddress = status.Data;
+                            }
+                        }
+
+                        filesAdded += TryAddGpsFileToZip(archive, item.CarOwnerAllyProveUrlAddress, BuildGpsEntryName(item, item.CarOwnerAllyProveUrlAddress, true, isAll, useFolder));
+                    }
+
+                    if (isAll || downloadType == "manage")
+                    {
+                        if (item.CarrierManageAllyProveUrlAddress.IsBlank())
+                        {
+                            var status = GeneratProveFiles(item, "CarrierManage", "③联：管理部门");
+                            if (status.Success)
+                            {
+                                item.CarrierManageAllyProveUrlAddress = status.Data;
+                            }
+                        }
+                        filesAdded += TryAddGpsFileToZip(archive, item.CarrierManageAllyProveUrlAddress, BuildGpsEntryName(item, item.CarrierManageAllyProveUrlAddress, false, isAll, useFolder));
+                    }
+                }
+                _context.GpsNetworkAccessProve.UpdateRange(proves);
+                await _context.SaveChangesAsync();
+            }
+
+            if (filesAdded == 0)
+            {
+                File.Delete(tempZipPath);
+                throw new Exception("没有找到可供下载的文件");
+            }
+
+            var zipBytes = await File.ReadAllBytesAsync(tempZipPath);
+            File.Delete(tempZipPath);
+
+            var zipName = proves.Count == 1 && proves.First().CarNum.IsNotBlank()
+                ? $"{proves.First().CarNum}_入网证明.zip"
+                : $"GPS入网证明_{DateTime.Now:yyyyMMddHHmmss}.zip";
+
+            return (zipBytes, zipName, "application/zip");
+        }
+
+        private string ResolveGpsFileUrl(GpsNetworkAccessProveEntity item, string downloadType)
+        {
+            if (downloadType == "manage")
+            {
+                if (item.CarrierManageAllyProveUrlAddress.IsBlank())
+                {
+                    var status = GeneratProveFiles(item, "CarrierManage", "③联：管理部门");
+                    if (status.Success)
+                    {
+                        item.CarrierManageAllyProveUrlAddress = status.Data;
+                    }
+                }
+            }
+            else
+            {
+                if (item.CarOwnerAllyProveUrlAddress.IsBlank())
+                {
+                    var status = GeneratProveFiles(item, "CarOwner", "①联：业户（车主）");
+                    if (status.Success)
+                    {
+                        item.CarOwnerAllyProveUrlAddress = status.Data;
+                    }
+                }
+            }
+            return downloadType == "manage" ? item.CarrierManageAllyProveUrlAddress : item.CarOwnerAllyProveUrlAddress;
+        }
+
+        private static int TryAddGpsFileToZip(ZipArchive archive, string fileUrl, string entryName)
+        {
+            if (fileUrl.IsBlank() || entryName.IsBlank())
+            {
+                return 0;
+            }
+
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", fileUrl.TrimStart('/', '\\'));
+            if (!File.Exists(filePath))
+            {
+                return 0;
+            }
+
+            var entry = archive.CreateEntry(entryName);
+            using (var entryStream = entry.Open())
+            using (var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+            {
+                fileStream.CopyTo(entryStream);
+            }
+
+            return 1;
+        }
+
+        private static string BuildGpsEntryName(GpsNetworkAccessProveEntity item, string fileUrl, bool isOwner, bool isAll, bool useFolder)
+        {
+            if (fileUrl.IsBlank())
+            {
+                return string.Empty;
+            }
+
+            var ext = Path.GetExtension(fileUrl);
+
+            if (isAll)
+            {
+                if (useFolder)
+                {
+                    var folder = isOwner ? "业户（车主）联" : "管理部门联";
+                    return $"{folder}/{item.CarNum}{ext}";
+                }
+
+                var label = isOwner ? "业户（车主）联" : "管理部门联";
+                return $"{item.CarNum}{label}{ext}";
+            }
+
+            return $"{item.CarNum}{ext}";
+        }
+
+        private StatusDto GeneratProveFiles(GpsNetworkAccessProveEntity prove, string proveType, string proveTypeName)
+        {
+            var status = new StatusDto();
+            status.Success = true;
+
+            var template = "GpsNetWorkAccessProve.pdf";
+            var filePath = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + template;
+            string guid = Guid.NewGuid().ToString("N");
+
+            var proveUrlAddress = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "GpsNetWorkAccessProve" + Path.DirectorySeparatorChar + "GPS-" + prove.CarNum + "-" + guid + proveType + ".pdf";
+            status.Data = proveUrlAddress;
+
+            var fileName = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + proveUrlAddress;
+
+            var colorsExportValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "黄色", "Yellow" },
+                                                         { "蓝色", "Blue" },
+                                                         { "黄绿", "YellowGreen" },
+                                                         { "渐变绿", "GradientGreen" },
+                                                         { "黑色", "Black" },
+                                                         { "其他", "OtherColors" }
+                                                     };
+
+            var networkAccessTypeValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "初次入网", "FirstTime" },
+                                                         { "转网接入", "Access" },
+                                                     };
+
+            var installMethodValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "前装", "Front" },
+                                                         { "后装", "Rear" },
+                                                     };
+
+            var modesExportValueMap = new Dictionary<string, string>
+                                                     {
+                                                         { "北斗", "BeiDou" },
+                                                         { "GPS", "GPS" },
+                                                         { "GPS/北斗双模", "BeiDouAndGps" },
+                                                         { "其他", "OtherModes" },
+                                                     };
+
+
+            //表单域集合，左边为表单域名称，右边为填充的内容
+            var fieldsToUpdate = new List<(string fieldName, string propertyValue)>{
+                                    ("ProveNumber",prove.ProveNumber),
+                                    ("CarOwner", prove.CarOwner),
+                                    ("Contacts", prove.Contacts),
+                                    ("ContactPhone", prove.ContactPhone),
+                                    ("CarNum", prove.CarNum),
+                                    ("CarType", prove.CarType),
+                                    ("CarBrand", prove.CarBrand),
+                                    ("CarModel", prove.CarModel),
+                                    ("FrameNumber", prove.FrameNumber),
+                                    ("QuasiTractionTotalMass", prove.QuasiTractionTotalMass),
+                                    ("ApprovedLoadCapacity", prove.ApprovedLoadCapacity),
+                                    ("ApprovedPassengerCapacity", prove.ApprovedPassengerCapacity),
+                                     ("NetworkAccessType", !string.IsNullOrEmpty(prove.NetworkAccessType) && networkAccessTypeValueMap.ContainsKey(prove.NetworkAccessType)
+                                    ? networkAccessTypeValueMap[prove.NetworkAccessType]
+                                    : ""),
+                                    ("ProduceFactory", prove.ProduceFactory),
+                                    ("VehicleTerminalModel", prove.VehicleTerminalModel),
+                                    ("GpsDeviceType", prove.GpsDeviceType),
+                                    ("Modes", !string.IsNullOrEmpty(prove.GpsDeviceMode) && modesExportValueMap.ContainsKey(prove.GpsDeviceMode)
+                                    ? modesExportValueMap[prove.GpsDeviceMode]
+                                    : ""),
+                                    ("InstallMethod", !string.IsNullOrEmpty(prove.InstallMethod) && installMethodValueMap.ContainsKey(prove.InstallMethod)
+                                    ? installMethodValueMap[prove.InstallMethod]
+                                    : ""),
+                                    ("SimCardNumber", prove.SimCardNumber),
+                                    ("NetworkAccessDateYear",  prove.NetworkAccessDate?.Year.ToString()),
+                                    ("NetworkAccessDateMonth", prove.NetworkAccessDate?.Month.ToString()),
+                                    ("NetworkAccessDateDay", prove.NetworkAccessDate?.Day.ToString()),
+                                    ("HandledBy", prove.HandledBy),
+                                    ("HandledByPhone", prove.HandledByPhone),
+                                    ("Remarks", prove.Remarks),
+                                    ("ServiceDateYear",  prove.CreateDateTime.Year.ToString()),
+                                    ("ServiceDateMonth", prove.CreateDateTime.Month.ToString()),
+                                    ("ServiceDateDay", prove.CreateDateTime.Day.ToString()),
+                                    ("CarOwnerDateYear",  prove.CreateDateTime.Year.ToString()),
+                                    ("CarOwnerDateMonth", prove.CreateDateTime.Month.ToString()),
+                                    ("CarOwnerDateDay", prove.CreateDateTime.Day.ToString()),
+                                    ("LinkName", proveTypeName),
+                                };
+
+            // 检查文件是否存在
+            if (File.Exists(filePath))
+            {
+                try
+                {
+                    // 创建一个 PdfDocument 对象表示 PDF 文档,PdfReader为打开现有的 PDF 文件，PdfWriter为创建一个新的 PDF 写入器
+                    using iText.Kernel.Pdf.PdfDocument pdfDocument = new(new PdfReader(filePath), new PdfWriter(fileName));
+                    // 获取 PDF 表单对象
+                    var form = PdfAcroForm.GetAcroForm(pdfDocument, true);
+
+                    String fontPath = Appsettings.app(new string[] { "FontPath", "Address" }).ObjToString();
+
+                    //使用系统字体
+                    Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                    iText.Kernel.Font.PdfFont systemfont = PdfFontFactory.CreateFont(fontPath, "Identity-H", EmbeddingStrategy.PREFER_NOT_EMBEDDED);
+
+                    foreach (var (fieldName, propertyValue) in fieldsToUpdate)
+                    {
+                        if (propertyValue.IsNotBlank())
+                        {
+                            // 填充表单域，字体
+                            form.GetField(fieldName).SetValue(propertyValue).SetFont(systemfont);
+                        }
+                    }
+
+                    // 关闭 PDF 文档
+                    pdfDocument.Close();
+                }
+                catch (IOException ex)
+                {
+                    // 记录详细的异常信息
+                    log.Error("退网证明生成电子档输入/输出 (I/O) 操作异常详情信息：" + ex.ToString());
+                    log.Error("退网证明生成电子档输入/输出 (I/O) 操作异常信息：" + ex.Message);
+                    return Fail("生成电子档输入/输出 (I/O) 操作错误（" + ex.Message + "）,请联系管理员");
+                }
+                catch (Exception ex)
+                {
+                    log.Error("退网证明生成电子档其他异常详情信息：" + ex.ToString());
+                    log.Error("退网证明生成电子档其他异常信息：" + ex.Message);
+                    return Fail("生成电子档其他错误（" + ex.Message + "）,请联系管理员");
+                }
+            }
+            else
+            {
+                return Fail("不存在打印模板,请联系管理员");
+            }
+
+            return status;
         }
 
         /// <summary>

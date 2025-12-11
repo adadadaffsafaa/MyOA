@@ -355,5 +355,17 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Description("是否打印实体证明")]
         public string IsPrintedStr { get; set; }
+
+        /// <summary>
+        /// 车主联证明电子档地址
+        /// </summary>
+        [Description("车主联证明电子档地址")]
+        public string CarOwnerAllyProveUrlAddress { get; set; }
+
+        /// <summary>
+        /// 管理部门联证明电子档地址
+        /// </summary>
+        [Description("管理部门联证明电子档地址")]
+        public string CarrierManageAllyProveUrlAddress { get; set; }
     }
 }

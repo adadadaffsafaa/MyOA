@@ -168,6 +168,40 @@ function deleteModel(id, carNum) {
     });
 }
 
+// 打开下载弹窗
+function openDownloadDialog(ids) {
+    var dialogHtml = "<div style='padding:10px 20px;'>" +
+        "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='owner' checked> 业户（车主）联</label>" +
+        "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='manage'> 管理部门联</label>" +
+        "<label style='display:block;'><input type='radio' name='gpsDownloadType' value='all'> 全部</label>" +
+        "</div>";
+
+    layer.open({
+        title: "下载入网证明",
+        type: 1,
+        area: ['320px', '240px'],
+        content: dialogHtml,
+        btn: ['下载', '取消'],
+        yes: function (index) {
+            var downloadType = $("input[name='gpsDownloadType']:checked").val();
+            if (!downloadType) {
+                layer.msg("请选择下载类型");
+                return;
+            }
+            var url = '/NetworkAccessProve/DownloadGPSProve?downloadType=' + downloadType;
+            if (ids && ids.length > 0) {
+                url += '&ids=' + ids.join(',');
+            }
+            window.open(url, '_blank');
+            layer.close(index);
+        }
+    });
+}
+
+function downloadSingle(id) {
+    openDownloadDialog([id]);
+}
+
 $("#BatchEdit").click(function () {
     var batchEditDatas = JucheapGrid.GetDataTableDeleteData();
     var idsArray = batchEditDatas.Data;
@@ -288,6 +322,17 @@ $("#BatchEdit").click(function () {
     }
 });
 
+$("#BatchDownload").click(function () {
+    var selected = JucheapGrid.GetDataTableDeleteData();
+    var idsArray = selected.Data;
+    if (!selected || selected.Len === 0 || idsArray.length === 0) {
+        parent.layer.alert("请选择要下载的数据");
+        return;
+    }
+
+    openDownloadDialog(idsArray);
+});
+
 $(document).ready(function () {
 
     var batchPlaceAnOrderId = $("#BatchPlaceAnOrderId").val();
@@ -303,7 +348,7 @@ $(document).ready(function () {
         url: '/NetworkAccessProve/GetGPSNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
         colNames: ['操作', '处理状态', '证明编号', '是否打印实体证明', '所属人', '车牌号', '车载号', '车架号', 'SIM卡号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '车辆类型', '车辆品牌', '车辆型号', '准牵引总质量(Kg)', '核定载质量(Kg)', '核定载客数(人)', '车载终端型号', '生产厂家', '交通运输部公告批次', '卫星定位模块型号', '卫星定位装置模式', '入网类型', '安装方式', '经办人', '经办人手机', '打印人', '打印时间', '备注'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 120, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 160, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
             { name: 'proveNumber', index: 'proveNumber', width: 120, hidden: common.fieldVisible('ProveNumber') },
             { name: 'isPrintedStr', index: 'isPrintedStr', width: 120, hidden: common.fieldVisible('IsPrintedStr') },
@@ -373,6 +418,7 @@ $(document).ready(function () {
                     auditAction += "<a onclick=\"deleteModel('" + dataIDs[i] + "','" + carNum + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
                 }
 
+                auditAction += "<a onclick=\"downloadSingle('" + dataIDs[i] + "')\" style='color:#337ab7; margin-left:15px'>下载</a>";
 
                 auditAction += "</div>";
 
