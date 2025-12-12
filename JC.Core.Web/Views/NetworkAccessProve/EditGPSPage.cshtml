@@ -35,6 +35,23 @@
                             }
                         </select>
                     </div>
+
+                    <label class="col-sm-2 control-label">
+                        车牌颜色：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var licensePlateColorOptions = new[] { "黄色", "蓝色", "黄绿", "渐变绿", "黑色", "其他" };
+                            var isLicensePlateColorFreight = Model?.LicensePlateColor;
+                        }
+                        <select id="LicensePlateColor" name="LicensePlateColor" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isLicensePlateColorFreight) || !licensePlateColorOptions.Contains(isLicensePlateColorFreight))">请选择</option>
+                            @foreach (var licensePlateColorOption in licensePlateColorOptions)
+                            {
+                                <option value="@licensePlateColorOption" selected="@(isLicensePlateColorFreight == licensePlateColorOption)">@licensePlateColorOption</option>
+                            }
+                        </select>
+                    </div>
                 </div>
             </div>
             <div class="row">
@@ -401,6 +418,7 @@
                 HandledByPhone: $('#HandledByPhone').val(),
                 Remarks: $('#Remarks').val(),
                 IsPrintedStr: $('#IsPrintedStr').val(),
+                LicensePlateColor: $('#LicensePlateColor').val(),
                 NetworkAccessType: $('#NetworkAccessType').val(),
                 InstallMethod: $('#InstallMethod').val(),
             };

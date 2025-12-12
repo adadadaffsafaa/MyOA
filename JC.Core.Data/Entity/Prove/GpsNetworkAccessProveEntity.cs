@@ -49,6 +49,12 @@ namespace JC.Core.Data.Entity.Prove
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车牌颜色
+        /// </summary>
+        [Description("车牌颜色")]
+        public string LicensePlateColor { get; set; }
+
+        /// <summary>
         /// 车载号
         /// </summary>
         [Description("车载号")]

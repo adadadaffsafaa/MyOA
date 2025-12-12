@@ -147,6 +147,12 @@ namespace JC.Core.Models.Prove
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车牌颜色
+        /// </summary>
+        [Display(Name = "车牌颜色")]
+        public string LicensePlateColor { get; set; }
+
+        /// <summary>
         /// 车牌号扩展
         /// </summary>
         [Display(Name = "车牌号扩展")]

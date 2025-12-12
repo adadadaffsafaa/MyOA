@@ -21,6 +21,7 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.Contacts);
 			builder.Property(e => e.ContactPhone);
 			builder.Property(e => e.CarNum);
+			builder.Property(e => e.LicensePlateColor);
 			builder.Property(e => e.TerminalID);
 			builder.Property(e => e.CarType);
 			builder.Property(e => e.CarBrand);

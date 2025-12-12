@@ -488,6 +488,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.BelongingBusiness = "";
                     dto.BelongingBusinessId = "";
                     dto.CarNum = item.CarNum;
+                    dto.LicensePlateColor = "";
                     dto.TerminalID = item.TerminalID;
                     dto.SimCardNumber = item.SimID.IsNotBlank() ? item.SimID : "";
                     dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
@@ -687,6 +688,7 @@ namespace JC.Core.Services.AppServices.Prove
                 entity.BelongingBusiness = item.BelongingBusiness;
                 entity.BelongingBusinessId = item.BelongingBusinessId;
                 entity.CarNum = item.CarNum;
+                entity.LicensePlateColor = item.LicensePlateColor;
                 entity.FrameNumber = item.FrameNumber;
                 entity.TerminalID = item.TerminalID;
                 entity.SimCardNumber = item.SimCardNumber;
@@ -906,6 +908,7 @@ namespace JC.Core.Services.AppServices.Prove
                 BelongingBusiness = x.BelongingBusiness,
                 BelongingBusinessId = x.BelongingBusinessId,
                 CarNum = x.CarNum,
+                LicensePlateColor = x.LicensePlateColor,
                 TerminalID = x.TerminalID,
                 FrameNumber = x.FrameNumber,
                 SimCardNumber = x.SimCardNumber,
@@ -1031,6 +1034,7 @@ namespace JC.Core.Services.AppServices.Prove
                 dto.BelongingBusiness = query.BelongingBusiness;
                 dto.BelongingBusinessId = query.BelongingBusinessId;
                 dto.CarNum = query.CarNum;
+                dto.LicensePlateColor = query.LicensePlateColor;
                 dto.TerminalID = query.TerminalID;
                 dto.FrameNumber = query.FrameNumber;
                 dto.SimCardNumber = query.SimCardNumber;
@@ -1138,6 +1142,7 @@ namespace JC.Core.Services.AppServices.Prove
                 query.HandledBy = data.HandledBy;
                 query.HandledByPhone = data.HandledByPhone;
                 query.Remarks = data.Remarks;
+                query.LicensePlateColor = data.LicensePlateColor;
                 query.InstallMethod = data.InstallMethod;
                 query.NetworkAccessType = data.NetworkAccessType;
                 if (data.IsPrintedStr.IsNotBlank())
@@ -1236,6 +1241,7 @@ namespace JC.Core.Services.AppServices.Prove
                         query.HandleState = data.IsPrintedStr == "是" ? "已下单,未处理" : "无需处理";
 
                     }
+                    query.LicensePlateColor = data.LicensePlateColor.IsNotBlank() ? data.LicensePlateColor : query.LicensePlateColor;
                     query.InstallMethod = data.InstallMethod.IsNotBlank() ? data.InstallMethod : query.InstallMethod;
                     query.NetworkAccessType = data.NetworkAccessType.IsNotBlank() ? data.NetworkAccessType : query.NetworkAccessType;
                 }
@@ -1658,6 +1664,9 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("Contacts", prove.Contacts),
                                     ("ContactPhone", prove.ContactPhone),
                                     ("CarNum", prove.CarNum),
+                                    ("Colors", !string.IsNullOrEmpty(prove.LicensePlateColor) && colorsExportValueMap.ContainsKey(prove.LicensePlateColor)
+                                    ? colorsExportValueMap[prove.LicensePlateColor]
+                                    : ""),
                                     ("CarType", prove.CarType),
                                     ("CarBrand", prove.CarBrand),
                                     ("CarModel", prove.CarModel),
@@ -1714,7 +1723,7 @@ namespace JC.Core.Services.AppServices.Prove
                         if (propertyValue.IsNotBlank())
                         {
                             // 填充表单域，字体
-                            form.GetField(fieldName).SetValue(propertyValue).SetFont(systemfont);
+                            form.GetField(fieldName).SetValue(propertyValue, true).SetFont(systemfont);
                         }
                     }
 
