@@ -779,6 +779,25 @@ namespace JC.Core.Web.Controllers.Prove
         }
 
         /// <summary>
+        /// 下载智能视频入网证明电子档
+        /// </summary>
+        [HttpGet, IgnoreRightFilter]
+        [Description("入网证明-GPS入网证明下载")]
+        public async Task<IActionResult> DownloadIntelligentProve(string batchPlaceAnOrderId, string ids, string downloadType)
+        {
+            try
+            {
+                var idArray = ids.IsNotBlank() ? ids.Split(",", StringSplitOptions.RemoveEmptyEntries) : null;
+                var (fileBytes, fileName, contentType) = await _networkAccessProveService.DownloadIntelligentProveAsync(batchPlaceAnOrderId, idArray, downloadType);
+                return File(fileBytes, contentType, fileName);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"下载失败：{ex.Message}" });
+            }
+        }
+
+        /// <summary>
         /// 入网证明设备型号，生产厂家，批次的字典
         /// </summary>
         /// <param name="q">查询关键字</param>

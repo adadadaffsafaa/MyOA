@@ -37,8 +37,8 @@ namespace JC.Core.Services.AppServices.Prove
         /// <returns></returns>
         public async Task<PagedResult<NetworkAccessProveDto>> SearchAsync(NetworkAccessProveFiters filters)
         {
-            var queryGpsNetworkAccessProve = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted && x.HandleState != "无需处理" && x.HandleState != "作废"); //GPS入网数据
-            var queryIntelligentVideoNetworkAccessProve = _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted && x.HandleState != "作废"); //智能视频入网数据
+            var queryGpsNetworkAccessProve = _context.GpsNetworkAccessProve.Where(x => !x.IsDeleted && x.IsPrinted && x.HandleState != "作废"); //GPS入网数据
+            var queryIntelligentVideoNetworkAccessProve = _context.IntelligentVideoNetworkAccessProve.Where(x => !x.IsDeleted && x.IsPrinted && x.HandleState != "作废"); //智能视频入网数据
 
             if (filters.CarOwner.IsNotBlank())
             {

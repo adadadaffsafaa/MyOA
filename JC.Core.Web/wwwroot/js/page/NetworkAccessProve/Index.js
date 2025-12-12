@@ -253,29 +253,54 @@ function deleteModel(batchPlaceAnOrderId, carOwner, networkAccessProveType) {
 }
 
 // 下载操作
-function downloadModel(batchPlaceAnOrderId) {
-    var dialogHtml = "<div style='padding:10px 20px;'>" +
-        "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='owner' checked> 业户（车主）联</label>" +
-        "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='manage'> 管理部门联</label>" +
-        "<label style='display:block;'><input type='radio' name='gpsDownloadType' value='all'> 全部</label>" +
-        "</div>";
+function downloadModel(batchPlaceAnOrderId, networkAccessProveType) {
+    if (networkAccessProveType == "GPS入网证明") {
+        var dialogHtml = "<div style='padding:10px 20px;'>" +
+            "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='owner' checked> 业户（车主）联</label>" +
+            "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='manage'> 管理部门联</label>" +
+            "<label style='display:block;'><input type='radio' name='gpsDownloadType' value='all'> 全部</label>" +
+            "</div>";
 
-    layer.open({
-        title: "下载入网证明",
-        type: 1,
-        area: ['320px', '240px'],
-        content: dialogHtml,
-        btn: ['下载', '取消'],
-        yes: async function (index) {
-            var downloadType = $("input[name='gpsDownloadType']:checked").val();
-            if (!downloadType) {
-                layer.msg("请选择下载类型");
-                return;
+        layer.open({
+            title: "下载入网证明",
+            type: 1,
+            area: ['320px', '240px'],
+            content: dialogHtml,
+            btn: ['下载', '取消'],
+            yes: async function (index) {
+                var downloadType = $("input[name='gpsDownloadType']:checked").val();
+                if (!downloadType) {
+                    layer.msg("请选择下载类型");
+                    return;
+                }
+                layer.close(index);
+                await downloadGpsProve({ batchId: batchPlaceAnOrderId, downloadType: downloadType });
             }
-            layer.close(index);
-            await downloadGpsProve({ batchId: batchPlaceAnOrderId, downloadType: downloadType });
-        }
-    });
+        });
+    } else {
+        var dialogHtml = "<div style='padding:10px 20px;'>" +
+            "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='owner' checked> 业户（车主）联</label>" +
+            "<label style='display:block;margin-bottom:8px;'><input type='radio' name='gpsDownloadType' value='manage'> 运营机构联</label>" +
+            "<label style='display:block;'><input type='radio' name='gpsDownloadType' value='all'> 全部</label>" +
+            "</div>";
+
+        layer.open({
+            title: "下载入网证明",
+            type: 1,
+            area: ['320px', '240px'],
+            content: dialogHtml,
+            btn: ['下载', '取消'],
+            yes: async function (index) {
+                var downloadType = $("input[name='gpsDownloadType']:checked").val();
+                if (!downloadType) {
+                    layer.msg("请选择下载类型");
+                    return;
+                }
+                layer.close(index);
+                await downloadIntelligentProve({ batchId: batchPlaceAnOrderId, downloadType: downloadType });
+            }
+        });
+    }
 }
 
 // 入网证明下载（保持在当前页并展示加载态）
@@ -318,7 +343,63 @@ async function downloadGpsProve(params) {
 
         // 解析文件名
         const disposition = response.headers.get('content-disposition');
-        let fileName = resolveFileName(disposition, '入网证明.zip');
+        let fileName = resolveFileName(disposition, 'GPS入网证明.zip');
+        link.download = fileName;
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+
+        layer.msg("开始下载，请稍候...", { icon: 1 });
+    } catch (error) {
+        layer.msg("网络异常，下载失败:" + error.message, { icon: 2 });
+    } finally {
+        $("#loading").hide();
+    }
+}
+
+// 智能证明下载（保持在当前页并展示加载态）
+async function downloadIntelligentProve(params) {
+    var queryParams = [];
+    var downloadUrl;
+    if (params.batchId) {
+        queryParams.push('batchPlaceAnOrderId=' + encodeURIComponent(params.batchId));
+    }
+    if (params.ids && params.ids.length > 0) {
+        queryParams.push('ids=' + encodeURIComponent(params.ids.join(',')));
+    }
+    if (params.downloadType) {
+        queryParams.push('downloadType=' + encodeURIComponent(params.downloadType));
+    }
+    downloadUrl = '/NetworkAccessProve/DownloadIntelligentProve' + (queryParams.length ? '?' + queryParams.join('&') : '');
+
+    $("#loading").show();
+    try {
+        const response = await fetch(downloadUrl, { method: 'GET', credentials: 'include' });
+        const contentType = response.headers.get('content-type') || '';
+
+        // 如果返回json或状态异常，提示失败信息
+        if (!response.ok || contentType.indexOf('application/json') !== -1) {
+            let msg = "下载失败";
+            try {
+                const data = await response.json();
+                if (data && data.message) {
+                    msg = data.message;
+                }
+            } catch (err) { /* ignore json parse error */ }
+            layer.msg(msg, { icon: 2 });
+            return;
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+
+        // 解析文件名
+        const disposition = response.headers.get('content-disposition');
+        let fileName = resolveFileName(disposition, '智能视频入网证明.zip');
         link.download = fileName;
 
         document.body.appendChild(link);
@@ -392,7 +473,7 @@ $(document).ready(function () {
         url: '/NetworkAccessProve/GetListWithPager',
         colNames: ['操作', '处理状态', '车主', '入网类型', '车辆数', '所属业务员', '下单人', '下单时间', '打印人', '打印时间', '批量下单id'],
         colModel: [
-            { name: 'auditAction', index: 'auditAction', width: 160, frozen: false, sortable: false },
+            { name: 'auditAction', index: 'auditAction', width: 180, frozen: false, sortable: false },
             { name: 'handleState', index: 'handleState', width: 160, hidden: common.fieldVisible('HandleState') },
             { name: 'carOwner', index: 'carOwner', width: 200, hidden: common.fieldVisible('CarOwner') },
             { name: 'networkAccessProveType', index: 'networkAccessProveType', width: 200, hidden: common.fieldVisible('NetworkAccessProveType') },
@@ -453,7 +534,7 @@ $(document).ready(function () {
                     auditAction += "<a onclick=\"deleteModel('" + batchPlaceAnOrderId + "','" + carOwner + "','" + networkAccessProveType + "')\" style='color:#ed5565; margin-left:15px'>删除</a>";
                 }
 
-                auditAction += "<a onclick=\"downloadModel('" + batchPlaceAnOrderId + "')\" style='color:#337ab7; margin-left:15px'>下载</a>";
+                auditAction += "<a onclick=\"downloadModel('" + batchPlaceAnOrderId + "','" + networkAccessProveType + "')\" style='color:#337ab7; margin-left:15px'>下载全部</a>";
                 auditAction += "</div>";
 
                 jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });

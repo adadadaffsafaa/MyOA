@@ -229,6 +229,15 @@ namespace JC.Core.Interfaces.Prove
         Task<(byte[] fileBytes, string fileName, string contentType)> DownloadGPSProveAsync(string batchPlaceAnOrderId, string[] ids, string downloadType);
 
         /// <summary>
+        /// 下载智能视频入网证明电子档
+        /// </summary>
+        /// <param name="batchPlaceAnOrderId">批次id（可选，与ids二选一）</param>
+        /// <param name="ids">单条或多条GPS入网证明id</param>
+        /// <param name="downloadType">owner、manage、all</param>
+        /// <returns>文件字节、文件名、content-type</returns>
+        Task<(byte[] fileBytes, string fileName, string contentType)> DownloadIntelligentProveAsync(string batchPlaceAnOrderId, string[] ids, string downloadType);
+
+        /// <summary>
         /// 入网证明设备型号，生产厂家，批次的字典
         /// </summary>
         /// <param name="q">查询关键字</param>

@@ -48,6 +48,11 @@ namespace JC.Core.Data.Entity.Prove
         [Description("车牌号")]
         public string CarNum { get; set; }
 
+        /// <summary>
+        /// 车牌颜色
+        /// </summary>
+        [Description("车牌颜色")]
+        public string LicensePlateColor { get; set; }
 
         /// <summary>
         /// 车载号
@@ -60,6 +65,12 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("车架号")]
         public string FrameNumber { get; set; }
+
+        /// <summary>
+        /// 入网类型（初次入网、转网接入）
+        /// </summary>
+        [Description("入网类型（初次入网、转网接入）")]
+        public string NetworkAccessType { get; set; }
 
         /// <summary>
         /// 设备名称
@@ -86,6 +97,24 @@ namespace JC.Core.Data.Entity.Prove
         public string AnnouncementBatch { get; set; }
 
         /// <summary>
+        /// 安装位置
+        /// </summary>
+        [Description("安装位置")]
+        public string InstallPosition { get; set; }
+
+        /// <summary>
+        /// 是否符合苏标要求
+        /// </summary>
+        [Description("是否符合苏标要求")]
+        public string ComplyWithSuBiao { get; set; }
+
+        /// <summary>
+        /// 安装测试
+        /// </summary>
+        [Description("安装测试")]
+        public string InstallTest { get; set; }
+
+        /// <summary>
         /// 入网时间
         /// </summary>
         [Description("入网时间")]
@@ -102,6 +131,12 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("处理状态")]
         public string HandleState { get; set; }
+
+        /// <summary>
+        /// 是否打印实体证明
+        /// </summary>
+        [Description("是否打印实体证明")]
+        public bool IsPrinted { get; set; }
 
         /// <summary>
         /// 批量下单id
@@ -138,5 +173,17 @@ namespace JC.Core.Data.Entity.Prove
         /// </summary>
         [Description("备注")]
         public string Remarks { get; set; }
+
+        /// <summary>
+        /// 车主联证明电子档地址
+        /// </summary>
+        [Description("车主联证明电子档地址")]
+        public string CarOwnerAllyProveUrlAddress { get; set; }
+
+        /// <summary>
+        /// 运管机构联证明电子档地址
+        /// </summary>
+        [Description("运管机构联证明电子档地址")]
+        public string CarrierManageAllyProveUrlAddress { get; set; }
     }
 }

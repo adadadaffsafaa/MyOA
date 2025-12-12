@@ -244,7 +244,7 @@ $(document).ready(function () {
         frozen: true,
         rownumbers: true,//显示序列号
         rownumWidth: 60,　　//序号列宽
-        url: '/NetworkAccessProve/GetIntelligentVideoNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId,
+        url: '/NetworkAccessProve/GetIntelligentVideoNetworkAccessProveList?batchPlaceAnOrderId=' + batchPlaceAnOrderId + "&isPrinted=" + true,
         colNames: ['操作', '处理状态', '备注', '打印人', '打印时间', '证明编号', '所属人', '车牌号', '车载号', '车架号', '设备名称', '入网时间', '车主', '联系人', '联系电话', '监控装置型号', '生产厂家', '公告批次', '摄像头数量', '最后的证明编号'],
         colModel: [
             { name: 'auditAction', index: 'auditAction', width: 200, frozen: false, sortable: false },

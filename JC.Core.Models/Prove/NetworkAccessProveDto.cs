@@ -237,6 +237,12 @@ namespace JC.Core.Models.Prove
         public string NetworkAccessType { get; set; }
 
         /// <summary>
+        /// 是否符合苏标要求
+        /// </summary>
+        [Description("是否符合苏标要求")]
+        public string ComplyWithSuBiao { get; set; }
+
+        /// <summary>
         /// 生产厂家
         /// </summary>
         [Display(Name = "生产厂家")]
@@ -259,6 +265,18 @@ namespace JC.Core.Models.Prove
         /// </summary>
         [Description("安装方式（前装后装）")]
         public string InstallMethod { get; set; }
+
+        /// <summary>
+        /// 摄像头安装位置   
+        /// </summary>
+        [Display(Name = "摄像头安装位置")]
+        public string InstallPosition { get; set; }
+
+        /// <summary>
+        /// 安装测试   
+        /// </summary>
+        [Display(Name = "安装测试")]
+        public string InstallTest { get; set; }
 
         /// <summary>
         /// Sim卡号

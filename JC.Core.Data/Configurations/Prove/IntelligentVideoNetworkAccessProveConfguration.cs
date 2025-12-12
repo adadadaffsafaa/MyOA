@@ -21,21 +21,29 @@ namespace JC.Core.Data.Configurations.Prove
 			builder.Property(e => e.Contacts);
 			builder.Property(e => e.ContactPhone);
 			builder.Property(e => e.CarNum);
+			builder.Property(e => e.LicensePlateColor);
 			builder.Property(e => e.TerminalID);
 			builder.Property(e => e.EquipmentName);
 			builder.Property(e => e.FrameNumber);
+			builder.Property(e => e.NetworkAccessType);
 			builder.Property(e => e.MonitoringDeviceModel);
 			builder.Property(e => e.Manufacturer);
 			builder.Property(e => e.AnnouncementBatch);
+			builder.Property(e => e.InstallPosition);
+			builder.Property(e => e.ComplyWithSuBiao);
+			builder.Property(e => e.InstallTest);
 			builder.Property(e => e.NetworkAccessDate);
 			builder.Property(e => e.CameraNum);
 			builder.Property(e => e.HandleState);
+			builder.Property(e => e.IsPrinted);
 			builder.Property(e => e.BatchPlaceAnOrderId);
 			builder.Property(e => e.BelongingBusiness);
 			builder.Property(e => e.BelongingBusinessId);
 			builder.Property(e => e.ProveNumber);
 			builder.Property(e => e.ProveType);
 			builder.Property(e => e.Remarks);
+			builder.Property(e => e.CarOwnerAllyProveUrlAddress);
+			builder.Property(e => e.CarrierManageAllyProveUrlAddress);
 
 			builder.ToTable("IntelligentVideoNetworkAccessProve");
 		}

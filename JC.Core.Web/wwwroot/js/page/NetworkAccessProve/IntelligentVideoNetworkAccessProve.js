@@ -148,7 +148,7 @@ function Edit(id) {
         title: "修改GPS入网证明信息",
         type: 2,
         area: ['90%', '90%'],
-        content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + data.CarNum + "&BelongingBusiness=" + data.BelongingBusiness + "&BelongingBusinessId=" + data.BelongingBusinessId + "&TerminalID=" + data.TerminalID + "&FrameNumber=" + data.FrameNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&MonitoringDeviceModel=" + data.MonitoringDeviceModel + "&Manufacturer=" + data.Manufacturer + "&AnnouncementBatch=" + data.AnnouncementBatch + "&CameraNum=" + data.CameraNum + "&Remarks=" + data.Remarks],
+        content: ['/NetworkAccessProve/EditIntelligentVideoPage?CarNum=' + data.CarNum + "&IsPrintedStr=" + data.IsPrintedStr + "&LicensePlateColor=" + data.LicensePlateColor + "&NetworkAccessType=" + data.NetworkAccessType + "&InstallPosition=" + data.InstallPosition + "&ComplyWithSuBiao=" + data.ComplyWithSuBiao + "&InstallTest=" + data.InstallTest + "&BelongingBusiness=" + data.BelongingBusiness + "&BelongingBusinessId=" + data.BelongingBusinessId + "&TerminalID=" + data.TerminalID + "&FrameNumber=" + data.FrameNumber + "&EquipmentName=" + data.EquipmentName + "&NetworkAccessDate=" + data.NetworkAccessDate + "&CarOwner=" + data.CarOwner + "&Contacts=" + data.Contacts + "&ContactPhone=" + data.ContactPhone + "&MonitoringDeviceModel=" + data.MonitoringDeviceModel + "&Manufacturer=" + data.Manufacturer + "&AnnouncementBatch=" + data.AnnouncementBatch + "&CameraNum=" + data.CameraNum + "&Remarks=" + data.Remarks],
         btn: ['保存', '返回'],
         yes: function (index) {
             //当点击‘确定’按钮的时候，获取弹出层返回的值
@@ -168,6 +168,12 @@ function Edit(id) {
                     item.AnnouncementBatch = res["AnnouncementBatch"];
                     item.CameraNum = res["CameraNum"];
                     item.Remarks = res["Remarks"];
+                    item.InstallTest = res["InstallTest"];
+                    item.ComplyWithSuBiao = res["ComplyWithSuBiao"];
+                    item.InstallPosition = res["InstallPosition"];
+                    item.NetworkAccessType = res["NetworkAccessType"];
+                    item.IsPrintedStr = res["IsPrintedStr"];
+                    item.LicensePlateColor = res["LicensePlateColor"];
                 }
             })
 
@@ -221,7 +227,7 @@ $("#BatchEdit").click(function (e) {
                 //当点击‘确定’按钮的时候，获取弹出层返回的值
                 const res = window["layui-layer-iframe" + index].callbackdata();
 
-                if (res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
+                if (res["InstallTest"] == "" && res["ComplyWithSuBiao"] == "" && res["InstallPosition"] == "" && res["NetworkAccessType"] == "" && res["IsPrintedStr"] == "" && res["LicensePlateColor"] == "" && res["NetworkAccessDate"] == "" && res["BelongingBusiness"] == "" && res["CarOwner"] == "" && res["Contacts"] == "" && res["ContactPhone"] == "" && res["MonitoringDeviceModel"] == "" && res["CameraNum"] == "0" && res["Remarks"] == "") {
                     layer.msg("不能全都为空");
                     return false;
                 } else {
@@ -253,6 +259,24 @@ $("#BatchEdit").click(function (e) {
                             }
                             if (res["Remarks"] != "") {
                                 item.Remarks = res["Remarks"];
+                            }
+                            if (res["InstallTest"] != "") {
+                                item.InstallTest = res["InstallTest"];
+                            }
+                            if (res["ComplyWithSuBiao"] != "") {
+                                item.ComplyWithSuBiao = res["ComplyWithSuBiao"];
+                            }
+                            if (res["InstallPosition"] != "") {
+                                item.InstallPosition = res["InstallPosition"];
+                            }
+                            if (res["NetworkAccessType"] != "") {
+                                item.NetworkAccessType = res["NetworkAccessType"];
+                            }
+                            if (res["IsPrintedStr"] != "") {
+                                item.IsPrintedStr = res["IsPrintedStr"];
+                            }
+                            if (res["LicensePlateColor"] != "") {
+                                item.LicensePlateColor = res["LicensePlateColor"];
                             }
                         }
                     })
@@ -376,10 +400,14 @@ function GetIntelligentVideoNetworkAccessProveDataArray(idArrayStr) {
                 obj.Id = element.id;
                 obj.BelongingBusiness = element.belongingBusiness;
                 obj.BelongingBusinessId = element.belongingBusinessId;
+                obj.IsPrintedStr = element.isPrintedStr;
                 obj.CarNum = element.carNum;
+                obj.LicensePlateColor = element.licensePlateColor;
                 obj.TerminalID = element.terminalID;
                 obj.FrameNumber = element.frameNumber;
                 obj.EquipmentName = element.equipmentName;
+                obj.NetworkAccessType = element.networkAccessType;
+                obj.ComplyWithSuBiao = element.complyWithSuBiao;
                 //对入网时间进行格式化只保留年月日
                 let networkAccessDate = '';
                 if (element.networkAccessDate != null) {
@@ -393,6 +421,8 @@ function GetIntelligentVideoNetworkAccessProveDataArray(idArrayStr) {
                 obj.MonitoringDeviceModel = element.monitoringDeviceModel;
                 obj.Manufacturer = element.manufacturer;
                 obj.AnnouncementBatch = element.announcementBatch;
+                obj.InstallPosition = element.installPosition;
+                obj.InstallTest = element.installTest;
                 obj.CameraNum = element.cameraNum;
                 obj.Remarks = element.remarks;
 
@@ -416,7 +446,7 @@ function GetStr(intelligentVideoNetworkAccessProveData) {
         for (let key in a) {
             //将null变成空白，不要转为" "否则在后端将json转为集合时会报错
             a[key] = (a[key] == "null" || a[key] == null) ? "" : a[key];
-            if (key == "EquipmentName" || key == "BelongingBusiness" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "CarNum" || key == "TerminalID" || key == "FrameNumber" || key == "MonitoringDeviceModel" || key == "Manufacturer" || key == "AnnouncementBatch"|| key == "NetworkAccessDate" || key == "CameraNum" || key == "Remarks") {
+            if (key == "EquipmentName" || key == "NetworkAccessType" || key == "ComplyWithSuBiao" ||key == "BelongingBusiness" || key == "IsPrintedStr" || key == "CarOwner" || key == "Contacts" || key == "ContactPhone" || key == "CarNum" || key == "LicensePlateColor" || key == "TerminalID" || key == "FrameNumber" || key == "MonitoringDeviceModel" || key == "Manufacturer" || key == "AnnouncementBatch" || key == "InstallPosition" || key == "InstallTest"|| key == "NetworkAccessDate" || key == "CameraNum" || key == "Remarks") {
                 str += "<td style='height: 35px;text-align: center; border-left:1px solid #e5e5e5; border-top: 1px solid #e5e5e5 '>" + a[key] + "</td>";
             }
         }
