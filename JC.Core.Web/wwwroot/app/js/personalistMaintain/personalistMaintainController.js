@@ -15,6 +15,11 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         element: '.batch-close-btn',
         event: 'click',
         handler: handleBatchClose
+    },
+    {
+        element: '.select-all-btn',
+        event: 'click',
+        handler: handleSelectAll
     }
     ];
 
@@ -26,7 +31,7 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
     //初始化
     function init(query) {
         //console.log("维护单初始化");
-		console.log("当前登录用户:" + query.UserID);
+        console.log("当前登录用户:" + query.UserID);
         console.log("接收传值客户名称:" + query.CostomerName);
         console.log("接收传值维护级别:" + query.Maintainlevel);
         console.log("接收传值当天时间:" + query.Sameday);
@@ -34,7 +39,7 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         lastQuery = query;
 
         //调用事件
-        var Personas = GetMaintenanceSheet_Car(query.CostomerName, query.Maintainlevel, query.Sameday,query.UserID);//绑定model实体
+        var Personas = GetMaintenanceSheet_Car(query.CostomerName, query.Maintainlevel, query.Sameday, query.UserID);//绑定model实体
         var XJUserInfo = GetXJUserInfo(query.CostomerName);
 
         personalistMaintainView.render({
@@ -42,23 +47,24 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
             bindings: bindings,//调用点击事件
             CostomerName: query.CostomerName,//维护单置顶：客户名称
             phone: JSON.parse(XJUserInfo),
-			Sameday:query.Sameday,
+            Sameday: query.Sameday,
         });
-		// 搜索条件
-		var searchbar = app.f7.searchbar.create({
-		  el: '.searchbar',
-		  searchContainer: '.personalistMaintain',
-		  searchIn: '.item-title',
-		  on: {
-		    search(sb, query, previousQuery) {
-		      console.log("搜索条件"+query, previousQuery);
-		    }
-		  },
-		  });
-        
-        // 延迟绑定复选框和批量结单按钮事件，确保DOM已渲染
-        setTimeout(function() {
+        // 搜索条件
+        var searchbar = app.f7.searchbar.create({
+            el: '.searchbar',
+            searchContainer: '.personalistMaintain',
+            searchIn: '.item-title',
+            on: {
+                search(sb, query, previousQuery) {
+                    console.log("搜索条件" + query, previousQuery);
+                }
+            },
+        });
+
+        // 延迟绑定复选框事件，确保DOM已渲染（按钮点击事件已通过 bindings 绑定）
+        setTimeout(function () {
             bindCheckboxEvents();
+            updateSelectAllButton();
         }, 100);
 
         // 返回列表后如需刷新，监听页面进入事件（保证只绑定一次）
@@ -86,8 +92,9 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
             phone: JSON.parse(XJUserInfo),
             Sameday: lastQuery.Sameday,
         });
-        setTimeout(function() {
+        setTimeout(function () {
             bindCheckboxEvents();
+            updateSelectAllButton();
         }, 50);
     }
 
@@ -97,7 +104,7 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         //F7跨域调用接口写法
         var GetValue = "";//定义一个变量用来接收接口返回的结果值
         //定义变量存放拼接IP
-        var ajaxUrl = app.postUrl + 'AppMaintainData/GetMaintenanceSheet_Car?CostomerName=' + CostomerName + "&Maintainlevel=" + Maintainlevel + "&Sameday=" + Sameday+"&UserID="+UserID;
+        var ajaxUrl = app.postUrl + 'AppMaintainData/GetMaintenanceSheet_Car?CostomerName=' + CostomerName + "&Maintainlevel=" + Maintainlevel + "&Sameday=" + Sameday + "&UserID=" + UserID;
         //console.log("接口API:" + ajaxUrl);
         app.f7.request({
             url: ajaxUrl,
@@ -137,6 +144,7 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
     // 处理复选框变化事件
     function handleCheckboxChange() {
         updateBatchCloseButton();
+        updateSelectAllButton();
     }
 
     // 更新批量结单按钮显示状态
@@ -150,20 +158,68 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         }
     }
 
-    // 绑定复选框事件
+    // 更新全选按钮文本状态
+    function updateSelectAllButton() {
+        var allCheckboxes = $$('.batch-checkbox');
+        var checkedBoxes = $$('.batch-checkbox:checked');
+        var selectAllBtn = $$('#selectAllBtn');
+
+        if (allCheckboxes.length === 0) {
+            return;
+        }
+
+        if (checkedBoxes.length === allCheckboxes.length) {
+            selectAllBtn.text('取消全选');
+        } else {
+            selectAllBtn.text('全选');
+        }
+    }
+
+    // 处理全选按钮点击
+    function handleSelectAll(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        var allCheckboxes = $$('.batch-checkbox');
+        var checkedBoxes = $$('.batch-checkbox:checked');
+        var selectAllBtn = $$('#selectAllBtn');
+
+        if (allCheckboxes.length === 0) {
+            return;
+        }
+
+        // 判断当前是否全选状态
+        var isAllSelected = checkedBoxes.length === allCheckboxes.length;
+
+        if (isAllSelected) {
+            // 取消全选
+            allCheckboxes.prop('checked', false);
+            // 手动触发 change 事件以确保状态同步
+            allCheckboxes.trigger('change');
+            selectAllBtn.text('全选');
+        } else {
+            // 全选
+            allCheckboxes.prop('checked', true);
+            // 手动触发 change 事件以确保状态同步
+            allCheckboxes.trigger('change');
+            selectAllBtn.text('取消全选');
+        }
+
+        // 更新批量结单按钮状态
+        updateBatchCloseButton();
+    }
+
+    // 绑定复选框事件（用于手动更新状态，bindings 已处理按钮点击）
     function bindCheckboxEvents() {
         // 先解绑，避免重复绑定
         $$('.batch-checkbox').off('change');
-        $$('.batch-close-btn').off('click');
-        
-        // 重新绑定
-        $$('.batch-checkbox').on('change', function() {
+
+        // 重新绑定复选框 change 事件（用于更新按钮状态）
+        $$('.batch-checkbox').on('change', function () {
             updateBatchCloseButton();
-        });
-        
-        $$('.batch-close-btn').on('click', function(e) {
-            e.preventDefault();
-            handleBatchClose();
+            updateSelectAllButton();
         });
     }
 
@@ -176,7 +232,7 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         }
 
         var selectedItems = [];
-        checkedBoxes.each(function() {
+        checkedBoxes.each(function () {
             var $checkbox = $$(this);
             var item = {
                 id: $checkbox.attr('data-id'),
@@ -194,11 +250,11 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         // 使用sessionStorage存储选中的数据，避免URL参数过长
         var selectedDataJson = JSON.stringify(selectedItems);
         console.log("JSON字符串:", selectedDataJson);
-        
+
         // 存储到sessionStorage
         sessionStorage.setItem('batchMaintainSelectedCars', selectedDataJson);
         console.log("数据已存储到sessionStorage");
-        
+
         var currentUrl = window.location.href;
         var urlParams = new URLSearchParams(currentUrl.split('?')[1] || '');
         var costomerName = urlParams.get('CostomerName') || '';
@@ -207,11 +263,11 @@ define(["app", "js/personalistMaintain/personalistMaintainView", "js/personalist
         var userID = urlParams.get('UserID') || '';
 
         // 只传递必要的参数，大数据通过sessionStorage传递
-        var navigateUrl = '/personalistMaintainprocess_Batch/?CostomerName=' + encodeURIComponent(costomerName) + 
-            '&Maintainlevel=' + encodeURIComponent(maintainlevel) + 
-            '&Sameday=' + encodeURIComponent(sameday) + 
+        var navigateUrl = '/personalistMaintainprocess_Batch/?CostomerName=' + encodeURIComponent(costomerName) +
+            '&Maintainlevel=' + encodeURIComponent(maintainlevel) +
+            '&Sameday=' + encodeURIComponent(sameday) +
             '&UserID=' + encodeURIComponent(userID);
-        
+
         console.log("准备跳转到:", navigateUrl);
         app.mainView.router.navigate(navigateUrl);
     }

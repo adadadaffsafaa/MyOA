@@ -28,6 +28,18 @@ define(['hbs!js/personalistMaintain/personalistMaintain'], function (Template) {
         //将返回的容器html放在事件中
         $('.personalistMaintain').html(Template({ CostomerName: params.CostomerName, maintainDate: maintainDate_, model: params.model }));
 
+        // 绑定事件
+        if (params.bindings) {
+            bindEvents(params.bindings);
+        }
+    }
+
+    function bindEvents(bindings) {
+        console.log("进入点击view，绑定事件");
+        for (var i in bindings) {
+            $(bindings[i].element).on(bindings[i].event, bindings[i].handler);
+            console.log("点击按钮的类名:" + bindings[i].element);
+        }
     }
 
     return {
