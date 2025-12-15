@@ -634,7 +634,9 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.Id = item.Id;
                     dto.BelongingBusiness = "";
                     dto.BelongingBusinessId = "";
+                    dto.IsPrintedStr = "否";
                     dto.CarNum = item.CarNum;
+                    dto.LicensePlateColor = "";
                     dto.TerminalID = item.TerminalID;
                     dto.SimCardNumber = item.SimID.IsNotBlank() ? item.SimID : "";
                     dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
@@ -642,9 +644,14 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.GpsDeviceMode = item.GpsDeviceMode.IsNotBlank() ? item.GpsDeviceMode : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
+                    dto.NetworkAccessType = "";
                     dto.QuasiTractionTotalMass = "";
                     dto.ApprovedLoadCapacity = "";
                     dto.ApprovedPassengerCapacity = "";
+                    dto.InstallMethod = "";
+                    dto.ComplyWithSuBiao = "";
+                    dto.InstallPosition = "";
+                    dto.InstallTest = "";
                     dto.CarOwner = "";
                     dto.Contacts = "";
                     dto.ContactPhone = "";
@@ -830,7 +837,11 @@ namespace JC.Core.Services.AppServices.Prove
                     gpsEntity.GpsDeviceMode = item.GpsDeviceMode;
                     gpsEntity.HandledBy = item.HandledBy;
                     gpsEntity.HandledByPhone = item.HandledByPhone;
-                    gpsEntity.HandleState = "已下单,未处理";
+                    gpsEntity.IsPrinted = item.IsPrintedStr =="是";
+                    gpsEntity.HandleState = gpsEntity.IsPrinted ? "已下单,未处理" : "无需处理";
+                    gpsEntity.LicensePlateColor = item.LicensePlateColor;
+                    gpsEntity.NetworkAccessType = item.NetworkAccessType;
+                    gpsEntity.InstallMethod = item.InstallMethod;
                     gpsEntity.ProveType = "完整信息单";
                     gpsEntity.Remarks = item.Remarks;
 
@@ -854,7 +865,13 @@ namespace JC.Core.Services.AppServices.Prove
                     intelligentVideoEntity.Manufacturer = item.ProduceFactory;
                     intelligentVideoEntity.AnnouncementBatch = item.AnnouncementBatch;
                     intelligentVideoEntity.CameraNum = item.CameraNum;
-                    intelligentVideoEntity.HandleState = "已下单,未处理";
+                    intelligentVideoEntity.IsPrinted = item.IsPrintedStr == "是";
+                    intelligentVideoEntity.HandleState = intelligentVideoEntity.IsPrinted ? "已下单,未处理" : "无需处理";
+                    intelligentVideoEntity.LicensePlateColor = item.LicensePlateColor;
+                    intelligentVideoEntity.NetworkAccessType = item.NetworkAccessType;
+                    intelligentVideoEntity.ComplyWithSuBiao = item.ComplyWithSuBiao;
+                    intelligentVideoEntity.InstallPosition = item.InstallPosition;
+                    intelligentVideoEntity.InstallTest = item.InstallTest;
                     intelligentVideoEntity.ProveType = "完整信息单";
                     intelligentVideoEntity.Remarks = item.Remarks;
 

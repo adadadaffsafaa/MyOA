@@ -17,6 +17,43 @@
 <div class="wrapper wrapper-content">
     <div class="ibox float-e-margins">
         <div class="ibox-content" style="width:98%">
+             <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">
+                        是否打印实体证明：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var isPrintedStrOptions = new[] { "是", "否" };
+                            var isIsPrintedStrFreight = Model?.IsPrintedStr;
+                        }
+                        <select id="IsPrintedStr" name="IsPrintedStr" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isIsPrintedStrFreight) || !isPrintedStrOptions.Contains(isIsPrintedStrFreight))">请选择</option>
+                            @foreach (var isPrintedStrOption in isPrintedStrOptions)
+                            {
+                                <option value="@isPrintedStrOption" selected="@(isIsPrintedStrFreight == isPrintedStrOption)">@isPrintedStrOption</option>
+                            }
+                        </select>
+                    </div>
+
+                    <label class="col-sm-2 control-label">
+                        车牌颜色：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var licensePlateColorOptions = new[] { "黄色", "蓝色", "黄绿", "渐变绿", "黑色", "其他" };
+                            var isLicensePlateColorFreight = Model?.LicensePlateColor;
+                        }
+                        <select id="LicensePlateColor" name="LicensePlateColor" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isLicensePlateColorFreight) || !licensePlateColorOptions.Contains(isLicensePlateColorFreight))">请选择</option>
+                            @foreach (var licensePlateColorOption in licensePlateColorOptions)
+                            {
+                                <option value="@licensePlateColorOption" selected="@(isLicensePlateColorFreight == licensePlateColorOption)">@licensePlateColorOption</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">入网时间 :</label>
@@ -57,6 +94,45 @@
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.CarBrand, new { @class = "form-control", placeholder = "车辆品牌" })
                         @Html.ValidationMessageFor(m => m.CarBrand)
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="margin-top: 20px">
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">
+                        是否初始入网：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var networkAccessTypeOptions = new[] { "初次入网", "转网接入" };
+                            var isNetworkAccessTypeFreight = Model?.NetworkAccessType;
+                        }
+                        <select id="NetworkAccessType" name="NetworkAccessType" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isNetworkAccessTypeFreight) || !networkAccessTypeOptions.Contains(isNetworkAccessTypeFreight))">请选择</option>
+                            @foreach (var networkAccessTypeOption in networkAccessTypeOptions)
+                            {
+                                <option value="@networkAccessTypeOption" selected="@(isNetworkAccessTypeFreight == networkAccessTypeOption)">@networkAccessTypeOption</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-left: 50px">
+                    <label class="col-sm-2 control-label">
+                        安装方式：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var installMethodOptions = new[] { "前装", "后装" };
+                            var isInstallMethodFreight = Model?.InstallMethod;
+                        }
+                        <select id="InstallMethod" name="InstallMethod" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isInstallMethodFreight) || !installMethodOptions.Contains(isInstallMethodFreight))">请选择</option>
+                            @foreach (var installMethodOption in installMethodOptions)
+                            {
+                                <option value="@installMethodOption" selected="@(isInstallMethodFreight == installMethodOption)">@installMethodOption</option>
+                            }
+                        </select>
                     </div>
                 </div>
             </div>
@@ -118,6 +194,63 @@
                         </select>
                     </div>
                  </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px" >
+                     <label class="col-sm-2 control-label">
+                        是否符合苏标要求：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var complyWithSuBiaoOptions = new[] { "是", "否" };
+                            var isComplyWithSuBiaoFreight = Model?.ComplyWithSuBiao;
+                        }
+                        <select id="ComplyWithSuBiao" name="ComplyWithSuBiao" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isComplyWithSuBiaoFreight) || !complyWithSuBiaoOptions.Contains(isComplyWithSuBiaoFreight))">请选择</option>
+                            @foreach (var complyWithSuBiaoOption in complyWithSuBiaoOptions)
+                            {
+                                <option value="@complyWithSuBiaoOption" selected="@(isComplyWithSuBiaoFreight == complyWithSuBiaoOption)">@complyWithSuBiaoOption</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+                    <label class="col-sm-2 control-label">
+                        摄像头安装位置：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var installPositionOptions = new[] { "ADAS", "DMS", "驾驶员" , "前车门" , "后车门" , "前车厢" , "后车厢"};
+                            var isInstallPositionFreight = Model?.InstallPosition;
+                        }
+                        <select id="InstallPosition" name="InstallPosition" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isInstallPositionFreight) || !installPositionOptions.Contains(isInstallPositionFreight))">请选择</option>
+                            @foreach (var installPositionOption in installPositionOptions)
+                            {
+                                <option value="@installPositionOption" selected="@(isInstallPositionFreight == installPositionOption)">@installPositionOption</option>
+                            }
+                        </select>
+                    </div>
+
+                    <label class="col-sm-2 control-label">
+                        安装测试：
+                    </label>
+                    <div class="col-sm-4">
+                        @{
+                            var installTestOptions = new[] { "定位数据测试", "驾驶行为检测数据测试", "行驶记录仪数据测试", "车辆运行检测数据测试", "视频上传测试", "语音播报测试" };
+                            var isInstallTestFreight = Model?.InstallTest;
+                        }
+                        <select id="InstallTest" name="InstallTest" class="form-control">
+                            <option value="" selected="@(string.IsNullOrEmpty(isInstallTestFreight) || !installTestOptions.Contains(isInstallTestFreight))">请选择</option>
+                            @foreach (var installTestOption in installTestOptions)
+                            {
+                                <option value="@installTestOption" selected="@(isInstallTestFreight == installTestOption)">@installTestOption</option>
+                            }
+                        </select>
+                    </div>
+                </div>
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
@@ -317,6 +450,13 @@
                 HandledBy: $('#HandledBy').val(),
                 HandledByPhone: $('#HandledByPhone').val(),
                 Remarks: $('#Remarks').val(),
+                IsPrintedStr: $('#IsPrintedStr').val(),
+                LicensePlateColor: $('#LicensePlateColor').val(),
+                NetworkAccessType: $('#NetworkAccessType').val(),
+                InstallMethod: $('#InstallMethod').val(),
+                ComplyWithSuBiao: $('#ComplyWithSuBiao').val(),
+                InstallPosition: $('#InstallPosition').val(),
+                InstallTest: $('#InstallTest').val(),
             };
             return data;
         }
