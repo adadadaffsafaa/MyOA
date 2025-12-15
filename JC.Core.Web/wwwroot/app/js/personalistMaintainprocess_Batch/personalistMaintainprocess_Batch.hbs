@@ -1,29 +1,35 @@
-
 <div class="blank9 "></div>
 <div>
     <!--批量选中的车辆信息-->
-    <div class="list">
+    <div class="list" id="selectedCarsList">
         <ul>
             <li class="item-content">
                 <div class="item-inner">
-                    <div class="item-title">（车牌号 - 自编号 - 故障类型）共{{selectedCars.length}}辆</div>
+                    <div class="item-title" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>（车牌号 - 自编号 - 故障类型）共{{selectedCars.length}}辆</span>
+                        <a href="#" id="toggleCarsList" class="link" style="font-size: 12px; color: #007aff;">收起</a>
+                    </div>
                 </div>
             </li>
-            {{#if selectedCars}}
-            {{#each selectedCars}}
-            <li class="item-content">
-                <div class="item-inner">
-                    <div class="item-title">{{carNum}} - {{carNumber}} - {{#if abnormalType}}{{abnormalType}}{{else}}正常{{/if}}</div>
-                </div>
-            </li>
-            {{/each}}
-            {{else}}
-            <li class="item-content">
-                <div class="item-inner">
-                    <div class="item-title" style="color: red;">未选择任何车辆</div>
-                </div>
-            </li>
-            {{/if}}
+            <div id="carsListContainer"
+                style="max-height: 200px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid #e0e0e0;">
+                {{#if selectedCars}}
+                {{#each selectedCars}}
+                <li class="item-content" style="padding: 6px 15px; min-height: 32px; border-bottom: 1px solid #f5f5f5;">
+                    <div class="item-inner">
+                        <div class="item-title" style="font-size: 13px; line-height: 1.4; color: #333;">{{carNum}} -
+                            {{carNumber}} - {{#if abnormalType}}{{abnormalType}}{{else}}正常{{/if}}</div>
+                    </div>
+                </li>
+                {{/each}}
+                {{else}}
+                <li class="item-content">
+                    <div class="item-inner">
+                        <div class="item-title" style="color: red;">未选择任何车辆</div>
+                    </div>
+                </li>
+                {{/if}}
+            </div>
         </ul>
     </div>
 
@@ -31,7 +37,7 @@
     <form id="BatchMaintainDataForm" name="BatchMaintainDataForm">
         <input type="hidden" id="selectedIds" name="selectedIds" value="{{selectedIds}}" />
         <input id="userId" type="hidden" name="userId" value="{{userId}}" />
-        
+
         <div class="list inline-labels no-hairlines-md">
             <ul>
                 <li class="item-content item-input">
@@ -49,14 +55,16 @@
                         <div class="item-input-wrap ">
                             <label class="radio pd20">
                                 <label class="radio">
-                                    <input type="radio" id="YNArtificialDestruction" name="YNArtificialDestruction" class="YNArtificialDestructionBtn" value="是">
+                                    <input type="radio" id="YNArtificialDestruction" name="YNArtificialDestruction"
+                                        class="YNArtificialDestructionBtn" value="是">
                                     <i class="icon-radio"></i>
                                 </label>
                                 <font style="vertical-align: inherit;">是</font>
                             </label>
                             <label class="radio">
                                 <label class="radio">
-                                    <input type="radio" id="YNArtificialDestruction" name="YNArtificialDestruction" class="YNArtificialDestructionBtn" value="否">
+                                    <input type="radio" id="YNArtificialDestruction" name="YNArtificialDestruction"
+                                        class="YNArtificialDestructionBtn" value="否">
                                     <i class="icon-radio"></i>
                                 </label>
                                 <font style="vertical-align: inherit;"> 否</font>
@@ -79,14 +87,16 @@
                         <div class="item-input-wrap ">
                             <label class="radio pd20">
                                 <label class="radio">
-                                    <input type="radio" id="YNReplacementParts" name="YNReplacementParts" class="YNReplacementPartsBtn" value="是">
+                                    <input type="radio" id="YNReplacementParts" name="YNReplacementParts"
+                                        class="YNReplacementPartsBtn" value="是">
                                     <i class="icon-radio"></i>
                                 </label>
                                 <font style="vertical-align: inherit;">是</font>
                             </label>
                             <label class="radio">
                                 <label class="radio">
-                                    <input type="radio" id="YNReplacementParts" name="YNReplacementParts" class="YNReplacementPartsBtn" value="否">
+                                    <input type="radio" id="YNReplacementParts" name="YNReplacementParts"
+                                        class="YNReplacementPartsBtn" value="否">
                                     <i class="icon-radio"></i>
                                 </label>
                                 <font style="vertical-align: inherit;"> 否</font>
@@ -100,7 +110,8 @@
                         <div class="item-input-wrap">
                             {{#each GetPartsInfoList}}
                             <label class="item-checkbox item-content">
-                                <input type="checkbox" class="{{typeCode}}" id="{{typeCode}}" name="PartsInfoValue" value="{{typeName}}">
+                                <input type="checkbox" class="{{typeCode}}" id="{{typeCode}}" name="PartsInfoValue"
+                                    value="{{typeName}}">
                                 <i class="icon icon-checkbox"></i>
                                 <div class="item-inner">
                                     {{typeName}}
@@ -112,40 +123,40 @@
                     </div>
                 </li>
                 <span id="myid">
-                <li class="item-content item-input">
-                    <div class="item-inner">
-                        <div class="item-title item-label">设备种类</div>
-                        <div class="item-input-wrap input-dropdown-wrap">
-                            <select class="GetSBTypeBtn" name="SBType" placeholder="Please choose...">
-                                {{#each GetSBTypeList}}
-                                <option value="{{typeName}}">{{typeName}}</option>
-                                {{/each}}
-                            </select>
+                    <li class="item-content item-input">
+                        <div class="item-inner">
+                            <div class="item-title item-label">设备种类</div>
+                            <div class="item-input-wrap input-dropdown-wrap">
+                                <select class="GetSBTypeBtn" name="SBType" placeholder="Please choose...">
+                                    {{#each GetSBTypeList}}
+                                    <option value="{{typeName}}">{{typeName}}</option>
+                                    {{/each}}
+                                </select>
+                            </div>
                         </div>
-                    </div>
-                </li>
+                    </li>
 
-                <li class="item-content item-input">
-                    <div class="item-inner">
-                        <div class="item-title item-label">设备型号</div>
-                        <div class="item-input-wrap">
-                            <input type="text" id="SBTmodel" name="SBTmodel" placeholder="设备型号">
-                            <span class="input-clear-button"></span>
+                    <li class="item-content item-input">
+                        <div class="item-inner">
+                            <div class="item-title item-label">设备型号</div>
+                            <div class="item-input-wrap">
+                                <input type="text" id="SBTmodel" name="SBTmodel" placeholder="设备型号">
+                                <span class="input-clear-button"></span>
+                            </div>
                         </div>
-                    </div>
-                </li>
+                    </li>
 
-                <li class="item-content item-input">
-                    <div class="item-inner">
-                        <div class="item-title item-label">设备类型</div>
-                        <div class="item-input-wrap input-dropdown-wrap">
-                            <select id="SBLX" name="SBLX" placeholder="Please choose...">
-                                <option value="旧">旧 </option>
-                                <option value="新">新</option>
-                            </select>
+                    <li class="item-content item-input">
+                        <div class="item-inner">
+                            <div class="item-title item-label">设备类型</div>
+                            <div class="item-input-wrap input-dropdown-wrap">
+                                <select id="SBLX" name="SBLX" placeholder="Please choose...">
+                                    <option value="旧">旧 </option>
+                                    <option value="新">新</option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
-                </li>
+                    </li>
                 </span>
                 <li class="item-content item-input" id="myid1">
                     <div class="item-inner">
@@ -193,7 +204,8 @@
                     <div class="item-inner">
                         <div class="item-title item-label">沟通心得</div>
                         <div class="item-input-wrap">
-                            <textarea placeholder="沟通心得" id="CommunicateExperience" name="CommunicateExperience"></textarea>
+                            <textarea placeholder="沟通心得" id="CommunicateExperience"
+                                name="CommunicateExperience"></textarea>
                         </div>
                     </div>
                 </li>

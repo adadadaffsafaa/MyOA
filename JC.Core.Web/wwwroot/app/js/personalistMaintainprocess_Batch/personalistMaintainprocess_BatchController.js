@@ -47,12 +47,12 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
         try {
             var storedData = sessionStorage.getItem('batchMaintainSelectedCars');
             console.log("从sessionStorage获取的数据:", storedData);
-            
+
             if (storedData) {
                 selectedData = JSON.parse(storedData);
                 console.log("解析后的selectedData数组:", selectedData);
                 console.log("数组长度:", selectedData.length);
-                
+
                 // 清除sessionStorage中的数据，避免重复使用
                 sessionStorage.removeItem('batchMaintainSelectedCars');
             } else {
@@ -72,14 +72,14 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
 
         if (!selectedData || selectedData.length === 0) {
             console.error("错误: selectedData为空或长度为0");
-            app.f7.dialog.alert("未选择任何车辆，请返回重新选择！", function() {
+            app.f7.dialog.alert("未选择任何车辆，请返回重新选择！", function () {
                 app.mainView.router.back();
             });
             return;
         }
 
-        var selectedIds = selectedData.map(function(item) { 
-            return item.id; 
+        var selectedIds = selectedData.map(function (item) {
+            return item.id;
         }).join(',');
         console.log("选中的ID列表:", selectedIds);
 
@@ -96,6 +96,9 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
             GetSBTypeList: JSON.parse(GetSBTypeList),//配件信息设备下的设备种类
         });
 
+        // 初始化车牌列表收起/展开功能
+        initCarsListToggle();
+
     }
 
     //批量修改提交
@@ -105,7 +108,7 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
         var thisDriverTel = $("#thisDriverTel").val();
         var ProcessMess = $("#ProcessMess").val();
         console.log("维护情况：" + ProcessMess);
-        
+
         //【表单校验】
         //维护情况不可为空
         if (ProcessMess == null || ProcessMess == "") {
@@ -130,7 +133,7 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
             //取到form表单的数据
             var formData = $("#BatchMaintainDataForm").serialize();
             console.log("取到表单数据:" + formData);
-            
+
             // 确保参数名称与后端匹配
             var ajaxUrl = app.postUrl + 'AppMaintainData/BatchUpdataMaintaindataList';
             console.log("接口API:" + ajaxUrl);
@@ -153,7 +156,7 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
                     if (data > 0) {
                         // 提交成功后标记列表需要刷新
                         sessionStorage.setItem('needRefreshPersonalistMaintain', '1');
-                        app.f7.dialog.alert("批量修改成功!", function() {
+                        app.f7.dialog.alert("批量修改成功!", function () {
                             //修改成功后返回上级页面并刷新上一列表
                             app.mainView.router.back();
                             setTimeout(function () {
@@ -285,6 +288,43 @@ define(["app", "js/personalistMaintainprocess_Batch/personalistMaintainprocess_B
         }
     }
 
+    //车牌列表收起/展开功能
+    function initCarsListToggle() {
+        var toggleBtn = $('#toggleCarsList');
+        var container = $('#carsListContainer');
+        var isExpanded = true;
+
+        if (toggleBtn.length && container.length) {
+            // 如果车辆数量少于等于3辆，隐藏收起按钮
+            var carCount = container.find('li.item-content').length;
+            if (carCount <= 3) {
+                toggleBtn.hide();
+                container.css('max-height', 'none');
+                return;
+            }
+
+            // 添加自定义滚动条样式（如果浏览器支持）
+            container.css({
+                'scrollbar-width': 'thin',
+                'scrollbar-color': '#c0c0c0 #f0f0f0'
+            });
+
+            toggleBtn.on('click', function (e) {
+                e.preventDefault();
+                if (isExpanded) {
+                    // 收起
+                    container.slideUp(200);
+                    toggleBtn.text('展开');
+                    isExpanded = false;
+                } else {
+                    // 展开
+                    container.slideDown(200);
+                    toggleBtn.text('收起');
+                    isExpanded = true;
+                }
+            });
+        }
+    }
 
     //将数据返回
     return {
