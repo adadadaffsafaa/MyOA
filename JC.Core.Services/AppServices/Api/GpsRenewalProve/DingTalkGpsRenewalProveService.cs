@@ -367,7 +367,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     var installPayment = await _context.InstallPayment.FirstOrDefaultAsync(x => !x.IsDeleted && x.CheckStatus == "已审核" && x.BasicInformationId == dto.Id && x.NextTimePayDate == entity.ServeValidLastDate );
                     var serviceFeeRecords = await _context.ServiceFeeRecords.FirstOrDefaultAsync(x => !x.IsDeleted && x.CheckStatus == "已审核" && x.BasicInformationId == dto.Id && x.ThisTimePayDate == entity.ServeValidStartDate && x.NextTimePayDate == entity.ServeValidLastDate);
                    
-                    if (gpsRenewalProve != null && installPayment!= null && serviceFeeRecords != null)
+                    if (gpsRenewalProve != null || installPayment != null || serviceFeeRecords != null)
                     {
                         entity.PaymentState = "已回款";
                         entity.IsWrittenOff = false;
