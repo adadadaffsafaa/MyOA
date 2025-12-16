@@ -1346,11 +1346,11 @@ namespace JC.Core.Services.AppServices.Prove
                         query.IsPrinted = data.IsPrintedStr == "是";
                         query.HandleState = query.IsPrinted ? "已下单,未处理" : "无需处理";
                     }
-                    query.InstallTest = data.InstallTest;
-                    query.InstallPosition = data.InstallPosition;
-                    query.ComplyWithSuBiao = data.ComplyWithSuBiao;
-                    query.NetworkAccessType = data.NetworkAccessType;
-                    query.LicensePlateColor = data.LicensePlateColor;
+                    query.InstallTest = data.InstallTest.IsNotBlank() ? data.InstallTest : query.InstallTest;
+                    query.InstallPosition = data.InstallPosition.IsNotBlank() ? data.InstallPosition : query.InstallPosition;
+                    query.ComplyWithSuBiao = data.ComplyWithSuBiao.IsNotBlank() ? data.ComplyWithSuBiao : query.ComplyWithSuBiao;
+                    query.NetworkAccessType = data.NetworkAccessType.IsNotBlank() ? data.NetworkAccessType : query.NetworkAccessType;
+                    query.LicensePlateColor = data.LicensePlateColor.IsNotBlank() ? data.LicensePlateColor : query.LicensePlateColor;
                 }
 
                 return await _context.SaveChangesAsync() > 0;
@@ -2108,13 +2108,7 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("MonitoringDeviceModel", prove.MonitoringDeviceModel),
                                     ("Manufacturer", prove.Manufacturer),
                                     ("NetworkAccessDate", prove.NetworkAccessDate?.ToString("yyyy年MM月d日")),
-                                    ("InstallPosition", !string.IsNullOrEmpty(prove.InstallPosition) && installPositionValueMap.ContainsKey(prove.InstallPosition)
-                                    ? installPositionValueMap[prove.InstallPosition]
-                                    : ""),
                                     ("CameraNum", prove.CameraNum.ToString()),
-                                    ("InstallTest", !string.IsNullOrEmpty(prove.InstallTest) && installTestValueMap.ContainsKey(prove.InstallTest)
-                                    ? installTestValueMap[prove.InstallTest]
-                                    : ""),
                                     ("TestName", "林先业"),
                                     ("TestDate", prove.CreateDateTime.ToString("yyyy年MM月d日")),
                                     ("ServiceDateYear",  prove.CreateDateTime.Year.ToString()),
@@ -2125,6 +2119,29 @@ namespace JC.Core.Services.AppServices.Prove
                                     ("CarOwnerDateDay", prove.CreateDateTime.Day.ToString()),
                                     ("LinkName", proveTypeName),
                                 };
+
+            if (prove.InstallPosition.IsNotBlank())
+            {
+                var installPositionList = prove.InstallPosition.Split(",");
+                foreach (var key in installPositionList)
+                {
+                    if (!installPositionValueMap.TryGetValue(key, out var fieldName))
+                        continue;
+
+                    fieldsToUpdate.Add((fieldName, "Yes"));
+                }
+            }
+            if (prove.InstallTest.IsNotBlank())
+            {
+                var installTestList = prove.InstallTest.Split(",");
+                foreach (var key in installTestList)
+                {
+                    if (!installTestValueMap.TryGetValue(key, out var fieldName))
+                        continue;
+
+                    fieldsToUpdate.Add((fieldName, "Yes"));
+                }
+            }
 
             // 检查文件是否存在
             if (File.Exists(filePath))

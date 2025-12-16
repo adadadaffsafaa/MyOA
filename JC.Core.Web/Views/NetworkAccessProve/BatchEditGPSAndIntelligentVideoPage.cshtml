@@ -217,39 +217,68 @@
             </div>
             <div class="row">
                 <div class="form-group" style="margin-left: 50px;margin-top: 20px">
+
+                    <!-- 摄像头安装位置（多选） -->
                     <label class="col-sm-2 control-label">
                         摄像头安装位置：
                     </label>
                     <div class="col-sm-4">
                         @{
-                            var installPositionOptions = new[] { "ADAS", "DMS", "驾驶员" , "前车门" , "后车门" , "前车厢" , "后车厢"};
-                            var isInstallPositionFreight = Model?.InstallPosition;
-                        }
-                        <select id="InstallPosition" name="InstallPosition" class="form-control">
-                            <option value="" selected="@(string.IsNullOrEmpty(isInstallPositionFreight) || !installPositionOptions.Contains(isInstallPositionFreight))">请选择</option>
-                            @foreach (var installPositionOption in installPositionOptions)
+                            var installPositionOptions = new[]
                             {
-                                <option value="@installPositionOption" selected="@(isInstallPositionFreight == installPositionOption)">@installPositionOption</option>
+                                "ADAS","DMS","驾驶员","前车门","后车门","前车厢","后车厢"
+                            };
+                            var installPositionValues = (Model?.InstallPosition ?? "")
+                                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                .Select(x => x.Trim())
+                                .ToList();
+                        }
+                        <select id="InstallPosition"
+                                name="InstallPosition"
+                                class="form-control"
+                                multiple="multiple">
+                            @foreach (var opt in installPositionOptions)
+                            {
+                                <option value="@opt" selected="@(installPositionValues.Contains(opt))">
+                                    @opt
+                                </option>
                             }
                         </select>
                     </div>
 
+                    <!-- 安装测试（多选） -->
                     <label class="col-sm-2 control-label">
                         安装测试：
                     </label>
                     <div class="col-sm-4">
                         @{
-                            var installTestOptions = new[] { "定位数据测试", "驾驶行为检测数据测试", "行驶记录仪数据测试", "车辆运行检测数据测试", "视频上传测试", "语音播报测试" };
-                            var isInstallTestFreight = Model?.InstallTest;
-                        }
-                        <select id="InstallTest" name="InstallTest" class="form-control">
-                            <option value="" selected="@(string.IsNullOrEmpty(isInstallTestFreight) || !installTestOptions.Contains(isInstallTestFreight))">请选择</option>
-                            @foreach (var installTestOption in installTestOptions)
+                            var installTestOptions = new[]
                             {
-                                <option value="@installTestOption" selected="@(isInstallTestFreight == installTestOption)">@installTestOption</option>
+                                "定位数据测试",
+                                "驾驶行为检测数据测试",
+                                "行驶记录仪数据测试",
+                                "车辆运行检测数据测试",
+                                "视频上传测试",
+                                "语音播报测试"
+                            };
+                            var installTestValues = (Model?.InstallTest ?? "")
+                                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                .Select(x => x.Trim())
+                                .ToList();
+                        }
+                        <select id="InstallTest"
+                                name="InstallTest"
+                                class="form-control"
+                                multiple="multiple">
+                            @foreach (var opt in installTestOptions)
+                            {
+                                <option value="@opt" selected="@(installTestValues.Contains(opt))">
+                                    @opt
+                                </option>
                             }
                         </select>
                     </div>
+
                 </div>
             </div>
             <div class="row" style="margin-top: 20px">
@@ -426,6 +455,18 @@
             }
         });
 
+        $('#InstallPosition').select2({
+            placeholder: "请选择摄像头安装位置",
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#InstallTest').select2({
+            placeholder: "请选择安装测试项",
+            allowClear: true,
+            width: '100%'
+        });
+
         var callbackdata = function () {
             var data = {
                 NetworkAccessDate: $('#NetworkAccessDate').val(),
@@ -455,8 +496,8 @@
                 NetworkAccessType: $('#NetworkAccessType').val(),
                 InstallMethod: $('#InstallMethod').val(),
                 ComplyWithSuBiao: $('#ComplyWithSuBiao').val(),
-                InstallPosition: $('#InstallPosition').val(),
-                InstallTest: $('#InstallTest').val(),
+                InstallPosition: ($('#InstallPosition').val() || []).join(','),
+                InstallTest: ($('#InstallTest').val() || []).join(',')
             };
             return data;
         }
