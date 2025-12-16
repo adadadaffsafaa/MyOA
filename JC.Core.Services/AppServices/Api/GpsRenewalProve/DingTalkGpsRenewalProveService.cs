@@ -203,7 +203,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 
             CXCarFilter filters = new();
             filters.CarNum = apiFilters.CarNum;
-            filters.TerminalId = dto.TerminalID;
+            filters.TerminalId = apiFilters.TerminalID;
             filters.page = 1;
             filters.rows = 15;
             var result = await _sysService.GetCarInfo(filters);
