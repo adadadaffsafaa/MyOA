@@ -53,7 +53,7 @@ namespace JC.Core.Services.AppServices.Keycloak
             };
 
             // 由 GatewayApiClient 自动加 Authorization: Bearer {access_token}
-            var resp = await _gateway.PostAsJsonAsync("/workflow/start", payload, ct);
+            var resp = await _gateway.PostAsJsonAsync("/api/workflow/processes/start", payload, ct);
 
             if (!resp.IsSuccessStatusCode)
             {
