@@ -1,0 +1,70 @@
+@{
+    ViewBag.Title = "新装未回款销账-已发起列表";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <a class="btn btn-default" href="/Approval/Index"><i class="fa fa-arrow-left"></i> 返回类型选择</a>
+                <button id="btnAdd" type="button" class="btn btn-info"><i class="fa fa-plus"></i> 发起审批</button>
+                <button id="btnToggleSearch" type="button" class="btn btn-info"><i class="fa fa-search"></i> 查询</button>
+            </div>
+            <div id="SelectDiv" style="display:none;">
+                <table>
+                    <tr>
+                        <td align="right">单号</td>
+                        <td><input style="width:200px;" id="BizNo" name="BizNo" type="text" class="input form-control" /></td>
+                        <td align="right">申请人</td>
+                        <td><input style="width:200px;" id="ApplicantName" name="ApplicantName" type="text" class="input form-control" /></td>
+                        <td align="right">状态</td>
+                        <td>
+                            <select id="Status" name="Status" class="form-control" style="width:200px;">
+                                <option value=""></option>
+                                <option value="已提交">已提交</option>
+                                <option value="提交失败">提交失败</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn-info" type="button"><i class="fa fa-search"></i> 搜索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/InstallWriteOffList.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/InstallWriteOffList.min.js" asp-append-version="true"></script>
+    </environment>
+}
+
+

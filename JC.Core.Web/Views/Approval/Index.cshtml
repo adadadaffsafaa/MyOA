@@ -1,0 +1,46 @@
+@{
+    ViewBag.Title = "审批类型选择";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox">
+        <div class="ibox-title">
+            <h5>请选择审批类型</h5>
+        </div>
+        <div class="ibox-content">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="panel panel-info">
+                        <div class="panel-heading">新装未回款销账</div>
+                        <div class="panel-body">
+                            <p>选择挂账车牌并填写销账原因，发起审批。</p>
+                            <a class="btn btn-primary" href="/Approval/InstallWriteOff">发起审批</a>
+                            <a class="btn btn-white" href="/Approval/InstallWriteOffList">已发起列表</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="panel panel-warning">
+                        <div class="panel-heading">续费证明价格修改</div>
+                        <div class="panel-body">
+                            <p>占位，后续支持。</p>
+                            <a class="btn btn-white" href="/Approval/RenewalPriceAdjust">进入</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="panel panel-success">
+                        <div class="panel-heading">续费证明销账</div>
+                        <div class="panel-body">
+                            <p>占位，后续支持。</p>
+                            <a class="btn btn-white" href="/Approval/RenewalWriteOff">进入</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

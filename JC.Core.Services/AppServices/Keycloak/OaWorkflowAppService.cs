@@ -27,7 +27,7 @@ namespace JC.Core.Services.AppServices.Keycloak
 
             // 保障 bizNo
             if (string.IsNullOrWhiteSpace(dto.BizNo))
-                dto.BizNo = OaBizNo.NewWriteoffBizNo();
+                dto.BizNo = OaBizNo.NewWriteoffBizNo("OAXZ", null);
 
             // 组装网关审批中心需要的变量
             var variables = new Dictionary<string, object>

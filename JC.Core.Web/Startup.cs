@@ -16,6 +16,7 @@ using JC.Core.Interfaces.Api.Harmonize;
 using JC.Core.Interfaces.Api.InstallManage;
 using JC.Core.Interfaces.Api.Rrcorded;
 using JC.Core.Interfaces.Api.SelectCarNumMessage;
+using JC.Core.Interfaces.Approval;
 using JC.Core.Interfaces.CarDataLibrary;
 using JC.Core.Interfaces.CKSIMInfo;
 using JC.Core.Interfaces.Customer;
@@ -54,6 +55,7 @@ using JC.Core.Services.AppServices.Api.Harmonize;
 using JC.Core.Services.AppServices.Api.InstallManage;
 using JC.Core.Services.AppServices.Api.Rrcorded;
 using JC.Core.Services.AppServices.Api.SelectCarNumMessage;
+using JC.Core.Services.AppServices.Approval;
 using JC.Core.Services.AppServices.CarDataLibrary;
 using JC.Core.Services.AppServices.CKSIMInfo;
 using JC.Core.Services.AppServices.Customer;
@@ -189,7 +191,7 @@ namespace JC.Core.Web
                 var isDev = _env.IsDevelopment();
                 options.RequireHttpsMetadata = !isDev;
                 options.Authority = isDev
-                    ? "http://localhost:8080/realms/traffic"
+                    ? "http://192.168.3.201/realms/traffic"
                     : "https://sso.jcts.xyz/realms/traffic";
 
                 // 关键：校验 token 的 audience（按你 Keycloak client 配置调整）
@@ -208,8 +210,8 @@ namespace JC.Core.Web
                 {
                     // 本地跑 Keycloak（http）
                     options.RequireHttpsMetadata = false; // ← 允许 http 元数据
-                    options.Authority = "http://localhost:8080/realms/traffic";
-                    options.MetadataAddress = "http://localhost:8080/realms/traffic/.well-known/openid-configuration";
+                    options.Authority = "http://192.168.3.201/realms/traffic";
+                    options.MetadataAddress = "http://192.168.3.201/realms/traffic/.well-known/openid-configuration";
                     options.ClientSecret = "VC02TJ1rqjn7xRI9d2u1nCkCEzWohVox";    // 机密客户端时需要
                 }
                 else
@@ -783,6 +785,9 @@ namespace JC.Core.Web
 
             //转网任务证明
             services.AddScoped<ITransferNetworkTaskService, TransferNetworkTaskService>();
+            
+            //审批：新装未回款销账
+            services.AddScoped<IWriteOffApprovalService, WriteOffApprovalService>();
 
             //ElasticSearch
             services.Configure<EsConfig>(options =>

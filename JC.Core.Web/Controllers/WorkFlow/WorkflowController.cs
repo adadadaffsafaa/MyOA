@@ -22,7 +22,7 @@ namespace JC.Core.Web.Controllers.WorkFlow
         public async Task<IActionResult> StartWriteoff([FromBody] StartWriteoffDto dto, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(dto.BizNo))
-                dto.BizNo = OaBizNo.NewWriteoffBizNo();
+                dto.BizNo = OaBizNo.NewWriteoffBizNo("OAXZ", null);
 
             await _workflowApp.StartNewInstallUnpaidWriteoffAsync(dto, ct);
             return Ok(new { dto.BizNo });

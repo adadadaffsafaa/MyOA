@@ -8,10 +8,10 @@ namespace JC.Core.Infrastructure.Utilities
 {
     public static class OaBizNo
     {
-        public static string NewWriteoffBizNo(DateTimeOffset? now = null)
+        public static string NewWriteoffBizNo(string type, DateTimeOffset? now = null)
         {
             var t = (now ?? DateTimeOffset.Now).ToString("yyyyMMddHHmm");
-            return $"OAXZ-{t}";
+            return $"{type}-{t}";
         }
     }
 }

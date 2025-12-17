@@ -1,0 +1,19 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using JC.Core.Infrastructure;
+using JC.Core.Models.Approval;
+using JC.Core.Models.Enum;
+
+namespace JC.Core.Interfaces.Approval
+{
+    public interface IWriteOffApprovalService
+    {
+        Task<StatusDto> StartAsync(WriteOffApprovalAddDto dto, string userId, string userName);
+
+        Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId);
+
+        Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
+    }
+}
+
+
