@@ -65,6 +65,7 @@ using JC.Core.Services.AppServices.FinanceExportRecord;
 using JC.Core.Services.AppServices.install;
 using JC.Core.Services.AppServices.Install;
 using JC.Core.Services.AppServices.InSurance;
+using JC.Core.Services.AppServices.Keycloak;
 using JC.Core.Services.AppServices.Logging;
 using JC.Core.Services.AppServices.OneStop;
 using JC.Core.Services.AppServices.OtherTasks;
@@ -89,6 +90,7 @@ using log4net;
 using log4net.Config;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -100,6 +102,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
@@ -144,9 +147,25 @@ namespace JC.Core.Web
             services.AddAuthentication(options =>
             {
                 // 本地会话仍用 Cookie
-                options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                //options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                 // 需要登录时，引导到 OIDC（Keycloak）
                 //options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+                options.DefaultScheme = "Smart";
+                options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme; // 浏览器未登录时仍跳 OIDC
+            })
+            .AddPolicyScheme("Smart", "Cookie or Bearer", options =>
+            {
+                options.ForwardDefaultSelector = ctx =>
+                {
+                    if (ctx.Request.Headers.TryGetValue("Authorization", out var authHeader))
+                    {
+                        var auth = authHeader.ToString();
+                        if (auth.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                            return JwtBearerDefaults.AuthenticationScheme;
+                    }
+
+                    return CookieAuthenticationDefaults.AuthenticationScheme;
+                };
             })
             .AddCookie(o =>
             {
@@ -164,6 +183,23 @@ namespace JC.Core.Web
                 o.LoginPath = "/Home/Login";
                 o.LogoutPath = "/Home/Logout";
                 //o.DataProtectionProvider = null;//如果需要做负载均衡，就需要提供一个Key
+            })
+            .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+            {
+                var isDev = _env.IsDevelopment();
+                options.RequireHttpsMetadata = !isDev;
+                options.Authority = isDev
+                    ? "http://localhost:8080/realms/traffic"
+                    : "https://sso.jcts.xyz/realms/traffic";
+
+                // 关键：校验 token 的 audience（按你 Keycloak client 配置调整）
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    NameClaimType = "preferred_username",
+                    RoleClaimType = "roles"
+                    // 常见还需要：ValidateAudience=true + ValidAudience="oa-web" 或你的资源端 audience
+                };
             })
             .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>
             {
@@ -326,10 +362,15 @@ namespace JC.Core.Web
                                                             CookieAuthenticationDefaults.AuthenticationScheme,
                                                             ClaimTypes.Name, ClaimTypes.Role);
                         identity.AddClaim(new Claim(ClaimTypes.Name, localUser.LoginName));
+                        identity.AddClaim(new Claim("sub", sub)); // 关键：保留 keycloak_user_id
                         identity.AddClaim(new Claim("LoginUserId", localUser.Id));            // ← string
                         identity.AddClaim(new Claim("UserName", localUser.LoginName ?? ""));
                         identity.AddClaim(new Claim("OrgId", localUser.DepartmentId ?? ""));
                         identity.AddClaim(new Claim("OrgName", localUser.DepartmentName ?? ""));
+                        if (!string.IsNullOrEmpty(username))
+                            identity.AddClaim(new Claim("preferred_username", username));
+                        if (!string.IsNullOrEmpty(email))
+                            identity.AddClaim(new Claim("email", email));
                         // 用我们构造的身份替换当前主体
                         ctx.Principal = new ClaimsPrincipal(identity);
 
@@ -790,6 +831,16 @@ namespace JC.Core.Web
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
             services.AddApplicationInsightsTelemetry();
+
+            //单点登录加审批
+            services.AddScoped<IOaWorkflowAppService, OaWorkflowAppService>();
+            services.AddHttpClient<GatewayApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["Gateway:BaseUrl"]); // 例如 https://api.jcts.xyz/
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddHttpContextAccessor();
+            services.AddScoped<ICurrentUser, CurrentUser>();
 
 
         }
