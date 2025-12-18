@@ -1390,6 +1390,20 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/InstallWriteOff.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Approval/InstallWriteOff.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Approval/InstallWriteOffList.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/InstallWriteOffList.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",

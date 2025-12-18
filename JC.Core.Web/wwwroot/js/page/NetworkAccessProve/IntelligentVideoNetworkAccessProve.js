@@ -351,36 +351,47 @@ $("#BatchPlaceAnOrder").click(function (e) {
         //获取本地的数组
         intelligentVideoNetworkAccessProveData = JSON.parse(localStorage.getItem("IntelligentVideoNetworkAccessProveData"));
 
-        isFinite = true;
+        // 校验规则配置
+        const rules = [
+            { field: 'BelongingBusiness', msg: '所属业务员不能为空' },
+            { field: 'LicensePlateColor', msg: '车牌颜色不能为空' },
+            { field: 'NetworkAccessType', msg: '是否初始入网不能为空' },
+            { field: 'ComplyWithSuBiao', msg: '是否符合苏标要求不能为空' },
+            { field: 'CarOwner', msg: '车主不能为空' },
+            { field: 'MonitoringDeviceModel', msg: '监控装置型号不能为空' },
+            { field: 'InstallPosition', msg: '摄像头安装位置不能为空' },
+            { field: 'InstallTest', msg: '安装测试不能为空' }
+        ];
 
-        // 使用 forEach 遍历数组并检查字段是否为空
-        intelligentVideoNetworkAccessProveData.forEach((item, index) => {
-            if (item.BelongingBusiness === null || item.BelongingBusiness === '' || item.BelongingBusiness === undefined) {
-                var sum = index + 1;
-                layer.msg("第" + sum + "条数据，所属业务员为空");
+        // 校验数据，不符合条件直接结束
+        for (let i = 0; i < intelligentVideoNetworkAccessProveData.length; i++) {
+            const item = intelligentVideoNetworkAccessProveData[i];
+
+            for (let rule of rules) {
+                if (!item[rule.field]) {
+                    layer.msg(`第${i + 1}条数据，${rule.msg}`);
+                    $('#loading').hide();
+                    return; // ❗ 关键：提前结束
+                }
+            }
+        }
+
+        $.ajax({
+            type: 'POST',
+            url: '/NetworkAccessProve/IntelligentVideoNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
+            data: { intelligentVideoNetworkAccessProveData: JSON.stringify(intelligentVideoNetworkAccessProveData) },
+            dataType: 'json',
+            success: function (res) {
                 $('#loading').hide();
-                isFinite = false;
+                if (res) {
+                    parent.layer.closeAll();
+                    $("#table_list").trigger("reloadGrid");
+                }
+                else {
+                    layer.msg("下单失败");
+                }
             }
         });
-
-        if (isFinite) {
-            $.ajax({
-                type: 'POST',
-                url: '/NetworkAccessProve/IntelligentVideoNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
-                data: { intelligentVideoNetworkAccessProveData: JSON.stringify(intelligentVideoNetworkAccessProveData) },
-                dataType: 'json',
-                success: function (res) {
-                    $('#loading').hide();
-                    if (res) {
-                        parent.layer.closeAll();
-                        $("#table_list").trigger("reloadGrid");
-                    }
-                    else {
-                        layer.msg("下单失败");
-                    }
-                }
-            });
-        }
     });
 })
 

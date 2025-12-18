@@ -37,7 +37,7 @@
                     </div>
 
                     <label class="col-sm-2 control-label">
-                        车牌颜色：
+                        车牌颜色：<span class="red">*</span> 
                     </label>
                     <div class="col-sm-4">
                         @{
@@ -89,7 +89,7 @@
                         @Html.TextBoxFor(m => m.NetworkAccessDate, new { @class = "form-control", placeholder = "入网时间" })
                         @Html.ValidationMessageFor(m => m.NetworkAccessDate)
                     </div>
-                    <label class="col-sm-2 control-label">车主 :</label>
+                    <label class="col-sm-2 control-label">车主 :<span class="red">*</span> </label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control ", placeholder = "车主" })
                         @Html.ValidationMessageFor(m => m.CarOwner)
@@ -128,7 +128,7 @@
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">
-                        是否初始入网：
+                        是否初始入网：<span class="red">*</span> 
                     </label>
                     <div class="col-sm-4">
                         @{
@@ -147,7 +147,7 @@
 
                 <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">
-                        安装方式：
+                        安装方式：<span class="red">*</span> 
                     </label>
                     <div class="col-sm-4">
                         @{
@@ -171,7 +171,7 @@
                         @Html.TextBoxFor(m => m.CarModel, new { @class = "form-control", placeholder = "车辆型号" })
                         @Html.ValidationMessageFor(m => m.CarModel)
                     </div>
-                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.VehicleTerminalModel)</label>
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.VehicleTerminalModel)<span class="red">*</span> </label>
                     <div class="col-sm-4">
                         <select id="VehicleTerminalModel" name="VehicleTerminalModel" class="form-control">
                         </select>
@@ -206,7 +206,7 @@
 
                  <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">
-                        卫星定位装置模式：
+                        卫星定位装置模式：<span class="red">*</span> 
                     </label>
                     <div class="col-sm-4">
                         @{
@@ -226,7 +226,7 @@
             <div class="row">
                 <div class="form-group" style="margin-left: 50px;margin-top: 20px" >
                      <label class="col-sm-2 control-label">
-                        是否符合苏标要求：
+                        是否符合苏标要求：<span class="red">*</span> 
                     </label>
                     <div class="col-sm-4">
                         @{
@@ -248,7 +248,7 @@
 
                     <!-- 摄像头安装位置（多选） -->
                     <label class="col-sm-2 control-label">
-                        摄像头安装位置：
+                        摄像头安装位置：<span class="red">*</span> 
                     </label>
                     <div class="col-sm-4">
                         @{
@@ -276,7 +276,7 @@
 
                     <!-- 安装测试（多选） -->
                     <label class="col-sm-2 control-label">
-                        安装测试：
+                        安装测试：<span class="red">*</span> 
                     </label>
                     <div class="col-sm-4">
                         @{
@@ -335,7 +335,7 @@
                 </div>
                 <div class="form-group" style="margin-left: 50px">
                     @Html.HiddenFor(m => m.BelongingBusinessId)
-                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)</label>
+                    <label class="col-sm-2 control-label">@Html.LabelFor(m => m.BelongingBusiness)<span class="red">*</span> </label>
                     <div class="col-sm-4">
                         <select id="BelongingBusiness" name="BelongingBusiness" class="form-control">
                         </select>

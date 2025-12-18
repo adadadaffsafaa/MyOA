@@ -513,7 +513,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.HandledByPhone = "0898-66669549";
                     dto.Remarks = "";
                     dto.IsPrintedStr = "否";
-                    dto.NetworkAccessType = "";
+                    dto.NetworkAccessType = "初次入网";
                     dto.InstallMethod = "";
 
                     if (dto.EquipmentName.IsNotBlank() && equipmentMessageDict.TryGetValue(dto.EquipmentName, out var equipmentMessage))
@@ -557,8 +557,8 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.LicensePlateColor = "";
                     dto.TerminalID = item.TerminalID;
                     dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
-                    dto.NetworkAccessType = "";
-                    dto.ComplyWithSuBiao = "";
+                    dto.NetworkAccessType = "初次入网";
+                    dto.ComplyWithSuBiao = "是";
                     dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.CarOwner = "";
@@ -644,12 +644,12 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.GpsDeviceMode = item.GpsDeviceMode.IsNotBlank() ? item.GpsDeviceMode : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
-                    dto.NetworkAccessType = "";
+                    dto.NetworkAccessType = "初次入网";
                     dto.QuasiTractionTotalMass = "";
                     dto.ApprovedLoadCapacity = "";
                     dto.ApprovedPassengerCapacity = "";
                     dto.InstallMethod = "";
-                    dto.ComplyWithSuBiao = "";
+                    dto.ComplyWithSuBiao = "是";
                     dto.InstallPosition = "";
                     dto.InstallTest = "";
                     dto.CarOwner = "";

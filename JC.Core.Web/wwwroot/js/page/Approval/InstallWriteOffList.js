@@ -84,5 +84,3 @@ $(document).ready(function () {
 
     JucheapGrid.Load(config);
 });
-
-

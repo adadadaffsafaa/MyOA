@@ -130,6 +130,8 @@ namespace JC.Core.Services.AppServices
                                 CreateDateTime = DateTime.Now,
                                 Creator = creator,
                                 IsDeleted = false,
+                                CarType = item.CarType,
+                                UseState = item.UseState,
                                 BasicInformationId = item.Id,
                                 InstallId = item.InstallId,
                                 BatchId = installbatchaccount.Id,

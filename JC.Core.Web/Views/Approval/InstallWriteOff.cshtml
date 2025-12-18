@@ -24,6 +24,11 @@
     .alert-warning {
         border-radius: 4px;
     }
+    /* 错误边框样式 */
+    .error-border {
+        border-color: #ed5565 !important;
+        box-shadow: 0 0 5px rgba(237, 85, 101, 0.3) !important;
+    }
 </style>
 
 <div class="wrapper wrapper-content animated fadeInRight">
@@ -89,9 +94,9 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">销账原因</label>
+                            <label class="col-sm-2 control-label">销账原因<span class="red">*</span></label>
                             <div class="col-sm-9">
-                                <textarea id="Reason" name="Reason" class="form-control" rows="4" placeholder="请输入销账原因" maxlength="500"></textarea>
+                                <textarea id="Reason" name="Reason" class="form-control" rows="4" placeholder="请输入销账原因" maxlength="500" required></textarea>
                             </div>
                         </div>
                         <div class="hr-line-dashed"></div>
@@ -114,7 +119,6 @@
         <script src="~/js/page/Approval/InstallWriteOff.js" asp-append-version="true"></script>
     </environment>
     <environment names="Staging,Production">
-        <script src="~/js/plugins/select2/js/select2.min.js" asp-append-version="true"></script>
         <script src="~/js/page/Approval/InstallWriteOff.min.js" asp-append-version="true"></script>
     </environment>
 }

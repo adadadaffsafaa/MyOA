@@ -11,11 +11,40 @@ $(document).ready(function () {
     });
 
     $("#btnClose").click(function () {
-        if (parent.layer) {
-            var index = parent.layer.getFrameIndex(window.name);
-            parent.layer.close(index);
-        } else {
+        // 尝试多种方式关闭窗口
+        if (typeof parent !== 'undefined' && parent.layer) {
+            try {
+                var index = parent.layer.getFrameIndex(window.name);
+                if (index !== undefined && index !== null) {
+                    parent.layer.close(index);
+                    return;
+                }
+            } catch (e) {
+                console.log('关闭layer窗口失败:', e);
+            }
+        }
+        
+        // 如果是在iframe中，尝试关闭父窗口的layer
+        if (window.parent && window.parent !== window) {
+            try {
+                if (window.parent.layer) {
+                    var index = window.parent.layer.getFrameIndex(window.name);
+                    if (index !== undefined && index !== null) {
+                        window.parent.layer.close(index);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.log('关闭父窗口layer失败:', e);
+            }
+        }
+        
+        // 回退到上一页
+        if (window.history && window.history.length > 1) {
             window.history.back();
+        } else {
+            // 如果没有历史记录，跳转到列表页
+            window.location.href = "/Approval/InstallWriteOffList";
         }
     });
 });
@@ -435,11 +464,24 @@ function submitApproval() {
     }
     if (!reason || reason.trim() === "") {
         layer.msg("请填写销账原因", { icon: 2 });
+        // 聚焦到销账原因输入框
+        $("#Reason").focus();
+        // 添加错误样式提示
+        $("#Reason").addClass("error-border");
+        setTimeout(function() {
+            $("#Reason").removeClass("error-border");
+        }, 2000);
         return;
     }
 
     var token = $('input[name="__RequestVerificationToken"]').val();
-    $('#btnSubmit').attr("disabled", "disabled");
+    var $btnSubmit = $('#btnSubmit');
+    var originalHtml = $btnSubmit.html();
+    
+    // 设置加载状态
+    $btnSubmit.attr("disabled", "disabled");
+    $btnSubmit.html('<i class="fa fa-spinner fa-spin"></i> 提交中...');
+    
     $.ajax({
         url: '/Approval/SubmitInstallWriteOff',
         type: 'POST',
@@ -447,25 +489,45 @@ function submitApproval() {
         data: JSON.stringify({ InstallAccountIds: ids, Reason: reason }),
         headers: { 'RequestVerificationToken': token },
         success: function (data) {
-            $('#btnSubmit').removeAttr("disabled");
+            // 恢复按钮状态
+            $btnSubmit.removeAttr("disabled");
+            $btnSubmit.html(originalHtml);
+            
             if (data.success) {
                 layer.msg('提交成功', { icon: 1 });
                 setTimeout(function () {
-                    if (parent.layer) {
-                        var index = parent.layer.getFrameIndex(window.name);
-                        parent.layer.close(index);
-                        parent.$("#table_list").trigger("reloadGrid");
-                    } else {
-                        window.location.href = "/Approval/InstallWriteOffList";
+                    if (typeof parent !== 'undefined' && parent.layer) {
+                        try {
+                            var index = parent.layer.getFrameIndex(window.name);
+                            if (index !== undefined && index !== null) {
+                                parent.layer.close(index);
+                                if (parent.$ && parent.$("#table_list").length > 0) {
+                                    parent.$("#table_list").trigger("reloadGrid");
+                                }
+                                return;
+                            }
+                        } catch (e) {
+                            console.log('关闭layer窗口失败:', e);
+                        }
                     }
+                    window.location.href = "/Approval/InstallWriteOffList";
                 }, 800);
             } else {
                 layer.msg(data.message || '提交失败', { icon: 2 });
             }
         },
-        error: function () {
-            $('#btnSubmit').removeAttr("disabled");
-            layer.msg('提交失败', { icon: 2 });
+        error: function (xhr, status, error) {
+            // 恢复按钮状态
+            $btnSubmit.removeAttr("disabled");
+            $btnSubmit.html(originalHtml);
+            
+            var errorMsg = '提交失败';
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                errorMsg = xhr.responseJSON.message;
+            } else if (error) {
+                errorMsg = '提交失败: ' + error;
+            }
+            layer.msg(errorMsg, { icon: 2 });
         }
     });
 }
