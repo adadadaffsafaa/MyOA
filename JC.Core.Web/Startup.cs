@@ -210,8 +210,8 @@ namespace JC.Core.Web
                 {
                     // 本地跑 Keycloak（http）
                     options.RequireHttpsMetadata = false; // ← 允许 http 元数据
-                    options.Authority = "http://192.168.3.201/realms/traffic";
-                    options.MetadataAddress = "http://192.168.3.201/realms/traffic/.well-known/openid-configuration";
+                    options.Authority = "http://192.168.3.201:8080/realms/traffic";
+                    options.MetadataAddress = "http://192.168.3.201:8080/realms/traffic/.well-known/openid-configuration";
                     options.ClientSecret = "VC02TJ1rqjn7xRI9d2u1nCkCEzWohVox";    // 机密客户端时需要
                 }
                 else
@@ -438,6 +438,19 @@ namespace JC.Core.Web
                         await ctx.Response.WriteAsync(ctx.Failure?.ToString() ?? "(no failure)");
                     }
                 };
+            });
+
+            services.AddAuthorization(options =>
+            {
+                options.AddPolicy("GatewayCallback", policy =>
+                {
+                    policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme);
+                    policy.RequireAuthenticatedUser();
+
+                    // 先用最简单的：要求 token 里有 roles=oa_callback
+                    // 前提：你在 Keycloak 给 service account 映射出了扁平 roles claim
+                    policy.RequireClaim("roles", "oa_callback");
+                });
             });
 
             services.AddSingleton(new Appsettings(AppContext.BaseDirectory));
