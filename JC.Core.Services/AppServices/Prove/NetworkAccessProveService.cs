@@ -644,12 +644,12 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.GpsDeviceMode = item.GpsDeviceMode.IsNotBlank() ? item.GpsDeviceMode : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.VehicleTerminalModel = "";
-                    dto.NetworkAccessType = "";
+                    dto.NetworkAccessType = "初次入网";
                     dto.QuasiTractionTotalMass = "";
                     dto.ApprovedLoadCapacity = "";
                     dto.ApprovedPassengerCapacity = "";
                     dto.InstallMethod = "";
-                    dto.ComplyWithSuBiao = "";
+                    dto.ComplyWithSuBiao = "是";
                     dto.InstallPosition = "";
                     dto.InstallTest = "";
                     dto.CarOwner = "";

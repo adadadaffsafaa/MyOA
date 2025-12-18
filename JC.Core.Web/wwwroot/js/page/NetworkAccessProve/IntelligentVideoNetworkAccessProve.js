@@ -376,24 +376,22 @@ $("#BatchPlaceAnOrder").click(function (e) {
             }
         }
 
-        if (isFinite) {
-            $.ajax({
-                type: 'POST',
-                url: '/NetworkAccessProve/IntelligentVideoNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
-                data: { intelligentVideoNetworkAccessProveData: JSON.stringify(intelligentVideoNetworkAccessProveData) },
-                dataType: 'json',
-                success: function (res) {
-                    $('#loading').hide();
-                    if (res) {
-                        parent.layer.closeAll();
-                        $("#table_list").trigger("reloadGrid");
-                    }
-                    else {
-                        layer.msg("下单失败");
-                    }
+        $.ajax({
+            type: 'POST',
+            url: '/NetworkAccessProve/IntelligentVideoNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
+            data: { intelligentVideoNetworkAccessProveData: JSON.stringify(intelligentVideoNetworkAccessProveData) },
+            dataType: 'json',
+            success: function (res) {
+                $('#loading').hide();
+                if (res) {
+                    parent.layer.closeAll();
+                    $("#table_list").trigger("reloadGrid");
                 }
-            });
-        }
+                else {
+                    layer.msg("下单失败");
+                }
+            }
+        });
     });
 })
 

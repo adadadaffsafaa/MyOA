@@ -393,42 +393,48 @@ $("#BatchPlaceAnOrder").click(function (e) {
         //获取本地的数组
         gpsAndIntelligentVideoNetworkAccessProveData = JSON.parse(localStorage.getItem("GpsAndIntelligentVideoNetworkAccessProveData"));
 
-        isFinite = true;
+        // 校验规则配置
+        const rules = [
+            { field: 'BelongingBusiness', msg: '所属业务员为空' },
+            { field: 'LicensePlateColor', msg: '车牌颜色为空' },
+            { field: 'NetworkAccessType', msg: '是否初始入网为空' },
+            { field: 'InstallMethod', msg: '安装方式为空' },
+            { field: 'VehicleTerminalModel', msg: '车载终端型号为空' },
+            { field: 'GpsDeviceMode', msg: '卫星定位装置模式为空' },
+            { field: 'ComplyWithSuBiao', msg: '是否符合苏标要求为空' },
+            { field: 'InstallPosition', msg: '摄像头安装位置为空' },
+            { field: 'InstallTest', msg: '安装测试为空' },
+        ];
 
-        if (gpsAndIntelligentVideoNetworkAccessProveData.length <= 0) {
-            layer.msg("数据为空无法下单");
-            $('#loading').hide();
-            isFinite = false;
+        // 校验数据，不符合条件直接结束
+        for (let i = 0; i < gpsAndIntelligentVideoNetworkAccessProveData.length; i++) {
+            const item = gpsAndIntelligentVideoNetworkAccessProveData[i];
+
+            for (let rule of rules) {
+                if (!item[rule.field]) {
+                    layer.msg(`第${i + 1}条数据，${rule.msg}`);
+                    $('#loading').hide();
+                    return; // ❗ 关键：提前结束
+                }
+            }
         }
 
-        // 使用 forEach 遍历数组并检查字段是否为空
-        gpsAndIntelligentVideoNetworkAccessProveData.forEach((item, index) => {
-            if (item.BelongingBusiness === null || item.BelongingBusiness === '' || item.BelongingBusiness === undefined) {
-                var sum = index + 1;
-                layer.msg("第" + sum + "条数据，所属业务员为空");
+        $.ajax({
+            type: 'POST',
+            url: '/NetworkAccessProve/GPSAndIntelligentVideoNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
+            data: { gpsAndIntelligentVideoNetworkAccessProveData: JSON.stringify(gpsAndIntelligentVideoNetworkAccessProveData) },
+            dataType: 'json',
+            success: function (res) {
                 $('#loading').hide();
-                isFinite = false;
+                if (res) {
+                    parent.layer.closeAll();
+                    $("#table_list").trigger("reloadGrid");
+                }
+                else {
+                    layer.msg("下单失败");
+                }
             }
         });
-
-        if (isFinite) {
-            $.ajax({
-                type: 'POST',
-                url: '/NetworkAccessProve/GPSAndIntelligentVideoNetworkAccessProvePlaceAnOrder',	//这是后端接口的url
-                data: { gpsAndIntelligentVideoNetworkAccessProveData: JSON.stringify(gpsAndIntelligentVideoNetworkAccessProveData) },
-                dataType: 'json',
-                success: function (res) {
-                    $('#loading').hide();
-                    if (res) {
-                        parent.layer.closeAll();
-                        $("#table_list").trigger("reloadGrid");
-                    }
-                    else {
-                        layer.msg("下单失败");
-                    }
-                }
-            });
-        }
     });
 })
 
