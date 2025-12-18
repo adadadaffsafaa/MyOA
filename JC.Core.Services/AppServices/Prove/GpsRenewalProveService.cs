@@ -385,8 +385,8 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.NextTimePayDate = item.NextTimePayDate;
                     dto.CarNum = item.CarNum;
                     dto.TerminalID = item.TerminalID;
-                    dto.IsPrintedStr = "";
-                    dto.IsFreightStr = "";
+                    dto.IsPrintedStr = "否";
+                    dto.IsFreightStr = "是";
                     dto.Money = 0;
                     dto.EquipmentName = item.EquipmentName;
                     dto.NetworkAccessDate = item.InstallDate;
