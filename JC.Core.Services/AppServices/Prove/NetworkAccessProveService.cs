@@ -557,8 +557,8 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.LicensePlateColor = "";
                     dto.TerminalID = item.TerminalID;
                     dto.FrameNumber = item.FrameNumber.IsNotBlank() ? item.FrameNumber : "";
-                    dto.NetworkAccessType = "";
-                    dto.ComplyWithSuBiao = "";
+                    dto.NetworkAccessType = "初次入网";
+                    dto.ComplyWithSuBiao = "是";
                     dto.EquipmentName = item.EquipmentName.IsNotBlank() ? item.EquipmentName : "";
                     dto.NetworkAccessDate = item.InstallDate;
                     dto.CarOwner = "";
