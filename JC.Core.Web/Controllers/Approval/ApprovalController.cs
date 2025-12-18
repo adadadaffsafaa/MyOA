@@ -49,13 +49,12 @@ namespace JC.Core.Web.Controllers.Approval
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        [IgnoreRightFilter]
         [Description("新装未回款销账-提交")]
         public async Task<IActionResult> SubmitInstallWriteOff([FromBody] WriteOffApprovalAddDto dto)
         {
-            var userId = User.Identity.GetLoginUserId();
-            var userName = User.Identity.GetLoginUserName();
-            var result = await _writeOffApprovalService.StartAsync(dto, userId, userName);
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.StartAsync(dto, businessIdArray);
             return Json(result);
         }
 
@@ -121,5 +120,6 @@ namespace JC.Core.Web.Controllers.Approval
         }
     }
 }
+
 
 

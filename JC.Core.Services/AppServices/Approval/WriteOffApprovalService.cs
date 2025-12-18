@@ -74,7 +74,7 @@ namespace JC.Core.Services.AppServices.Approval
             };
         }
 
-        public async Task<StatusDto> StartAsync(WriteOffApprovalAddDto dto, string userId, string userName)
+        public async Task<StatusDto> StartAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
         {
             if (dto?.InstallAccountIds == null || !dto.InstallAccountIds.Any())
             {
@@ -87,7 +87,7 @@ namespace JC.Core.Services.AppServices.Approval
             }
 
             var installAccounts = await _context.InstallAccount
-                .Where(x => !x.IsDeleted && x.BelongingBusinessId == userId && dto.InstallAccountIds.Contains(x.Id) && x.NotReceivedAmount > 0 && x.PaymentState != "已回款")
+                .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && dto.InstallAccountIds.Contains(x.Id) && x.NotReceivedAmount > 0 && x.PaymentState != "已回款")
                 .ToListAsync();
 
             if (!installAccounts.Any())
@@ -102,7 +102,6 @@ namespace JC.Core.Services.AppServices.Approval
             // 组装网关审批中心需要的变量
             var variables = new Dictionary<string, object>
             {
-                ["bizType"] = "NEW_INSTALL_UNPAID_WRITROFF",
                 ["bizNo"] = bizNo,
                 ["summary"] = summary,
                 ["reason"] = dto.Reason,
@@ -119,8 +118,10 @@ namespace JC.Core.Services.AppServices.Approval
             // 外层结构按网关实际 API 来
             var payload = new
             {
-                processDefinitionKey = "new_install_unpaid_writeoff",
-                businessKey = $"OA:NEW_INSTALL_UNPAID_WRITROFF:{ Guid.NewGuid().ToString("N")}",
+                ProcessDefinitionKey = "new_install_unpaid_writeoff",
+                AppCode = "jcoa",
+                BizType = "NEW_INSTALL_UNPAID_WRITROFF",
+                BusinessKey = $"OA:NEW_INSTALL_UNPAID_WRITROFF:{ Guid.NewGuid().ToString("N")}",
                 variables
             };
 
@@ -130,6 +131,7 @@ namespace JC.Core.Services.AppServices.Approval
                 var response = await _gateway.PostAsJsonAsync("/api/workflow/processes/start", payload, CancellationToken.None);
 
                 if (!response.IsSuccessStatusCode)
+
                 {
                     var body = await response.Content.ReadAsStringAsync();
                     _log.Error($"发起销账审批失败: {(int)response.StatusCode} {response.ReasonPhrase}\n{body}");
