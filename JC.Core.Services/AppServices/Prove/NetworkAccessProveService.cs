@@ -513,7 +513,7 @@ namespace JC.Core.Services.AppServices.Prove
                     dto.HandledByPhone = "0898-66669549";
                     dto.Remarks = "";
                     dto.IsPrintedStr = "否";
-                    dto.NetworkAccessType = "";
+                    dto.NetworkAccessType = "初次入网";
                     dto.InstallMethod = "";
 
                     if (dto.EquipmentName.IsNotBlank() && equipmentMessageDict.TryGetValue(dto.EquipmentName, out var equipmentMessage))
