@@ -353,7 +353,7 @@ $("#BatchPlaceAnOrder").click(function (e) {
 
         // 校验规则配置
         const rules = [
-            { field: 'BelongingBusiness', msg: '所属业务员为空' },
+            { field: 'BelongingBusiness', msg: '所属业务员不能为空' },
             { field: 'LicensePlateColor', msg: '车牌颜色不能为空' },
             { field: 'NetworkAccessType', msg: '是否初始入网不能为空' },
             { field: 'ComplyWithSuBiao', msg: '是否符合苏标要求不能为空' },

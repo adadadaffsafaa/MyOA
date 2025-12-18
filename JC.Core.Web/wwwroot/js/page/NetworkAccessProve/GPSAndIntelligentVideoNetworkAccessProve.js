@@ -395,15 +395,16 @@ $("#BatchPlaceAnOrder").click(function (e) {
 
         // 校验规则配置
         const rules = [
-            { field: 'BelongingBusiness', msg: '所属业务员为空' },
-            { field: 'LicensePlateColor', msg: '车牌颜色为空' },
-            { field: 'NetworkAccessType', msg: '是否初始入网为空' },
-            { field: 'InstallMethod', msg: '安装方式为空' },
-            { field: 'VehicleTerminalModel', msg: '车载终端型号为空' },
-            { field: 'GpsDeviceMode', msg: '卫星定位装置模式为空' },
-            { field: 'ComplyWithSuBiao', msg: '是否符合苏标要求为空' },
-            { field: 'InstallPosition', msg: '摄像头安装位置为空' },
-            { field: 'InstallTest', msg: '安装测试为空' },
+            { field: 'BelongingBusiness', msg: '所属业务员不能为空' },
+            { field: 'LicensePlateColor', msg: '车牌颜色不能为空' },
+            { field: 'CarOwner', msg: '车主不能为空' },
+            { field: 'NetworkAccessType', msg: '是否初始入网不能为空' },
+            { field: 'InstallMethod', msg: '安装方式不能为空' },
+            { field: 'VehicleTerminalModel', msg: '车载终端型号不能为空' },
+            { field: 'GpsDeviceMode', msg: '卫星定位装置模式不能为空' },
+            { field: 'ComplyWithSuBiao', msg: '是否符合苏标要求不能为空' },
+            { field: 'InstallPosition', msg: '摄像头安装位置不能为空' },
+            { field: 'InstallTest', msg: '安装测试不能为空' },
         ];
 
         // 校验数据，不符合条件直接结束

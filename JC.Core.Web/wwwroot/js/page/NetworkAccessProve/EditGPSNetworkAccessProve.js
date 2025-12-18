@@ -64,6 +64,24 @@ function editModel(id) {
                     obj.InstallMethod = res["InstallMethod"];
                     obj.NetworkAccessType = res["NetworkAccessType"];
 
+                    const rules = [
+                        { field: 'BelongingBusiness', msg: '所属业务员为空' },
+                        { field: 'LicensePlateColor', msg: '车牌颜色不能为空' },
+                        { field: 'NetworkAccessType', msg: '是否初始入网不能为空' },
+                        { field: 'CarOwner', msg: '车主不能为空' },
+                        { field: 'InstallMethod', msg: '安装方式不能为空' },
+                        { field: 'VehicleTerminalModel', msg: '车载终端型号不能为空' },
+                        { field: 'GpsDeviceMode', msg: '卫星定位装置模式不能为空' }
+                    ];
+
+                    for (let rule of rules) {
+                        if (!obj[rule.field]) {
+                            layer.msg(rule.msg);
+                            $('#loading').hide();
+                            return; // 直接结束当前流程
+                        }
+                    }
+
                     $.ajax({
                         type: 'POST',
                         url: '/NetworkAccessProve/EditGPSNetworkAccessProveData',	//这是后端接口的url

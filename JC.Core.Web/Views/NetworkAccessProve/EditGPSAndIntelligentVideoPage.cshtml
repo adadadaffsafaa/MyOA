@@ -89,7 +89,7 @@
                         @Html.TextBoxFor(m => m.NetworkAccessDate, new { @class = "form-control", placeholder = "入网时间" })
                         @Html.ValidationMessageFor(m => m.NetworkAccessDate)
                     </div>
-                    <label class="col-sm-2 control-label">车主 :</label>
+                    <label class="col-sm-2 control-label">车主 :<span class="red">*</span> </label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.CarOwner, new { @class = "form-control ", placeholder = "车主" })
                         @Html.ValidationMessageFor(m => m.CarOwner)
