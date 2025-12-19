@@ -13,5 +13,7 @@ namespace JC.Core.Interfaces.Approval
         Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId);
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
+
+        Task<List<WorkflowTimelineItemDto>> GetTimelineAsync(string processInstanceId);
     }
 }

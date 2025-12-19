@@ -1,0 +1,127 @@
+@{
+    ViewBag.Title = "审批流轨迹";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content animated fadeInRight">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>审批流轨迹（全流程轨迹）</h5>
+                </div>
+                <div class="ibox-content">
+                    <div id="timelineContainer" style="padding: 20px;">
+                        <div class="text-center" style="padding: 40px;">
+                            <i class="fa fa-spinner fa-spin fa-2x"></i>
+                            <p style="margin-top: 10px;">加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline-item {
+        position: relative;
+        padding: 15px 0 15px 50px;
+        border-left: 2px solid #e7eaec;
+    }
+
+    .timeline-item:last-child {
+        border-left: none;
+    }
+
+    .timeline-item.completed {
+        border-left-color: #1ab394;
+    }
+
+    .timeline-item.pending {
+        border-left-color: #f8ac59;
+    }
+
+    .timeline-item.not-started {
+        border-left-color: #e7eaec;
+    }
+
+    .timeline-icon {
+        position: absolute;
+        left: -8px;
+        top: 15px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+    }
+
+    .timeline-item.completed .timeline-icon {
+        background-color: #1ab394;
+        border-color: #1ab394;
+    }
+
+    .timeline-item.pending .timeline-icon {
+        background-color: #f8ac59;
+        border-color: #f8ac59;
+    }
+
+    .timeline-item.not-started .timeline-icon {
+        background-color: #e7eaec;
+        border-color: #e7eaec;
+    }
+
+    .timeline-content {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+
+    .timeline-title {
+        font-weight: bold;
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .timeline-info {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .timeline-time {
+        color: #999;
+        font-size: 12px;
+    }
+
+    .timeline-status {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 3px;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+
+    .status-completed {
+        background-color: #1ab394;
+        color: #fff;
+    }
+
+    .status-pending {
+        background-color: #f8ac59;
+        color: #fff;
+    }
+
+    .status-not-started {
+        background-color: #e7eaec;
+        color: #999;
+    }
+</style>
+
+@section scripts
+{
+    <script src="~/js/page/Approval/ApprovalTimeline.js" asp-append-version="true"></script>
+}
+

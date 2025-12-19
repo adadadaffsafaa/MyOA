@@ -77,10 +77,12 @@ $(document).ready(function () {
             for (var i = 0; i < ids.length; i++) {
                 var all = "";
                 var rowData = $("#table_list").jqGrid("getRowData", ids[i]);
+                var processInstanceId = ids[i]; // 使用行的 id，即 processInstanceId
 
                 all += "<div style='text-align: center;'>"
+                all += "<a href='javascript:void(0)' onclick='viewTimeline(\"" + processInstanceId + "\")' style='color:#337ab7; margin-right: 10px;'>查看轨迹</a>";
                 if (rowData.canCancel == "true") {
-                    all += "<a  style='color:#337ab7'>删除</a>";
+                    all += "<a href='javascript:void(0)' style='color:#337ab7'>删除</a>";
                 }
                 all += "</div>"
 
@@ -91,3 +93,18 @@ $(document).ready(function () {
 
     JucheapGrid.Load(config);
 });
+
+function viewTimeline(processInstanceId) {
+    if (parent.layer) {
+        parent.layer.open({
+            title: "审批流轨迹",
+            offset: 'auto',
+            type: 2,
+            content: ['/Approval/ApprovalTimeline?processInstanceId=' + encodeURIComponent(processInstanceId)],
+            area: ['80%', '85%'],
+            closeBtn: 1
+        });
+    } else {
+        window.location.href = "/Approval/ApprovalTimeline?processInstanceId=" + encodeURIComponent(processInstanceId);
+    }
+}

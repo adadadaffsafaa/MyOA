@@ -217,6 +217,35 @@ namespace JC.Core.Services.AppServices.Approval
         }
 
         /// <summary>
+        /// 获取审批流时间线
+        /// </summary>
+        public async Task<List<WorkflowTimelineItemDto>> GetTimelineAsync(string processInstanceId)
+        {
+            if (string.IsNullOrWhiteSpace(processInstanceId))
+            {
+                return new List<WorkflowTimelineItemDto>();
+            }
+
+            if (!_currentUser.IsAuthenticated)
+            {
+                return new List<WorkflowTimelineItemDto>();
+            }
+
+            try
+            {
+                var path = $"/api/workflow/center/processes/{processInstanceId}/timeline";
+                var timeline = await _gateway.GetFromJsonAsync<List<WorkflowTimelineItemDto>>(path, CancellationToken.None);
+
+                return timeline ?? new List<WorkflowTimelineItemDto>();
+            }
+            catch (Exception ex)
+            {
+                _log.Error($"获取审批流时间线失败: {ex.Message}", ex);
+                return new List<WorkflowTimelineItemDto>();
+            }
+        }
+
+        /// <summary>
         /// 将工作流状态码转换为状态字符串
         /// </summary>
         private static string GetStatusString(int status)

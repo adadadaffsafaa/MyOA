@@ -118,6 +118,28 @@ namespace JC.Core.Web.Controllers.Approval
         {
             return View("Placeholder");
         }
+
+        [IgnoreRightFilter]
+        [Description("审批流轨迹")]
+        public IActionResult ApprovalTimeline(string processInstanceId)
+        {
+            ViewBag.ProcessInstanceId = processInstanceId;
+            return View();
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("获取审批流轨迹数据")]
+        public async Task<IActionResult> GetApprovalTimeline(string processInstanceId)
+        {
+            if (string.IsNullOrWhiteSpace(processInstanceId))
+            {
+                return Json(new { success = false, message = "流程实例ID不能为空" });
+            }
+
+            var result = await _writeOffApprovalService.GetTimelineAsync(processInstanceId);
+            return Json(new { success = true, data = result });
+        }
     }
 }
 

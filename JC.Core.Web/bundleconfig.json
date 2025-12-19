@@ -1404,6 +1404,12 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/ApprovalTimeline.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/ApprovalTimeline.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/site.min.js",
     "inputFiles": [
       "wwwroot/js/jquery.js",
