@@ -13,12 +13,13 @@ namespace JC.Core.Models.Workflow
         public string ProcessDefinitionName { get; set; } = default!;
         public DateTimeOffset StartTime { get; set; }
         public DateTimeOffset? EndTime { get; set; }
+
         public int Status { get; set; }
 
         public string? CurrentStepCode { get; set; }
         public string? CurrentStepName { get; set; }
 
-        public string? CurrentAssignees { get; set; }  // sub 列表（你们后续可做中文名映射）
+        public string? CurrentAssignees { get; set; }
         public bool CanCancel { get; set; }
     }
 }
