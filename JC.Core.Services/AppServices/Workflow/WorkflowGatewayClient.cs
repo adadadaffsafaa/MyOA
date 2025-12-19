@@ -20,10 +20,12 @@ namespace JC.Core.Services.AppServices.Workflow
     public class WorkflowGatewayClient
     {
         private readonly GatewayApiClient _api;
+        private readonly GatewayOptions _opt;
 
-        public WorkflowGatewayClient(GatewayApiClient api)
+        public WorkflowGatewayClient(GatewayApiClient api, IOptions<GatewayOptions> opt)
         {
             _api = api;
+            _opt = opt.Value;
         }
 
         /// <summary>
@@ -78,6 +80,29 @@ namespace JC.Core.Services.AppServices.Workflow
             CancellationToken ct = default)
         {
             return _api.PostAsJsonAsync<StartProcessResult>("api/workflowprocesses/start", req, ct);
+        }
+
+        /// <summary>
+        /// 查询“我发起的流程”（started）
+        /// GET /api/workflow/tasks/started?appCode=...&page=...&pageSize=...
+        /// </summary>
+        public Task<StartedTasksResponse?> GetStartedTasksAsync(
+            string appCode,
+            int page,
+            int pageSize,
+            CancellationToken ct = default)
+        {
+            var path = $"{_opt.WorkflowPrefix.TrimEnd('/')}/tasks/started";
+
+            return _api.GetFromJsonAsync<StartedTasksResponse>(
+                path,
+                new Dictionary<string, string?>
+                {
+                    ["appCode"] = appCode,
+                    ["page"] = page.ToString(),
+                    ["pageSize"] = pageSize.ToString()
+                },
+                ct);
         }
     }
 
