@@ -38,28 +38,55 @@ namespace JC.Core.Services.AppServices.Keycloak
             return await ctx.GetTokenAsync("access_token");
         }
 
+        public async Task<HttpResponseMessage> GetAsync(string path, CancellationToken ct)
+        {
+            var token = await GetAccessTokenAsync(ct);
+
+            var req = new HttpRequestMessage(HttpMethod.Get, path);
+            if (!string.IsNullOrEmpty(token))
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            return await _http.SendAsync(req, ct);
+        }
+
+        public async Task<T?> GetFromJsonAsync<T>(string path, CancellationToken ct)
+        {
+            using var resp = await GetAsync(path, ct);
+            resp.EnsureSuccessStatusCode();
+            return await resp.Content.ReadFromJsonAsync<T>(cancellationToken: ct);
+        }
+
         public async Task<HttpResponseMessage> PostAsync(string path, HttpContent content, CancellationToken ct)
         {
             var token = await GetAccessTokenAsync(ct);
             var req = new HttpRequestMessage(HttpMethod.Post, path) { Content = content };
 
             if (!string.IsNullOrEmpty(token))
-                req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             return await _http.SendAsync(req, ct);
         }
 
-        public async Task<HttpResponseMessage> PostAsJsonAsync(string url, object body, CancellationToken ct)
+        public async Task<HttpResponseMessage> PostAsJsonAsync(string path, object body, CancellationToken ct)
         {
-            var ctx = _hca.HttpContext;
-            if (ctx != null)
-            {
-                var accessToken = await ctx.GetTokenAsync("access_token");
-                if (!string.IsNullOrEmpty(accessToken))
-                    _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-            }
+            var token = await GetAccessTokenAsync(ct);
 
-            return await _http.PostAsJsonAsync(url, body, ct);
+            var req = new HttpRequestMessage(HttpMethod.Post, path)
+            {
+                Content = JsonContent.Create(body)
+            };
+
+            if (!string.IsNullOrEmpty(token))
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            return await _http.SendAsync(req, ct);
+        }
+
+        public async Task<T?> PostAsJsonAsync<T>(string path, object body, CancellationToken ct)
+        {
+            using var resp = await PostAsJsonAsync(path, body, ct);
+            resp.EnsureSuccessStatusCode();
+            return await resp.Content.ReadFromJsonAsync<T>(cancellationToken: ct);
         }
     }
 }
