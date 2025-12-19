@@ -83,11 +83,22 @@ namespace JC.Core.Services.AppServices.Keycloak
         public async Task<T?> GetFromJsonAsync<T>(string path, CancellationToken ct)
         {
             using var resp = await GetAsync(path, ct);
-            resp.EnsureSuccessStatusCode();
+            var body = await resp.Content.ReadAsStringAsync(ct);
 
-            return await resp.Content.ReadFromJsonAsync<T>(cancellationToken: ct);
+            if (!resp.IsSuccessStatusCode)
+                throw new HttpRequestException($"Gateway call failed: {(int)resp.StatusCode} {resp.ReasonPhrase}\n{body}");
+
+            try
+            {
+                return System.Text.Json.JsonSerializer.Deserialize<T>(body, JsonOpt);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(
+                    $"JSON deserialize failed for type {typeof(T).FullName}. Raw body:\n{body}", ex);
+            }
         }
-
+        private static readonly System.Text.Json.JsonSerializerOptions JsonOpt =new() { PropertyNameCaseInsensitive = true };
         /// <summary>
         /// GET 请求（Dictionary Query 参数）
         /// </summary>
@@ -195,6 +206,18 @@ namespace JC.Core.Services.AppServices.Keycloak
             resp.EnsureSuccessStatusCode();
 
             return await resp.Content.ReadFromJsonAsync<T>(cancellationToken: ct);
+        }
+
+        public async Task<string> GetDebugBodyAsync(string path, CancellationToken ct)
+        {
+            using var resp = await GetAsync(path, ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
+
+            // 这里再确保成功（不成功会抛异常并带 body）
+            if (!resp.IsSuccessStatusCode)
+                throw new HttpRequestException($"Gateway call failed: {(int)resp.StatusCode} {resp.ReasonPhrase}\n{body}");
+
+            return body;
         }
 
         #endregion
