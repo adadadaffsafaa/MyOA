@@ -44,6 +44,7 @@ using JC.Core.Interfaces.XJData;
 using JC.Core.Interfaces.YjCar;
 using JC.Core.Interfaces.YJData;
 using JC.Core.Models;
+using JC.Core.Models.Workflow;
 using JC.Core.Services.AppServices;
 using JC.Core.Services.AppServices.Api.ChangeTask;
 using JC.Core.Services.AppServices.Api.Cost;
@@ -78,6 +79,7 @@ using JC.Core.Services.AppServices.SMS;
 using JC.Core.Services.AppServices.Sys;
 using JC.Core.Services.AppServices.TechnicalServiceCommission;
 using JC.Core.Services.AppServices.TimingStorageTask.DataAnalyse;
+using JC.Core.Services.AppServices.Workflow;
 using JC.Core.Services.AppServices.XJData;
 using JC.Core.Services.AppServices.YjCar;
 using JC.Core.Services.AppServices.YJData;
@@ -104,6 +106,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.IdentityModel.Tokens;
 using System;
@@ -146,6 +149,7 @@ namespace JC.Core.Web
             //.ProtectKeysWithCertificate(GetCertificate());
             services.AddSession();//使用Session
             services.AddSignalR();//使用 SignalR
+            services.Configure<GatewayOptions>(Configuration.GetSection("Gateway"));
             services.AddAuthentication(options =>
             {
                 // 本地会话仍用 Cookie
@@ -852,11 +856,15 @@ namespace JC.Core.Web
 
             //单点登录加审批
             services.AddScoped<IOaWorkflowAppService, OaWorkflowAppService>();
-            services.AddHttpClient<GatewayApiClient>(client =>
+            services.AddHttpClient<GatewayApiClient>((sp, http) =>
             {
-                client.BaseAddress = new Uri(Configuration["Gateway:BaseUrl"]); // 例如 https://api.jcts.xyz/
-                client.Timeout = TimeSpan.FromSeconds(30);
+                var opt = sp.GetRequiredService<IOptions<GatewayOptions>>().Value;
+                if (!string.IsNullOrWhiteSpace(opt.BaseUrl))
+                    http.BaseAddress = new Uri(opt.BaseUrl.TrimEnd('/') + "/");
+
+                http.Timeout = TimeSpan.FromSeconds(20);
             });
+            services.AddScoped<WorkflowGatewayClient>();
             services.AddHttpContextAccessor();
             services.AddScoped<ICurrentUser, CurrentUser>();
 
