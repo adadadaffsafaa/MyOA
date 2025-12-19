@@ -195,7 +195,7 @@ namespace JC.Core.Web
                 var isDev = _env.IsDevelopment();
                 options.RequireHttpsMetadata = !isDev;
                 options.Authority = isDev
-                    ? "http://192.168.3.201/realms/traffic"
+                    ? "http://192.168.3.201:8080/realms/traffic"
                     : "https://sso.jcts.xyz/realms/traffic";
 
                 // 关键：校验 token 的 audience（按你 Keycloak client 配置调整）
@@ -370,7 +370,7 @@ namespace JC.Core.Web
                         identity.AddClaim(new Claim(ClaimTypes.Name, localUser.LoginName));
                         identity.AddClaim(new Claim("sub", sub)); // 关键：保留 keycloak_user_id
                         identity.AddClaim(new Claim("LoginUserId", localUser.Id));            // ← string
-                        identity.AddClaim(new Claim("UserName", localUser.LoginName ?? ""));
+                        identity.AddClaim(new Claim("UserName", localUser.RealName ?? ""));
                         identity.AddClaim(new Claim("OrgId", localUser.DepartmentId ?? ""));
                         identity.AddClaim(new Claim("OrgName", localUser.DepartmentName ?? ""));
                         if (!string.IsNullOrEmpty(username))
