@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace JC.Core.Models.Approval
 {
@@ -14,6 +15,10 @@ namespace JC.Core.Models.Approval
         public string ApplicantName { get; set; }
         public string Status { get; set; }
         public string ProcessInstanceId { get; set; }
+        public string CurrentStepName { get; set; }
+        public string CurrentAssignees { get; set; }
+        public List<string> CorrelationIdList { get; set; }
+        public bool CanCancel { get; set; }
         public DateTime CreateDateTime { get; set; }
     }
 }

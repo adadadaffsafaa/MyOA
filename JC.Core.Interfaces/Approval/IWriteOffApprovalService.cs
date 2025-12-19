@@ -15,6 +15,3 @@ namespace JC.Core.Interfaces.Approval
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
     }
 }
-
-
-

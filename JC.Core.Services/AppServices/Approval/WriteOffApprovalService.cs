@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,9 +13,12 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Approval;
 using JC.Core.Models.Approval;
 using JC.Core.Models.Enum;
+using JC.Core.Models.Workflow;
 using JC.Core.Services.AppServices.Keycloak;
+using JC.Core.Services.AppServices.Workflow;
 using log4net;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 
 namespace JC.Core.Services.AppServices.Approval
 {
@@ -23,13 +27,15 @@ namespace JC.Core.Services.AppServices.Approval
         private readonly MySQLContext _context;
         private readonly GatewayApiClient _gateway;
         private readonly ICurrentUser _currentUser;
+        private readonly WorkflowGatewayClient _workflowClient;
         private readonly ILog _log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(WriteOffApprovalService));
 
-        public WriteOffApprovalService(MySQLContext context, GatewayApiClient gateway, ICurrentUser currentUser)
+        public WriteOffApprovalService(MySQLContext context, GatewayApiClient gateway, ICurrentUser currentUser, WorkflowGatewayClient workflowClient)
         {
             _context = context;
             _gateway = gateway;
             _currentUser = currentUser;
+            _workflowClient = workflowClient;
         }
 
         public async Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray)
@@ -64,11 +70,41 @@ namespace JC.Core.Services.AppServices.Approval
                 return new PagedResult<WriteOffApprovalDto>(1, 0);
             }
 
-            // 本地不再存储，列表由远程流程查询获得；此处先返回空集合占位
+            if (!_currentUser.IsAuthenticated)
+            {
+                return new PagedResult<WriteOffApprovalDto>(1, 0);
+            }
+
+            var started = await _workflowClient.GetStartedTasksAsync("jcoa", filters.page, filters.rows, CancellationToken.None);
+
+            if (started == null)
+            {
+                return new PagedResult<WriteOffApprovalDto>
+                {
+                    rows = new List<WriteOffApprovalDto>(),
+                    records = 0,
+                    page = filters.page,
+                    pagesize = filters.rows
+                };
+            }
+
+            // 将 StartedTaskItem 映射到 WriteOffApprovalDto
+            var dtos = started.Select(item => new WriteOffApprovalDto
+            {
+                Id = item.ProcessInstanceId,
+                BizNo = item.BusinessKey,
+                ProcessInstanceId = item.ProcessInstanceId,
+                CreateDateTime = item.StartTime.DateTime,
+                Status = GetStatusString(item.Status),
+                CurrentStepName = item.CurrentStepName,
+                CurrentAssignees = item.CurrentAssignees,
+                CanCancel = item.CanCancel
+            }).ToList();
+
             return new PagedResult<WriteOffApprovalDto>
             {
-                rows = new List<WriteOffApprovalDto>(),
-                records = 0,
+                rows = dtos,
+                records = started.Count,
                 page = filters.page,
                 pagesize = filters.rows
             };
@@ -178,6 +214,22 @@ namespace JC.Core.Services.AppServices.Approval
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// 将工作流状态码转换为状态字符串
+        /// </summary>
+        private static string GetStatusString(int status)
+        {
+            // 根据实际的状态码定义进行映射
+            // 这里提供一个基本映射，您可能需要根据实际的状态码定义进行调整
+            return status switch
+            {
+                0 => "找不到",
+                1 => "进行中",
+                2 => "审批完成",
+                _ => "挂起审批流"
+            };
         }
     }
 }
