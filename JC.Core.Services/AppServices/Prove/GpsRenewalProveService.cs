@@ -1469,6 +1469,7 @@ namespace JC.Core.Services.AppServices.Prove
                                        ProveNumber = g.ProveNumber,
                                        CarNum = g.CarNum,
                                        TerminalID = g.TerminalID,
+                                       GpsDeviceMode = g.GpsDeviceMode,
                                        CarOwner = g.CarOwner,
                                        OldServeValidLastDate = g.OldServeValidLastDate,
                                        ServeValidStartDate = g.ServeValidStartDate,
