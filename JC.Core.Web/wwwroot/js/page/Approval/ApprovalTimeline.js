@@ -84,8 +84,18 @@ function renderTimeline(data) {
             }
         }
 
+        // 发起申请节点展示提交概要与原因
+        if (isInitiator && item.variables) {
+            if (item.variables.summary) {
+                html += '<div class="timeline-approve-comment"><i class="fa fa-file-text-o"></i>' + formatMultiline("内容：\r\n" + item.variables.summary) + '</div>';
+            }
+            if (item.variables.reason) {
+                html += '<div class="timeline-approve-comment"><i class="fa fa-info-circle"></i> 原因：' + formatMultiline(item.variables.reason) + '</div>';
+            }
+        }
+
         // 判断approveAction，如果是"REJECT"或"APPROVE"，展示对应的审批评论
-        if (item.variables) {
+        if (!isInitiator && item.variables) {
             var approveComment = item.variables.approveComment;
 
             // 展示审批评论
@@ -178,6 +188,11 @@ function formatDateTime(dateTimeStr) {
     } catch (e) {
         return dateTimeStr;
     }
+}
+
+function formatMultiline(text) {
+    if (!text) return '';
+    return String(text).replace(/\r?\n/g, '<br/>');
 }
 
 function getUrlParameter(name) {
