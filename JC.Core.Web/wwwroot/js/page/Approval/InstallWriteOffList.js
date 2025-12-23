@@ -47,13 +47,14 @@ $(document).ready(function () {
 
     var config = {
         title: '新装未回款销账-已发起列表',
+        shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+        autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+        autoScroll: false,
+        frozen: true,
+        rownumbers: true,//显示序列号
+        rownumWidth: 60,　　//序号列宽
         url: '/Approval/GetInstallWriteOffList?BizType=NEW_INSTALL_UNPAID_WRITROFF',
-        mtype: "GET",
-        datatype: "json",
-        postData: getFilters(),
-        rowNum: 15,
-        height: $(window).height() * 0.7,
-        colNames: ['操作', '状态', '创建时间', '当前审批阶段', '审批人', '内容', '原因', '是否可以取消'],
+        colNames: ['操作', '状态', '创建时间', '当前审批阶段', '审批人', '审批意见', '内容', '内容缩写', '原因', '是否可以取消'],
         colModel: [
             { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
             { name: 'status', index: 'status', width: 80, align: 'Status' },
@@ -66,7 +67,9 @@ $(document).ready(function () {
             },
             { name: 'currentStepName', index: 'currentStepName', width: 120, align: 'CurrentStepName' },
             { name: 'currentAssignees', index: 'currentAssignees', width: 120, align: 'CurrentAssignees' },
-            { name: 'summary', index: 'Summary', width: 320, align: 'Summary' },
+            { name: 'approveComment', index: 'approveComment', width: 200, align: 'ApproveComment' },
+            { name: 'summary', index: 'summary', width: 180, sortable: false, hidden: common.fieldVisible('Summary') },
+            { name: 'summaryExt', index: 'summaryExt', width: 180, sortable: false, hidden: true },
             { name: 'reason', index: 'reason', width: 200, align: 'Reason' },
             { name: 'canCancel', index: 'canCancel', width: 80, align: 'right', formatter: "CanCancel", hidden: true },
         ],
@@ -84,12 +87,22 @@ $(document).ready(function () {
                 }
                 all += "</div>"
 
+                var summary = "<div title=\'" + rowData["summary"] + "'>" + rowData["summaryExt"] + "</div>";
+
                 jQuery("#table_list").jqGrid('setRowData', ids[i], { All: all });
+                jQuery("#table_list").jqGrid('setRowData', ids[i], { summary: summary });
             }
         }
     };
 
     JucheapGrid.Load(config);
+
+    $("#btnSearch").bind("click", searchData);
+    $("#table_list").setGridHeight($(window).height() * 0.7);
+    //冻结列
+    $("#table_list").jqGrid('setFrozenColumns');
+    $(".frozen-div").css("top", "0px");
+    $(".frozen-bdiv").css("top", "38.5px");
 });
 
 function viewTimeline(processInstanceId) {

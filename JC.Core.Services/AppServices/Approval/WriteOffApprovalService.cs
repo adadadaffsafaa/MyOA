@@ -95,10 +95,14 @@ namespace JC.Core.Services.AppServices.Approval
                 BizNo = item.BusinessKey,
                 ProcessInstanceId = item.ProcessInstanceId,
                 CreateDateTime = item.StartTime.DateTime,
-                Status = GetStatusString(item.Status),
+                Status = GetStatusString(item.Status, item.Variables.ApproveAction),
                 CurrentStepName = item.CurrentStepName,
                 CurrentAssignees = item.CurrentAssignees,
-                CanCancel = item.CanCancel
+                CanCancel = item.CanCancel,
+                Reason = item.Variables.Reason,
+                Summary = item.Variables.Summary,
+                SummaryExt = item.Variables.Summary.Length > 10 ? item.Variables.Summary[..10] + "..." : item.Variables.Summary,
+                ApproveComment = item.Variables.ApproveComment,
             }).ToList();
 
             return new PagedResult<WriteOffApprovalDto>
@@ -200,22 +204,30 @@ namespace JC.Core.Services.AppServices.Approval
         private static string BuildSummary(IEnumerable<InstallAccountEntity> accounts)
         {
             var sb = new StringBuilder();
+
             foreach (var group in accounts.GroupBy(x => x.CostomerUnit ?? "未填写客户"))
             {
-                var detail = string.Join("；", group.Select(item =>
-                {
-                    var installDate = item.InstallDate.HasValue ? item.InstallDate.Value.ToString("yyyy-MM-dd") : "";
-                    var receivable = item.ReceivableAmount ?? 0;
-                    var notReceived = item.NotReceivedAmount ?? 0;
-                    var received = item.ReceivedAmount ?? 0;
-                    return $"{item.CarNum}-{item.CarType}-{installDate}-应收：{receivable:0.##}-未收{notReceived:0.##}-已收{received:0.##}";
-                }));
+                // 将每个分组的名称添加到输出中
+                sb.AppendLine($"{group.Key}：");
 
-                sb.Append(group.Key).Append("：").Append(detail).AppendLine();
+                // 格式化每个安装账户的详细信息
+                foreach (var item in group)
+                {
+                    var installDate = item.InstallDate?.ToString("yyyy-MM-dd") ?? "";
+                    var receivable = item.ReceivableAmount?.ToString("0.##") ?? "0";
+                    var notReceived = item.NotReceivedAmount?.ToString("0.##") ?? "0";
+                    var received = item.ReceivedAmount?.ToString("0.##") ?? "0";
+
+                    // 按照要求的格式拼接每一行
+                    sb.AppendLine($"{item.CarNum}-{item.CarType}-{installDate}-应收：{receivable}-未收{notReceived}-已收{received}");
+                }
+
+                sb.AppendLine(); // 分组间增加空行
             }
 
-            return sb.ToString();
+            return sb.ToString().Trim(); // 返回最终的总结，去除结尾多余的换行
         }
+
 
         /// <summary>
         /// 获取审批流时间线
@@ -249,17 +261,24 @@ namespace JC.Core.Services.AppServices.Approval
         /// <summary>
         /// 将工作流状态码转换为状态字符串
         /// </summary>
-        private static string GetStatusString(int status)
+        private static string GetStatusString(int status, string approveResult)
         {
-            // 根据实际的状态码定义进行映射
-            // 这里提供一个基本映射，您可能需要根据实际的状态码定义进行调整
-            return status switch
+            // 根据状态码映射基本状态
+            string statusString = status switch
             {
                 0 => "找不到",
                 1 => "进行中",
-                2 => "审批完成",
+                2 => // 审批完成时需要进一步校验 approveResult
+                    approveResult switch
+                    {
+                        "APPROVE" => "同意",
+                        "REJECT" => "拒绝",
+                        _ => "完成（状态不明）"
+                    },
                 _ => "挂起审批流"
             };
+
+            return statusString;
         }
 
         public Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto)

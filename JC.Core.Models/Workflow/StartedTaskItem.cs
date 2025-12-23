@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Models.Approval;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,5 +22,7 @@ namespace JC.Core.Models.Workflow
 
         public string? CurrentAssignees { get; set; }
         public bool CanCancel { get; set; }
+
+        public WorkflowVariablesDto Variables { get; set; }
     }
 }
