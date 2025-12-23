@@ -4,6 +4,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Approval;
 using JC.Core.Models.Approval;
+using JC.Core.Models.Workflow;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -139,6 +140,18 @@ namespace JC.Core.Web.Controllers.Approval
 
             var result = await _writeOffApprovalService.GetTimelineAsync(processInstanceId);
             return Json(new { success = true, data = result });
+        }
+
+        [HttpPost("approval/workflow/installWrite")]
+        [Authorize(Policy = "GatewayCallback")]
+        public async Task<IActionResult> InstallWriteCallback([FromBody] WorkflowCallbackDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.EventId))
+                return BadRequest("EventId is required.");
+
+            var result = await _writeOffApprovalService.InstallWriteCallbackAsync(dto);
+
+            return Ok(new { ok = result.Success, eventId = dto.EventId });
         }
     }
 }

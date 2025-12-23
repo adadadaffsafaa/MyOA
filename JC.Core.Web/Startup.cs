@@ -203,8 +203,65 @@ namespace JC.Core.Web
                 {
                     ValidateIssuer = true,
                     NameClaimType = "preferred_username",
+                    ValidateAudience=false,
                     RoleClaimType = "roles"
                     // 常见还需要：ValidateAudience=true + ValidAudience="oa-web" 或你的资源端 audience
+                };
+
+
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = ctx =>
+                    {
+                        // 1) 这里能看到到底有没有拿到 Authorization: Bearer ...
+                        var auth = ctx.Request.Headers["Authorization"].ToString();
+                        // 用你现有日志体系记录一下（log4net/ILogger均可）
+                        Console.WriteLine($"[JwtBearer] OnMessageReceived path={ctx.Request.Path} auth={(string.IsNullOrWhiteSpace(auth) ? "<empty>" : auth.Substring(0, Math.Min(30, auth.Length)))}");
+                        return Task.CompletedTask;
+                    },
+                    OnAuthenticationFailed = ctx =>
+                    {
+                        Console.WriteLine($"[JwtBearer] OnAuthenticationFailed ex={ctx.Exception}");
+                        return Task.CompletedTask;
+                    },
+                    OnChallenge = ctx =>
+                    {
+                        // 2) 这里能看到触发 challenge 的原因（error / error_description）
+                        Console.WriteLine($"[JwtBearer] OnChallenge error={ctx.Error} desc={ctx.ErrorDescription}");
+                        return Task.CompletedTask;
+                    },
+                    OnTokenValidated = ctx =>
+                    {
+                        var identity = (ClaimsIdentity)ctx.Principal!.Identity!;
+
+                        // 1) 将 realm_access.roles 摊平成 roles claim
+                        var realmAccess = identity.FindFirst("realm_access")?.Value;
+                        if (!string.IsNullOrWhiteSpace(realmAccess))
+                        {
+                            using var doc = System.Text.Json.JsonDocument.Parse(realmAccess);
+                            if (doc.RootElement.TryGetProperty("roles", out var rolesEl) &&
+                                rolesEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+                            {
+                                foreach (var r in rolesEl.EnumerateArray())
+                                {
+                                    var role = r.GetString();
+                                    if (!string.IsNullOrWhiteSpace(role))
+                                    {
+                                        identity.AddClaim(new Claim("roles", role));
+                                        identity.AddClaim(new Claim(ClaimTypes.Role, role));
+                                    }
+                                }
+                            }
+                        }
+
+                        // 2) 可选加固：只允许 gateway-callback 这个 client 的 token
+                        var azp = identity.FindFirst("azp")?.Value;
+                        if (!string.Equals(azp, "gateway-callback", StringComparison.Ordinal))
+                            ctx.Fail("Invalid azp.");
+
+                        return Task.CompletedTask;
+                    }
                 };
             })
             .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>

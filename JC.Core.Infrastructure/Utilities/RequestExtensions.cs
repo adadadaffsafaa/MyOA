@@ -15,6 +15,13 @@ namespace JctsSafe.Core.Infrastructure.Utilities
         public static bool IsMobileBrowser(this HttpRequest request)
         {
             var userAgent = request.UserAgent();
+
+            // 确保 UserAgent 不为空
+            if (string.IsNullOrEmpty(userAgent))
+            {
+                return false; // 或者根据需求返回 true 或其他值
+            }
+
             if ((b.IsMatch(userAgent) || v.IsMatch(userAgent.Substring(0, 4))))
             {
                 return true;

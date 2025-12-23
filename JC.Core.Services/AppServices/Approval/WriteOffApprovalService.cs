@@ -75,7 +75,7 @@ namespace JC.Core.Services.AppServices.Approval
                 return new PagedResult<WriteOffApprovalDto>(1, 0);
             }
 
-            var started = await _workflowClient.GetStartedTasksAsync("jcoa", filters.page, filters.rows, CancellationToken.None);
+            var started = await _workflowClient.GetStartedTasksAsync("jcoa", filters.BizType, filters.page, filters.rows, CancellationToken.None);
 
             if (started == null)
             {
@@ -140,6 +140,7 @@ namespace JC.Core.Services.AppServices.Approval
             {
                 ["bizNo"] = bizNo,
                 ["summary"] = summary,
+                ["backapi"] = "approval/workflow/installWrite",
                 ["reason"] = dto.Reason,
                 ["correlationIdList"] = correlationIdList,
 
@@ -259,6 +260,11 @@ namespace JC.Core.Services.AppServices.Approval
                 2 => "审批完成",
                 _ => "挂起审批流"
             };
+        }
+
+        public Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto)
+        {
+            throw new NotImplementedException();
         }
     }
 }

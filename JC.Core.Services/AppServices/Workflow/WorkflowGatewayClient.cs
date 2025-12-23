@@ -88,6 +88,7 @@ namespace JC.Core.Services.AppServices.Workflow
         /// </summary>
         public Task<List<StartedTaskItem>?> GetStartedTasksAsync(
             string appCode,
+            string bizType,
             int page,
             int pageSize,
             CancellationToken ct = default)
@@ -100,6 +101,7 @@ namespace JC.Core.Services.AppServices.Workflow
                 new Dictionary<string, string?>
                 {
                     ["appCode"] = appCode,
+                    ["bizType"] = bizType,
                     ["page"] = page.ToString(),
                     ["pageSize"] = pageSize.ToString()
                 },

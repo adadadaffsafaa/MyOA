@@ -5,9 +5,9 @@ namespace JC.Core.Models.Approval
     public class WriteOffApprovalFilters : BaseFilter
     {
         /// <summary>
-        /// 单号
+        /// 类型
         /// </summary>
-        public string BizNo { get; set; }
+        public string BizType { get; set; }
 
         /// <summary>
         /// 申请人

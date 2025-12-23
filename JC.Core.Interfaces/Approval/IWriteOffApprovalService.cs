@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using JC.Core.Infrastructure;
 using JC.Core.Models.Approval;
 using JC.Core.Models.Enum;
+using JC.Core.Models.Workflow;
 
 namespace JC.Core.Interfaces.Approval
 {
@@ -15,5 +16,7 @@ namespace JC.Core.Interfaces.Approval
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
 
         Task<List<WorkflowTimelineItemDto>> GetTimelineAsync(string processInstanceId);
+
+        Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto);
     }
 }

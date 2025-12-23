@@ -23,7 +23,8 @@ namespace JC.Core.Web.Filters
             "/account/bind",
             "/account/bindpost",
             "/css", "/js", "/images", "/lib", "/fonts", "/favicon.ico",
-            "/jobs"
+            "/jobs",
+            "/approval/workflow/installwrite"
         };
 
         public override void OnActionExecuting(ActionExecutingContext filterContext)

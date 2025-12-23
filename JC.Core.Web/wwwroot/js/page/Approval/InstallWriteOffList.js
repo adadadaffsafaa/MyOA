@@ -1,6 +1,5 @@
 function getFilters() {
     return {
-        BizNo: $("#BizNo").val(),
         ApplicantName: $("#ApplicantName").val(),
         Status: $("#Status").val()
     };
@@ -48,13 +47,13 @@ $(document).ready(function () {
 
     var config = {
         title: '新装未回款销账-已发起列表',
-        url: '/Approval/GetInstallWriteOffList',
+        url: '/Approval/GetInstallWriteOffList?BizType=NEW_INSTALL_UNPAID_WRITROFF',
         mtype: "GET",
         datatype: "json",
         postData: getFilters(),
         rowNum: 15,
         height: $(window).height() * 0.7,
-        colNames: ['操作', '状态', '创建时间', '申请人', '当前审批阶段', '审批人', '内容', '原因', '是否可以取消'],
+        colNames: ['操作', '状态', '创建时间', '当前审批阶段', '审批人', '内容', '原因', '是否可以取消'],
         colModel: [
             { name: 'All', index: 'All', width: 150, frozen: false, sortable: false },
             { name: 'status', index: 'status', width: 80, align: 'Status' },
@@ -65,11 +64,10 @@ $(document).ready(function () {
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
             },
-            { name: 'applicantName', index: 'applicantName', width: 120, align: 'center' },
             { name: 'currentStepName', index: 'currentStepName', width: 120, align: 'CurrentStepName' },
             { name: 'currentAssignees', index: 'currentAssignees', width: 120, align: 'CurrentAssignees' },
-            { name: 'summary', index: 'Summary', width: 120, align: 'Summary' },
-            { name: 'reason', index: 'reason', width: 120, align: 'Reason' },
+            { name: 'summary', index: 'Summary', width: 320, align: 'Summary' },
+            { name: 'reason', index: 'reason', width: 200, align: 'Reason' },
             { name: 'canCancel', index: 'canCancel', width: 80, align: 'right', formatter: "CanCancel", hidden: true },
         ],
         gridComplete: function () {
