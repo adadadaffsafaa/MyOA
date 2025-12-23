@@ -28,24 +28,31 @@
         position: relative;
         padding: 15px 0 15px 50px;
         border-left: 2px solid #e7eaec;
+        margin-bottom: 10px;
     }
 
     .timeline-item:last-child {
         border-left: none;
     }
 
+    /* 根据状态设置背景色 */
     .timeline-item.completed {
-        border-left-color: #1ab394;
+        border-left-color: #1ab394; /* 同意或已完成节点 */
     }
 
     .timeline-item.pending {
-        border-left-color: #f8ac59;
+        border-left-color: #f8ac59; /* 待审批节点 */
     }
 
     .timeline-item.not-started {
-        border-left-color: #e7eaec;
+        border-left-color: #e7eaec; /* 未开始或未知节点 */
     }
 
+    .timeline-item.rejected {
+        border-left-color: #d9534f; /* 拒绝节点 */
+    }
+
+    /* 节点圆点颜色 */
     .timeline-icon {
         position: absolute;
         left: -8px;
@@ -56,6 +63,7 @@
         border: 2px solid #fff;
     }
 
+    /* 设置各个状态圆点颜色 */
     .timeline-item.completed .timeline-icon {
         background-color: #1ab394;
         border-color: #1ab394;
@@ -69,6 +77,11 @@
     .timeline-item.not-started .timeline-icon {
         background-color: #e7eaec;
         border-color: #e7eaec;
+    }
+
+    .timeline-item.rejected .timeline-icon {
+        background-color: #d9534f;
+        border-color: #d9534f;
     }
 
     .timeline-content {
@@ -102,26 +115,36 @@
         border-radius: 3px;
         font-size: 12px;
         margin-left: 10px;
+        color: #fff; /* 确保文字为白色 */
     }
 
-    .status-completed {
-        background-color: #1ab394;
-        color: #fff;
+    .status-approved {
+        background-color: #0066ff; /* 同意节点：蓝色 */
+    }
+
+    .status-rejected {
+        background-color: #d9534f; /* 拒绝节点：红色 */
     }
 
     .status-pending {
-        background-color: #f8ac59;
-        color: #fff;
+        background-color: #33cc33; /* 待审批节点：绿色 */
     }
 
     .status-not-started {
-        background-color: #e7eaec;
-        color: #999;
+        background-color: #f0ad4e; /* 未开始节点：黄色 */
+    }
+
+    .status-unknown {
+        background-color: #f0ad4e; /* 未知节点：黄色 */
     }
 </style>
 
-@section scripts
-{
-    <script src="~/js/page/Approval/ApprovalTimeline.js" asp-append-version="true"></script>
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/plugins/select2/js/select2.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/ApprovalTimeline.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/page/Approval/ApprovalTimeline.min.js" asp-append-version="true"></script>
+    </environment>
 }
-

@@ -1,6 +1,6 @@
 $(document).ready(function () {
     var processInstanceId = getUrlParameter('processInstanceId');
-    
+
     if (!processInstanceId) {
         $('#timelineContainer').html('<div class="alert alert-danger">流程实例ID不能为空</div>');
         return;
@@ -38,38 +38,42 @@ function renderTimeline(data) {
     for (var i = 0; i < data.length; i++) {
         var item = data[i];
         var status = getItemStatus(item);
-        var statusClass = getStatusClass(status);
-        var statusText = getStatusText(status);
-        
-        html += '<div class="timeline-item ' + statusClass + '">';
+        var statusText = getStatusText(item); // 状态文本（同意/拒绝）
+
+        html += '<div class="timeline-item ' + status + '">';
         html += '<div class="timeline-icon"></div>';
         html += '<div class="timeline-content">';
-        // 支持 camelCase 和 PascalCase
+
         var taskId = item.taskId || item.TaskId || '';
         var stepCode = item.stepCode || item.StepCode || '';
         var taskName = item.taskName || item.TaskName || '未知节点';
         var assigneeName = item.assigneeName || item.AssigneeName;
         var startTime = item.startTime || item.StartTime;
         var endTime = item.endTime || item.EndTime;
-        
+
         // 判断是否是发起申请的节点（taskId 或 stepCode 为 "START"，或 taskName 包含"发起申请"）
         var isInitiator = (taskId === 'START' || stepCode === 'START' || taskName === '发起申请' || taskName.indexOf('发起申请') !== -1);
         var roleLabel = isInitiator ? '申请人' : '审批人';
-        
-        html += '<div class="timeline-title">' + taskName + ' <span class="timeline-status status-' + statusClass + '">' + statusText + '</span></div>';
-        
+
+        // 发起申请节点不展示评论和审批状态
+        if (!isInitiator) {
+            html += '<div class="timeline-title">' + taskName + ' <span class="timeline-status ' + getStatusClass(item) + '">' + statusText + '</span></div>';
+        } else {
+            html += '<div class="timeline-title">' + taskName + '</div>';
+        }
+
         if (assigneeName) {
             html += '<div class="timeline-info"><i class="fa fa-user"></i> ' + roleLabel + '：' + assigneeName + '</div>';
         } else {
             html += '<div class="timeline-info"><i class="fa fa-user"></i> ' + roleLabel + '：未分配</div>';
         }
-        
+
         if (startTime) {
             html += '<div class="timeline-time"><i class="fa fa-clock-o"></i> 开始时间：' + formatDateTime(startTime) + '</div>';
         } else {
             html += '<div class="timeline-time"><i class="fa fa-clock-o"></i> 开始时间：流程还未流转到此节点</div>';
         }
-        
+
         if (endTime) {
             html += '<div class="timeline-time"><i class="fa fa-check-circle"></i> 审批时间：' + formatDateTime(endTime) + '</div>';
         } else {
@@ -79,11 +83,21 @@ function renderTimeline(data) {
                 html += '<div class="timeline-time"><i class="fa fa-hourglass-half"></i> 审批时间：-</div>';
             }
         }
-        
+
+        // 判断approveAction，如果是"REJECT"或"APPROVE"，展示对应的审批评论
+        if (item.variables) {
+            var approveComment = item.variables.approveComment;
+
+            // 展示审批评论
+            if (approveComment) {
+                html += '<div class="timeline-approve-comment"><i class="fa fa-comment"></i> 评论：' + approveComment + '</div>';
+            }
+        }
+
         html += '</div>';
         html += '</div>';
     }
-    
+
     $('#timelineContainer').html(html);
 }
 
@@ -91,7 +105,7 @@ function getItemStatus(item) {
     // 支持 camelCase 和 PascalCase
     var endTime = item.endTime || item.EndTime;
     var startTime = item.startTime || item.StartTime;
-    
+
     if (endTime) {
         return 'completed';
     } else if (startTime) {
@@ -101,20 +115,48 @@ function getItemStatus(item) {
     }
 }
 
-function getStatusClass(status) {
-    return status;
+function getStatusText(item) {
+    // 获取审批状态文本（同意/拒绝），返回状态文本
+    var approveAction = item.variables ? item.variables.approveAction : null;
+
+    if (approveAction === 'REJECT') {
+        return '拒绝';  // 红色背景
+    } else if (approveAction === 'APPROVE') {
+        return '同意';  // 蓝色背景
+    } else {
+        // 默认返回审批状态
+        switch (getItemStatus(item)) {
+            case 'completed':
+                return '已完成';  // 蓝色背景
+            case 'pending':
+                return '待审批';  // 绿色背景
+            case 'not-started':
+                return '未开始';  // 黄色背景
+            default:
+                return '未知';  // 黄色背景
+        }
+    }
 }
 
-function getStatusText(status) {
-    switch (status) {
-        case 'completed':
-            return '已完成';
-        case 'pending':
-            return '待审批';
-        case 'not-started':
-            return '未开始';
-        default:
-            return '未知';
+function getStatusClass(item) {
+    // 获取当前节点状态对应的背景颜色类
+    var approveAction = item.variables ? item.variables.approveAction : null;
+
+    if (approveAction === 'REJECT') {
+        return 'status-rejected';  // 红色背景
+    } else if (approveAction === 'APPROVE') {
+        return 'status-approved';  // 蓝色背景
+    } else {
+        switch (getItemStatus(item)) {
+            case 'completed':
+                return 'status-approved';  // 蓝色背景
+            case 'pending':
+                return 'status-pending';  // 绿色背景
+            case 'not-started':
+                return 'status-not-started';  // 黄色背景
+            default:
+                return 'status-unknown';  // 黄色背景
+        }
     }
 }
 
@@ -122,7 +164,7 @@ function formatDateTime(dateTimeStr) {
     if (!dateTimeStr) {
         return '-';
     }
-    
+
     try {
         var date = new Date(dateTimeStr);
         var year = date.getFullYear();
@@ -131,7 +173,7 @@ function formatDateTime(dateTimeStr) {
         var hours = String(date.getHours()).padStart(2, '0');
         var minutes = String(date.getMinutes()).padStart(2, '0');
         var seconds = String(date.getSeconds()).padStart(2, '0');
-        
+
         return year + '-' + month + '-' + day + ' ' + hours + ':' + minutes + ':' + seconds;
     } catch (e) {
         return dateTimeStr;
@@ -144,4 +186,3 @@ function getUrlParameter(name) {
     var results = regex.exec(location.search);
     return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
 }
-

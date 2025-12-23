@@ -11,6 +11,7 @@ namespace JC.Core.Models.Approval
         public string AssigneeName { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
+        public WorkflowVariablesDto Variables { get; set; }
     }
 }
 

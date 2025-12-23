@@ -78,7 +78,7 @@ $(document).ready(function () {
                 var processInstanceId = ids[i]; // 使用行的 id，即 processInstanceId
 
                 all += "<div style='text-align: center;'>"
-                all += "<a href='javascript:void(0)' onclick='viewTimeline(\"" + processInstanceId + "\")' style='color:#337ab7; margin-right: 10px;'>查看轨迹</a>";
+                all += "<a href='javascript:void(0)' onclick='viewTimeline(\"" + processInstanceId + "\")' style='color:#337ab7; margin-right: 10px;'>查看审批流</a>";
                 if (rowData.canCancel == "true") {
                     all += "<a href='javascript:void(0)' style='color:#337ab7'>删除</a>";
                 }
