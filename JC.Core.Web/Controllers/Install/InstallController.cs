@@ -503,6 +503,7 @@ namespace JC.Core.Web.Controllers
             ViewBag.UserID = userid;
             ViewBag.EditID = id;
             model.Id = id;
+            model.installLevel = "常规";
             string technicalServiceSmsNoticeTelephone = "";
             if(data != null )
             {
@@ -524,7 +525,7 @@ namespace JC.Core.Web.Controllers
                     model.TechnicalServiceID = data.TechnicalServiceID;
                     model.TechnicalService = data.TechnicalService;
                     model.installLevelRegion = data.installLevelRegion;
-                    model.installLevel = data.installLevel ?? "立即";
+                    model.installLevel = data.installLevel ?? "常规";
                     model.InstallAddress = data.InstallAddress;
                     model.installTime = data.installTime;
                     model.VehicleUserPhone = data.VehicleUserPhone;
