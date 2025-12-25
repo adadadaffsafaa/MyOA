@@ -1420,6 +1420,18 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/GpsRenewalProveWriteOffList.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/GpsRenewalProveWriteOffList.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Approval/WriteOffStartedListBase.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/WriteOffStartedListBase.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Approval/ApprovalTimeline.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/ApprovalTimeline.js"

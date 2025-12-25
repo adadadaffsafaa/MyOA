@@ -178,8 +178,8 @@ namespace JC.Core.Web.Controllers.Approval
 
         [HttpGet]
         [IgnoreRightFilter]
-        [Description("新装未回款销账-分页数据")]
-        public async Task<IActionResult> GetInstallWriteOffList(WriteOffApprovalFilters filters)
+        [Description("获取已发的审批数据列表")]
+        public async Task<IActionResult> GetStartedList(WriteOffApprovalFilters filters)
         {
             filters.page = filters.page == 0 ? 1 : filters.page;
             filters.rows = filters.rows == 0 ? 10 : filters.rows;

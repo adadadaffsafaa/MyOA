@@ -17,6 +17,28 @@ namespace JC.Core.Models.Approval
         [Required]
         [MaxLength(500)]
         public string Reason { get; set; }
+
+        /// <summary>
+        /// 内容
+        /// </summary>
+        [Required]
+        public string Summary { get; set; }
+
+        /// <summary>
+        /// 传入的Id集合
+        /// </summary>
+        [Required]
+        public List<string> CorrelationIdList { get; set; }
+
+        /// <summary>
+        /// 回调api
+        /// </summary>
+        [Required]
+        public string BackApi { get; set; }
+
+        public string ProcessDefinitionKey { get; set; }
+        public string BizType { get; set; }
+        public string BusinessKey { get; set; }
     }
 }
 

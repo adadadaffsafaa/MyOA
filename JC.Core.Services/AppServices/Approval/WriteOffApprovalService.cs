@@ -213,11 +213,6 @@ namespace JC.Core.Services.AppServices.Approval
                 return new StatusDto { Success = false, Message = "请先选择车牌" };
             }
 
-            if (!_currentUser.IsAuthenticated)
-            {
-                return new StatusDto { Success = false, Message = "用户未认证" };
-            }
-
             var installAccounts = await _context.InstallAccount
                 .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && dto.SelectIds.Contains(x.Id) && x.NotReceivedAmount > 0 && x.PaymentState != "已回款")
                 .ToListAsync();
@@ -227,70 +222,13 @@ namespace JC.Core.Services.AppServices.Approval
                 return new StatusDto { Success = false, Message = "未找到符合条件的挂账记录" };
             }
 
-            var summary = BuildInstallWriteOffSummary(installAccounts);
-            var correlationIdList = installAccounts.Select(x => x.Id).ToList();
-            var bizNo = OaBizNo.NewWriteoffBizNo("OAXZ", null);
-
-            // 组装网关审批中心需要的变量
-            var variables = new Dictionary<string, object>
-            {
-                ["bizNo"] = bizNo,
-                ["summary"] = summary,
-                ["backapi"] = "approval/workflow/installWrite",
-                ["reason"] = dto.Reason,
-                ["correlationIdList"] = correlationIdList,
-
-                // 强烈建议附带：网关用来识别/审计/权限
-                ["initiatorSub"] = _currentUser.Sub,
-                ["initiatorName"] = _currentUser.PreferredUserName,
-                ["oaLoginUserId"] = _currentUser.LoginUserId,
-                ["orgId"] = _currentUser.OrgId,
-                ["orgName"] = _currentUser.OrgName
-            };
-
-            // 外层结构按网关实际 API 来
-            var payload = new
-            {
-                ProcessDefinitionKey = "new_install_unpaid_writeoff",
-                AppCode = "jcoa",
-                BizType = "NEW_INSTALL_UNPAID_WRITROFF",
-                BusinessKey = $"OA:NEW_INSTALL_UNPAID_WRITROFF:{ Guid.NewGuid().ToString("N")}",
-                variables
-            };
-
-            try
-            {
-                // 由 GatewayApiClient 自动加 Authorization: Bearer {access_token}
-                var response = await _gateway.PostAsJsonAsync("/api/workflow/processes/start", payload, CancellationToken.None);
-
-                if (!response.IsSuccessStatusCode)
-
-                {
-                    var body = await response.Content.ReadAsStringAsync();
-                    _log.Error($"发起销账审批失败: {(int)response.StatusCode} {response.ReasonPhrase}\n{body}");
-                    return new StatusDto
-                    {
-                        Success = false,
-                        Message = $"提交失败：{response.StatusCode}"
-                    };
-                }
-
-                return new StatusDto
-                {
-                    Success = true,
-                    Message = "提交成功",
-                    Data = bizNo
-                };
-            }
-            catch (Exception ex)
-            {
-                _log.Error($"发起销账审批失败: {ex.Message}", ex);
-                return new StatusDto
-                {
-                    Success = false,
-                    Message = $"发起审批失败：{ex.Message}"
-                };
-            }
+            dto.Summary = BuildInstallWriteOffSummary(installAccounts);
+            dto.CorrelationIdList = installAccounts.Select(x => x.Id).ToList();
+            dto.BackApi = "approval/workflow/installWrite";
+            dto.ProcessDefinitionKey = "new_install_unpaid_writeoff";
+            dto.BizType = "NEW_INSTALL_UNPAID_WRITROFF";
+            dto.BusinessKey = $"OA:NEW_INSTALL_UNPAID_WRITROFF:{ Guid.NewGuid().ToString("N")}";
+            return await SubmitWriteOffAsync(dto);
         }
 
         public async Task<StatusDto> SubmitGpsRenewalProveWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
@@ -299,12 +237,7 @@ namespace JC.Core.Services.AppServices.Approval
             {
                 return new StatusDto { Success = false, Message = "请先选择证明" };
             }
-
-            if (!_currentUser.IsAuthenticated)
-            {
-                return new StatusDto { Success = false, Message = "用户未认证" };
-            }
-
+        
             var gpsRenewalProves =await _context.GpsRenewalProve
                .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && !x.IsInvalidated && x.PaymentState != "已回款")
                .ToListAsync();
@@ -314,18 +247,32 @@ namespace JC.Core.Services.AppServices.Approval
                 return new StatusDto { Success = false, Message = "未找到符合条件的证明记录" };
             }
 
-            var summary = BuildProveWriteOffSummary(gpsRenewalProves);
-            var correlationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
+            dto.Summary = BuildProveWriteOffSummary(gpsRenewalProves);
+            dto.CorrelationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
+            dto.BackApi = "approval/workflow/renewalProveWrite";
+            dto.ProcessDefinitionKey = "renewal_prove_writeoff";
+            dto.BizType = "RENEWAL_PROVE_WRITROFF";
+            dto.BusinessKey = $"OA:RENEWAL_PROVE_WRITROFF:{ Guid.NewGuid().ToString("N")}";
+            return await SubmitWriteOffAsync(dto);
+        }
+
+        public async Task<StatusDto> SubmitWriteOffAsync(WriteOffApprovalAddDto dto )
+        {
+            if (!_currentUser.IsAuthenticated)
+            {
+                return new StatusDto { Success = false, Message = "用户未认证" };
+            }
+
             var bizNo = OaBizNo.NewWriteoffBizNo("OAXZ", null);
 
             // 组装网关审批中心需要的变量
             var variables = new Dictionary<string, object>
             {
                 ["bizNo"] = bizNo,
-                ["summary"] = summary,
-                ["backapi"] = "approval/workflow/renewalProveWrite",
+                ["summary"] = dto.Summary,
+                ["backapi"] = dto.BackApi,
                 ["reason"] = dto.Reason,
-                ["correlationIdList"] = correlationIdList,
+                ["correlationIdList"] = dto.CorrelationIdList,
 
                 // 强烈建议附带：网关用来识别/审计/权限
                 ["initiatorSub"] = _currentUser.Sub,
@@ -338,10 +285,10 @@ namespace JC.Core.Services.AppServices.Approval
             // 外层结构按网关实际 API 来
             var payload = new
             {
-                ProcessDefinitionKey = "renewal_prove_writeoff",
+                ProcessDefinitionKey = dto.ProcessDefinitionKey,
                 AppCode = "jcoa",
-                BizType = "RENEWAL_PROVE_WRITROFF",
-                BusinessKey = $"OA:RENEWAL_PROVE_WRITROFF:{ Guid.NewGuid().ToString("N")}",
+                BizType = dto.BizType,
+                BusinessKey = dto.BusinessKey,
                 variables
             };
 
@@ -354,7 +301,7 @@ namespace JC.Core.Services.AppServices.Approval
 
                 {
                     var body = await response.Content.ReadAsStringAsync();
-                    _log.Error($"发起销账审批失败: {(int)response.StatusCode} {response.ReasonPhrase}\n{body}");
+                    _log.Error($"发起审批失败: {(int)response.StatusCode} {response.ReasonPhrase}\n{body}");
                     return new StatusDto
                     {
                         Success = false,
@@ -371,7 +318,7 @@ namespace JC.Core.Services.AppServices.Approval
             }
             catch (Exception ex)
             {
-                _log.Error($"发起销账审批失败: {ex.Message}", ex);
+                _log.Error($"发起审批失败: {ex.Message}", ex);
                 return new StatusDto
                 {
                     Success = false,
