@@ -1,15 +1,32 @@
-﻿function WriteOffBase(options) {
-    this.apiUrl = options.apiUrl;                   // 查询接口
+﻿/**
+ * WriteOffBase.js - 核销基础组件
+ * options:
+ *   apiUrl: 下拉搜索接口
+ *   validationUrl: 单条/批量验证接口（返回 { success, message }）
+ *   requestMethod: GET/POST
+ *   uniqueField: 唯一字段（车牌/编号）
+ *   primaryField: 提交时使用的主键字段
+ *   selectId: 下拉元素ID
+ *   batchInputId: 批量输入框ID
+ *   batchAddBtnId: 批量添加按钮ID
+ *   selectedContainerId: 已选项容器ID
+ *   selectedCountId: 已选数量显示ID
+ *   hiddenIdsInput: 隐藏提交ID input（可选）
+ *   displayTextFn: 函数(item) => string，自定义显示文本
+ */
+function WriteOffBase(options) {
+    this.apiUrl = options.apiUrl;
+    this.validationUrl = options.validationUrl;
     this.requestMethod = options.requestMethod || "GET";
-    this.uniqueField = options.uniqueField || "id"; // 校验唯一字段：车牌或编号
-    this.primaryField = options.primaryField || "id"; // 提交用主键id
-    this.selectId = options.selectId || "#selectElement";
-    this.batchInputId = options.batchInputId || "#batchInput";
-    this.batchAddBtnId = options.batchAddBtnId || "#btnBatchAdd";
-    this.selectedContainerId = options.selectedContainerId || "#selectedContainer";
-    this.selectedCountId = options.selectedCountId || "#selectedCount";
-    this.hiddenIdsInput = options.hiddenIdsInput || null; // 可选，提交同步ID
-    this.displayTextFn = options.displayTextFn || function (item) { return item[this.uniqueField]; };
+    this.uniqueField = options.uniqueField || "id";
+    this.primaryField = options.primaryField || "id";
+    this.selectId = options.selectId;
+    this.batchInputId = options.batchInputId;
+    this.batchAddBtnId = options.batchAddBtnId;
+    this.selectedContainerId = options.selectedContainerId;
+    this.selectedCountId = options.selectedCountId;
+    this.hiddenIdsInput = options.hiddenIdsInput;
+    this.displayTextFn = options.displayTextFn || function (item) { return item[self.uniqueField]; };
 
     this.selectedItems = [];
     this.validatingItems = [];
@@ -17,6 +34,7 @@
     this.init();
 }
 
+// 初始化
 WriteOffBase.prototype.init = function () {
     var self = this;
 
@@ -25,16 +43,19 @@ WriteOffBase.prototype.init = function () {
 
     // 批量添加按钮
     if (self.batchAddBtnId) {
-        $(self.batchAddBtnId).click(function () { self.batchAdd(); });
+        $(self.batchAddBtnId).click(function () {
+            self.batchAdd();
+        });
     }
 
-    // 初始化隐藏 input
-    self.syncHiddenInput();
+    // 隐藏提交 input
+    self.updateHiddenInput();
 };
 
-// 初始化 select2 下拉
+// 初始化下拉 select2
 WriteOffBase.prototype.initSelect = function () {
     var self = this;
+
     if ($(self.selectId).data('select2')) {
         $(self.selectId).off('select2:select').select2('destroy');
     }
@@ -53,15 +74,9 @@ WriteOffBase.prototype.initSelect = function () {
             processResults: function (data) {
                 if (!data) return { results: [], pagination: { more: false } };
                 var results = (data || []).map(function (item) {
-                    return {
-                        id: item[self.primaryField] || '',
-                        text: self.displayTextFn(item),
-                        originalData: item
-                    };
+                    return { id: item[self.uniqueField], text: self.displayTextFn(item), originalData: item };
                 }).filter(function (item) {
-                    return !self.selectedItems.some(function (sel) {
-                        return sel[self.uniqueField] === item.originalData[self.uniqueField];
-                    });
+                    return !self.selectedItems.some(function (sel) { return sel[self.uniqueField] === item.originalData[self.uniqueField]; });
                 });
                 return { results: results, pagination: { more: false } };
             },
@@ -75,7 +90,7 @@ WriteOffBase.prototype.initSelect = function () {
     });
 };
 
-// 单条验证并添加
+// 单条验证
 WriteOffBase.prototype.validateAndAdd = function (itemData) {
     var self = this;
     var uniqueValue = itemData[self.uniqueField];
@@ -91,27 +106,23 @@ WriteOffBase.prototype.validateAndAdd = function (itemData) {
     }
 
     self.validatingItems.push(uniqueValue);
+
     $.ajax({
-        url: self.apiUrl,
-        type: self.requestMethod,
-        data: { keyword: uniqueValue },
-        success: function (result) {
+        url: self.validationUrl,
+        type: 'GET',
+        data: { id: itemData.id }, // 单条验证传入 id
+        success: function (res) {
             var idx = self.validatingItems.indexOf(uniqueValue);
             if (idx !== -1) self.validatingItems.splice(idx, 1);
 
-            if (result && Array.isArray(result) && result.length > 0) {
-                var matched = result.find(function (i) { return i[self.uniqueField] === uniqueValue; });
-                if (matched) {
-                    self.selectedItems.push(matched);
-                    self.updateDisplay();
-                    $(self.selectId).val(null).trigger('change');
-                    self.initSelect();
-                    layer.msg("添加成功");
-                } else {
-                    layer.msg("未找到匹配数据");
-                }
+            if (res.success) {
+                self.selectedItems.push(itemData);
+                self.updateDisplay();
+                $(self.selectId).val(null).trigger('change');
+                self.initSelect();
+                layer.msg("添加成功");
             } else {
-                layer.msg("未找到匹配数据");
+                layer.msg(res.message || "验证失败");
             }
         },
         error: function () {
@@ -144,22 +155,23 @@ WriteOffBase.prototype.batchAdd = function () {
         self.validatingItems.push(val);
 
         $.ajax({
-            url: self.apiUrl,
-            type: self.requestMethod,
-            data: { keyword: val },
-            success: function (result) {
+            url: self.validationUrl,
+            type: 'GET',
+            data: { value: val }, // 批量验证传入 value
+            success: function (res) {
                 var idx = self.validatingItems.indexOf(val); if (idx !== -1) self.validatingItems.splice(idx, 1);
                 done++;
-                if (result && Array.isArray(result) && result.length > 0) {
-                    var matched = result.find(function (i) { return i[self.uniqueField] === val; });
-                    if (matched) { self.selectedItems.push(matched); successCount++; }
-                    else { failCount++; failMsg.push(val + " 未找到"); }
-                } else { failCount++; failMsg.push(val + " 未找到"); }
+                if (res.success) {
+                    self.selectedItems.push({ [self.uniqueField]: val, id: val }); // 如果后端没有返回完整对象，可先存 val
+                    successCount++;
+                } else {
+                    failCount++; failMsg.push(val + ": " + res.message);
+                }
                 checkDone();
             },
             error: function () {
                 var idx = self.validatingItems.indexOf(val); if (idx !== -1) self.validatingItems.splice(idx, 1);
-                done++; failCount++; failMsg.push(val + " 验证失败"); checkDone();
+                done++; failCount++; failMsg.push(val + "验证失败"); checkDone();
             }
         });
     });
@@ -169,6 +181,7 @@ WriteOffBase.prototype.batchAdd = function () {
             self.updateDisplay();
             $(self.batchInputId).val('');
             self.initSelect();
+            self.updateHiddenInput();
             var msg = "批量完成，成功: " + successCount + "，失败: " + failCount;
             if (failMsg.length > 0) msg += "\n" + failMsg.slice(0, 3).join("; ") + (failMsg.length > 3 ? "（还有 " + (failMsg.length - 3) + " 条）" : "");
             layer.msg(msg, { time: 5000 });
@@ -176,11 +189,14 @@ WriteOffBase.prototype.batchAdd = function () {
     }
 };
 
-// 删除
+// 删除已选项
 WriteOffBase.prototype.removeItem = function (uniqueValue) {
     var self = this;
     self.selectedItems = self.selectedItems.filter(function (x) { return x[self.uniqueField] !== uniqueValue; });
     self.updateDisplay();
+    self.initSelect();
+    self.updateHiddenInput();
+    layer.msg("删除成功");
 };
 
 // 更新显示
@@ -193,25 +209,27 @@ WriteOffBase.prototype.updateDisplay = function () {
 
     if (self.selectedItems.length === 0) {
         $container.html('<div style="color:#999;font-style:italic;text-align:center;">暂无选择项</div>');
+        return;
     }
 
     self.selectedItems.forEach(function (item) {
-        var displayText = self.displayTextFn(item);
+        var text = self.displayTextFn(item);
         var $div = $('<div style="display:inline-block;margin:5px;padding:8px 12px;background:#fff;border:1px solid #ddd;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,0.1)">' +
-            '<span style="margin-right:10px;font-weight:500;color:#333;">' + displayText.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>' +
+            '<span style="margin-right:10px;font-weight:500;color:#333;">' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>' +
             '<button type="button" class="btn btn-xs btn-danger" style="padding:2px 8px;" onclick="window.__writeOffInstance.removeItem(\'' + item[self.uniqueField].replace(/'/g, "\\'") + '\')">' +
             '<i class="fa fa-times"></i> 删除</button></div>');
         $container.append($div);
     });
 
-    self.syncHiddenInput();
+    self.updateHiddenInput();
 };
 
-// 同步隐藏input
-WriteOffBase.prototype.syncHiddenInput = function () {
-    if (this.hiddenIdsInput) {
-        var ids = this.selectedItems.map(function (x) { return x[this.primaryField]; }.bind(this));
-        $(this.hiddenIdsInput).val(ids.join(','));
+// 更新隐藏 input（提交用主键）
+WriteOffBase.prototype.updateHiddenInput = function () {
+    var self = this;
+    if (self.hiddenIdsInput) {
+        var ids = self.selectedItems.map(function (x) { return x[self.primaryField]; });
+        $(self.hiddenIdsInput).val(ids.join(','));
     }
 };
 
@@ -220,10 +238,10 @@ WriteOffBase.prototype.submit = function (options) {
     var self = this;
     var ids = self.selectedItems.map(function (x) { return x[self.primaryField]; });
     if (!ids.length) { layer.msg("请选择项"); return; }
-    if (!options.reason || !options.reason.trim()) { layer.msg("请输入原因"); return; }
+    if (!options.reason || !options.reason.trim()) { layer.msg("请填写原因"); return; }
 
     var token = $('input[name="__RequestVerificationToken"]').val();
-    var $btn = $(options.submitBtn || "#btnSubmit"); var originalHtml = $btn.html();
+    var $btn = $(options.btnId); var originalHtml = $btn.html();
     $btn.attr("disabled", "disabled").html('<i class="fa fa-spinner fa-spin"></i> 提交中...');
 
     $.ajax({
@@ -234,24 +252,55 @@ WriteOffBase.prototype.submit = function (options) {
         headers: { 'RequestVerificationToken': token },
         success: function (data) {
             $btn.removeAttr("disabled").html(originalHtml);
-            if (data.success) { options.onSuccess && options.onSuccess(data); }
-            else { options.onFail && options.onFail(data.message || "提交失败"); }
+            if (data.success) {
+                if (options.onSuccess) options.onSuccess(data);
+            } else {
+                if (options.onFail) options.onFail(data.message || "提交失败");
+            }
         },
         error: function () {
             $btn.removeAttr("disabled").html(originalHtml);
-            options.onFail && options.onFail("提交失败，请重试");
+            if (options.onFail) options.onFail("提交失败，请重试");
         }
     });
 };
 
-// 初始化已有模型数据
-WriteOffBase.prototype.initializeFromModel = function (modelItems) {
-    if (!Array.isArray(modelItems)) return;
-    var self = this;
-    modelItems.forEach(function (item) {
-        if (!self.selectedItems.some(function (x) { return x[self.uniqueField] === item[self.uniqueField]; })) {
-            self.selectedItems.push(item);
+// 关闭方法
+WriteOffBase.prototype.close = function (options) {
+
+    // 尝试多种方式关闭窗口
+    if (typeof parent !== 'undefined' && parent.layer) {
+        try {
+            var index = parent.layer.getFrameIndex(window.name);
+            if (index !== undefined && index !== null) {
+                parent.layer.close(index);
+                return;
+            }
+        } catch (e) {
+            console.log('关闭layer窗口失败:', e);
         }
-    });
-    self.updateDisplay();
+    }
+
+    // 如果是在iframe中，尝试关闭父窗口的layer
+    if (window.parent && window.parent !== window) {
+        try {
+            if (window.parent.layer) {
+                var index = window.parent.layer.getFrameIndex(window.name);
+                if (index !== undefined && index !== null) {
+                    window.parent.layer.close(index);
+                    return;
+                }
+            }
+        } catch (e) {
+            console.log('关闭父窗口layer失败:', e);
+        }
+    }
+
+    // 回退到上一页
+    if (window.history && window.history.length > 1) {
+        window.history.back();
+    } else {
+        // 如果没有历史记录，跳转到列表页
+        window.location.href = options.url;
+    }
 };

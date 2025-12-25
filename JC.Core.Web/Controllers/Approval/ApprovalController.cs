@@ -97,10 +97,10 @@ namespace JC.Core.Web.Controllers.Approval
         [HttpGet]
         [IgnoreRightFilter]
         [Description("新装未回款销账-校验所选车辆是否符合")]
-        public async Task<IActionResult> VerifyInstallAccountsData(string id)
+        public async Task<IActionResult> VerifyInstallAccountsData(string id, string value)
         {
             var businessIdArray = await InitFilters().ConfigureAwait(false);
-            var result = await _writeOffApprovalService.VerifyInstallAccountsDataAsync(id, businessIdArray);
+            var result = await _writeOffApprovalService.VerifyInstallAccountsDataAsync(id, value, businessIdArray);
             return Json(result);
         }
 
@@ -138,6 +138,16 @@ namespace JC.Core.Web.Controllers.Approval
         {
             var businessIdArray = await InitFilters().ConfigureAwait(false);
             var result = await _writeOffApprovalService.GetAvailableGpsRenewalProveAsync(keyword, businessIdArray);
+            return Json(result);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("续费证明-校验所选车辆是否符合")]
+        public async Task<IActionResult> VerifyGpsRenewalProveData(string id, string value)
+        {
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.VerifyGpsRenewalProveDataAsync(id, value, businessIdArray);
             return Json(result);
         }
 

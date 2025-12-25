@@ -65,9 +65,23 @@ namespace JC.Core.Services.AppServices.Approval
                 }).ToListAsync();
         }
 
-        public async Task<StatusDto> VerifyInstallAccountsDataAsync(string id, string[] businessIdArray)
+        public async Task<StatusDto> VerifyInstallAccountsDataAsync(string id, string value, string[] businessIdArray)
         {
-            var account = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            if (id.IsBlank() && value.IsBlank())
+                return Fail("请选择或者输入车牌号");
+
+            var query = _context.InstallAccount.Where(x => !x.IsDeleted);
+
+            if (id.IsNotBlank())
+            {
+                query = query.Where(x => x.Id == id);
+            }
+            if (value.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum == value);
+            }
+
+            var account = await query.FirstOrDefaultAsync();
 
             if (account == null)
                 return Fail("没找到该车辆");
@@ -75,11 +89,12 @@ namespace JC.Core.Services.AppServices.Approval
             if (!businessIdArray.Contains(account.BelongingBusinessId))
                 return Fail("该车辆挂账所属人不在你的权限范围内，不能下单");
 
+            if (string.Equals(account.PaymentState, "已回款", StringComparison.OrdinalIgnoreCase))
+                return Fail("该车辆已回款，不能下单");
+
             if (account.NotReceivedAmount <= 0)
                 return Fail("该车辆挂账未回金额不大于零，不能下单");
 
-            if (string.Equals(account.PaymentState, "已回款", StringComparison.OrdinalIgnoreCase))
-                return Fail("该车辆已回款，不能下单");
 
             return new StatusDto { Success = true };
         }
@@ -105,6 +120,38 @@ namespace JC.Core.Services.AppServices.Approval
                     ServeValidLastDateStr = x.ServeValidLastDate.Value.ToString("yyyy-MM-dd"),
                     Money = x.Money
                 }).ToListAsync();
+        }
+
+        public async Task<StatusDto> VerifyGpsRenewalProveDataAsync(string id, string value, string[] businessIdArray)
+        {
+            if (id.IsBlank() && value.IsBlank())
+                return Fail("请选择或者输入证明编号");
+
+            var query = _context.GpsRenewalProve.Where(x => !x.IsDeleted);
+            if (id.IsNotBlank())
+            {
+                query = query.Where(x => x.Id == id);
+            }
+            if (value.IsNotBlank())
+            {
+                query = query.Where(x => x.ProveNumber == value);
+            }
+
+            var prove = await query.FirstOrDefaultAsync();
+
+            if (prove == null)
+                return Fail("没找到该证明");
+
+            if (!businessIdArray.Contains(prove.BelongingBusinessId))
+                return Fail("该证明所属人不在你的权限范围内，不能下单");
+
+            if (prove.IsInvalidated)
+                return Fail("该证明已作废，不能下单");
+
+            if (string.Equals(prove.PaymentState, "已回款", StringComparison.OrdinalIgnoreCase))
+                return Fail("该证明已回款，不能下单");
+
+            return new StatusDto { Success = true };
         }
 
         public async Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId)
