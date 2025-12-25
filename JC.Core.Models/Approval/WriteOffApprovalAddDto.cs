@@ -6,10 +6,10 @@ namespace JC.Core.Models.Approval
     public class WriteOffApprovalAddDto
     {
         /// <summary>
-        /// 选择的挂账Id集合
+        /// 选择的Id集合
         /// </summary>
         [Required]
-        public List<string> InstallAccountIds { get; set; }
+        public List<string> SelectIds { get; set; }
 
         /// <summary>
         /// 销账原因

@@ -9,11 +9,15 @@ namespace JC.Core.Interfaces.Approval
 {
     public interface IWriteOffApprovalService
     {
-        Task<StatusDto> StartAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
+        Task<StatusDto> SubmitInstallWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
+
+        Task<StatusDto> SubmitGpsRenewalProveWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
 
         Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId);
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
+
+        Task<StatusDto> VerifyInstallAccountsDataAsync(string id, string[] businessIdArray);
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray);
 

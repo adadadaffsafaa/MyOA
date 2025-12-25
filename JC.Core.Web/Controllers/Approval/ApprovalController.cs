@@ -57,7 +57,7 @@ namespace JC.Core.Web.Controllers.Approval
         {
             WriteOffApprovalAddDto dto = new()
             {
-                InstallAccountIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
+                SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
                 Reason = reason,
             };
             // 复用新增页的View，只是多了初始化数据
@@ -70,7 +70,17 @@ namespace JC.Core.Web.Controllers.Approval
         public async Task<IActionResult> SubmitInstallWriteOff([FromBody] WriteOffApprovalAddDto dto)
         {
             var businessIdArray = await InitFilters().ConfigureAwait(false);
-            var result = await _writeOffApprovalService.StartAsync(dto, businessIdArray);
+            var result = await _writeOffApprovalService.SubmitInstallWriteOffAsync(dto, businessIdArray);
+            return Json(result);
+        }
+
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("续费证明销账-提交")]
+        public async Task<IActionResult> SubmitGpsRenewalProveWriteOff([FromBody] WriteOffApprovalAddDto dto)
+        {
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.SubmitGpsRenewalProveWriteOffAsync(dto, businessIdArray);
             return Json(result);
         }
 
@@ -81,6 +91,16 @@ namespace JC.Core.Web.Controllers.Approval
         {
             var businessIdArray = await InitFilters().ConfigureAwait(false);
             var result = await _writeOffApprovalService.GetAvailableInstallAccountsAsync(keyword, businessIdArray);
+            return Json(result);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("新装未回款销账-校验所选车辆是否符合")]
+        public async Task<IActionResult> VerifyInstallAccountsData(string id)
+        {
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.VerifyInstallAccountsDataAsync(id, businessIdArray);
             return Json(result);
         }
 
@@ -104,7 +124,7 @@ namespace JC.Core.Web.Controllers.Approval
         {
             WriteOffApprovalAddDto dto = new()
             {
-                InstallAccountIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
+                SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
                 Reason = reason,
             };
             // 复用新增页的View，只是多了初始化数据

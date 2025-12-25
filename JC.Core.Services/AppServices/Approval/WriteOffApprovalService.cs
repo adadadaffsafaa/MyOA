@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using JC.Core.Data;
 using JC.Core.Data.Entity;
+using JC.Core.Data.Entity.Prove;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
@@ -29,6 +30,7 @@ namespace JC.Core.Services.AppServices.Approval
         private readonly ICurrentUser _currentUser;
         private readonly WorkflowGatewayClient _workflowClient;
         private readonly ILog _log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(WriteOffApprovalService));
+        StatusDto Fail(string message) => new StatusDto { Success = false, Message = message };
 
         public WriteOffApprovalService(MySQLContext context, GatewayApiClient gateway, ICurrentUser currentUser, WorkflowGatewayClient workflowClient)
         {
@@ -61,6 +63,25 @@ namespace JC.Core.Services.AppServices.Approval
                     ReceivedAmount = x.ReceivedAmount,
                     NotReceivedAmount = x.NotReceivedAmount
                 }).ToListAsync();
+        }
+
+        public async Task<StatusDto> VerifyInstallAccountsDataAsync(string id, string[] businessIdArray)
+        {
+            var account = await _context.InstallAccount.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+
+            if (account == null)
+                return Fail("没找到该车辆");
+
+            if (!businessIdArray.Contains(account.BelongingBusinessId))
+                return Fail("该车辆挂账所属人不在你的权限范围内，不能下单");
+
+            if (account.NotReceivedAmount <= 0)
+                return Fail("该车辆挂账未回金额不大于零，不能下单");
+
+            if (string.Equals(account.PaymentState, "已回款", StringComparison.OrdinalIgnoreCase))
+                return Fail("该车辆已回款，不能下单");
+
+            return new StatusDto { Success = true };
         }
 
         public async Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray)
@@ -138,9 +159,9 @@ namespace JC.Core.Services.AppServices.Approval
             };
         }
 
-        public async Task<StatusDto> StartAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
+        public async Task<StatusDto> SubmitInstallWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
         {
-            if (dto?.InstallAccountIds == null || !dto.InstallAccountIds.Any())
+            if (dto?.SelectIds == null || !dto.SelectIds.Any())
             {
                 return new StatusDto { Success = false, Message = "请先选择车牌" };
             }
@@ -151,7 +172,7 @@ namespace JC.Core.Services.AppServices.Approval
             }
 
             var installAccounts = await _context.InstallAccount
-                .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && dto.InstallAccountIds.Contains(x.Id) && x.NotReceivedAmount > 0 && x.PaymentState != "已回款")
+                .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && dto.SelectIds.Contains(x.Id) && x.NotReceivedAmount > 0 && x.PaymentState != "已回款")
                 .ToListAsync();
 
             if (!installAccounts.Any())
@@ -159,7 +180,7 @@ namespace JC.Core.Services.AppServices.Approval
                 return new StatusDto { Success = false, Message = "未找到符合条件的挂账记录" };
             }
 
-            var summary = BuildSummary(installAccounts);
+            var summary = BuildInstallWriteOffSummary(installAccounts);
             var correlationIdList = installAccounts.Select(x => x.Id).ToList();
             var bizNo = OaBizNo.NewWriteoffBizNo("OAXZ", null);
 
@@ -225,7 +246,94 @@ namespace JC.Core.Services.AppServices.Approval
             }
         }
 
-        private static string BuildSummary(IEnumerable<InstallAccountEntity> accounts)
+        public async Task<StatusDto> SubmitGpsRenewalProveWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
+        {
+            if (dto?.SelectIds == null || !dto.SelectIds.Any())
+            {
+                return new StatusDto { Success = false, Message = "请先选择证明" };
+            }
+
+            if (!_currentUser.IsAuthenticated)
+            {
+                return new StatusDto { Success = false, Message = "用户未认证" };
+            }
+
+            var gpsRenewalProves =await _context.GpsRenewalProve
+               .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && !x.IsInvalidated && x.PaymentState != "已回款")
+               .ToListAsync();
+
+            if (!gpsRenewalProves.Any())
+            {
+                return new StatusDto { Success = false, Message = "未找到符合条件的证明记录" };
+            }
+
+            var summary = BuildProveWriteOffSummary(gpsRenewalProves);
+            var correlationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
+            var bizNo = OaBizNo.NewWriteoffBizNo("OAXZ", null);
+
+            // 组装网关审批中心需要的变量
+            var variables = new Dictionary<string, object>
+            {
+                ["bizNo"] = bizNo,
+                ["summary"] = summary,
+                ["backapi"] = "approval/workflow/renewalProveWrite",
+                ["reason"] = dto.Reason,
+                ["correlationIdList"] = correlationIdList,
+
+                // 强烈建议附带：网关用来识别/审计/权限
+                ["initiatorSub"] = _currentUser.Sub,
+                ["initiatorName"] = _currentUser.PreferredUserName,
+                ["oaLoginUserId"] = _currentUser.LoginUserId,
+                ["orgId"] = _currentUser.OrgId,
+                ["orgName"] = _currentUser.OrgName
+            };
+
+            // 外层结构按网关实际 API 来
+            var payload = new
+            {
+                ProcessDefinitionKey = "renewal_prove_writeoff",
+                AppCode = "jcoa",
+                BizType = "RENEWAL_PROVE_WRITROFF",
+                BusinessKey = $"OA:RENEWAL_PROVE_WRITROFF:{ Guid.NewGuid().ToString("N")}",
+                variables
+            };
+
+            try
+            {
+                // 由 GatewayApiClient 自动加 Authorization: Bearer {access_token}
+                var response = await _gateway.PostAsJsonAsync("/api/workflow/processes/start", payload, CancellationToken.None);
+
+                if (!response.IsSuccessStatusCode)
+
+                {
+                    var body = await response.Content.ReadAsStringAsync();
+                    _log.Error($"发起销账审批失败: {(int)response.StatusCode} {response.ReasonPhrase}\n{body}");
+                    return new StatusDto
+                    {
+                        Success = false,
+                        Message = $"提交失败：{response.StatusCode}"
+                    };
+                }
+
+                return new StatusDto
+                {
+                    Success = true,
+                    Message = "提交成功",
+                    Data = bizNo
+                };
+            }
+            catch (Exception ex)
+            {
+                _log.Error($"发起销账审批失败: {ex.Message}", ex);
+                return new StatusDto
+                {
+                    Success = false,
+                    Message = $"发起审批失败：{ex.Message}"
+                };
+            }
+        }
+
+        private static string BuildInstallWriteOffSummary(IEnumerable<InstallAccountEntity> accounts)
         {
             var sb = new StringBuilder();
 
@@ -247,6 +355,23 @@ namespace JC.Core.Services.AppServices.Approval
                 }
 
                 sb.AppendLine(); // 分组间增加空行
+            }
+
+            return sb.ToString().Trim(); // 返回最终的总结，去除结尾多余的换行
+        }
+
+        private static string BuildProveWriteOffSummary(IEnumerable<GpsRenewalProveEntity> accounts)
+        {
+            var sb = new StringBuilder();
+
+            foreach (var item in accounts)
+            {
+                var serveValidStartDate = item.ServeValidStartDate?.ToString("yyyy-MM-dd") ?? "";
+                var serveValidLastDate = item.ServeValidLastDate?.ToString("yyyy-MM-dd") ?? "";
+                var money = item.Money?.ToString("0.##") ?? "0";
+
+                // 按照要求的格式拼接每一行
+                sb.AppendLine($"{item.CarNum}-编号：{item.ProveNumber}-金额：{money}-服务时间：{serveValidStartDate}-{serveValidLastDate}");
             }
 
             return sb.ToString().Trim(); // 返回最终的总结，去除结尾多余的换行
