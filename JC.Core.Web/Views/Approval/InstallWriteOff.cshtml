@@ -114,6 +114,13 @@
 </div>
 
 @section scripts{
+    @if (Model != null)
+    {
+        <script type="text/javascript">
+            // 传递模型数据给JavaScript
+            window.initialModelData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
+        </script>
+    }
     <environment names="Development">
         <script src="~/js/plugins/select2/js/select2.js" asp-append-version="true"></script>
         <script src="~/js/page/Approval/InstallWriteOff.js" asp-append-version="true"></script>

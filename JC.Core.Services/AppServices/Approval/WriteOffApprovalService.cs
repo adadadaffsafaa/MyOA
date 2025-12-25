@@ -63,6 +63,29 @@ namespace JC.Core.Services.AppServices.Approval
                 }).ToListAsync();
         }
 
+        public async Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray)
+        {
+            var query = _context.GpsRenewalProve
+                .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && !x.IsInvalidated && x.PaymentState != "已回款");
+
+            if (keyword.IsNotBlank())
+            {
+                query = query.Where(x => x.CarNum.Contains(keyword) || x.ProveNumber.Contains(keyword));
+            }
+
+            return await query.OrderByDescending(x => x.CreateDateTime)
+                .Take(20)
+                .Select(x => new WriteOffApprovalCarOptionDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    ProveNumber = x.ProveNumber,
+                    ServeValidStartDateStr = x.ServeValidStartDate.Value.ToString("yyyy-MM-dd"),
+                    ServeValidLastDateStr = x.ServeValidLastDate.Value.ToString("yyyy-MM-dd"),
+                    Money = x.Money
+                }).ToListAsync();
+        }
+
         public async Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId)
         {
             if (filters == null)
@@ -103,6 +126,7 @@ namespace JC.Core.Services.AppServices.Approval
                 Summary = item.Variables.Summary,
                 SummaryExt = item.Variables.Summary.Length > 10 ? item.Variables.Summary[..10] + "..." : item.Variables.Summary,
                 ApproveComment = item.Variables.ApproveComment,
+                CorrelationIdListStr = item.Variables.CorrelationIdList,
             }).ToList();
 
             return new PagedResult<WriteOffApprovalDto>
@@ -284,6 +308,49 @@ namespace JC.Core.Services.AppServices.Approval
         public Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto)
         {
             throw new NotImplementedException();
+        }
+
+        public async Task<StatusDto> DeleteAsync(string processInstanceId)
+        {
+            StatusDto statusDto = new();
+            if (!_currentUser.IsAuthenticated)
+            {
+                return new StatusDto { Success = false, Message = "用户未认证" };
+            }
+
+            try
+            {
+                var path = $"/api/workflow/center/processes/{processInstanceId}/cancel";
+
+                // 由 GatewayApiClient 自动加 Authorization: Bearer {access_token}
+                var response = await _gateway.PostAsJsonAsync(path, null, CancellationToken.None);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var body = await response.Content.ReadAsStringAsync();
+                    _log.Error($"删除失败: {(int)response.StatusCode} {response.ReasonPhrase}\n{body}");
+                    return new StatusDto
+                    {
+                        Success = false,
+                        Message = $"删除失败：{response.StatusCode}"
+                    };
+                }
+
+                return new StatusDto
+                {
+                    Success = true,
+                    Message = "删除成功"
+                };
+            }
+            catch (Exception ex)
+            {
+                _log.Error($"删除失败: {ex.Message}", ex);
+                return new StatusDto
+                {
+                    Success = false,
+                    Message = $"删除失败：{ex.Message}"
+                };
+            }
         }
     }
 }

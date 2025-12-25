@@ -5,6 +5,11 @@ $(document).ready(function () {
     initCarNumsSelect();
     // 初始化已选择车牌号显示
     updateCarNumsDisplay();
+    
+    // 如果有初始模型数据，进行初始化
+    if (window.initialModelData) {
+        initializeFromModel();
+    }
 
     $("#btnSubmit").click(function () {
         submitApproval();
@@ -530,6 +535,117 @@ function submitApproval() {
             layer.msg(errorMsg, { icon: 2 });
         }
     });
+}
+
+// 从模型数据初始化表单
+function initializeFromModel() {
+    var modelData = window.initialModelData;
+    if (!modelData) {
+        return;
+    }
+    
+    // 填充销账原因
+    if (modelData.Reason) {
+        $("#Reason").val(modelData.Reason);
+    }
+    
+    // 如果有安装账户ID列表，需要加载账户信息
+    if (modelData.InstallAccountIds && Array.isArray(modelData.InstallAccountIds) && modelData.InstallAccountIds.length > 0) {
+        loadInstallAccountsByIds(modelData.InstallAccountIds);
+    }
+}
+
+// 根据ID列表加载安装账户信息
+function loadInstallAccountsByIds(accountIds) {
+    if (!accountIds || accountIds.length === 0) {
+        return;
+    }
+    
+    var loadedCount = 0;
+    var failedCount = 0;
+    var totalCount = accountIds.length;
+    
+    // 逐个加载账户信息
+    accountIds.forEach(function(accountId) {
+        if (!accountId) {
+            loadedCount++;
+            checkLoadComplete();
+            return;
+        }
+        
+        // 通过ID搜索账户（GetInstallAccounts API支持通过keyword搜索）
+        $.ajax({
+            url: '/Approval/GetInstallAccounts',
+            type: 'GET',
+            data: { keyword: accountId },
+            success: function (result) {
+                loadedCount++;
+                
+                if (result && Array.isArray(result) && result.length > 0) {
+                    // 查找精确匹配的账户ID
+                    var matchedAccount = null;
+                    for (var i = 0; i < result.length; i++) {
+                        var item = result[i];
+                        var itemId = item.id || item.Id || '';
+                        if (itemId === accountId) {
+                            matchedAccount = item;
+                            break;
+                        }
+                    }
+                    
+                    if (matchedAccount) {
+                        // 检查是否已存在
+                        var exists = selectedInstallAccounts.some(function(item) {
+                            return item.id === accountId;
+                        });
+                        
+                        if (!exists) {
+                            var carNum = matchedAccount.carNum || matchedAccount.CarNum || '';
+                            selectedInstallAccounts.push({
+                                id: accountId,
+                                carNum: carNum,
+                                carType: matchedAccount.carType || matchedAccount.CarType || '',
+                                installDate: matchedAccount.installDate || matchedAccount.InstallDate || '',
+                                notReceivedAmount: matchedAccount.notReceivedAmount || matchedAccount.NotReceivedAmount || 0
+                            });
+                        }
+                    } else {
+                        failedCount++;
+                    }
+                } else {
+                    failedCount++;
+                }
+                
+                checkLoadComplete();
+            },
+            error: function () {
+                loadedCount++;
+                failedCount++;
+                checkLoadComplete();
+            }
+        });
+    });
+    
+    // 检查是否所有账户都已加载完成
+    function checkLoadComplete() {
+        if (loadedCount >= totalCount) {
+            // 更新显示
+            updateCarNumsDisplay();
+            
+            // 重新初始化select2以刷新下拉列表（过滤已选择的）
+            if ($("#CarNums").data('select2')) {
+                $("#CarNums").select2('destroy');
+            }
+            initCarNumsSelect();
+            
+            // 显示加载结果
+            if (failedCount > 0) {
+                layer.msg('已加载 ' + (totalCount - failedCount) + ' 个账户，' + failedCount + ' 个加载失败', { icon: 1 });
+            } else {
+                layer.msg('已加载 ' + totalCount + ' 个账户', { icon: 1, time: 1500 });
+            }
+        }
+    }
 }
 
 

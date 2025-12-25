@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using JC.Core.Infrastructure.Extentions;
@@ -9,6 +10,7 @@ using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 
 namespace JC.Core.Web.Controllers.Approval
 {
@@ -44,9 +46,22 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("新装未回款销账-新增页")]
-        public IActionResult InstallWriteOff()
+        public IActionResult InstallWriteOff(WriteOffApprovalAddDto dto = null)
         {
-            return View();
+            return View(dto);
+        }
+
+        [IgnoreRightFilter]
+        [Description("新装未回款销账-重新发起页")]
+        public IActionResult InstallWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string reason)
+        {
+            WriteOffApprovalAddDto dto = new()
+            {
+                InstallAccountIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
+                Reason = reason,
+            };
+            // 复用新增页的View，只是多了初始化数据
+            return View("InstallWriteOff", dto);
         }
 
         [HttpPost]
@@ -66,6 +81,43 @@ namespace JC.Core.Web.Controllers.Approval
         {
             var businessIdArray = await InitFilters().ConfigureAwait(false);
             var result = await _writeOffApprovalService.GetAvailableInstallAccountsAsync(keyword, businessIdArray);
+            return Json(result);
+        }
+
+        [IgnoreRightFilter]
+        [Description("续费证明销账-列表页")]
+        public IActionResult GpsRenewalProveWriteOffList()
+        {
+            return View();
+        }
+
+        [IgnoreRightFilter]
+        [Description("续费证明销账-新增页")]
+        public IActionResult GpsRenewalProveWriteOff(WriteOffApprovalAddDto dto = null)
+        {
+            return View(dto);
+        }
+
+        [IgnoreRightFilter]
+        [Description("续费证明销账-重新发起页")]
+        public IActionResult GpsRenewalProveWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string reason)
+        {
+            WriteOffApprovalAddDto dto = new()
+            {
+                InstallAccountIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
+                Reason = reason,
+            };
+            // 复用新增页的View，只是多了初始化数据
+            return View("GpsRenewalProveWriteOff", dto);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("续费证明-可选车牌列表")]
+        public async Task<IActionResult> GetGpsRenewalProve(string keyword)
+        {
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.GetAvailableGpsRenewalProveAsync(keyword, businessIdArray);
             return Json(result);
         }
 
@@ -152,6 +204,21 @@ namespace JC.Core.Web.Controllers.Approval
             var result = await _writeOffApprovalService.InstallWriteCallbackAsync(dto);
 
             return Ok(new { ok = result.Success, eventId = dto.EventId });
+        }
+
+
+        /// <summary>
+        /// 删除操作
+        /// </summary>
+        /// <param name="processInstanceId">processInstanceId</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("删除操作")]
+        public async Task<IActionResult> Delete(string processInstanceId)
+        {
+            var result = await _writeOffApprovalService.DeleteAsync(processInstanceId).ConfigureAwait(false);
+
+            return Json(result);
         }
     }
 }

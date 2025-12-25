@@ -15,8 +15,12 @@ namespace JC.Core.Interfaces.Approval
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
 
+        Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray);
+
         Task<List<WorkflowTimelineItemDto>> GetTimelineAsync(string processInstanceId);
 
         Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto);
+
+        Task<StatusDto> DeleteAsync(string processInstanceId);
     }
 }

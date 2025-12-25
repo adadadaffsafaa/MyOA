@@ -20,6 +20,7 @@ namespace JC.Core.Models.Approval
         public string CurrentStepName { get; set; }
         public string CurrentAssignees { get; set; }
         public List<string> CorrelationIdList { get; set; }
+        public string CorrelationIdListStr { get; set; }
         public bool CanCancel { get; set; }
         public DateTime CreateDateTime { get; set; }
 

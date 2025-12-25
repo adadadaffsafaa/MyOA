@@ -1398,6 +1398,22 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/WriteOffBase.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Approval/WriteOffBase.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Approval/GpsRenewalProveWriteOff.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Approval/GpsRenewalProveWriteOff.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Approval/InstallWriteOffList.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/InstallWriteOffList.js"

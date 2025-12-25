@@ -1,0 +1,128 @@
+@model JC.Core.Models.Approval.WriteOffApprovalAddDto
+@{
+    ViewBag.Title = "续费证明核销-发起";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    /* 车牌录入方式面板样式优化 */
+    .panel-primary .panel-heading,
+    .panel-info .panel-heading {
+        border-radius: 0;
+    }
+    .panel-primary,
+    .panel-info {
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    /* 已选择车牌号标签样式 */
+    #selectedCarNumsList label {
+        display: block;
+        margin-bottom: 10px;
+    }
+    /* 警告提示框样式 */
+    .alert-warning {
+        border-radius: 4px;
+    }
+    /* 错误边框样式 */
+    .error-border {
+        border-color: #ed5565 !important;
+        box-shadow: 0 0 5px rgba(237, 85, 101, 0.3) !important;
+    }
+</style>
+
+<div class="wrapper wrapper-content animated fadeInRight">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox float-e-margins">
+                <div class="ibox-title">
+                    <h5>续费证明核销</h5>
+                </div>
+                <div class="ibox-content">
+                    @using (Html.BeginForm("SubmitRenewalWriteOff", "Approval", FormMethod.Post, new { @class = "form-horizontal", id = "approvalForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="ProveIds" name="ProveIds" />
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">选择方式</label>
+                            <div class="col-sm-9">
+                                <span class="help-block m-b-none" style="margin-bottom: 15px;">仅显示属于当前用户、未回款的续费证明</span>
+
+                                <!-- 批量输入 -->
+                                <div class="panel panel-primary" style="margin-bottom: 20px; border: 2px solid #337ab7;">
+                                    <div class="panel-heading" style="background-color: #337ab7; color: #fff; padding: 10px 15px;">
+                                        <h4 class="panel-title" style="margin: 0; font-size: 14px; font-weight: bold;">
+                                            <i class="fa fa-keyboard-o"></i> 批量输入证明编号
+                                        </h4>
+                                    </div>
+                                    <div class="panel-body" style="padding: 15px;">
+                                        <p class="text-muted" style="margin-bottom: 10px; font-size: 13px;">
+                                            <i class="fa fa-info-circle"></i> 支持用逗号、换行或空格分隔多个编号
+                                        </p>
+                                        <textarea id="batchProveInput" class="form-control" rows="4" placeholder="例如：&#10;PROVE123,PROVE456&#10;或每行一个证明编号"></textarea>
+                                        <button type="button" class="btn btn-primary" style="margin-top: 10px;" onclick="window.__writeOffInstance.batchAdd()">
+                                            <i class="fa fa-plus-circle"></i> 批量添加证明
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 下拉选择 -->
+                                <div class="panel panel-info" style="margin-bottom: 20px; border: 2px solid #5bc0de;">
+                                    <div class="panel-heading" style="background-color: #5bc0de; color: #fff; padding: 10px 15px;">
+                                        <h4 class="panel-title" style="margin: 0; font-size: 14px; font-weight: bold;">
+                                            <i class="fa fa-list"></i> 从列表选择（选中后自动添加）
+                                        </h4>
+                                    </div>
+                                    <div class="panel-body" style="padding: 15px;">
+                                        <p class="text-muted" style="margin-bottom: 10px; font-size: 13px;">
+                                            <i class="fa fa-info-circle"></i> 只能选择属于当前用户、未回款的续费证明
+                                        </p>
+                                        <select id="ProveSelect" name="ProveSelect" class="form-control" style="width: 100%;"></select>
+                                    </div>
+                                </div>
+
+                                <!-- 已选择证明 -->
+                                <div id="selectedProveList" style="margin-top: 20px;">
+                                    <label style="font-size: 14px; font-weight: bold; color: #333; margin-bottom: 10px;">
+                                        <i class="fa fa-check-circle"></i> 已选择证明编号：<span class="red">*</span>
+                                        <span id="selectedProveCount" style="color: #5cb85c; font-weight: normal; margin-left: 10px;">(0个)</span>
+                                    </label>
+                                    <div id="proveContainer" style="margin-top: 8px; min-height: 60px; padding: 15px; border: 2px solid #ddd; border-radius: 4px; background: #f9f9f9;">
+                                        <div style="color: #999; font-style: italic; text-align: center;">暂无选择的证明</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">核销原因<span class="red">*</span></label>
+                            <div class="col-sm-9">
+                                <textarea id="Reason" name="Reason" class="form-control" rows="4" placeholder="请输入核销原因" maxlength="500" required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="hr-line-dashed"></div>
+                        <div class="form-group">
+                            <div class="col-sm-4 col-sm-offset-2">
+                                <button id="btnSubmit" class="btn btn-primary" type="button"><i class="fa fa-check"></i> 提交审批</button>
+                                <button id="btnClose" class="btn btn-white" type="button">关闭</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/plugins/select2/js/select2.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/WriteOffBase.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/GpsRenewalProveWriteOff.js" asp-append-version="true"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/page/Approval/WriteOffBase.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/GpsRenewalProveWriteOff.min.js" asp-append-version="true"></script>
+    </environment>
+}
