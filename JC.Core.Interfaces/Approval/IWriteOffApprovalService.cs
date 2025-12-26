@@ -13,7 +13,7 @@ namespace JC.Core.Interfaces.Approval
 
         Task<StatusDto> SubmitGpsRenewalProveWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
 
-        Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId);
+        Task<PagedResult<StartedTaskItem>> SearchAsync(WriteOffApprovalFilters filters, string userId);
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
 

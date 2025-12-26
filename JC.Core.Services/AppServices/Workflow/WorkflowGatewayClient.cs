@@ -1,5 +1,7 @@
-﻿using JC.Core.Models.Workflow;
+﻿using JC.Core.Infrastructure;
+using JC.Core.Models.Workflow;
 using JC.Core.Services.AppServices.Keycloak;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
@@ -86,22 +88,22 @@ namespace JC.Core.Services.AppServices.Workflow
         /// 查询“我发起的流程”（started）
         /// GET /api/workflow/tasks/started?appCode=...&page=...&pageSize=...
         /// </summary>
-        public Task<List<StartedTaskItem>?> GetStartedTasksAsync(
-            string appCode,
-            string bizType,
-            int page,
-            int pageSize,
+        public Task<PagedResult<StartedTaskItem>?> GetStartedTasksAsync(
+            string? processDefinitionKey = null,
+            int status = 0,
+            int page = 1,
+            int pageSize = 20,
             CancellationToken ct = default)
         {
             // 你的真实路径
             var path = $"{_opt.WorkflowPrefix.TrimEnd('/')}/tasks/started";
 
-            return _api.GetFromJsonAsync<List<StartedTaskItem>>(
+            return _api.GetFromJsonAsync<PagedResult<StartedTaskItem>>(
                 path,
                 new Dictionary<string, string?>
                 {
-                    ["appCode"] = appCode,
-                    ["bizType"] = bizType,
+                    ["processDefinitionKey"] = processDefinitionKey,
+                    ["status"] = status.ToString(),
                     ["page"] = page.ToString(),
                     ["pageSize"] = pageSize.ToString()
                 },

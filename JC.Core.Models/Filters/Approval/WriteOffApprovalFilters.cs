@@ -10,9 +10,19 @@ namespace JC.Core.Models.Approval
         public string ProcessDefinitionKey { get; set; }
 
         /// <summary>
-        /// 状态
+        /// 状态 NotFound = 0, Running = 1,Finished = 2,Suspended = 3,Canceled = 4
         /// </summary>
-        public string Status { get; set; }
+        public int Status { get; set; } = 0;
+
+        /// <summary>
+        /// 页数
+        /// </summary>
+        int page { get; set;  } = 1;
+
+        /// <summary>
+        /// 记录数
+        /// </summary>
+        int pageSize { get;set;  } = 20;
     }
 }
 

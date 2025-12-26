@@ -154,56 +154,20 @@ namespace JC.Core.Services.AppServices.Approval
             return new StatusDto { Success = true };
         }
 
-        public async Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId)
+        public async Task<PagedResult<StartedTaskItem>> SearchAsync(WriteOffApprovalFilters filters, string userId)
         {
             if (filters == null)
             {
-                return new PagedResult<WriteOffApprovalDto>(1, 0);
+                return new PagedResult<StartedTaskItem>(1, 0);
             }
 
             if (!_currentUser.IsAuthenticated)
             {
-                return new PagedResult<WriteOffApprovalDto>(1, 0);
+                return new PagedResult<StartedTaskItem>(1, 0);
             }
 
-            var started = await _workflowClient.GetStartedTasksAsync("jcoa", filters.ProcessDefinitionKey, filters.page, filters.rows, CancellationToken.None);
-
-            if (started == null)
-            {
-                return new PagedResult<WriteOffApprovalDto>
-                {
-                    rows = new List<WriteOffApprovalDto>(),
-                    records = 0,
-                    page = filters.page,
-                    pagesize = filters.rows
-                };
-            }
-
-            // 将 StartedTaskItem 映射到 WriteOffApprovalDto
-            var dtos = started.Select(item => new WriteOffApprovalDto
-            {
-                Id = item.ProcessInstanceId,
-                BizNo = item.BusinessKey,
-                ProcessInstanceId = item.ProcessInstanceId,
-                CreateDateTime = item.StartTime.DateTime,
-                Status = GetStatusString(item.Status, item.Variables.ApproveAction),
-                CurrentStepName = item.CurrentStepName,
-                CurrentAssignees = item.CurrentAssignees,
-                CanCancel = item.CanCancel,
-                Reason = item.Variables.Reason,
-                Summary = item.Variables.Summary,
-                SummaryExt = item.Variables.Summary.Length > 10 ? item.Variables.Summary[..10] + "..." : item.Variables.Summary,
-                ApproveComment = item.Variables.ApproveComment,
-                CorrelationIdListStr = item.Variables.CorrelationIdList,
-            }).ToList();
-
-            return new PagedResult<WriteOffApprovalDto>
-            {
-                rows = dtos,
-                records = started.Count,
-                page = filters.page,
-                pagesize = filters.rows
-            };
+            var result= await _workflowClient.GetStartedTasksAsync(filters.ProcessDefinitionKey,filters.Status, filters.page, filters.rows, CancellationToken.None);
+            return result;
         }
 
         public async Task<StatusDto> SubmitInstallWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
