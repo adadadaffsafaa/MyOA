@@ -21,12 +21,13 @@
     });
 
     // 提交按钮
-    $("#btnSubmitProve").click(function () {
+    $("#btnSubmit").click(function () {
         var reason = $("#Reason").val();
         __writeOffInstance.submit({
-            submitUrl: "/Approval/SubmitRenewalWriteOff",
+            submitUrl: "/Approval/SubmitGpsRenewalProveWriteOff",
+            hrefUrl: "/Approval/GpsRenewalProveWriteOffList",
             reason: reason,
-            btnId: "#btnSubmitProve",
+            btnId: "#btnSubmit",
             onSuccess: function () {
                 layer.msg("提交成功", { icon: 1 });
                 setTimeout(function () {
@@ -34,7 +35,7 @@
                         var index = parent.layer.getFrameIndex(window.name);
                         parent.layer.close(index);
                     } else {
-                        window.location.href = "/Approval/RenewalWriteOffList";
+                        window.location.href = "/Approval/GpsRenewalProveWriteOffList";
                     }
                 }, 800);
             },

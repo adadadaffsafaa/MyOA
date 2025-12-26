@@ -7,12 +7,7 @@ namespace JC.Core.Models.Approval
         /// <summary>
         /// 类型
         /// </summary>
-        public string BizType { get; set; }
-
-        /// <summary>
-        /// 申请人
-        /// </summary>
-        public string ApplicantName { get; set; }
+        public string ProcessDefinitionKey { get; set; }
 
         /// <summary>
         /// 状态

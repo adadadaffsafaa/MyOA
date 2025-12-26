@@ -26,6 +26,7 @@ $(document).ready(function () {
         var reason = $("#Reason").val();
         __writeOffInstance.submit({
             submitUrl: "/Approval/SubmitInstallWriteOff",
+            hrefUrl: "/Approval/InstallWriteOffList", 
             reason: reason,
             btnId: "#btnSubmit",
             onSuccess: function () {

@@ -251,11 +251,30 @@ WriteOffBase.prototype.submit = function (options) {
         data: JSON.stringify({ selectIds: ids, Reason: options.reason }),
         headers: { 'RequestVerificationToken': token },
         success: function (data) {
+            // 恢复按钮状态
             $btn.removeAttr("disabled").html(originalHtml);
+
             if (data.success) {
-                if (options.onSuccess) options.onSuccess(data);
+                layer.msg('提交成功', { icon: 1 });
+                setTimeout(function () {
+                    if (typeof parent !== 'undefined' && parent.layer) {
+                        try {
+                            var index = parent.layer.getFrameIndex(window.name);
+                            if (index !== undefined && index !== null) {
+                                parent.layer.close(index);
+                                if (parent.$ && parent.$("#table_list").length > 0) {
+                                    parent.$("#table_list").trigger("reloadGrid");
+                                }
+                                return;
+                            }
+                        } catch (e) {
+                            console.log('关闭layer窗口失败:', e);
+                        }
+                    }
+                    window.location.href = options.hrefUrl;
+                }, 800);
             } else {
-                if (options.onFail) options.onFail(data.message || "提交失败");
+                layer.msg(data.message || '提交失败', { icon: 2 });
             }
         },
         error: function () {

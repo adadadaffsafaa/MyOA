@@ -236,6 +236,19 @@ namespace JC.Core.Web.Controllers.Approval
             return Ok(new { ok = result.Success, eventId = dto.EventId });
         }
 
+        [HttpPost("approval/workflow/renewalProveWrite")]
+        [Authorize(Policy = "GatewayCallback")]
+        public async Task<IActionResult> RenewalProveWriteCallback([FromBody] WorkflowCallbackDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.EventId))
+                return BadRequest("EventId is required.");
+
+            var result = await _writeOffApprovalService.RenewalProveWriteCallbackAsync(dto);
+
+            return Ok(new { ok = result.Success, eventId = dto.EventId });
+        }
+
+
 
         /// <summary>
         /// 删除操作

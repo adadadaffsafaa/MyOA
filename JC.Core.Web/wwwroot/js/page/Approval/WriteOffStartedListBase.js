@@ -2,7 +2,6 @@
 
     function getFilters() {
         return {
-            ApplicantName: $("#ApplicantName").val(),
             Status: $("#Status").val()
         };
     }
@@ -99,7 +98,7 @@
             frozen: true,
             rownumbers: true,
             rownumWidth: 60,
-            url: '/Approval/GetStartedList?BizType=' + config.bizType,
+            url: '/Approval/GetStartedList?processDefinitionKey=' + config.processDefinitionKey,
             colNames: [
                 '操作', '状态', '创建时间', '当前审批阶段',
                 '审批人', '审批意见', '内容', '内容缩写',

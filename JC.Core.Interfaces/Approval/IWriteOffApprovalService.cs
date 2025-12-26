@@ -27,6 +27,8 @@ namespace JC.Core.Interfaces.Approval
 
         Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto);
 
+        Task<StatusDto> RenewalProveWriteCallbackAsync(WorkflowCallbackDto dto);
+
         Task<StatusDto> DeleteAsync(string processInstanceId);
     }
 }

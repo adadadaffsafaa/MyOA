@@ -166,7 +166,7 @@ namespace JC.Core.Services.AppServices.Approval
                 return new PagedResult<WriteOffApprovalDto>(1, 0);
             }
 
-            var started = await _workflowClient.GetStartedTasksAsync("jcoa", filters.BizType, filters.page, filters.rows, CancellationToken.None);
+            var started = await _workflowClient.GetStartedTasksAsync("jcoa", filters.ProcessDefinitionKey, filters.page, filters.rows, CancellationToken.None);
 
             if (started == null)
             {
@@ -239,7 +239,7 @@ namespace JC.Core.Services.AppServices.Approval
             }
         
             var gpsRenewalProves =await _context.GpsRenewalProve
-               .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && !x.IsInvalidated && x.PaymentState != "已回款")
+               .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && dto.SelectIds.Contains(x.Id) && !x.IsInvalidated && x.PaymentState != "已回款")
                .ToListAsync();
 
             if (!gpsRenewalProves.Any())
@@ -251,8 +251,8 @@ namespace JC.Core.Services.AppServices.Approval
             dto.CorrelationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
             dto.BackApi = "approval/workflow/renewalProveWrite";
             dto.ProcessDefinitionKey = "renewal_prove_writeoff";
-            dto.BizType = "RENEWAL_PROVE_WRITROFF";
-            dto.BusinessKey = $"OA:RENEWAL_PROVE_WRITROFF:{ Guid.NewGuid().ToString("N")}";
+            dto.BizType = "RENEWAL_PROVE_WRITEOFF";
+            dto.BusinessKey = $"OA:RENEWAL_PROVE_WRITEOFF:{ Guid.NewGuid().ToString("N")}";
             return await SubmitWriteOffAsync(dto);
         }
 
@@ -418,6 +418,7 @@ namespace JC.Core.Services.AppServices.Approval
                         "REJECT" => "拒绝",
                         _ => "完成（状态不明）"
                     },
+                3 => "取消",
                 _ => "挂起审批流"
             };
 
@@ -425,6 +426,11 @@ namespace JC.Core.Services.AppServices.Approval
         }
 
         public Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<StatusDto> RenewalProveWriteCallbackAsync(WorkflowCallbackDto dto)
         {
             throw new NotImplementedException();
         }
