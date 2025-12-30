@@ -94,12 +94,13 @@
 
         var gridConfig = {
             title: config.listTitle,
-            shrinkToFit: false,
-            autowidth: true,
+            shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+            autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+            autoScroll: false,
             frozen: true,
-            rownumbers: true,
-            rownumWidth: 60,
+            rowList: [10, 15, 20, 25, 30, 40, 50, 500],
             url: '/Approval/GetStartedList?processDefinitionKey=' + config.processDefinitionKey,
+            postData: getFilters(),
             colNames: [
                 '操作', '状态', '创建时间', '当前审批阶段',
                 '审批人', '审批意见', '内容', '内容缩写',
@@ -160,7 +161,10 @@
 
         JucheapGrid.Load(gridConfig);
         $("#table_list").setGridHeight($(window).height() * 0.7);
+        //冻结列
         $("#table_list").jqGrid('setFrozenColumns');
+        $(".frozen-div").css("top", "0px");
+        $(".frozen-bdiv").css("top", "38.5px");
 
         // 暴露给 grid 内 onclick 使用
         WriteOffStartedList.view = viewTimeline;
