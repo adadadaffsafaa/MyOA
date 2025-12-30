@@ -88,7 +88,7 @@ namespace JC.Core.Services.AppServices.Workflow
         /// 查询“我发起的流程”（started）
         /// GET /api/workflow/tasks/started?appCode=...&page=...&pageSize=...
         /// </summary>
-        public Task<PagedResult<StartedTaskItem>?> GetStartedTasksAsync(
+        public Task<ApiPagedResult<StartedTaskItem>?> GetStartedTasksAsync(
             string? processDefinitionKey = null,
             int status = 0,
             int page = 1,
@@ -98,7 +98,7 @@ namespace JC.Core.Services.AppServices.Workflow
             // 你的真实路径
             var path = $"{_opt.WorkflowPrefix.TrimEnd('/')}/tasks/started";
 
-            return _api.GetFromJsonAsync<PagedResult<StartedTaskItem>>(
+            return _api.GetFromJsonAsync<ApiPagedResult<StartedTaskItem>>(
                 path,
                 new Dictionary<string, string?>
                 {

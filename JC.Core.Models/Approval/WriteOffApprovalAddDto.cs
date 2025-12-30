@@ -12,6 +12,12 @@ namespace JC.Core.Models.Approval
         public List<string> SelectIds { get; set; }
 
         /// <summary>
+        /// 审批意见
+        /// </summary>
+        [Required]
+        public string ApproveComment { get; set; }
+
+        /// <summary>
         /// 销账原因
         /// </summary>
         [Required]

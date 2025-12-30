@@ -85,18 +85,18 @@ function renderTimeline(data) {
         }
 
         // 发起申请节点展示提交概要与原因
-        if (isInitiator && item.variables) {
-            if (item.variables.summary) {
-                html += '<div class="timeline-approve-comment"><i class="fa fa-file-text-o"></i>' + formatMultiline("内容：\r\n" + item.variables.summary) + '</div>';
+        if (isInitiator && item.transVariables) {
+            if (item.transVariables.summary) {
+                html += '<div class="timeline-approve-comment"><i class="fa fa-file-text-o"></i>' + formatMultiline("内容：\r\n" + item.transVariables.summary) + '</div>';
             }
-            if (item.variables.reason) {
-                html += '<div class="timeline-approve-comment"><i class="fa fa-info-circle"></i> 原因：' + formatMultiline(item.variables.reason) + '</div>';
+            if (item.transVariables.reason) {
+                html += '<div class="timeline-approve-comment"><i class="fa fa-info-circle"></i> 原因：' + formatMultiline(item.transVariables.reason) + '</div>';
             }
         }
 
         // 判断approveAction，如果是"REJECT"或"APPROVE"，展示对应的审批评论
-        if (!isInitiator && item.variables) {
-            var approveComment = item.variables.approveComment;
+        if (!isInitiator && item.transVariables) {
+            var approveComment = item.transVariables.approveComment;
 
             // 展示审批评论
             if (approveComment) {
@@ -127,7 +127,7 @@ function getItemStatus(item) {
 
 function getStatusText(item) {
     // 获取审批状态文本（同意/拒绝），返回状态文本
-    var approveAction = item.variables ? item.variables.approveAction : null;
+    var approveAction = item.transVariables ? item.transVariables.approveAction : null;
 
     if (approveAction === 'REJECT') {
         return '拒绝';  // 红色背景
@@ -150,7 +150,7 @@ function getStatusText(item) {
 
 function getStatusClass(item) {
     // 获取当前节点状态对应的背景颜色类
-    var approveAction = item.variables ? item.variables.approveAction : null;
+    var approveAction = item.transVariables ? item.transVariables.approveAction : null;
 
     if (approveAction === 'REJECT') {
         return 'status-rejected';  // 红色背景

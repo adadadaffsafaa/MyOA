@@ -20,6 +20,17 @@
         }
     });
 
+    var initDataEl = document.getElementById("initData");
+    if (initDataEl) {
+        var ids = JSON.parse(initDataEl.getAttribute("data-ids"));
+        if (ids && ids.length) {
+            __writeOffInstance.initSelectedByIds(
+                ids,
+                "/Approval/GetGpsRenewalProveByIds"
+            );
+        }
+    }
+
     // 提交按钮
     $("#btnSubmit").click(function () {
         var reason = $("#Reason").val();

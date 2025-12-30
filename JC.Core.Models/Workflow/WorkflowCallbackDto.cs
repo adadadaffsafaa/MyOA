@@ -1,4 +1,5 @@
-﻿using System;
+﻿using JC.Core.Models.Approval;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,9 +27,10 @@ namespace JC.Core.Models.Workflow
         public string Outcome { get; set; } = default!;     // APPROVE/REJECT/...
         public bool ProcessEnded { get; set; }              // true/false
         public string Status { get; set; } = default!;      // APPROVED/REJECTED/IN_PROGRESS/CANCELED
+        public string UserId { get; set; } //审批人id
 
         public DateTimeOffset OccurredAt { get; set; }      // 回调发生时间（网关填 UTC）
 
-        public Dictionary<string, object?> Variables { get; set; } = new(); // 流程变量快照
+        public List<VariableItem>? Variables { get; set; }
     }
 }

@@ -46,18 +46,19 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("新装未回款销账-新增页")]
-        public IActionResult InstallWriteOff(WriteOffApprovalAddDto dto = null)
+        public IActionResult InstallWriteOff()
         {
-            return View(dto);
+            return View();
         }
 
         [IgnoreRightFilter]
         [Description("新装未回款销账-重新发起页")]
-        public IActionResult InstallWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string reason)
+        public IActionResult InstallWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string approveComment, string reason)
         {
             WriteOffApprovalAddDto dto = new()
             {
                 SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
+                ApproveComment = approveComment,
                 Reason = reason,
             };
             // 复用新增页的View，只是多了初始化数据
@@ -96,6 +97,16 @@ namespace JC.Core.Web.Controllers.Approval
 
         [HttpGet]
         [IgnoreRightFilter]
+        [Description("新装未回款销账-根据id集合查询车辆数据")]
+        public async Task<IActionResult> GetInstallAccountsByIds(List<string> ids)
+        {
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.GetInstallAccountsByIdsAsync(ids);
+            return Json(result);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
         [Description("新装未回款销账-校验所选车辆是否符合")]
         public async Task<IActionResult> VerifyInstallAccountsData(string id, string value)
         {
@@ -120,15 +131,25 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("续费证明销账-重新发起页")]
-        public IActionResult GpsRenewalProveWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string reason)
+        public IActionResult GpsRenewalProveWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string approveComment, string reason)
         {
             WriteOffApprovalAddDto dto = new()
             {
                 SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
+                ApproveComment = approveComment,
                 Reason = reason,
             };
             // 复用新增页的View，只是多了初始化数据
             return View("GpsRenewalProveWriteOff", dto);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("新装未回款销账-根据id集合查询证明数据")]
+        public async Task<IActionResult> GetGpsRenewalProveByIds(List<string> ids)
+        {
+            var result = await _writeOffApprovalService.GetGpsRenewalProveByIdsAsync(ids);
+            return Json(result);
         }
 
         [HttpGet]
@@ -224,7 +245,7 @@ namespace JC.Core.Web.Controllers.Approval
             return Json(new { success = true, data = result });
         }
 
-        [HttpPost("approval/workflow/installWrite")]
+        [HttpPost("approval/workflow/installwrite")]
         [Authorize(Policy = "GatewayCallback")]
         public async Task<IActionResult> InstallWriteCallback([FromBody] WorkflowCallbackDto dto)
         {
@@ -236,7 +257,7 @@ namespace JC.Core.Web.Controllers.Approval
             return Ok(new { ok = result.Success, eventId = dto.EventId });
         }
 
-        [HttpPost("approval/workflow/renewalProveWrite")]
+        [HttpPost("approval/workflow/renewalprovewrite")]
         [Authorize(Policy = "GatewayCallback")]
         public async Task<IActionResult> RenewalProveWriteCallback([FromBody] WorkflowCallbackDto dto)
         {
@@ -247,8 +268,6 @@ namespace JC.Core.Web.Controllers.Approval
 
             return Ok(new { ok = result.Success, eventId = dto.EventId });
         }
-
-
 
         /// <summary>
         /// 删除操作

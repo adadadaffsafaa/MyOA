@@ -1,27 +1,32 @@
 @model JC.Core.Models.Approval.WriteOffApprovalAddDto
+@using System.Text.Json
+
 @{
     ViewBag.Title = "新装未回款销账-发起";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
 
 <style>
-    /* 保留原样式 */
     .panel-primary .panel-heading,
     .panel-info .panel-heading {
         border-radius: 0;
     }
+
     .panel-primary,
     .panel-info {
         border-radius: 4px;
         overflow: hidden;
     }
+
     #selectedCarNumsList label {
         display: block;
         margin-bottom: 10px;
     }
+
     .alert-warning {
         border-radius: 4px;
     }
+
     .error-border {
         border-color: #ed5565 !important;
         box-shadow: 0 0 5px rgba(237, 85, 101, 0.3) !important;
@@ -35,76 +40,123 @@
                 <div class="ibox-title">
                     <h5>新装未回款销账</h5>
                 </div>
+
                 <div class="ibox-content">
+
+                    @if (!string.IsNullOrWhiteSpace(Model?.ApproveComment))
+                    {
+                        <div class="alert alert-warning">
+                            <strong>
+                                <i class="fa fa-comment"></i> 上一次审批意见
+                            </strong>
+                            <p style="margin-top:6px;white-space:pre-wrap;">
+                                @Model.ApproveComment
+                            </p>
+                        </div>
+                    }
+                    @if (Model?.SelectIds != null && Model.SelectIds.Any())
+                    {
+                        <div id="initData"
+                             data-ids='@Html.Raw(JsonSerializer.Serialize(Model.SelectIds))'>
+                        </div>
+                    }
+
                     @using (Html.BeginForm("", "", FormMethod.Post, new { @class = "form-horizontal", id = "approvalForm" }))
                     {
                         @Html.AntiForgeryToken()
+
                         <input type="hidden" id="InstallAccountIds" name="InstallAccountIds" />
+
                         <div class="form-group">
                             <label class="col-sm-2 control-label">车牌录入方式</label>
                             <div class="col-sm-9">
+
                                 <span class="help-block m-b-none" style="margin-bottom: 15px;">
                                     仅显示属于当前用户、未收金额大于0且未回款的挂账车辆
                                 </span>
-                                
-                                <!-- 批量输入 -->
+
                                 <div class="panel panel-primary" style="margin-bottom: 20px; border: 2px solid #337ab7;">
-                                    <div class="panel-heading" style="background-color: #337ab7; color: #fff; padding: 10px 15px;">
-                                        <h4 class="panel-title" style="margin: 0; font-size: 14px; font-weight: bold;">
+                                    <div class="panel-heading">
+                                        <h4 class="panel-title" style="font-size:14px;font-weight:bold;">
                                             <i class="fa fa-keyboard-o"></i> 方式一：批量输入车牌号
                                         </h4>
                                     </div>
-                                    <div class="panel-body" style="padding: 15px;">
-                                        <p class="text-muted" style="margin-bottom: 10px; font-size: 13px;">
-                                            <i class="fa fa-info-circle"></i> 支持用逗号、换行或空格分隔多个车牌号
+                                    <div class="panel-body">
+                                        <p class="text-muted">
+                                            <i class="fa fa-info-circle"></i>
+                                            支持逗号、换行或空格分隔
                                         </p>
-                                        <textarea id="batchCarNumInput" class="form-control" rows="4" placeholder="例如：琼A12345,琼B67890&#10;或每行一个车牌号：琼A12345&#10;琼B67890"></textarea>
-                                        <button type="button" id="btnBatchAddCarNums" class="btn btn-primary" style="margin-top: 10px;">
-                                            <i class="fa fa-plus-circle"></i> 批量添加车牌号
+
+                                        <textarea id="batchCarNumInput"
+                                                  class="form-control"
+                                                  rows="4"
+                                                  placeholder="琼A12345,琼B67890&#10;或一行一个车牌"></textarea>
+
+                                        <button type="button"
+                                                id="btnBatchAddCarNums"
+                                                class="btn btn-primary"
+                                                style="margin-top:10px;">
+                                            <i class="fa fa-plus-circle"></i> 批量添加
                                         </button>
                                     </div>
                                 </div>
 
-                                <!-- 下拉选择 -->
-                                <div class="panel panel-info" style="margin-bottom: 20px; border: 2px solid #5bc0de;">
-                                    <div class="panel-heading" style="background-color: #5bc0de; color: #fff; padding: 10px 15px;">
-                                        <h4 class="panel-title" style="margin: 0; font-size: 14px; font-weight: bold;">
+                                <div class="panel panel-info" style="border: 2px solid #5bc0de;">
+                                    <div class="panel-heading">
+                                        <h4 class="panel-title" style="font-size:14px;font-weight:bold;">
                                             <i class="fa fa-list"></i> 方式二：从列表选择
                                         </h4>
                                     </div>
-                                    <div class="panel-body" style="padding: 15px;">
-                                        <p class="text-muted" style="margin-bottom: 10px; font-size: 13px;">
-                                            <i class="fa fa-info-circle"></i> 只能选择属于当前用户、未收金额大于0且未回款的挂账车辆
-                                        </p>
-                                        <select id="CarNums" name="CarNums" class="form-control" style="width: 100%;"></select>
+                                    <div class="panel-body">
+                                        <select id="CarNums"
+                                                name="CarNums"
+                                                class="form-control"
+                                                style="width:100%;"></select>
                                     </div>
                                 </div>
 
-                                <!-- 已选择车牌号 -->
-                                <div id="selectedCarNumsList" style="margin-top: 20px;">
-                                    <label style="font-size: 14px; font-weight: bold; color: #333; margin-bottom: 10px;">
-                                        <i class="fa fa-check-circle"></i> 已选择的车牌号：<span class="red">*</span>
-                                        <span id="selectedCarNumsCount" style="color: #5cb85c; font-weight: normal; margin-left: 10px;">(0个)</span>
+                                <div id="selectedCarNumsList" style="margin-top:20px;">
+                                    <label style="font-weight:bold;">
+                                        <i class="fa fa-check-circle"></i>
+                                        已选择的车牌号
+                                        <span class="red">*</span>
+                                        <span id="selectedCarNumsCount"
+                                              style="margin-left:10px;color:#5cb85c;">(0个)</span>
                                     </label>
-                                    <div id="carNumsContainer" style="margin-top: 8px; min-height: 60px; padding: 15px; border: 2px solid #ddd; border-radius: 4px; background: #f9f9f9;">
-                                        <div style="color: #999; font-style: italic; text-align: center;">暂无选择的车牌号</div>
+
+                                    <div id="carNumsContainer"
+                                         style="min-height:60px;padding:15px;border:2px solid #ddd;border-radius:4px;background:#f9f9f9;">
+                                        <div style="color:#999;text-align:center;">暂无选择的车牌号</div>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">销账原因<span class="red">*</span></label>
+                            <label class="col-sm-2 control-label">
+                                销账原因<span class="red">*</span>
+                            </label>
                             <div class="col-sm-9">
-                                <textarea id="Reason" name="Reason" class="form-control" rows="4" placeholder="请输入销账原因" maxlength="500" required></textarea>
+                                <textarea id="Reason"
+                                          name="Reason"
+                                          class="form-control"
+                                          rows="4"
+                                          maxlength="500"
+                                          required>@Model?.Reason</textarea>
                             </div>
                         </div>
 
                         <div class="hr-line-dashed"></div>
+
                         <div class="form-group">
                             <div class="col-sm-4 col-sm-offset-2">
-                                <button id="btnSubmit" class="btn btn-primary" type="button"><i class="fa fa-check"></i> 提交审批</button>
-                                <button id="btnClose" class="btn btn-white" type="button">关闭</button>
+                                <button id="btnSubmit" type="button" class="btn btn-primary">
+                                    <i class="fa fa-check"></i> 提交审批
+                                </button>
+                                <button id="btnClose" type="button" class="btn btn-white">
+                                    关闭
+                                </button>
                             </div>
                         </div>
                     }
@@ -114,20 +166,14 @@
     </div>
 </div>
 
-@section scripts{
-    @if (Model != null)
-    {
-        <script type="text/javascript">
-            window.initialModelData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model));
-        </script>
-    }
+@section scripts {
     <environment names="Development">
-        <script src="~/js/plugins/select2/js/select2.js" asp-append-version="true"></script>
-        <script src="~/js/page/Approval/WriteOffBase.js" asp-append-version="true"></script>
-        <script src="~/js/page/Approval/InstallWriteOff.js" asp-append-version="true"></script>
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Approval/WriteOffBase.js"></script>
+        <script src="~/js/page/Approval/InstallWriteOff.js"></script>
     </environment>
     <environment names="Staging,Production">
-        <script src="~/js/page/Approval/WriteOffBase.min.js" asp-append-version="true"></script>
-        <script src="~/js/page/Approval/InstallWriteOff.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/WriteOffBase.min.js"></script>
+        <script src="~/js/page/Approval/InstallWriteOff.min.js"></script>
     </environment>
 }

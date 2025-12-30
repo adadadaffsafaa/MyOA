@@ -11,10 +11,12 @@ using JC.Core.Data.Entity.Prove;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.Approval;
 using JC.Core.Models.Approval;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Workflow;
+using JC.Core.Services.AppServices.Api.DingTalk;
 using JC.Core.Services.AppServices.Keycloak;
 using JC.Core.Services.AppServices.Workflow;
 using log4net;
@@ -29,15 +31,17 @@ namespace JC.Core.Services.AppServices.Approval
         private readonly GatewayApiClient _gateway;
         private readonly ICurrentUser _currentUser;
         private readonly WorkflowGatewayClient _workflowClient;
+        private readonly IDingTalkService _dingTalkService;
         private readonly ILog _log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(WriteOffApprovalService));
         StatusDto Fail(string message) => new StatusDto { Success = false, Message = message };
 
-        public WriteOffApprovalService(MySQLContext context, GatewayApiClient gateway, ICurrentUser currentUser, WorkflowGatewayClient workflowClient)
+        public WriteOffApprovalService(MySQLContext context, GatewayApiClient gateway, ICurrentUser currentUser, WorkflowGatewayClient workflowClient, IDingTalkService dingTalkService)
         {
             _context = context;
             _gateway = gateway;
             _currentUser = currentUser;
             _workflowClient = workflowClient;
+            _dingTalkService = dingTalkService;
         }
 
         public async Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray)
@@ -52,6 +56,25 @@ namespace JC.Core.Services.AppServices.Approval
 
             return await query.OrderByDescending(x => x.CreateDateTime)
                 .Take(20)
+                .Select(x => new WriteOffApprovalCarOptionDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    CostomerUnit = x.CostomerUnit,
+                    CarType = x.CarType,
+                    InstallDateStr = x.InstallDate.Value.ToString("yyyy-MM-dd"),
+                    ReceivableAmount = x.ReceivableAmount,
+                    ReceivedAmount = x.ReceivedAmount,
+                    NotReceivedAmount = x.NotReceivedAmount
+                }).ToListAsync();
+        }
+
+        public async Task<List<WriteOffApprovalCarOptionDto>> GetInstallAccountsByIdsAsync(List<string> ids)
+        {
+            var query = _context.InstallAccount
+                .Where(x => !x.IsDeleted && ids.Contains(x.Id) && x.NotReceivedAmount > 0 && x.PaymentState != "已回款");
+
+            return await query.OrderByDescending(x => x.CreateDateTime)
                 .Select(x => new WriteOffApprovalCarOptionDto
                 {
                     Id = x.Id,
@@ -97,6 +120,23 @@ namespace JC.Core.Services.AppServices.Approval
 
 
             return new StatusDto { Success = true };
+        }
+
+        public async Task<List<WriteOffApprovalCarOptionDto>> GetGpsRenewalProveByIdsAsync(List<string> ids)
+        {
+            var query = _context.GpsRenewalProve
+                .Where(x => !x.IsDeleted && ids.Contains(x.Id) && !x.IsInvalidated && x.PaymentState != "已回款");
+
+            return await query.OrderByDescending(x => x.CreateDateTime)
+               .Select(x => new WriteOffApprovalCarOptionDto
+               {
+                   Id = x.Id,
+                   CarNum = x.CarNum,
+                   ProveNumber = x.ProveNumber,
+                   ServeValidStartDateStr = x.ServeValidStartDate.Value.ToString("yyyy-MM-dd"),
+                   ServeValidLastDateStr = x.ServeValidLastDate.Value.ToString("yyyy-MM-dd"),
+                   Money = x.Money
+               }).ToListAsync();
         }
 
         public async Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray)
@@ -154,20 +194,71 @@ namespace JC.Core.Services.AppServices.Approval
             return new StatusDto { Success = true };
         }
 
-        public async Task<PagedResult<StartedTaskItem>> SearchAsync(WriteOffApprovalFilters filters, string userId)
+        public async Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId)
         {
             if (filters == null)
             {
-                return new PagedResult<StartedTaskItem>(1, 0);
+                return new PagedResult<WriteOffApprovalDto>(1, 0);
             }
 
             if (!_currentUser.IsAuthenticated)
             {
-                return new PagedResult<StartedTaskItem>(1, 0);
+                return new PagedResult<WriteOffApprovalDto>(1, 0);
             }
 
             var result= await _workflowClient.GetStartedTasksAsync(filters.ProcessDefinitionKey,filters.Status, filters.page, filters.rows, CancellationToken.None);
-            return result;
+
+            if (result.Total <= 0)
+            {
+                return new PagedResult<WriteOffApprovalDto>
+                {
+                    rows = new List<WriteOffApprovalDto>(),
+                    records = 0,
+                    page = filters.page,
+                    pagesize = filters.rows
+                };
+            }
+
+            // 将 StartedTaskItem 映射到 WriteOffApprovalDto
+            var dtos = result.Data.Select(item =>
+            {
+                var summary = item.Variables.GetString("summary");
+                var reason = item.Variables.GetString("reason");
+                var approveComment = item.Variables.GetString("approveComment");
+                var correlationIdList = item.Variables.GetString("correlationIdList");
+                var approveResult = item.Variables.GetString("approveResult");
+
+                return new WriteOffApprovalDto
+                {
+                    Id = item.Id,
+                    BizNo = item.BusinessKey,
+                    CreateDateTime = item.StartTime?.DateTime ?? DateTime.MinValue,
+
+                    Status = GetStatusString(item.Status, approveResult),
+
+                    CurrentStepName = item.CurrentStepName,
+                    CurrentAssignees = item.CurrentAssignees,
+                    CanCancel = item.CanCancel,
+
+                    Reason = reason,
+                    Summary = summary,
+
+                    SummaryExt = !string.IsNullOrEmpty(summary) && summary.Length > 10
+                        ? summary[..10] + "..."
+                        : summary,
+
+                    ApproveComment = approveComment,
+                    CorrelationIdListStr = correlationIdList
+                };
+            }).ToList();
+
+            return new PagedResult<WriteOffApprovalDto>
+            {
+                rows = dtos,
+                records = result.Total,
+                page = filters.page,
+                pagesize = filters.rows
+            };
         }
 
         public async Task<StatusDto> SubmitInstallWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
@@ -356,7 +447,26 @@ namespace JC.Core.Services.AppServices.Approval
                 var path = $"/api/workflow/center/processes/{processInstanceId}/timeline";
                 var timeline = await _gateway.GetFromJsonAsync<List<WorkflowTimelineItemDto>>(path, CancellationToken.None);
 
-                return timeline ?? new List<WorkflowTimelineItemDto>();
+                var dtos = timeline.Select(item =>
+                {
+                    return new WorkflowTimelineItemDto
+                    {
+                        TaskId = item.TaskId,
+                        StepCode = item.StepCode,
+                        TaskName = item.TaskName,
+                        AssigneeId = item.AssigneeId,
+                        AssigneeName = item.AssigneeName,
+                        StartTime = item.StartTime,
+                        EndTime = item.EndTime,
+                        // 原始变量保留
+                        Variables = item.Variables,
+
+                        // 关键：转换后的强类型变量
+                        TransVariables = BuildTransVariables(item.Variables)
+                    };
+                }).ToList();
+
+                return dtos ?? new List<WorkflowTimelineItemDto>();
             }
             catch (Exception ex)
             {
@@ -368,22 +478,23 @@ namespace JC.Core.Services.AppServices.Approval
         /// <summary>
         /// 将工作流状态码转换为状态字符串
         /// </summary>
-        private static string GetStatusString(int status, string approveResult)
+        private static string GetStatusString(ProcessRuntimeStatus status, string approveResult)
         {
             // 根据状态码映射基本状态
             string statusString = status switch
             {
-                0 => "找不到",
-                1 => "进行中",
-                2 => // 审批完成时需要进一步校验 approveResult
+                ProcessRuntimeStatus.NotFound => "找不到",
+                ProcessRuntimeStatus.Running => "进行中",
+                ProcessRuntimeStatus.Finished => // 审批完成时需要进一步校验 approveResult
                     approveResult switch
                     {
                         "APPROVE" => "同意",
                         "REJECT" => "拒绝",
                         _ => "完成（状态不明）"
                     },
-                3 => "取消",
-                _ => "挂起审批流"
+                ProcessRuntimeStatus.Suspended => "挂起",
+                ProcessRuntimeStatus.Canceled => "取消",
+                _ => "状态不明"
             };
 
             return statusString;
@@ -391,12 +502,156 @@ namespace JC.Core.Services.AppServices.Approval
 
         public Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto)
         {
-            throw new NotImplementedException();
+            return ExecuteWriteOffCallbackAsync(
+                dto,
+                8,
+                "新装未回款销账审批通过提醒",
+                "新装未回款销账审批拒绝提醒",
+                async ctx =>
+                {
+                    var ids = System.Text.Json.JsonSerializer.Deserialize<List<string>>(ctx.Variables.CorrelationIdList);
+
+                    var list = await ctx.Db.InstallAccount
+                        .Where(x => !x.IsDeleted &&
+                                    ids.Contains(x.Id) &&
+                                    x.NotReceivedAmount > 0 &&
+                                    x.PaymentState != "已回款")
+                        .ToListAsync();
+
+                    foreach (var item in list)
+                    {
+                        item.PaymentState = "已回款";
+                        item.ReceivedAmount = item.ReceivableAmount;
+                        item.NotReceivedAmount = 0;
+                        item.Remarks =
+                            $"{ctx.LoginUser.RealName}申请销账，{ctx.Variables.ApproveAt.Value.ToString("yyyy-MM-dd")}审批已通过，销账原因：{ctx.Variables.Reason}\n{item.Remarks}";
+                    }
+
+                    ctx.Db.InstallAccount.UpdateRange(list);
+                    return await ctx.Db.SaveChangesAsync() > 0;
+                });
         }
 
         public Task<StatusDto> RenewalProveWriteCallbackAsync(WorkflowCallbackDto dto)
         {
-            throw new NotImplementedException();
+            return ExecuteWriteOffCallbackAsync(
+                dto,
+                9,
+                "续费证明销账审批通过提醒",
+                "续费证明销账审批拒绝提醒",
+                async ctx =>
+                {
+                    var ids = System.Text.Json.JsonSerializer.Deserialize<List<string>>(ctx.Variables.CorrelationIdList);
+
+                    var list = await ctx.Db.GpsRenewalProve
+                        .Where(x => !x.IsDeleted &&
+                                    ids.Contains(x.Id) &&
+                                    !x.IsInvalidated &&
+                                    x.PaymentState != "已回款")
+                        .ToListAsync();
+
+                    foreach (var item in list)
+                    {
+                        item.PaymentState = "已回款";
+                        item.Remarks =
+                            $"{ctx.LoginUser.RealName}申请销账，{ctx.Variables.ApproveAt.Value.ToString("yyyy-MM-dd")}审批已通过，销账原因：{ctx.Variables.Reason}\n{item.Remarks}";
+                    }
+
+                    ctx.Db.GpsRenewalProve.UpdateRange(list);
+                    return await ctx.Db.SaveChangesAsync() > 0;
+                });
+        }
+
+        private async Task<StatusDto> ExecuteWriteOffCallbackAsync(WorkflowCallbackDto dto, int type, string approveTitle, string rejectTitle, Func<WorkflowCallbackContext, Task<bool>> approveHandler)
+        {
+            if (dto.Outcome != "REJECT" && dto.Outcome != "APPROVE")
+                return Fail("未找到审批匹配类型");
+
+            if (dto.UserId.IsBlank())
+                return Fail("审批人为空");
+
+            var variables = BuildTransVariables(dto.Variables);
+
+            if (variables.OaLoginUserId.IsBlank())
+                return Fail("申请人为空");
+
+            if (dto.Outcome == "APPROVE" && variables.CorrelationIdList.IsBlank())
+                return Fail("关联数据id为空");
+
+            var extUser = await _context.ExtUserBindings
+                .FirstOrDefaultAsync(x => !x.IsDeleted && x.Subject == dto.UserId);
+
+            if (extUser == null)
+                return Fail("未找到审批人信息");
+
+            var approveUser = await _context.Users
+                .FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == extUser.LocalUserId);
+
+            if (approveUser == null)
+                return Fail("未找到审批人信息");
+
+            var loginUser = await _context.Users
+                .FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == variables.OaLoginUserId);
+
+            var success = false;
+            // 通过才执行业务
+            if (dto.Outcome == "APPROVE")
+            {
+                var context = new WorkflowCallbackContext
+                {
+                    Dto = dto,
+                    Variables = variables,
+                    LoginUser = loginUser,
+                    Db = _context
+                };
+
+                success = await approveHandler(context);
+            }
+
+            // 幂等
+            var existed = await _context.DingTalkNotice
+                .AnyAsync(x => x.AssociationId == dto.ProcessInstanceId && x.Type == type);
+
+            if (existed)
+                return new StatusDto { Success = success };
+
+            // 通知
+            await SendDingTalkNoticeAsync(
+                dto,
+                variables,
+                loginUser,
+                type,
+                dto.Outcome == "APPROVE" ? approveTitle : rejectTitle
+            );
+
+            return new StatusDto { Success = success };
+        }
+
+        private async Task SendDingTalkNoticeAsync(WorkflowCallbackDto dto, WorkflowVariablesDto variables, UserEntity loginUser, int type, string title)
+        {
+            if (loginUser == null || loginUser.DUserId.IsBlank())
+                return;
+
+            var token = _dingTalkService.GetDingTalkAccessToken();
+            var agentId = Appsettings.app(new[] { "DingTalkSetting", "AgentId" }).ObjToString();
+
+            var content =
+                $"**{title}！**\n\n" +
+                $"审批原因：{variables.ApproveComment}\n\n" +
+                $"销账内容：{variables.Summary}\n\n" +
+                $"销账原因：{variables.Reason}。";
+
+            await _dingTalkService.SendWorkNoticeAsync(
+                token,
+                agentId,
+                loginUser.RealName,
+                loginUser.Id,
+                loginUser.DUserId,
+                dto.ProcessInstanceId,
+                type,
+                content,
+                title,
+                true);
         }
 
         public async Task<StatusDto> DeleteAsync(string processInstanceId)
@@ -440,6 +695,50 @@ namespace JC.Core.Services.AppServices.Approval
                     Message = $"删除失败：{ex.Message}"
                 };
             }
+        }
+
+        private static WorkflowVariablesDto BuildTransVariables( List<VariableItem>? variables)
+        {
+            if (variables == null || !variables.Any())
+                return null;
+
+            return new WorkflowVariablesDto
+            {
+                ApproveComment = variables.GetString("approveComment"),
+                ApproveResult = variables.GetString("approveResult"),
+                BackApi = variables.GetString("backapi"),
+                BizAppCode = variables.GetString("bizAppCode"),
+                BizId = variables.GetString("bizId"),
+                BizNo = variables.GetString("bizNo"),
+                BizType = variables.GetString("bizType"),
+                CorrelationIdList = variables.GetString("correlationIdList"),
+                DeptLeaderIds = variables.GetString("deptLeaderIds"),
+                GmIds = variables.GetString("gmIds"),
+                InitiatorId = variables.GetString("initiatorId"),
+                InitiatorName = variables.GetString("initiatorName"),
+                InitiatorSub = variables.GetString("initiatorSub"),
+                LastApproverId = variables.GetString("lastApproverId"),
+                OaLoginUserId = variables.GetString("oaLoginUserId"),
+                OrgId = variables.GetString("orgId"),
+                OrgName = variables.GetString("orgName"),
+                Reason = variables.GetString("reason"),
+                Summary = variables.GetString("summary"),
+                ApproveAction = variables.GetString("approveAction"),
+                ApproveBy = variables.GetString("approveBy"),
+                TaskDefinitionKey = variables.GetString("taskDefinitionKey"),
+                ApproveAt = DateTime.TryParse(
+                    variables.GetString("approveAt"), out var at)
+                    ? at
+                    : null
+            };
+        }
+
+        public class WorkflowCallbackContext
+        {
+            public WorkflowCallbackDto Dto { get; init; }
+            public WorkflowVariablesDto Variables { get; init; }
+            public UserEntity LoginUser { get; init; }
+            public MySQLContext Db { get; init; }
         }
     }
 }

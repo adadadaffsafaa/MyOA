@@ -67,28 +67,7 @@ namespace JC.Core.Models.Workflow
         public bool CanCancel { get; set; }
 
         [JsonPropertyName("variables")]
-        public List<FlowableVariableItem>? Variables { get; set; }
-    }
-
-    /// <summary>
-    /// Flowable 历史实例返回的 variables 子项
-    /// </summary>
-    public sealed class FlowableVariableItem
-    {
-        [JsonPropertyName("name")]
-        public string Name { get; set; } = string.Empty;
-
-        [JsonPropertyName("type")]
-        public string? Type { get; set; }
-
-        [JsonPropertyName("value")]
-        public object? Value { get; set; }
-
-        [JsonPropertyName("valueUrl")]
-        public string? ValueUrl { get; set; }
-
-        [JsonPropertyName("scope")]
-        public string? Scope { get; set; }
+        public List<VariableItem>? Variables { get; set; }
     }
 
     public enum ProcessRuntimeStatus

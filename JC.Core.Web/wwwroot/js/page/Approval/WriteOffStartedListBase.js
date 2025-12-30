@@ -24,7 +24,7 @@
         });
     }
 
-    function againInitiate(config, processInstanceId, correlationIdListStr, reason) {
+    function againInitiate(config, processInstanceId, correlationIdListStr, approveComment, reason) {
         parent.layer.open({
             title: "重新发起申请",
             offset: 'auto',
@@ -33,6 +33,7 @@
                 config.againUrl +
                 '?processInstanceId=' + processInstanceId +
                 '&correlationIdListStr=' + encodeURIComponent(correlationIdListStr) +
+                '&approveComment=' + encodeURIComponent(approveComment) +
                 '&reason=' + encodeURIComponent(reason)
             ],
             area: ['80%', '85%'],
@@ -129,15 +130,20 @@
                     var pid = ids[i];
 
                     var all = "<div style='text-align:center'>";
-                    all += "<a href='javascript:void(0)' onclick='WriteOffStartedList.view(\"" + pid + "\")'>查看审批流</a>";
+                    all += "<a style='color:#337ab7' href='javascript:void(0)' onclick='WriteOffStartedList.view(\"" + pid + "\")'>查看审批流</a>";
 
                     if (rowData.canCancel === "true") {
-                        all += " | <a href='javascript:void(0)' onclick='WriteOffStartedList.del(\"" + pid + "\")'>删除</a>";
+                        all += " | <a style='color:#ed5565' href='javascript:void(0)' onclick='WriteOffStartedList.del(\"" + pid + "\")'>删除</a>";
                     }
 
                     if (rowData.status === "拒绝") {
-                        all += " | <a href='javascript:void(0)' onclick='WriteOffStartedList.again(\"" +
-                            pid + "','" + rowData.correlationIdListStr + "','" + rowData.reason + "\")'>重新发起</a>";
+                        all += " | <a style='color:#337ab7' href='javascript:void(0)' " +
+                            "onclick='WriteOffStartedList.again(" +
+                            JSON.stringify(pid) + "," +
+                            JSON.stringify(rowData.correlationIdListStr) + "," +
+                            JSON.stringify(rowData.approveComment) + "," +
+                            JSON.stringify(rowData.reason) +
+                            ")'>重新发起</a>";
                     }
 
                     all += "</div>";
@@ -159,8 +165,8 @@
         // 暴露给 grid 内 onclick 使用
         WriteOffStartedList.view = viewTimeline;
         WriteOffStartedList.del = deleteModel;
-        WriteOffStartedList.again = function (pid, ids, reason) {
-            againInitiate(config, pid, ids, reason);
+        WriteOffStartedList.again = function (pid, ids, approveComment, reason) {
+            againInitiate(config, pid, ids, approveComment, reason);
         };
     }
 

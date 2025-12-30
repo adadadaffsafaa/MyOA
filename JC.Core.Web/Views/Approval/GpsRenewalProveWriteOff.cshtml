@@ -1,4 +1,5 @@
 @model JC.Core.Models.Approval.WriteOffApprovalAddDto
+@using System.Text.Json
 @{
     ViewBag.Title = "续费证明核销-发起";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
@@ -39,6 +40,24 @@
                     <h5>续费证明核销</h5>
                 </div>
                 <div class="ibox-content">
+                    @if (!string.IsNullOrWhiteSpace(Model?.ApproveComment))
+                    {
+                        <div class="alert alert-warning">
+                            <strong>
+                                <i class="fa fa-comment"></i> 上一次审批意见
+                            </strong>
+                            <p style="margin-top:6px;white-space:pre-wrap;">
+                                @Model.ApproveComment
+                            </p>
+                        </div>
+                    }
+                    @if (Model?.SelectIds != null && Model.SelectIds.Any())
+                    {
+                        <div id="initData"
+                             data-ids='@Html.Raw(JsonSerializer.Serialize(Model.SelectIds))'>
+                        </div>
+                    }
+
                     @using (Html.BeginForm("SubmitRenewalWriteOff", "Approval", FormMethod.Post, new { @class = "form-horizontal", id = "approvalForm" }))
                     {
                         @Html.AntiForgeryToken()
@@ -95,9 +114,16 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="col-sm-2 control-label">核销原因<span class="red">*</span></label>
+                            <label class="col-sm-2 control-label">
+                                销账原因<span class="red">*</span>
+                            </label>
                             <div class="col-sm-9">
-                                <textarea id="Reason" name="Reason" class="form-control" rows="4" placeholder="请输入核销原因" maxlength="500" required></textarea>
+                                <textarea id="Reason"
+                                          name="Reason"
+                                          class="form-control"
+                                          rows="4"
+                                          maxlength="500"
+                                          required>@Model?.Reason</textarea>
                             </div>
                         </div>
 

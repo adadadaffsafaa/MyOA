@@ -860,7 +860,7 @@ namespace JC.Core.Web
             //转网任务证明
             services.AddScoped<ITransferNetworkTaskService, TransferNetworkTaskService>();
             
-            //审批：新装未回款销账
+            //审批
             services.AddScoped<IWriteOffApprovalService, WriteOffApprovalService>();
 
             //ElasticSearch
