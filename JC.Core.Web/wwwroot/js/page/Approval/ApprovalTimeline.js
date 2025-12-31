@@ -9,6 +9,15 @@ $(document).ready(function () {
     loadTimeline(processInstanceId);
 });
 
+$(document).on('click', '.approval-section-header', function () {
+    var $header = $(this);
+    var $body = $header.next('.approval-section-body');
+    var expanded = $body.is(':visible');
+
+    $body.slideToggle(150);
+    $header.find('.toggle-icon').text(expanded ? '▶' : '▼');
+});
+
 function loadTimeline(processInstanceId) {
     $.ajax({
         url: '/Approval/GetApprovalTimeline',
@@ -239,8 +248,19 @@ function renderApprovalSections(sectionsJson) {
     var meta = APPROVAL_SECTION_META[sectionType];
     if (!meta || rows.length === 0) return;
 
-    html += '<div style="margin-top:15px;">';
-    html += '<h5 style="margin-bottom:10px;">' + title + '</h5>';
+    html += '<div class="approval-section" style="margin-top:12px;">';
+
+    // ===== Header =====
+    html += '<div class="approval-section-header" ' +
+        'style="cursor:pointer;font-weight:600;background:#f5f7fa;padding:8px 10px;border:1px solid #ddd;">' +
+        '<span class="toggle-icon">▶</span> ' +
+        title + '（' + rows.length + '条）' +
+        '</div>';
+
+    // ===== Body（默认折叠） =====
+    html += '<div class="approval-section-body" ' +
+        'style="display:none;border:1px solid #ddd;border-top:none;padding:10px;">';
+
     html += '<table class="table table-bordered table-condensed">';
     html += '<thead><tr>';
 
@@ -260,7 +280,9 @@ function renderApprovalSections(sectionsJson) {
         html += '</tr>';
     });
 
-    html += '</tbody></table></div>';
+    html += '</tbody></table>';
+    html += '</div>'; // body
+    html += '</div>';
 
     return html;
 }

@@ -408,7 +408,7 @@ namespace JC.Core.Services.AppServices.Approval
             return new ApprovalSectionDto
             {
                 SectionType = "OAGpsRenewalProveWriteOff",
-                Title = "续费凭证明细",
+                Title = "续费证明明细",
                 Rows = accounts.Select(x => new
                 {
                     x.CarNum,
