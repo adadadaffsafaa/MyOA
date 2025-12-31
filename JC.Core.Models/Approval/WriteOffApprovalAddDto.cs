@@ -31,6 +31,12 @@ namespace JC.Core.Models.Approval
         public string Summary { get; set; }
 
         /// <summary>
+        /// 详情
+        /// </summary>
+        [Required]
+        public string Sections { get; set; }
+
+        /// <summary>
         /// 传入的Id集合
         /// </summary>
         [Required]

@@ -9,7 +9,6 @@ namespace JC.Core.Models.Approval
         public string BizNo { get; set; }
         public string Summary { get; set; }
         public string ApproveComment { get; set; }
-        public string SummaryExt { get; set; }
         public string Reason { get; set; }
         public decimal Amount { get; set; }
         public string CorrelationIds { get; set; }

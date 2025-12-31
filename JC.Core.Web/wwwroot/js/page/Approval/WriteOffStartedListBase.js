@@ -103,11 +103,11 @@
             postData: getFilters(),
             colNames: [
                 '操作', '状态', '创建时间', '当前审批阶段',
-                '审批人', '审批意见', '内容', '内容缩写',
+                '审批人', '审批意见', '内容',
                 '原因', '是否可以取消', '所选数据id集'
             ],
             colModel: [
-                { name: 'All', width: 200, sortable: false },
+                { name: 'All', width: 180, sortable: false },
                 { name: 'status', width: 80 },
                 {
                     name: 'createDateTime',
@@ -116,11 +116,10 @@
                     formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
                 },
                 { name: 'currentStepName', width: 120 },
-                { name: 'currentAssignees', width: 120 },
+                { name: 'currentAssignees', width: 80 },
                 { name: 'approveComment', width: 200 },
-                { name: 'summary', width: 180, hidden: common.fieldVisible('Summary') },
-                { name: 'summaryExt', hidden: true },
-                { name: 'reason', width: 200 },
+                { name: 'summary', width: 320 },
+                { name: 'reason', width: 220 },
                 { name: 'canCancel', hidden: true },
                 { name: 'correlationIdListStr', hidden: true }
             ],
@@ -149,11 +148,8 @@
 
                     all += "</div>";
 
-                    var summary = "<div title='" + rowData.summary + "'>" + rowData.summaryExt + "</div>";
-
                     $("#table_list").jqGrid('setRowData', pid, {
                         All: all,
-                        summary: summary
                     });
                 }
             }

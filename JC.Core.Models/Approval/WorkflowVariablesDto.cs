@@ -27,6 +27,7 @@ namespace JC.Core.Models.Approval
         public string OrgName { get; set; }
         public string Reason { get; set; }
         public string Summary { get; set; }
+        public string Sections { get; set; }
         public string ApproveAction { get; set; }
         public DateTime? ApproveAt { get; set; }
         public string ApproveBy { get; set; }

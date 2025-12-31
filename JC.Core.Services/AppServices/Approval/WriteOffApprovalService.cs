@@ -243,10 +243,6 @@ namespace JC.Core.Services.AppServices.Approval
                     Reason = reason,
                     Summary = summary,
 
-                    SummaryExt = !string.IsNullOrEmpty(summary) && summary.Length > 10
-                        ? summary[..10] + "..."
-                        : summary,
-
                     ApproveComment = approveComment,
                     CorrelationIdListStr = correlationIdList
                 };
@@ -277,7 +273,9 @@ namespace JC.Core.Services.AppServices.Approval
                 return new StatusDto { Success = false, Message = "未找到符合条件的挂账记录" };
             }
 
-            dto.Summary = BuildInstallWriteOffSummary(installAccounts);
+            dto.Summary = $"本次申请共 {installAccounts.Count} 条记录，未收款金额合计 {installAccounts.Sum(x => x.NotReceivedAmount):0.##} 元";
+            ApprovalSectionDto approvalContent = BuildInstallWriteOffSection(installAccounts);
+            dto.Sections = JsonConvert.SerializeObject(approvalContent);
             dto.CorrelationIdList = installAccounts.Select(x => x.Id).ToList();
             dto.BackApi = "approval/workflow/installWrite";
             dto.ProcessDefinitionKey = "new_install_unpaid_writeoff";
@@ -302,7 +300,9 @@ namespace JC.Core.Services.AppServices.Approval
                 return new StatusDto { Success = false, Message = "未找到符合条件的证明记录" };
             }
 
-            dto.Summary = BuildProveWriteOffSummary(gpsRenewalProves);
+            dto.Summary = $"本次申请共 {gpsRenewalProves.Count} 条记录，金额合计 {gpsRenewalProves.Sum(x => x.Money):0.##} 元";
+            ApprovalSectionDto approvalContent = BuildProveWriteOffSection(gpsRenewalProves);
+            dto.Sections = JsonConvert.SerializeObject(approvalContent);
             dto.CorrelationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
             dto.BackApi = "approval/workflow/renewalProveWrite";
             dto.ProcessDefinitionKey = "renewal_prove_writeoff";
@@ -325,6 +325,7 @@ namespace JC.Core.Services.AppServices.Approval
             {
                 ["bizNo"] = bizNo,
                 ["summary"] = dto.Summary,
+                ["sections"] = dto.Sections,
                 ["backapi"] = dto.BackApi,
                 ["reason"] = dto.Reason,
                 ["correlationIdList"] = dto.CorrelationIdList,
@@ -382,50 +383,44 @@ namespace JC.Core.Services.AppServices.Approval
             }
         }
 
-        private static string BuildInstallWriteOffSummary(IEnumerable<InstallAccountEntity> accounts)
+        private static ApprovalSectionDto BuildInstallWriteOffSection(IEnumerable<InstallAccountEntity> accounts)
         {
-            var sb = new StringBuilder();
-
-            foreach (var group in accounts.GroupBy(x => x.CostomerUnit ?? "未填写客户"))
+            return new ApprovalSectionDto
             {
-                // 将每个分组的名称添加到输出中
-                sb.AppendLine($"{group.Key}：");
-
-                // 格式化每个安装账户的详细信息
-                foreach (var item in group)
+                SectionType = "OAInstallWriteOff",
+                Title = "新装未回款明细",
+                Rows = accounts.Select(x => new
                 {
-                    var installDate = item.InstallDate?.ToString("yyyy-MM-dd") ?? "";
-                    var receivable = item.ReceivableAmount?.ToString("0.##") ?? "0";
-                    var notReceived = item.NotReceivedAmount?.ToString("0.##") ?? "0";
-                    var received = item.ReceivedAmount?.ToString("0.##") ?? "0";
-
-                    // 按照要求的格式拼接每一行
-                    sb.AppendLine($"{item.CarNum}-{item.CarType}-{installDate}-应收：{receivable}-未收{notReceived}-已收{received}");
-                }
-
-                sb.AppendLine(); // 分组间增加空行
-            }
-
-            return sb.ToString().Trim(); // 返回最终的总结，去除结尾多余的换行
+                    x.CarNum,
+                    x.CarType,
+                    InstallDate = x.InstallDate?.ToString("yyyy-MM-dd"),
+                    ReceivableAmount = x.ReceivableAmount ?? 0,
+                    NotReceivedAmount = x.NotReceivedAmount ?? 0,
+                    ReceivedAmount = x.ReceivedAmount ?? 0,
+                    Customer = x.CostomerUnit
+                })
+                .Cast<object>()
+                .ToList()
+            };
         }
-
-        private static string BuildProveWriteOffSummary(IEnumerable<GpsRenewalProveEntity> accounts)
+        private static ApprovalSectionDto BuildProveWriteOffSection(IEnumerable<GpsRenewalProveEntity> accounts)
         {
-            var sb = new StringBuilder();
-
-            foreach (var item in accounts)
+            return new ApprovalSectionDto
             {
-                var serveValidStartDate = item.ServeValidStartDate?.ToString("yyyy-MM-dd") ?? "";
-                var serveValidLastDate = item.ServeValidLastDate?.ToString("yyyy-MM-dd") ?? "";
-                var money = item.Money?.ToString("0.##") ?? "0";
-
-                // 按照要求的格式拼接每一行
-                sb.AppendLine($"{item.CarNum}-编号：{item.ProveNumber}-金额：{money}-服务时间：{serveValidStartDate}-{serveValidLastDate}");
-            }
-
-            return sb.ToString().Trim(); // 返回最终的总结，去除结尾多余的换行
+                SectionType = "OAGpsRenewalProveWriteOff",
+                Title = "续费凭证明细",
+                Rows = accounts.Select(x => new
+                {
+                    x.CarNum,
+                    x.ProveNumber,
+                    Money = x.Money ?? 0,
+                    ServeValidDate =
+                        $"{x.ServeValidStartDate:yyyy-MM-dd} ~ {x.ServeValidLastDate:yyyy-MM-dd}"
+                })
+                .Cast<object>()
+                .ToList()
+            };
         }
-
 
         /// <summary>
         /// 获取审批流时间线
@@ -493,7 +488,7 @@ namespace JC.Core.Services.AppServices.Approval
                         _ => "完成（状态不明）"
                     },
                 ProcessRuntimeStatus.Suspended => "挂起",
-                ProcessRuntimeStatus.Canceled => "取消",
+                ProcessRuntimeStatus.Canceled => "撤销",
                 _ => "状态不明"
             };
 
@@ -723,6 +718,7 @@ namespace JC.Core.Services.AppServices.Approval
                 OrgName = variables.GetString("orgName"),
                 Reason = variables.GetString("reason"),
                 Summary = variables.GetString("summary"),
+                Sections = variables.GetString("sections"),
                 ApproveAction = variables.GetString("approveAction"),
                 ApproveBy = variables.GetString("approveBy"),
                 TaskDefinitionKey = variables.GetString("taskDefinitionKey"),
