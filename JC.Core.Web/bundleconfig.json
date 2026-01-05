@@ -1414,6 +1414,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoney.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoney.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Approval/InstallWriteOffList.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/InstallWriteOffList.js"
@@ -1426,9 +1434,21 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoneyList.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoneyList.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Approval/WriteOffStartedListBase.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/WriteOffStartedListBase.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Approval/UpdateMoneyBase.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/UpdateMoneyBase.js"
     ]
   },
   {
