@@ -223,6 +223,15 @@ var APPROVAL_SECTION_META = {
             { field: 'Money', title: '金额', type: 'money' },
             { field: 'ServeValidDate', title: '服务周期' }
         ]
+    },
+    OAGpsRenewalProveUpdateMoney: {
+        columns: [
+            { field: 'CarNum', title: '车牌号' },
+            { field: 'ProveNumber', title: '凭证编号' },
+            { field: 'ServeValidDate', title: '服务周期' },
+            { field: 'Money', title: '原金额' },
+            { field: 'NewMoney', title: '修改后金额' },
+        ]
     }
 };
 

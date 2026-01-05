@@ -24,7 +24,7 @@
         });
     }
 
-    function againInitiate(config, processInstanceId, correlationIdListStr, approveComment, reason) {
+    function againInitiate(config, processInstanceId, correlationIdListStr, approveComment, reason, approvalContent) {
         parent.layer.open({
             title: "重新发起申请",
             offset: 'auto',
@@ -34,7 +34,8 @@
                 '?processInstanceId=' + processInstanceId +
                 '&correlationIdListStr=' + encodeURIComponent(correlationIdListStr) +
                 '&approveComment=' + encodeURIComponent(approveComment) +
-                '&reason=' + encodeURIComponent(reason)
+                '&reason=' + encodeURIComponent(reason) +
+                '&approvalContent=' + encodeURIComponent(approvalContent)
             ],
             area: ['80%', '85%'],
             closeBtn: 1
@@ -53,10 +54,12 @@
             btn: ['确认', '取消']
         }, function (index) {
             parent.layer.close(index);
+            window.$('#loading').show();
             $.ajax({
                 type: 'POST',
                 url: '/Approval/Delete?processInstanceId=' + processInstanceId,
                 success: function (data) {
+                    window.$('#loading').hide();
                     layer.msg(data.success ? "删除完成" : data.message);
                     $("#table_list").trigger("reloadGrid");
                 }
@@ -104,7 +107,7 @@
             colNames: [
                 '操作', '状态', '创建时间', '当前审批阶段',
                 '审批人', '审批意见', '内容',
-                '原因', '是否可以取消', '所选数据id集'
+                '原因', '是否可以取消', '所选数据id集', '数据内容'
             ],
             colModel: [
                 { name: 'All', width: 180, sortable: false },
@@ -121,7 +124,8 @@
                 { name: 'summary', width: 320 },
                 { name: 'reason', width: 220 },
                 { name: 'canCancel', hidden: true },
-                { name: 'correlationIdListStr', hidden: true }
+                { name: 'correlationIdListStr', hidden: true },
+                { name: 'approvalContent', hidden: true }
             ],
             gridComplete: function () {
                 var ids = $("#table_list").jqGrid('getDataIDs');
@@ -142,7 +146,8 @@
                             JSON.stringify(pid) + "," +
                             JSON.stringify(rowData.correlationIdListStr) + "," +
                             JSON.stringify(rowData.approveComment) + "," +
-                            JSON.stringify(rowData.reason) +
+                            JSON.stringify(rowData.reason) + "," +
+                            JSON.stringify(rowData.approvalContent) +
                             ")'>重新发起</a>";
                     }
 
@@ -165,8 +170,8 @@
         // 暴露给 grid 内 onclick 使用
         WriteOffStartedList.view = viewTimeline;
         WriteOffStartedList.del = deleteModel;
-        WriteOffStartedList.again = function (pid, ids, approveComment, reason) {
-            againInitiate(config, pid, ids, approveComment, reason);
+        WriteOffStartedList.again = function (pid, ids, approveComment, reason, approvalContent) {
+            againInitiate(config, pid, ids, approveComment, reason, approvalContent);
         };
     }
 

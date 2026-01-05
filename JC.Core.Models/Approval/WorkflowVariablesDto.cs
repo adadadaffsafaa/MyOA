@@ -32,5 +32,7 @@ namespace JC.Core.Models.Approval
         public DateTime? ApproveAt { get; set; }
         public string ApproveBy { get; set; }
         public string TaskDefinitionKey { get; set; }
+
+        public string ApprovalContent { get; set; }
     }
 }

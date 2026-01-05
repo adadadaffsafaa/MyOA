@@ -51,6 +51,15 @@ namespace JC.Core.Models.Approval
         public string ProcessDefinitionKey { get; set; }
         public string BizType { get; set; }
         public string BusinessKey { get; set; }
+
+        public List<UpdateMoneyItemDto> Items { get; set; }
+        public List<ProveUpdateMoneyRowDto> SeletctItems { get; set; }
+    }
+
+    public class UpdateMoneyItemDto
+    {
+        public string Id { get; set; }        // 对应前端 id
+        public decimal NewMoney { get; set; } // 对应前端 newMoney
     }
 }
 

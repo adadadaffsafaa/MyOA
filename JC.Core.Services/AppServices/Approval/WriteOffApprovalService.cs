@@ -139,6 +139,23 @@ namespace JC.Core.Services.AppServices.Approval
                }).ToListAsync();
         }
 
+        public async Task<List<WriteOffApprovalCarOptionDto>> GetGpsRenewalProveByNumbersAsync(List<string> numbers)
+        {
+            var query = _context.GpsRenewalProve
+                .Where(x => !x.IsDeleted && numbers.Contains(x.ProveNumber) && !x.IsInvalidated && x.PaymentState != "已回款");
+
+            return await query.OrderByDescending(x => x.CreateDateTime)
+               .Select(x => new WriteOffApprovalCarOptionDto
+               {
+                   Id = x.Id,
+                   CarNum = x.CarNum,
+                   ProveNumber = x.ProveNumber,
+                   ServeValidStartDateStr = x.ServeValidStartDate.Value.ToString("yyyy-MM-dd"),
+                   ServeValidLastDateStr = x.ServeValidLastDate.Value.ToString("yyyy-MM-dd"),
+                   Money = x.Money
+               }).ToListAsync();
+        }
+
         public async Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray)
         {
             var query = _context.GpsRenewalProve
@@ -225,6 +242,7 @@ namespace JC.Core.Services.AppServices.Approval
                 var summary = item.Variables.GetString("summary");
                 var reason = item.Variables.GetString("reason");
                 var approveComment = item.Variables.GetString("approveComment");
+                var approvalContent = item.Variables.GetString("sections");
                 var correlationIdList = item.Variables.GetString("correlationIdList");
                 var approveResult = item.Variables.GetString("approveResult");
 
@@ -244,7 +262,8 @@ namespace JC.Core.Services.AppServices.Approval
                     Summary = summary,
 
                     ApproveComment = approveComment,
-                    CorrelationIdListStr = correlationIdList
+                    CorrelationIdListStr = correlationIdList,
+                    ApprovalContent = approvalContent
                 };
             }).ToList();
 
@@ -308,6 +327,35 @@ namespace JC.Core.Services.AppServices.Approval
             dto.ProcessDefinitionKey = "renewal_prove_writeoff";
             dto.BizType = "RENEWAL_PROVE_WRITEOFF";
             dto.BusinessKey = $"OA:RENEWAL_PROVE_WRITEOFF:{ Guid.NewGuid().ToString("N")}";
+            return await SubmitWriteOffAsync(dto);
+        }
+
+        public async Task<StatusDto> SubmitGpsRenewalProveUpdateMoneyAsync(WriteOffApprovalAddDto dto, string[] businessIdArray)
+        {
+            if (dto?.Items == null || !dto.Items.Any())
+            {
+                return new StatusDto { Success = false, Message = "请先选择证明" };
+            }
+
+            var selectIds = dto.Items.Select(x => x.Id).ToArray();
+
+            var gpsRenewalProves = await _context.GpsRenewalProve
+               .Where(x => !x.IsDeleted && businessIdArray.Contains(x.BelongingBusinessId) && selectIds.Contains(x.Id) && !x.IsInvalidated && x.PaymentState != "已回款")
+               .ToListAsync();
+
+            if (!gpsRenewalProves.Any())
+            {
+                return new StatusDto { Success = false, Message = "未找到符合条件的证明记录" };
+            }
+
+            dto.Summary = $"本次申请共 {gpsRenewalProves.Count} 条记录，金额合计 {gpsRenewalProves.Sum(x => x.Money):0.##} 元";
+            ApprovalSectionProveUpdateMoneyDto approvalContent = BuildProveUpdateMoneySection(gpsRenewalProves, dto.Items);
+            dto.Sections = JsonConvert.SerializeObject(approvalContent);
+            dto.CorrelationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
+            dto.BackApi = "approval/workflow/renewalProveUpdateMoney";
+            dto.ProcessDefinitionKey = "renewal_prove_update_money";
+            dto.BizType = "RENEWAL_PROVE_UPDATE_MONEY";
+            dto.BusinessKey = $"OA:RENEWAL_PROVE_UPDATE_MONEY:{ Guid.NewGuid().ToString("N")}";
             return await SubmitWriteOffAsync(dto);
         }
 
@@ -420,6 +468,25 @@ namespace JC.Core.Services.AppServices.Approval
                 .Cast<object>()
                 .ToList()
             };
+        }
+
+        private static ApprovalSectionProveUpdateMoneyDto BuildProveUpdateMoneySection(IEnumerable<GpsRenewalProveEntity> accounts, List<UpdateMoneyItemDto> Items)
+        {
+            return new ApprovalSectionProveUpdateMoneyDto
+            {
+                SectionType = "OAGpsRenewalProveUpdateMoney",
+                Title = "续费证明明细",
+                Rows = accounts.Select(x => new ProveUpdateMoneyRowDto
+                {
+                    Id = x.Id,
+                    CarNum = x.CarNum,
+                    ProveNumber = x.ProveNumber,
+                    Money = x.Money ?? 0,
+                    ServeValidDate = $"{x.ServeValidStartDate:yyyy-MM-dd} ~ {x.ServeValidLastDate:yyyy-MM-dd}",
+                    NewMoney = Items.FirstOrDefault(item => item.Id == x.Id)?.NewMoney ?? 0
+                })
+                .ToList()
+        };
         }
 
         /// <summary>
@@ -550,6 +617,40 @@ namespace JC.Core.Services.AppServices.Approval
                         item.PaymentState = "已回款";
                         item.Remarks =
                             $"{ctx.LoginUser.RealName}申请销账，{ctx.Variables.ApproveAt.Value.ToString("yyyy-MM-dd")}审批已通过，销账原因：{ctx.Variables.Reason}\n{item.Remarks}";
+                    }
+
+                    ctx.Db.GpsRenewalProve.UpdateRange(list);
+                    return await ctx.Db.SaveChangesAsync() > 0;
+                });
+        }
+
+        public Task<StatusDto> RenewalProveUpdateMoneyCallbackAsync(WorkflowCallbackDto dto)
+        {
+            return ExecuteWriteOffCallbackAsync(
+                dto,
+                9,
+                "续费证明价格修改审批通过提醒",
+                "续费证明价格修改审批拒绝提醒",
+                async ctx =>
+                {
+                    var approvalContent = System.Text.Json.JsonSerializer.Deserialize<ApprovalSectionProveUpdateMoneyDto>(ctx.Variables.ApprovalContent);
+                    var ids = approvalContent.Rows.Select(x => x.Id).ToList();
+
+                    var list = await ctx.Db.GpsRenewalProve
+                        .Where(x => !x.IsDeleted &&
+                                    ids.Contains(x.Id) &&
+                                    !x.IsInvalidated &&
+                                    x.PaymentState != "已回款")
+                        .ToListAsync();
+
+                    foreach (var item in list)
+                    {
+                        var rows = approvalContent.Rows.FirstOrDefault(x => x.Id == item.Id);
+                        if (rows != null) {
+                            item.Remarks =
+                                $"{ctx.LoginUser.RealName}申请修改价格，{ctx.Variables.ApproveAt.Value.ToString("yyyy-MM-dd")}审批已通过，价格由{item.Money}修改为{ rows.NewMoney}，修改价格原因：{ctx.Variables.Reason}\n{item.Remarks}";
+                            item.Money = rows.NewMoney;
+                        }
                     }
 
                     ctx.Db.GpsRenewalProve.UpdateRange(list);
@@ -707,6 +808,7 @@ namespace JC.Core.Services.AppServices.Approval
                 BizNo = variables.GetString("bizNo"),
                 BizType = variables.GetString("bizType"),
                 CorrelationIdList = variables.GetString("correlationIdList"),
+                ApprovalContent = variables.GetString("approvalContent"),
                 DeptLeaderIds = variables.GetString("deptLeaderIds"),
                 GmIds = variables.GetString("gmIds"),
                 InitiatorId = variables.GetString("initiatorId"),

@@ -1,0 +1,145 @@
+@model JC.Core.Models.Approval.WriteOffApprovalAddDto
+@using System.Text.Json
+@{
+    ViewBag.Title = "续费证明价格修改-发起";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+<style>
+    /* 车牌录入方式面板样式优化 */
+    .panel-primary .panel-heading,
+    .panel-info .panel-heading {
+        border-radius: 0;
+    }
+    .panel-primary,
+    .panel-info {
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    /* 已选择车牌号标签样式 */
+    #selectedCarNumsList label {
+        display: block;
+        margin-bottom: 10px;
+    }
+    /* 警告提示框样式 */
+    .alert-warning {
+        border-radius: 4px;
+    }
+    /* 错误边框样式 */
+    .error-border {
+        border-color: #ed5565 !important;
+        box-shadow: 0 0 5px rgba(237, 85, 101, 0.3) !important;
+    }
+</style>
+<div class="wrapper wrapper-content animated fadeInRight">
+    <div class="ibox">
+        <div class="ibox-title">
+            <h5>续费证明修改金额</h5>
+        </div>
+        <div class="ibox-content">
+            @if (!string.IsNullOrWhiteSpace(Model?.ApproveComment))
+            {
+                <div class="alert alert-warning">
+                    <strong>
+                        <i class="fa fa-comment"></i> 上一次审批意见
+                    </strong>
+                    <p style="margin-top:6px;white-space:pre-wrap;">
+                        @Model.ApproveComment
+                    </p>
+                </div>
+            }
+            @if (Model?.SeletctItems != null && Model.SeletctItems.Any())
+            {
+                <div id="initData"
+                     data-ids='@Html.Raw(JsonSerializer.Serialize(Model.SeletctItems))'>
+                </div>
+            }
+
+            <form class="form-horizontal">
+
+                <!-- 选择方式 -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">选择证明</label>
+                    <div class="col-sm-9">
+
+                        <!-- 批量输入 -->
+                        <div class="panel panel-primary">
+                            <div class="panel-heading">批量输入证明编号</div>
+                            <div class="panel-body">
+                                <p class="text-muted" style="margin-bottom: 10px; font-size: 13px;">
+                                    <i class="fa fa-info-circle"></i> 支持用逗号、换行或空格分隔多个编号
+                                </p>
+                                <textarea id="batchProveInput" class="form-control" rows="4" placeholder="例如：&#10;50435000001,50435000002&#10;或每行一个证明编号"></textarea>
+                                <button type="button" class="btn btn-primary m-t-sm" id="btnBatchAdd">
+                                    批量添加
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 下拉选择 -->
+                        <div class="panel panel-info m-t-sm">
+                            <div class="panel-heading">下拉选择证明</div>
+                            <div class="panel-body">
+                                <select id="ProveSelect" class="form-control"></select>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 批量修改金额 -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">批量修改金额</label>
+                    <div class="col-sm-4">
+                        <input type="number" id="batchNewMoney" class="form-control" placeholder="输入统一修改金额" />
+                    </div>
+                    <div class="col-sm-2">
+                        <button type="button" class="btn btn-warning" id="btnBatchSetMoney">
+                            应用到全部
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 表格 -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">已选证明</label>
+                    <div class="col-sm-10">
+                        <table class="table table-bordered" id="selectedTable">
+                            <thead></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 原因 -->
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">申请原因<span class="red">*</span></label>
+                    <div class="col-sm-9">
+                        <textarea id="Reason" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="hr-line-dashed"></div>
+
+                <div class="form-group">
+                    <div class="col-sm-4 col-sm-offset-2">
+                         <button id="btnSubmit" class="btn btn-primary" type="button"><i class="fa fa-check"></i> 提交审批</button>
+                        <button id="btnClose" type="button" class="btn btn-white">关闭</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <environment names="Development">
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Approval/UpdateMoneyBase.js"></script>
+        <script src="~/js/page/Approval/GpsRenewalProveUpdateMoney.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/page/Approval/UpdateMoneyBase.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/Approval/GpsRenewalProveUpdateMoney.min.js" asp-append-version="true"></script>
+    </environment>
+}

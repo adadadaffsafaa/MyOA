@@ -13,6 +13,8 @@ namespace JC.Core.Interfaces.Approval
 
         Task<StatusDto> SubmitGpsRenewalProveWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
 
+        Task<StatusDto> SubmitGpsRenewalProveUpdateMoneyAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
+
         Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId);
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
@@ -23,6 +25,8 @@ namespace JC.Core.Interfaces.Approval
 
         Task<List<WriteOffApprovalCarOptionDto>> GetGpsRenewalProveByIdsAsync(List<string> ids);
 
+        Task<List<WriteOffApprovalCarOptionDto>> GetGpsRenewalProveByNumbersAsync(List<string> numbers);
+
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray);
 
         Task<StatusDto> VerifyGpsRenewalProveDataAsync(string id, string value, string[] businessIdArray);
@@ -32,6 +36,8 @@ namespace JC.Core.Interfaces.Approval
         Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto);
 
         Task<StatusDto> RenewalProveWriteCallbackAsync(WorkflowCallbackDto dto);
+
+        Task<StatusDto> RenewalProveUpdateMoneyCallbackAsync(WorkflowCallbackDto dto);
 
         Task<StatusDto> DeleteAsync(string processInstanceId);
     }
