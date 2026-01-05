@@ -844,44 +844,63 @@
                         $("#IsAddBasicInformationStr").val("添加");
                         Examine(jsYNComplete, onThePlatform, yNTechnologyScene);
                     } else {
-                        layer.open({
-                            content: "<p style='color: red;'>基础资料已经存在该车辆或者ID小于12位，选择对车辆数据操作到基础资料</p><p style='color: red;'>以下的操作除了取消审核外都会进行审核安装单</p><p style='color: red;'>1.添加：正常流程流转到基础资料跟新装挂账</p><p style='color: red;'>2.不添加：不流转到基础资料跟新装挂账</p><p style='color: red;'>3.更新并挂账：更新基础资料指定字段并重新挂账</p><p style='color: red;'>4.更新不挂帐：更新基础资料指定字段但不重新挂账</p><p style='color: red;'>5.更新不挂帐不更新缴费时间：更新基础资料数据，但不更新下次缴费时间，不重新挂账</p>",
-                            title: ['添加操作', 'font-size:11px;background:#62A1DD'],
-                            area: ['900px', '400px'],
-                            btn: ['添加', '不添加', '更新并挂账', '更新不挂帐', '更新不挂帐不更新缴费时间', '取消审核'],
-                            yes: function (index, layero) {
-                                $("#IsAddBasicInformationStr").val("添加");
-                                Empower("添加", jsYNComplete, onThePlatform, yNTechnologyScene);
-                                return false;
-                            },
-                            btn2: function (index, layero) {
-                                $("#IsAddBasicInformationStr").val("不添加");
-                                Empower("不添加", jsYNComplete, onThePlatform, yNTechnologyScene);
-                                return false;
-                            },
-                            btn3: function (index, layero) {
-                                $("#IsAddBasicInformationStr").val("更新并挂账");
-                                Empower("更新并挂账", jsYNComplete, onThePlatform, yNTechnologyScene);
-                                return false;
-                            },
-                            btn4: function (index, layero) {
-                                $("#IsAddBasicInformationStr").val("更新不挂帐");
-                                Empower("更新不挂帐", jsYNComplete, onThePlatform, yNTechnologyScene);
-                                return false;
-                            }, 
-                            btn5: function (index, layero) {
-                                $("#IsAddBasicInformationStr").val("更新不挂帐不更新缴费时间");
-                                Empower("更新不挂帐不更新基础资料", jsYNComplete, onThePlatform, yNTechnologyScene);
-                                return false;
-                            },
-                            btn6: function (index, layero) {
-                            }
-                        });
+                       layer.open({ 
+                           content: `
+                               <div style="font-size: 14px; padding: 20px; display: flex; flex-direction: column; align-items: flex-start;">
+                                   <p style="font-size: 18px; font-weight: bold; margin-bottom: 20px;">请选择要进行审核的操作类型：</p>
+                                   <p style="font-size: 18px; font-weight: bold; margin-bottom: 20px;">更新资料字段包含：安装时间、安装业务员、设备名称、安装费、服务费、下次缴费时间</p>
+                                   <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+                                       <div class="operation-card" onclick="setSelection('添加')" style="background-color: #d4edda; border: 2px solid #28a745; padding: 15px 20px; width: 160px; text-align: center; cursor: pointer; border-radius: 8px; transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                           <p style="font-weight: bold; color: #28a745;">添加</p>
+                                           <p>正常流转到基础资料并进行新装挂账</p>
+                                       </div>
+                                       <div class="operation-card" onclick="setSelection('不添加')" style="background-color: #f8d7da; border: 2px solid #dc3545; padding: 15px 20px; width: 160px; text-align: center; cursor: pointer; border-radius: 8px; transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                           <p style="font-weight: bold; color: #dc3545;">不添加</p>
+                                           <p>不流转到基础资料和新装挂账</p>
+                                       </div>
+                                       <div class="operation-card" onclick="setSelection('更新并挂账')" style="background-color: #fff3cd; border: 2px solid #ffc107; padding: 15px 20px; width: 160px; text-align: center; cursor: pointer; border-radius: 8px; transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                           <p style="font-weight: bold; color: #ffc107;">挂账</p>
+                                           <p>更新基础资料</p>
+                                       </div>
+                                       <div class="operation-card" onclick="setSelection('更新并挂账，不更新缴费时间')" style="background-color: #f8d7da; border: 2px solid #dc3545; padding: 15px 20px; width: 160px; text-align: center; cursor: pointer; border-radius: 8px; transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                           <p style="font-weight: bold; color: #dc3545;">挂账</p>
+                                           <p>更新基础资料但不更新缴费时间</p>
+                                       </div>
+                                       <div class="operation-card" onclick="setSelection('只挂账不更新')" style="background-color: #fff3cd; border: 2px solid #ffc107; padding: 15px 20px; width: 160px; text-align: center; cursor: pointer; border-radius: 8px; transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                           <p style="font-weight: bold; color: #ffc107;">挂账</p>
+                                           <p>不更新基础资料</p>
+                                       </div>
+                                       <div class="operation-card" onclick="setSelection('更新不挂账')" style="background-color: #e2e3e5; border: 2px solid #6c757d; padding: 15px 20px; width: 160px; text-align: center; cursor: pointer; border-radius: 8px; transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                           <p style="font-weight: bold; color: #6c757d;">不挂账</p>
+                                           <p>更新基础资料</p>
+                                       </div>
+                                       <div class="operation-card" onclick="setSelection('更新不挂账不更新缴费时间')" style="background-color: #d1ecf1; border: 2px solid #17a2b8; padding: 15px 20px; width: 160px; text-align: center; cursor: pointer; border-radius: 8px; transition: transform 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                                           <p style="font-weight: bold; color: #17a2b8;">不挂账</p>
+                                           <p>更新基础资料但不更新下次缴费时间</p>
+                                       </div>
+                                   </div>
+                               </div>`,
+                           title: ['选择操作', 'font-size: 18px; background: #62A1DD; color: white; padding: 10px 20px; border-radius: 5px;'],
+                           area: ['800px', '450px'],
+                           btn: ['取消审核'],
+                           btn1: function(index, layero) {
+                               layer.close(index);
+                           }
+                       });
+
                     }
                 }
 
             });
         });
+
+        function setSelection(action) {
+            var jsYNComplete = $("#JSYNComplete").val();
+            var onThePlatform = $("#OnThePlatform").val();
+            var yNTechnologyScene = $("#YNTechnologyScenevalue").val();
+            $("#IsAddBasicInformationStr").val(action);
+            Empower(action, jsYNComplete, onThePlatform, yNTechnologyScene);
+        }
 
         function Empower(title,jsYNComplete, onThePlatform, yNTechnologyScene) {
             parent.layer.open({
