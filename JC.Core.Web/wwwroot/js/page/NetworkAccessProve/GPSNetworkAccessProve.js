@@ -376,53 +376,77 @@ $("#BatchPlaceAnOrder").click(function (e) {
         layer.msg("正在下单中...");
         //获取本地的数组
         gpsNetworkAccessProveData = JSON.parse(localStorage.getItem("GPSNetworkAccessProveData"));
+        var isFinite = true;
 
-        // 校验规则配置
-        const rules = [
-            { field: 'BelongingBusiness', msg: '所属业务员为空' },
-            { field: 'LicensePlateColor', msg: '车牌颜色不能为空' },
-            { field: 'NetworkAccessType', msg: '是否初始入网不能为空' },
-            { field: 'CarOwner', msg: '车主不能为空' },
-            { field: 'InstallMethod', msg: '安装方式不能为空' },
-            { field: 'VehicleTerminalModel', msg: '车载终端型号不能为空' },
-            { field: 'GpsDeviceMode', msg: '卫星定位装置模式不能为空' }
-        ];
-
-        // 校验数据，不符合条件直接结束
-        for (let i = 0; i < gpsNetworkAccessProveData.length; i++) {
-            const item = gpsNetworkAccessProveData[i];
-
-            for (let rule of rules) {
-                if (!item[rule.field]) {
-                    layer.msg(`第${i + 1}条数据，${rule.msg}`);
-                    $('#loading').hide();
-                    return; // ❗ 关键：提前结束
-                }
+        gpsNetworkAccessProveData.forEach((item, index) => {
+            if (item.BelongingBusiness === null || item.BelongingBusiness === '' || item.BelongingBusiness === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，所属业务员不能为空");
+                $('#loading').hide();
+                isFinite = false;
             }
-        }
-
-        // 校验通过才下单
-        $.ajax({
-            type: 'POST',
-            url: '/NetworkAccessProve/GPSNetworkAccessProvePlaceAnOrder',
-            data: {
-                gpsNetworkAccessProveData: JSON.stringify(gpsNetworkAccessProveData)
-            },
-            dataType: 'json',
-            success: function (res) {
+            if (item.LicensePlateColor === null || item.LicensePlateColor === '' || item.LicensePlateColor === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，车牌颜色不能为空");
                 $('#loading').hide();
-                if (res) {
-                    parent.layer.closeAll();
-                    $("#table_list").trigger("reloadGrid");
-                } else {
-                    layer.msg("下单失败");
-                }
-            },
-            error: function () {
+                isFinite = false;
+            }
+            if (item.NetworkAccessType === null || item.NetworkAccessType === '' || item.NetworkAccessType === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，是否初始入网不能为空");
                 $('#loading').hide();
-                layer.msg("请求失败，请稍后重试");
+                isFinite = false;
+            }
+            if (item.CarOwner === null || item.CarOwner === '' || item.CarOwner === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，车主不能为空");
+                $('#loading').hide();
+                isFinite = false;
+            }
+            if (item.InstallMethod === null || item.InstallMethod === '' || item.InstallMethod === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，安装方式不能为空");
+                $('#loading').hide();
+                isFinite = false;
+            }
+            if (item.VehicleTerminalModel === null || item.VehicleTerminalModel === '' || item.VehicleTerminalModel === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，车载终端型号不能为空");
+                $('#loading').hide();
+                isFinite = false;
+            }
+            if (item.GpsDeviceMode === null || item.GpsDeviceMode === '' || item.GpsDeviceMode === undefined) {
+                var sum = index + 1;
+                layer.msg("第" + sum + "条数据，卫星定位装置模式不能为空");
+                $('#loading').hide();
+                isFinite = false;
             }
         });
+
+        if (isFinite == true) {
+            // 校验通过才下单
+            $.ajax({
+                type: 'POST',
+                url: '/NetworkAccessProve/GPSNetworkAccessProvePlaceAnOrder',
+                data: {
+                    gpsNetworkAccessProveData: JSON.stringify(gpsNetworkAccessProveData)
+                },
+                dataType: 'json',
+                success: function (res) {
+                    $('#loading').hide();
+                    if (res) {
+                        parent.layer.closeAll();
+                        $("#table_list").trigger("reloadGrid");
+                    } else {
+                        layer.msg("下单失败");
+                    }
+                },
+                error: function () {
+                    $('#loading').hide();
+                    layer.msg("请求失败，请稍后重试");
+                }
+            });
+        }
     });
 })
 
