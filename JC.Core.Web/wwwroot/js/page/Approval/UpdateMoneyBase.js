@@ -221,15 +221,21 @@ UpdateMoneyBase.prototype.close = function (options) {
 };
 
 // 初始化已选数据（用于重新发起编辑时）
-UpdateMoneyBase.prototype.initSelectedByIds = function (ids) {
+UpdateMoneyBase.prototype.initSelectedByIds = function (selectedItems) {
     var self = this;
-    if (!ids || !ids.length) return;
+    if (!selectedItems || !selectedItems.length) return;
 
-    // 根据传入的 ID 数据初始化已选项
-    ids.forEach(function (item) {
-        if (!self.selectedItems.some(x => x[self.primaryField] === item[self.primaryField])) {
-            self.selectedItems.push(item);  // 向已选项列表添加项
-        }
+    self.selectedItems = selectedItems.map(function (item) {
+        return {
+            id: item.Id,
+            carNum: item.CarNum,
+            serveValidStartDateStr: item.ServeValidStartDateStr,
+            serveValidLastDateStr: item.ServeValidLastDateStr,
+            proveNumber: item.ProveNumber,
+            money: item.Money,
+            serveValidDate: item.ServeValidDate,
+            newMoney: item.NewMoney
+        };
     });
 
     // 完成初始化后，更新显示

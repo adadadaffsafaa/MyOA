@@ -109,6 +109,26 @@ namespace JC.Core.Services.AppServices.Workflow
                 },
                 ct);
         }
+
+        /// <summary>
+        /// 根据审批流id查询详情（started）
+        /// GET /api/workflow/tasks/started?appCode=...&page=...&pageSize=...
+        /// </summary>
+        public Task<ApiPagedResult<StartedTaskItem>> GetApprovalDataByIdAsync(
+            string processInstanceId = null,
+            CancellationToken ct = default)
+        {
+            // 你的真实路径
+            var path = $"{_opt.WorkflowPrefix.TrimEnd('/')}/processes/query";
+
+            return _api.GetFromJsonAsync<ApiPagedResult<StartedTaskItem>>(
+                path,
+                new Dictionary<string, string?>
+                {
+                    ["processInstanceId"] = processInstanceId
+                },
+                ct);
+        }
     }
 
 

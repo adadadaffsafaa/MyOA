@@ -24,18 +24,14 @@
         });
     }
 
-    function againInitiate(config, processInstanceId, correlationIdListStr, approveComment, reason, approvalContent) {
+    function againInitiate(config, processInstanceId) {
         parent.layer.open({
             title: "重新发起申请",
             offset: 'auto',
             type: 2,
             content: [
                 config.againUrl +
-                '?processInstanceId=' + processInstanceId +
-                '&correlationIdListStr=' + encodeURIComponent(correlationIdListStr) +
-                '&approveComment=' + encodeURIComponent(approveComment) +
-                '&reason=' + encodeURIComponent(reason) +
-                '&approvalContent=' + encodeURIComponent(approvalContent)
+                '?processInstanceId=' + processInstanceId
             ],
             area: ['80%', '85%'],
             closeBtn: 1
@@ -143,11 +139,7 @@
                     if (rowData.status === "拒绝") {
                         all += " | <a style='color:#337ab7' href='javascript:void(0)' " +
                             "onclick='WriteOffStartedList.again(" +
-                            JSON.stringify(pid) + "," +
-                            JSON.stringify(rowData.correlationIdListStr) + "," +
-                            JSON.stringify(rowData.approveComment) + "," +
-                            JSON.stringify(rowData.reason) + "," +
-                            JSON.stringify(rowData.approvalContent) +
+                            JSON.stringify(pid) +
                             ")'>重新发起</a>";
                     }
 
@@ -170,8 +162,8 @@
         // 暴露给 grid 内 onclick 使用
         WriteOffStartedList.view = viewTimeline;
         WriteOffStartedList.del = deleteModel;
-        WriteOffStartedList.again = function (pid, ids, approveComment, reason, approvalContent) {
-            againInitiate(config, pid, ids, approveComment, reason, approvalContent);
+        WriteOffStartedList.again = function (pid) {
+            againInitiate(config, pid);
         };
     }
 

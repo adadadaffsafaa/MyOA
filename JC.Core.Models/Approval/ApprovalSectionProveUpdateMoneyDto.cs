@@ -17,6 +17,8 @@ namespace JC.Core.Models.Approval
     {
         public string Id { get; set; }
         public string CarNum { get; set; }
+        public string ServeValidStartDateStr { get; set; }
+        public string ServeValidLastDateStr { get; set; }
         public string ProveNumber { get; set; }
         public decimal Money { get; set; }
         public string ServeValidDate { get; set; }

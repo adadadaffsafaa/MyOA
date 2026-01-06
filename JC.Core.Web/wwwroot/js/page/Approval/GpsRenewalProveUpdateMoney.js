@@ -27,7 +27,7 @@
             { title: "服务开始期", field: "serveValidStartDateStr" },
             { title: "服务结束期", field: "serveValidLastDateStr" },
             { title: "原金额", field: "money" },
-            { title: "修改后金额", editable: true }
+            { title: "修改后金额", field: "newMoney" , editable: true }
         ]
     });
 
@@ -103,10 +103,10 @@
 
     var initDataEl = document.getElementById("initData");
     if (initDataEl) {
-        var ids = JSON.parse(initDataEl.getAttribute("data-ids"));
-        if (ids && ids.length) {
+        var selectedItems = JSON.parse(initDataEl.getAttribute("data-ids"));
+        if (selectedItems && selectedItems.length) {
             __updateMoneyInstance.initSelectedByIds(
-                ids
+                selectedItems
             );
         }
     }
@@ -126,7 +126,7 @@
 
     // 关闭
     $("#btnClose").click(function () {
-        window.history.back();
+        __updateMoneyInstance.close();
     });
 
 });

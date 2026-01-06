@@ -481,6 +481,8 @@ namespace JC.Core.Services.AppServices.Approval
                     Id = x.Id,
                     CarNum = x.CarNum,
                     ProveNumber = x.ProveNumber,
+                    ServeValidStartDateStr = $"{x.ServeValidStartDate:yyyy-MM-dd}",
+                    ServeValidLastDateStr = $"{x.ServeValidLastDate:yyyy-MM-dd}",
                     Money = x.Money ?? 0,
                     ServeValidDate = $"{x.ServeValidStartDate:yyyy-MM-dd} ~ {x.ServeValidLastDate:yyyy-MM-dd}",
                     NewMoney = Items.FirstOrDefault(item => item.Id == x.Id)?.NewMoney ?? 0
@@ -791,6 +793,33 @@ namespace JC.Core.Services.AppServices.Approval
                     Message = $"删除失败：{ex.Message}"
                 };
             }
+        }
+
+        public async Task<WriteOffApprovalAddDto> QueryApprovalDataById(string processInstanceId)
+        {
+            var result = await _workflowClient.GetApprovalDataByIdAsync(processInstanceId, CancellationToken.None);
+            if(result.Total <= 0)
+            {
+                return new WriteOffApprovalAddDto();
+            }
+            var data = result.Data.FirstOrDefault();
+            var summary = data.Variables.GetString("summary");
+            var reason = data.Variables.GetString("reason");
+            var approveComment = data.Variables.GetString("approveComment");
+            var approvalContent = data.Variables.GetString("sections");
+            var correlationIdList = data.Variables.GetString("correlationIdList");
+            var approveResult = data.Variables.GetString("approveResult");
+
+            var approvalSectionProveUpdateMoneyDto = approvalContent.IsNotBlank() ? JsonConvert.DeserializeObject<ApprovalSectionProveUpdateMoneyDto>(approvalContent) : null;
+
+            return new WriteOffApprovalAddDto
+            {
+                SelectIds = correlationIdList.IsNotBlank()?JsonConvert.DeserializeObject<List<string>>(correlationIdList) :null,
+                SeletctItems = approvalSectionProveUpdateMoneyDto != null ? approvalSectionProveUpdateMoneyDto.Rows : null,
+                Summary = summary,
+                Reason = reason,
+                ApproveComment = approveComment,
+            };
         }
 
         private static WorkflowVariablesDto BuildTransVariables( List<VariableItem>? variables)

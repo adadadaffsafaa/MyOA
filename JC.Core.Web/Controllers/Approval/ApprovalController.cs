@@ -53,14 +53,9 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("新装未回款销账-重新发起页")]
-        public IActionResult InstallWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string approveComment, string reason)
+        public async Task<IActionResult> InstallWriteOffAgainInitiate(string processInstanceId)
         {
-            WriteOffApprovalAddDto dto = new()
-            {
-                SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
-                ApproveComment = approveComment,
-                Reason = reason,
-            };
+            var dto = await _writeOffApprovalService.QueryApprovalDataById(processInstanceId);
             // 复用新增页的View，只是多了初始化数据
             return View("InstallWriteOff", dto);
         }
@@ -141,14 +136,9 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("续费证明销账-重新发起页")]
-        public IActionResult GpsRenewalProveWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string approveComment, string reason)
+        public async Task<IActionResult> GpsRenewalProveWriteOffAgainInitiate(string processInstanceId)
         {
-            WriteOffApprovalAddDto dto = new()
-            {
-                SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
-                ApproveComment = approveComment,
-                Reason = reason,
-            };
+            var dto = await _writeOffApprovalService.QueryApprovalDataById(processInstanceId);
             // 复用新增页的View，只是多了初始化数据
             return View("GpsRenewalProveWriteOff", dto);
         }
@@ -207,16 +197,10 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("续费证明价格修改-重新发起页")]
-        public IActionResult GpsRenewalProveUpdateMoneyAgainInitiate(string processInstanceId, string correlationIdListStr, string approveComment, string reason, string approvalContent)
+        public async Task<IActionResult> GpsRenewalProveUpdateMoneyAgainInitiate(string processInstanceId)
         {
-            var approvalSectionProveUpdateMoneyDto = approvalContent.IsNotBlank() ? JsonConvert.DeserializeObject<ApprovalSectionProveUpdateMoneyDto>(approvalContent) : null;
-            WriteOffApprovalAddDto dto = new()
-            {
-                SelectIds = correlationIdListStr.IsNotBlank() ? JsonConvert.DeserializeObject<List<string>>(correlationIdListStr) : null,
-                SeletctItems = approvalSectionProveUpdateMoneyDto != null ? approvalSectionProveUpdateMoneyDto.Rows : null,
-                ApproveComment = approveComment,
-                Reason = reason,
-            };
+            var dto = await _writeOffApprovalService.QueryApprovalDataById(processInstanceId);
+
             // 复用新增页的View，只是多了初始化数据
             return View("GpsRenewalProveUpdateMoney", dto);
         }

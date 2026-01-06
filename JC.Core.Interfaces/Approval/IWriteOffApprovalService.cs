@@ -40,5 +40,7 @@ namespace JC.Core.Interfaces.Approval
         Task<StatusDto> RenewalProveUpdateMoneyCallbackAsync(WorkflowCallbackDto dto);
 
         Task<StatusDto> DeleteAsync(string processInstanceId);
+
+        Task<WriteOffApprovalAddDto> QueryApprovalDataById(string processInstanceId);
     }
 }

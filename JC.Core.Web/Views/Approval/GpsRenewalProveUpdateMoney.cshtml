@@ -110,11 +110,17 @@
                     </div>
                 </div>
 
-                <!-- 原因 -->
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">申请原因<span class="red">*</span></label>
+                    <label class="col-sm-2 control-label">
+                        申请原因<span class="red">*</span>
+                    </label>
                     <div class="col-sm-9">
-                        <textarea id="Reason" class="form-control" rows="3"></textarea>
+                        <textarea id="Reason"
+                                  name="Reason"
+                                  class="form-control"
+                                  rows="4"
+                                  maxlength="500"
+                                  required>@Model?.Reason</textarea>
                     </div>
                 </div>
 
