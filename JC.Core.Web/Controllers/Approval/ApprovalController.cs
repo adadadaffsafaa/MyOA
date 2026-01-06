@@ -288,7 +288,7 @@ namespace JC.Core.Web.Controllers.Approval
             return Ok(new { ok = result.Success, eventId = dto.EventId });
         }
 
-        [HttpPost("approval/workflow/renewalProveUpdateMoney")]
+        [HttpPost("approval/workflow/renewalproveupdatemoney")]
         [Authorize(Policy = "GatewayCallback")]
         public async Task<IActionResult> RenewalProveUpdateMoneyCallback([FromBody] WorkflowCallbackDto dto)
         {

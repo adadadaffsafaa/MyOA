@@ -564,9 +564,9 @@ namespace JC.Core.Services.AppServices.Approval
             return statusString;
         }
 
-        public Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto)
+        public async Task<StatusDto> InstallWriteCallbackAsync(WorkflowCallbackDto dto)
         {
-            return ExecuteWriteOffCallbackAsync(
+            return await ExecuteWriteOffCallbackAsync(
                 dto,
                 8,
                 "新装未回款销账审批通过提醒",
@@ -596,9 +596,9 @@ namespace JC.Core.Services.AppServices.Approval
                 });
         }
 
-        public Task<StatusDto> RenewalProveWriteCallbackAsync(WorkflowCallbackDto dto)
+        public async Task<StatusDto> RenewalProveWriteCallbackAsync(WorkflowCallbackDto dto)
         {
-            return ExecuteWriteOffCallbackAsync(
+            return await ExecuteWriteOffCallbackAsync(
                 dto,
                 9,
                 "续费证明销账审批通过提醒",
@@ -626,16 +626,18 @@ namespace JC.Core.Services.AppServices.Approval
                 });
         }
 
-        public Task<StatusDto> RenewalProveUpdateMoneyCallbackAsync(WorkflowCallbackDto dto)
+        public async Task<StatusDto> RenewalProveUpdateMoneyCallbackAsync(WorkflowCallbackDto dto)
         {
-            return ExecuteWriteOffCallbackAsync(
+            try
+            {
+                return await ExecuteWriteOffCallbackAsync(
                 dto,
                 9,
                 "续费证明价格修改审批通过提醒",
                 "续费证明价格修改审批拒绝提醒",
                 async ctx =>
                 {
-                    var approvalContent = System.Text.Json.JsonSerializer.Deserialize<ApprovalSectionProveUpdateMoneyDto>(ctx.Variables.ApprovalContent);
+                    var approvalContent = System.Text.Json.JsonSerializer.Deserialize<ApprovalSectionProveUpdateMoneyDto>(ctx.Variables.Sections);
                     var ids = approvalContent.Rows.Select(x => x.Id).ToList();
 
                     var list = await ctx.Db.GpsRenewalProve
@@ -647,10 +649,14 @@ namespace JC.Core.Services.AppServices.Approval
 
                     foreach (var item in list)
                     {
-                        var rows = approvalContent.Rows.FirstOrDefault(x => x.Id == item.Id);
-                        if (rows != null) {
-                            item.Remarks =
-                                $"{ctx.LoginUser.RealName}申请修改价格，{ctx.Variables.ApproveAt.Value.ToString("yyyy-MM-dd")}审批已通过，价格由{item.Money}修改为{ rows.NewMoney}，修改价格原因：{ctx.Variables.Reason}\n{item.Remarks}";
+                        var rows = approvalContent.Rows.SingleOrDefault(x => x.Id == item.Id);
+                        var approveDate = ctx.Variables.ApproveAt?.ToString("yyyy-MM-dd") ?? "未知日期";
+                        if (rows != null)
+                        {
+                            var remarksBuilder = new StringBuilder(item.Remarks);
+                            remarksBuilder.AppendLine($"{ctx.LoginUser.RealName}申请修改价格，{approveDate}审批已通过，价格由{item.Money}修改为{rows.NewMoney}，修改价格原因：{ctx.Variables.Reason}\n{item.Remarks}");
+                            item.Remarks = remarksBuilder.ToString();
+
                             item.Money = rows.NewMoney;
                         }
                     }
@@ -658,6 +664,11 @@ namespace JC.Core.Services.AppServices.Approval
                     ctx.Db.GpsRenewalProve.UpdateRange(list);
                     return await ctx.Db.SaveChangesAsync() > 0;
                 });
+            }
+            catch (Exception ex)
+            {
+                return Fail($"通知发送失败: {ex.Message}");
+            }
         }
 
         private async Task<StatusDto> ExecuteWriteOffCallbackAsync(WorkflowCallbackDto dto, int type, string approveTitle, string rejectTitle, Func<WorkflowCallbackContext, Task<bool>> approveHandler)

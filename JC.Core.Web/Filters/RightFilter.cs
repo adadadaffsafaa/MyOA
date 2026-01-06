@@ -26,7 +26,7 @@ namespace JC.Core.Web.Filters
             "/jobs",
             "/approval/workflow/installwrite",
             "/approval/workflow/renewalprovewrite",
-            "/approval/workflow/renewalProveUpdateMoney"
+            "/approval/workflow/renewalproveupdatemoney"
         };
 
         public override void OnActionExecuting(ActionExecutingContext filterContext)
