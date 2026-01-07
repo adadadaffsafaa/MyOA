@@ -1145,12 +1145,6 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveSelect.min.js",
-    "inputFiles": [
-      "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveSelect.js"
-    ]
-  },
-  {
     "outputFileName": "wwwroot/js/page/GpsRenewalProve/Entry.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
@@ -1184,6 +1178,12 @@
     "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/CarDataLibrary/CarDataLibraryIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryDingpan.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/CarDataLibrary/CarDataLibraryDingpan.js"
     ]
   },
   {
@@ -1455,6 +1455,12 @@
     "outputFileName": "wwwroot/js/page/Approval/ApprovalTimeline.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/ApprovalTimeline.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Document/FilePreviewer.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Document/FilePreviewer.js"
     ]
   },
   {

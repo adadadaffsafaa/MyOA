@@ -18,7 +18,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.IO.Compression;
 using System.Threading.Tasks;
+using JC.Core.Services.AppServices.Workflow;
 
 namespace JC.Core.Web.Controllers.CarDataLibrary
 {
@@ -33,13 +36,23 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         private readonly IMapper _mapper;
         private readonly IUserService _userService;
         private readonly MySQLContext _context;
+        private readonly WorkflowGatewayClient _workflowClient;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public CarDataLibraryController(ICarDataLibraryService carDataLibraryService, IMapper mapper, IUserService userService, MySQLContext context)
+        public CarDataLibraryController(
+            ICarDataLibraryService carDataLibraryService,
+            IMapper mapper,
+            IUserService userService,
+            MySQLContext context,
+            WorkflowGatewayClient workflowClient,
+            IHttpClientFactory httpClientFactory)
         {
             _carDataLibraryService = carDataLibraryService;
             _mapper = mapper;
             _userService = userService;
             _context = context;
+            _workflowClient = workflowClient;
+            _httpClientFactory = httpClientFactory;
         }
 
         /// <summary>
@@ -518,6 +531,120 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
         }
 
         /// <summary>
+        /// 钉盘资料查询页面
+        /// </summary>
+        [IgnoreRightFilter]
+        [Description("车辆资料库-钉盘资料查询页面")]
+        public IActionResult DingpanQuery()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// 查询钉盘资料
+        /// </summary>
+        [IgnoreRightFilter]
+        [HttpGet]
+        [Description("车辆资料库-查询钉盘资料")]
+        public async Task<IActionResult> QueryDingpanFiles(string plateKey)
+        {
+            if (string.IsNullOrWhiteSpace(plateKey))
+            {
+                return Json(new { success = false, message = "车牌号不能为空" });
+            }
+
+            try
+            {
+                var trimmedKey = plateKey.Trim();
+                var resp = await _workflowClient.GetPlateFilesAsync(trimmedKey);
+                if (resp == null || resp.Result == null)
+                {
+                    return Json(new { success = false, message = "未获取到钉盘数据" });
+                }
+
+                var items = resp.Result.Items ?? new List<DingpanFileItem>();
+                foreach (var item in items)
+                {
+                    item.IsImage = IsImageFile(item.FileName);
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        plateKey = resp.Result.PlateKey,
+                        total = resp.Result.Total,
+                        items
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "查询失败: " + ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// 批量下载钉盘资料为压缩包
+        /// </summary>
+        [IgnoreRightFilter]
+        [HttpGet]
+        [Description("车辆资料库-下载钉盘资料压缩包")]
+        public async Task<IActionResult> DownloadDingpanZip(string plateKey)
+        {
+            if (string.IsNullOrWhiteSpace(plateKey))
+            {
+                return Json(new { success = false, message = "车牌号不能为空" });
+            }
+
+            try
+            {
+                var trimmedKey = plateKey.Trim();
+                var resp = await _workflowClient.GetPlateFilesAsync(trimmedKey);
+                var items = resp?.Result?.Items;
+                if (items == null || items.Count == 0)
+                {
+                    return Json(new { success = false, message = "未查询到可下载的文件" });
+                }
+
+                using var memory = new MemoryStream();
+                using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, true))
+                {
+                    var client = _httpClientFactory.CreateClient();
+                    foreach (var item in items)
+                    {
+                        if (string.IsNullOrWhiteSpace(item.Url) || string.IsNullOrWhiteSpace(item.FileName))
+                        {
+                            continue;
+                        }
+
+                        var entry = archive.CreateEntry(item.FileName, CompressionLevel.Fastest);
+                        await using var entryStream = entry.Open();
+
+                        try
+                        {
+                            await using var remoteStream = await client.GetStreamAsync(item.Url);
+                            await remoteStream.CopyToAsync(entryStream);
+                        }
+                        catch
+                        {
+                            // 下载失败则跳过当前文件，继续后续文件
+                        }
+                    }
+                }
+
+                memory.Position = 0;
+                var zipName = $"{plateKey}.zip";
+                return File(memory.ToArray(), "application/zip", zipName);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "下载失败: " + ex.Message });
+            }
+        }
+
+        /// <summary>
         /// 初始化查询参数类
         /// </summary>
         /// <param name="filters">查询参数</param>
@@ -546,6 +673,13 @@ namespace JC.Core.Web.Controllers.CarDataLibrary
                         filters.TerminalIDArray = (string[])StringExtension.GetSeparateSubString(content, n).ToArray(typeof(string));
                 }
             }
+        }
+
+        private static bool IsImageFile(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return false;
+            var ext = Path.GetExtension(fileName).ToLowerInvariant();
+            return ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
         }
     }
 }
