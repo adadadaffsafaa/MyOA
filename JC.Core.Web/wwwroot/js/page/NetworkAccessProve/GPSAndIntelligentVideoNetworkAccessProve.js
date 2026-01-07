@@ -223,7 +223,7 @@ $("#BatchEdit").click(function (e) {
         gpsAndIntelligentVideoNetworkAccessProveData = JSON.parse(localStorage.getItem("GpsAndIntelligentVideoNetworkAccessProveData"));
 
         // 使用map方法提取'name'字段的值到新数组
-        const carNumArray = gpsAndIntelligentVideoNetworkAccessProveData.map(item => item.CarNum);
+        const carNumArray = gpsAndIntelligentVideoNetworkAccessProveData.filter(item => idArray.includes(item.Id)).map(item => item.CarNum);
 
         // 使用join方法将新数组的元素拼接成一个字符串，用逗号分隔
         const carNumArrayString = carNumArray.join(', ');
