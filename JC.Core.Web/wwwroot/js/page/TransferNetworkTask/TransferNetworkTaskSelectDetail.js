@@ -64,104 +64,10 @@ function displayAttachments(attachments) {
     $('#attachmentsList').html(html);
 }
 
-// 查看文件
+// 查看文件（使用 FilePreviewer）
 function viewFile(filePath, fileName) {
     var fullPath = window.location.origin + filePath;
-    parent.layer.open({
-        type: 1,
-        title: '查看图片 - ' + fileName,
-        shadeClose: true,
-        shade: 0.3,
-        maxmin: true,
-        area: ['90%', '90%'],
-        content: '<div id="imageViewerContainer" style="position:relative;width:100%;height:100%;overflow:hidden;background:#000;cursor:grab;">' +
-            '<div id="imageViewerWrapper" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:transform 0.3s ease-in-out;">' +
-            '<img id="viewerImage" src="' + fullPath + '" style="display:block;max-width:none;user-select:none;-webkit-user-drag:none;" alt="' + fileName + '" />' +
-            '</div>' +
-            '<div id="zoomIndicator" style="position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.6);color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:1000;">100%</div>' +
-            '<div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,0.6);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;z-index:1000;">' +
-            '<button id="rotateLeftBtn" type="button" style="border:none;background:#409eff;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">左旋90°</button>' +
-            '<button id="resetViewBtn" type="button" style="border:none;background:#666;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">重置</button>' +
-            '<button id="rotateRightBtn" type="button" style="border:none;background:#409eff;color:#fff;padding:4px 8px;border-radius:4px;cursor:pointer;">右旋90°</button>' +
-            '<span style="margin-left:8px;opacity:0.85;">滚轮缩放</span>' +
-            '</div>' +
-            '</div>',
-        btn: ['关闭'],
-        yes: function (index) { parent.layer.close(index); },
-        success: function (layero) {
-            var container = layero.find('#imageViewerContainer')[0];
-            var wrapper = layero.find('#imageViewerWrapper')[0];
-            var img = layero.find('#viewerImage')[0];
-            var zoomIndicator = layero.find('#zoomIndicator')[0];
-            if (!img || !container || !wrapper) return;
-
-            var scale = 1;
-            var minScale = 0.1;
-            var maxScale = 5;
-            var translateX = 0;
-            var translateY = 0;
-            var rotation = 0;
-            var isDragging = false;
-            var startX = 0, startY = 0;
-
-            function updateTransform(enableTransition) {
-                wrapper.style.transition = enableTransition ? 'transform 0.3s ease-in-out' : 'none';
-                var transform = 'translate(' + (translateX + (-50)) + '%, ' + (translateY + (-50)) + '%) rotate(' + rotation + 'deg) scale(' + scale + ')';
-                wrapper.style.transform = transform;
-                zoomIndicator.textContent = Math.round(scale * 100) + '%';
-            }
-
-            function clampScale(value) { return Math.max(minScale, Math.min(maxScale, value)); }
-            function clampTranslate(value, containerSize, imgSize, currentScale) {
-                var maxTranslate = (imgSize * currentScale - containerSize) / (2 * containerSize) * 100;
-                if (maxTranslate < 0) return 0;
-                return Math.max(-maxTranslate, Math.min(maxTranslate, value));
-            }
-
-            container.addEventListener('wheel', function (e) {
-                e.preventDefault(); e.stopPropagation();
-                var delta = e.deltaY > 0 ? -0.1 : 0.1;
-                var oldScale = scale; scale = clampScale(scale + delta);
-                var rect = container.getBoundingClientRect();
-                var mouseXPercent = ((e.clientX - rect.left) / rect.width - 0.5) * 100;
-                var mouseYPercent = ((e.clientY - rect.top) / rect.height - 0.5) * 100;
-                var scaleDiff = scale - oldScale;
-                translateX -= mouseXPercent * scaleDiff;
-                translateY -= mouseYPercent * scaleDiff;
-                var imgWidth = img.naturalWidth || img.width;
-                var imgHeight = img.naturalHeight || img.height;
-                translateX = clampTranslate(translateX, rect.width, imgWidth, scale);
-                translateY = clampTranslate(translateY, rect.height, imgHeight, scale);
-                updateTransform(false);
-            }, { passive: false });
-
-            container.addEventListener('mousedown', function (e) {
-                if (scale > 1) { isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; container.style.cursor = 'grabbing'; }
-            });
-            container.addEventListener('mousemove', function (e) {
-                if (isDragging && scale > 1) {
-                    translateX = e.clientX - startX; translateY = e.clientY - startY;
-                    var rect = container.getBoundingClientRect();
-                    var imgWidth = img.naturalWidth || img.width; var imgHeight = img.naturalHeight || img.height;
-                    translateX = clampTranslate(translateX, rect.width, imgWidth, scale);
-                    translateY = clampTranslate(translateY, rect.height, imgHeight, scale);
-                    updateTransform(false);
-                }
-            });
-            container.addEventListener('mouseup', function () { isDragging = false; container.style.cursor = scale > 1 ? 'grab' : 'default'; });
-            container.addEventListener('mouseleave', function () { isDragging = false; container.style.cursor = scale > 1 ? 'grab' : 'default'; });
-
-            var rotateLeftBtn = layero.find('#rotateLeftBtn')[0];
-            var rotateRightBtn = layero.find('#rotateRightBtn')[0];
-            var resetViewBtn = layero.find('#resetViewBtn')[0];
-            if (rotateLeftBtn) rotateLeftBtn.addEventListener('click', function () { rotation = rotation - 90; updateTransform(true); });
-            if (rotateRightBtn) rotateRightBtn.addEventListener('click', function () { rotation = rotation + 90; updateTransform(true); });
-            if (resetViewBtn) resetViewBtn.addEventListener('click', function () { scale = 1; translateX = 0; translateY = 0; rotation = 0; updateTransform(true); });
-
-            img.onload = function () { updateTransform(false); };
-            if (img.complete) { updateTransform(false); }
-        }
-    });
+    FilePreviewer.preview(fullPath, fileName);
 }
 
 // 下载单个文件
