@@ -548,7 +548,7 @@ function displayExistingCustomerArchiveAttachments() {
     }
 }
 
-// 查看客户档案文件
+// 查看客户档案文件（统一使用 FilePreviewer）
 function viewCustomerArchiveFile(filePath, fileName) {
     if (filePath && !filePath.startsWith('/') && !filePath.startsWith('http://') && !filePath.startsWith('https://')) {
         filePath = '/' + filePath;
@@ -557,7 +557,7 @@ function viewCustomerArchiveFile(filePath, fileName) {
     if (filePath && !filePath.startsWith('http://') && !filePath.startsWith('https://')) {
         fullPath = window.location.origin + (filePath.startsWith('/') ? filePath : '/' + filePath);
     }
-    window.open(fullPath, '_blank');
+    FilePreviewer.preview(fullPath, fileName);
 }
 
 // 下载客户档案文件
