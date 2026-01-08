@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+  jc-core-web:
+    image: ${IMAGE_REGISTRY}/jc/core-web:${JC_CORE_WEB_VERSION}
+    build:
+      context: .
+      dockerfile: JC.Core.Web/Dockerfile
+      args:
+        APP_VERSION: ${JC_CORE_WEB_VERSION}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://0.0.0.0:8080"
+      FontPath__Address: "/app/fonts/simhei.ttf"
+      TZ: "Asia/Shanghai"
+      ConnectionStrings__Connection_MySql: "Datasource=mysql;Port=3306;Database=${MYSQL_DB_MAIN};uid=root;pwd=${MYSQL_ROOT_PASSWORD};Character Set=utf8mb4;Allow User Variables=True;"
+      ConnectionStrings__Connection_MySql_Hangfire: "Datasource=mysql;Port=3306;Database=${MYSQL_DB_HANGFIRE};uid=root;pwd=${MYSQL_ROOT_PASSWORD};Character Set=utf8mb4;Allow User Variables=True;"
+      SenparcSetting__Cache_Redis_Configuration: "${REDIS_CONN}"
+    ports:
+      - "${WEB_PORT}:8080"
+    volumes:
+      - "${APPDATA_DIR}:/app/App_Data"
+      - "${UPLOADS_DIR}:/app/wwwroot/UploadFile"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DB_MAIN}
+      TZ: "Asia/Shanghai"
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --sql-mode=
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - jc_mysql_data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - jc_redis_data:/data
+
+volumes:
+  jc_mysql_data:
+  jc_redis_data:
