@@ -65,7 +65,7 @@
         <button id="fp-rotate-left">左旋</button>
         <button id="fp-reset">重置</button>
         <button id="fp-rotate-right">右旋</button>
-        <span style="color:#fff;font-size:12px;">滚轮 / 双击</span>
+        <span style="color:#fff;font-size:12px;">滚轮 / 双击放大、还原/按住鼠标左键拖拽</span>
     </div>
 </div>
             `,
