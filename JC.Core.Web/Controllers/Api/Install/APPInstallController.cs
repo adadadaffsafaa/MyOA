@@ -2343,12 +2343,9 @@ namespace JC.Core.Web.Controllers.Api
             Append(sb, "客户名称", install.Costomerunit);
             Append(sb, "车牌号", sim.CarNum);
             Append(sb, "车载号", sim.EquipmentID);
-            Append(sb, "设备", sim.CKSimEquipment);
-            Append(sb, "常规配件", sim.RegularAccessories);
-            Append(sb, "摄像头配件", sim.CameraAccessories);
-            Append(sb, "存储配件", sim.StorageAccessories);
             Append(sb, "安装完成时间", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             Append(sb, "安装技服", sim.XMPerson);
+            AppendDeviceAndAccessories(sb, sim);
 
             return sb.ToString();
         }
@@ -2357,6 +2354,99 @@ namespace JC.Core.Web.Controllers.Api
         {
             if (string.IsNullOrWhiteSpace(value)) return;
             sb.AppendLine($"{label}：{value}\n");
+        }
+
+        private static void AppendDeviceAndAccessories(StringBuilder sb, CKSIMInfoEntity sim)
+        {
+            // 设备相关字段
+            if (!string.IsNullOrWhiteSpace(sim.CKSimEquipment))
+            {
+                sb.AppendLine($"设备：{sim.CKSimEquipment}\n");
+            }
+
+            // 配件和数量相关字段
+            if (!string.IsNullOrWhiteSpace(sim.RegularAccessories))
+            {
+                // 假设配件与数量通过逗号分隔并且配件与数量顺序一致
+                var accessoriesList = sim.RegularAccessories.Split(',');
+                var accessoriesNumberList = sim.RegularAccessoriesNumber.Split(',');
+
+                if (accessoriesList.Length == accessoriesNumberList.Length)
+                {
+                    var formattedAccessories = new StringBuilder();
+                    for (int i = 0; i < accessoriesList.Length; i++)
+                    {
+                        // 组合配件名与数量（例如：7寸屏*1）
+                        formattedAccessories.AppendLine($"{accessoriesList[i]} * {accessoriesNumberList[i]}");
+                        if (i < accessoriesList.Length - 1) // 如果不是最后一个配件，添加逗号
+                        {
+                            formattedAccessories.Append(", ");
+                        }
+                    }
+                    sb.AppendLine($"常规配件：\n{formattedAccessories}");
+                }
+                else
+                {
+                    // 如果配件数量不匹配，可以做错误处理
+                    sb.AppendLine($"常规配件：\n{sim.RegularAccessories}");
+                }
+            }
+
+            // 摄像头配件
+            if (!string.IsNullOrWhiteSpace(sim.CameraAccessories))
+            {
+                // 假设配件与数量通过逗号分隔并且配件与数量顺序一致
+                var accessoriesList = sim.CameraAccessories.Split(',');
+                var accessoriesNumberList = sim.CameraAccessoriesNumber.Split(',');
+
+                if (accessoriesList.Length == accessoriesNumberList.Length)
+                {
+                    var formattedAccessories = new StringBuilder();
+                    for (int i = 0; i < accessoriesList.Length; i++)
+                    {
+                        // 组合配件名与数量（例如：7寸屏*1）
+                        formattedAccessories.AppendLine($"{accessoriesList[i]} * {accessoriesNumberList[i]}");
+                        if (i < accessoriesList.Length - 1) // 如果不是最后一个配件，添加逗号
+                        {
+                            formattedAccessories.Append(", ");
+                        }
+                    }
+                    sb.AppendLine($"摄像头配件：\n{formattedAccessories}");
+                }
+                else
+                {
+                    // 如果配件数量不匹配，可以做错误处理
+                    sb.AppendLine($"摄像头配件：\n{sim.CameraAccessories}");
+                }
+            }
+
+            // 存储配件
+            if (!string.IsNullOrWhiteSpace(sim.StorageAccessories))
+            {
+                // 假设配件与数量通过逗号分隔并且配件与数量顺序一致
+                var accessoriesList = sim.StorageAccessories.Split(',');
+                var accessoriesNumberList = sim.StorageAccessoriesNumber.Split(',');
+
+                if (accessoriesList.Length == accessoriesNumberList.Length)
+                {
+                    var formattedAccessories = new StringBuilder();
+                    for (int i = 0; i < accessoriesList.Length; i++)
+                    {
+                        // 组合配件名与数量（例如：7寸屏*1）
+                        formattedAccessories.AppendLine($"{accessoriesList[i]} * {accessoriesNumberList[i]}");
+                        if (i < accessoriesList.Length - 1) // 如果不是最后一个配件，添加逗号
+                        {
+                            formattedAccessories.Append(", ");
+                        }
+                    }
+                    sb.AppendLine($"存储配件：\n{formattedAccessories}");
+                }
+                else
+                {
+                    // 如果配件数量不匹配，可以做错误处理
+                    sb.AppendLine($"存储配件：\n{sim.CameraAccessories}");
+                }
+            }
         }
 
         /// <summary>
