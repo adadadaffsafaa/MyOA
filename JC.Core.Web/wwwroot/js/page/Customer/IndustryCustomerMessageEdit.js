@@ -404,37 +404,19 @@ var com = {
                 obj.ServiceBeginTime = res["ServiceBeginTime"];
                 obj.ServiceEndTime = res["ServiceEndTime"];
                 obj.Month = res["Month"];
-                obj.ServiceFee = res["ServiceFee"];
-                obj.InstallFee = res["InstallFee"];
                 obj.Money = res["Money"];
                 obj.PreferentialAmount = res["PreferentialAmount"];
                 obj.PreferentialMonths = res["PreferentialMonths"];
                 obj.Remarks = res["Remarks"];
-
-                const serviceFee = Number.parseFloat(obj.ServiceFee);
-                const installFee = Number.parseFloat(obj.InstallFee);
                 const money = Number.parseFloat(obj.Money);
 
-                if (Number.isNaN(serviceFee) || Number.isNaN(installFee) || Number.isNaN(money)) {
+                if (Number.isNaN(money)) {
                     layer.msg("费用请输入有效的数字");
-                    return false;
-                }
-
-                if (serviceFee <= 0 && installFee <= 0) {
-                    layer.msg("安装费跟服务费不能都小于等于0");
                     return false;
                 }
 
                 if (money <= 0) {
                     layer.msg("金额不能小于等于0");
-                    return false;
-                }
-
-                const fee = +(serviceFee + installFee).toFixed(2);
-                const checkedMoney = +money.toFixed(2);
-
-                if (fee !== checkedMoney) {
-                    layer.msg("安装费+服务费 要等于金额");
                     return false;
                 }
 
@@ -445,7 +427,8 @@ var com = {
                 $("#J_TbData").remove();
                 $("#J_Table").append('<tbody  id="J_TbData"></tbody >');
 
-                arrayIndustryCarMessage.forEach(function (item){
+                var feeType = $("#FeeType").val();
+                arrayIndustryCarMessage.forEach(function (item) {
                     if (obj.Id != "") {
                         if (item.Id != null && item.Id == obj.Id) {
                             item.Id = obj.Id;
@@ -453,9 +436,14 @@ var com = {
                             item.ServiceBeginTime = obj.ServiceBeginTime;
                             item.ServiceEndTime = obj.ServiceEndTime;
                             item.Month = obj.Month;
-                            item.ServiceFee = obj.ServiceFee;
-                            item.InstallFee = obj.InstallFee;
                             item.Money = obj.Money;
+                            if (feeType == "服务费") {
+                                item.ServiceFee = obj.Money;
+                                item.InstallFee = 0;
+                            } else {
+                                item.ServiceFee = 0;
+                                item.InstallFee = obj.Money;
+                            }
                             item.PreferentialAmount = obj.PreferentialAmount;
                             item.PreferentialMonths = obj.PreferentialMonths;
                             item.Remarks = obj.Remarks;
@@ -525,13 +513,10 @@ var com = {
                     obj.ServiceBeginTime = res["ServiceBeginTime"];
                     obj.ServiceEndTime = res["ServiceEndTime"];
                     obj.Month = res["Month"];
-                    obj.ServiceFee = res["ServiceFee"];
-                    obj.InstallFee = res["InstallFee"];
                     obj.PreferentialAmount = res["PreferentialAmount"];
                     obj.PreferentialMonths = res["PreferentialMonths"];
                     obj.Money = res["Money"];
                     obj.Remarks = res["Remarks"];
-
 
                     //最后关闭弹出层
                     layer.close(index);
@@ -539,6 +524,7 @@ var com = {
                     //清除表格数据
                     $("#J_TbData").remove();
                     $("#J_Table").append('<tbody  id="J_TbData"></tbody >');
+                    var feeType = $("#FeeType").val();
                     for (var i = 0; i < idArray.length; i++) {
                         arrayIndustryCarMessage.forEach(function (item) {
                             if (idArray.length > 0) {
@@ -557,12 +543,6 @@ var com = {
                                     if (obj.Month != "" && obj.Month != 0) {
                                         item.Month = obj.Month;
                                     }
-                                    if (obj.ServiceFee != 0 && obj.ServiceFee != "") {
-                                        item.ServiceFee = obj.ServiceFee;
-                                    }
-                                    if (obj.InstallFee != 0 && obj.InstallFee != "") {
-                                        item.InstallFee = obj.InstallFee;
-                                    }
                                     if (obj.PreferentialAmount != 0 && obj.PreferentialAmount != "") {
                                         item.PreferentialAmount = obj.PreferentialAmount;
                                     }
@@ -571,6 +551,13 @@ var com = {
                                     }
                                     if (obj.Money != 0 && obj.Money != "") {
                                         item.Money = obj.Money;
+                                        if (feeType == "服务费") {
+                                            item.ServiceFee = obj.Money;
+                                            item.InstallFee = 0;
+                                        } else {
+                                            item.ServiceFee = 0;
+                                            item.InstallFee = obj.Money;
+                                        }
                                     }
                                     if (obj.Remarks != 0 && obj.Remarks != "") {
                                         item.Remarks = obj.Remarks;

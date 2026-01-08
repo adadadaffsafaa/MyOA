@@ -48,20 +48,6 @@
             </div>
             <div class="row" style="margin-top: 20px">
                 <div class="form-group" style="margin-left: 50px">
-                    <label class="col-sm-2 control-label">服务费/年 :</label>
-                    <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.ServiceFee, new { @class = "form-control", placeholder = "服务费/年" })
-                        @Html.ValidationMessageFor(m => m.ServiceFee)
-                    </div>
-                    <label class="col-sm-2 control-label">设备费/年 :</label>
-                    <div class="col-sm-4">
-                        @Html.TextBoxFor(m => m.InstallFee, new { @class = "form-control", placeholder = "设备费/年" })
-                        @Html.ValidationMessageFor(m => m.InstallFee)
-                    </div>
-                </div>
-            </div>
-            <div class="row" style="margin-top: 20px">
-                <div class="form-group" style="margin-left: 50px">
                     <label class="col-sm-2 control-label">优惠金额 :</label>
                     <div class="col-sm-4">
                         @Html.TextBoxFor(m => m.PreferentialAmount, new { @class = "form-control", placeholder = "金额" })
