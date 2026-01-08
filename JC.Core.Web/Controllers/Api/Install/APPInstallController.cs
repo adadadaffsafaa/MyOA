@@ -7,6 +7,7 @@ using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.CKSIMInfo;
 using JC.Core.Interfaces.Install;
 using JC.Core.Interfaces.Sys;
@@ -26,6 +27,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -44,12 +46,15 @@ namespace JC.Core.Web.Controllers.Api
         private readonly ITypeService _TypeService;
         private readonly ITypeGroupService _TypeGroupService;
         private readonly IUserService _userService;
+        private readonly IDingTalkService _dingTalkService;
+
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public APPInstallController(IAppInstallService appInstallService, IInstallService InstallService, IXJUserService XJUserService, IMapper mapper, MySQLContext context, ISysService sysService, ICKSIMInfoService cksiminfoSvc, ITypeService _TypeSvc, ITypeGroupService _TypeGroupSvc, IUserService userService)
+        public APPInstallController(IDingTalkService dingTalkService, IAppInstallService appInstallService, IInstallService InstallService, IXJUserService XJUserService, IMapper mapper, MySQLContext context, ISysService sysService, ICKSIMInfoService cksiminfoSvc, ITypeService _TypeSvc, ITypeGroupService _TypeGroupSvc, IUserService userService)
         {
+            _dingTalkService = dingTalkService;
             _appInstallService = appInstallService;
-             _InstallService = InstallService;
+            _InstallService = InstallService;
             _XJUserService = XJUserService;
             _mapper = mapper;
             _context = context;
@@ -1515,6 +1520,23 @@ namespace JC.Core.Web.Controllers.Api
             var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == Entity_CKSIMInfo.InstallID);
             EntityInstall.InstalledQuantity += 1;
 
+            bool hasSent = await _context.DingTalkNotice.AnyAsync(x => x.AssociationId == Entity_CKSIMInfo.Id && x.Type == 0);
+            if (!hasSent)
+            {
+                if (EntityInstall != null && EntityInstall.Bussiness.IsNotBlank())
+                {
+                    var users = await _context.Users.FirstOrDefaultAsync(x => EntityInstall.Bussiness.Equals(x.RealName));
+                    if (users != null && users.DUserId.IsNotBlank())
+                    {
+                        var token = _dingTalkService.GetDingTalkAccessToken();
+                        string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                        string content = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo);
+
+                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_CKSIMInfo.Id, 0, content, "车辆安装完成提醒", true);
+                    }
+                }
+            }
+
             #region 计算安装数量是否异常
             var InstallSBNumber = 0;//主表设备数量
             //判断数量是否为异常
@@ -2310,6 +2332,31 @@ namespace JC.Core.Web.Controllers.Api
             var z = await _context.SaveChangesAsync();
 
             return Json(z);
+        }
+
+        private static string BuildInstallFinishedContent(InstallEntity install, CKSIMInfoEntity sim)
+        {
+            var sb = new StringBuilder();
+
+            sb.AppendLine("**车辆安装完成提醒！**\n");
+
+            Append(sb, "客户名称", install.Costomerunit);
+            Append(sb, "车牌号", sim.CarNum);
+            Append(sb, "车载号", sim.EquipmentID);
+            Append(sb, "设备", sim.CKSimEquipment);
+            Append(sb, "常规配件", sim.RegularAccessories);
+            Append(sb, "摄像头配件", sim.CameraAccessories);
+            Append(sb, "存储配件", sim.StorageAccessories);
+            Append(sb, "安装完成时间", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            Append(sb, "安装技服", sim.XMPerson);
+
+            return sb.ToString();
+        }
+
+        private static void Append(StringBuilder sb, string label, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            sb.AppendLine($"{label}：{value}\n");
         }
 
         /// <summary>
