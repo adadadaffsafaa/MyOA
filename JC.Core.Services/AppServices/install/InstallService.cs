@@ -610,6 +610,66 @@ namespace JC.Core.Services.AppServices.Install
         }
 
         /// <summary>
+        /// 重新添加新装挂账数据
+        /// </summary>
+        /// <param name="entity">安装单数据</param>
+        /// <param name="basicInformation">基础资料数据</param>
+        public void AgainAddInstallAccount(CKSIMInfoEntity data, InstallEntity entity, BasicInformationEntity basicInformation)
+        {
+            var installTime = data.installTime;
+            if (entity.FirstServiceTime != null)
+            {
+                installTime = entity.FirstServiceTime;
+            }
+            else
+            {
+                if (data.installTime == null && data.ShCompleteTime == null)
+                {
+                    installTime = entity.PlannedInstallationTime;
+                }
+            }
+
+            InstallAccountAddDto installAccountAddDto = new()
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Creator = entity.Creator,
+                BasicInformationId = basicInformation.Id,
+                InstallId = entity.Id,
+                CostomerUnit = basicInformation.CostomerUnit,
+                MotorCade = basicInformation.MotorCade,
+                CarType = basicInformation.CarType,
+                UseState = basicInformation.UseState,
+                CarNum = basicInformation.CarNum,
+                CarNum_query = basicInformation.CarNum_query,
+                SelfMadeNumber = basicInformation.SelfMadeNumber,
+                TerminalID = basicInformation.TerminalID,
+                EquipmentName = data.CKSimEquipment,
+                DepartmentId = basicInformation.DepartmentId,
+                DepartmentName = basicInformation.DepartmentName,
+                BusinessId = basicInformation.BusinessId,
+                Business = basicInformation.Business,
+                EntryBusinessId = basicInformation.EntryBusinessId,
+                EntryBusiness = basicInformation.EntryBusiness,
+                FirstSignerId = basicInformation.FirstSignerId,
+                FirstSigner = basicInformation.FirstSigner,
+                FirstSigningTime = basicInformation.FirstSigningTime,
+                InstallDate = installTime,
+                PaymentMode = basicInformation.PaymentMode,
+                InstallFee = entity.InstallFee,
+                ServiceFee = entity.ServiceFee,
+                ReceivableAmount = entity.InstallFee,
+                MarketFee = basicInformation.MarketFee,
+                NotReceivedAmount = entity.InstallFee,
+                Remarks = basicInformation.Creator + "审核安装单后并同步信息到基础资料，并挂账了； " + basicInformation.Remarks,
+                BelongingBusinessId = basicInformation.BelongingBusinessId,
+                BelongingBusiness = basicInformation.BelongingBusiness
+            };
+            var ibaEntity = _mapper.Map<InstallAccountAddDto, InstallAccountEntity>(installAccountAddDto);
+            ibaEntity.DataSource = DataSourceType.PC;//数据来源：PC端
+            _context.InstallAccount.Add(ibaEntity);
+        }
+
+        /// <summary>
         /// 更新
         /// </summary>
         /// <param name="dto">模型</param>
@@ -2356,7 +2416,13 @@ namespace JC.Core.Services.AppServices.Install
                         else
                             await AddFinanceOtherTasks(username, installdata, data);
                     }
-                    else if (dto.IsAddBasicInformationStr == "更新并挂账" || dto.IsAddBasicInformationStr == "更新不挂帐" || dto.IsAddBasicInformationStr == "更新不挂帐不更新缴费时间")
+                    else if
+                    (
+                        dto.IsAddBasicInformationStr == "更新并挂账" ||
+                        dto.IsAddBasicInformationStr == "更新不挂帐" ||
+                        dto.IsAddBasicInformationStr == "更新不挂帐不更新缴费时间" ||
+                        dto.IsAddBasicInformationStr == "更新并挂账，不更新缴费时间"
+                    )
                     {
                         var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum && x.TerminalID == dto.EquipmentID && x.UseState != "退网");
                         if (queryBasicInformation != null)
@@ -2375,7 +2441,7 @@ namespace JC.Core.Services.AppServices.Install
                             }
                             queryBasicInformation.InstallDate = installTime;
 
-                            if (dto.IsAddBasicInformationStr != "更新不挂帐不更新缴费时间")
+                            if (dto.IsAddBasicInformationStr != "更新不挂帐不更新缴费时间" && dto.IsAddBasicInformationStr != "更新并挂账，不更新缴费时间")
                             {
                                 queryBasicInformation.NextTimePayDate = installTime;
                             }
@@ -2392,11 +2458,20 @@ namespace JC.Core.Services.AppServices.Install
                             queryBasicInformation.InstallFee = installdata.InstallFee;
                             queryBasicInformation.ServiceFee = installdata.ServiceFee;
                         }
-                        if(dto.IsAddBasicInformationStr == "更新并挂账")
+                        if (dto.IsAddBasicInformationStr == "更新并挂账" || dto.IsAddBasicInformationStr == "更新并挂账，不更新缴费时间")
                         {
                             queryBasicInformation.IsOnAccount = true;
 
-                            await AddInstallAccount(installdata, queryBasicInformation);
+                            AgainAddInstallAccount(data, installdata, queryBasicInformation);
+                        }
+                    }
+                    else if (dto.IsAddBasicInformationStr == "只挂账不更新")
+                    {
+                        var queryBasicInformation = _context.BasicInformation.FirstOrDefault(x => !x.IsDeleted && x.CarNum == dto.CarNum && x.TerminalID == dto.EquipmentID && x.UseState != "退网");
+                        if (queryBasicInformation != null)
+                        {
+                            queryBasicInformation.IsOnAccount = true;
+                            AgainAddInstallAccount(data, installdata, queryBasicInformation);
                         }
                     }
                     boolFlag = await _context.SaveChangesAsync() > 0;

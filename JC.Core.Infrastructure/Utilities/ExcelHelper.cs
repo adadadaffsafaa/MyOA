@@ -400,14 +400,14 @@ namespace Jcts.Core.Infrastructure.Utilities
 
                 IRow row4 = sheet.CreateRow(data.Rows.Count + 8);
                 ICell cel4a = row4.CreateCell(0);
-                cel4a.SetCellValue("开户行：平安银行海口分行营业厅");
+                cel4a.SetCellValue("开户行：民生银行海口分行营业部");
                 sheet.AddMergedRegion(new CellRangeAddress(data.Rows.Count + 8, data.Rows.Count + 8, 0, 10));//合并列  该方法的参数次序是：开始行号，结束行号，开始列号，结束列号。
                 row4.Height = 15 * 30; //行高
                 cel4a.CellStyle = cellCarPay;
 
                 IRow row5 = sheet.CreateRow(data.Rows.Count + 9);
                 ICell cel5a = row5.CreateCell(0);
-                cel5a.SetCellValue("账号：1100 9904 0326 01");
+                cel5a.SetCellValue("账号：655737356");
                 sheet.AddMergedRegion(new CellRangeAddress(data.Rows.Count + 9, data.Rows.Count + 9, 0, 10));//合并列  该方法的参数次序是：开始行号，结束行号，开始列号，结束列号。
                 row5.Height = 15 * 30; //行高
                 cel5a.CellStyle = cellCarPay;

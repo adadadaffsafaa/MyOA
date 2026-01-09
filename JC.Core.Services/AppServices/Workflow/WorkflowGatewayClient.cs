@@ -1,4 +1,5 @@
 ﻿using JC.Core.Infrastructure;
+using JC.Core.Models.CarDataLibrary;
 using JC.Core.Models.Workflow;
 using JC.Core.Services.AppServices.Keycloak;
 using Microsoft.AspNetCore.Mvc;
@@ -88,7 +89,7 @@ namespace JC.Core.Services.AppServices.Workflow
         /// 查询“我发起的流程”（started）
         /// GET /api/workflow/tasks/started?appCode=...&page=...&pageSize=...
         /// </summary>
-        public Task<PagedResult<StartedTaskItem>?> GetStartedTasksAsync(
+        public Task<ApiPagedResult<StartedTaskItem>?> GetStartedTasksAsync(
             string? processDefinitionKey = null,
             int status = 0,
             int page = 1,
@@ -98,7 +99,7 @@ namespace JC.Core.Services.AppServices.Workflow
             // 你的真实路径
             var path = $"{_opt.WorkflowPrefix.TrimEnd('/')}/tasks/started";
 
-            return _api.GetFromJsonAsync<PagedResult<StartedTaskItem>>(
+            return _api.GetFromJsonAsync<ApiPagedResult<StartedTaskItem>>(
                 path,
                 new Dictionary<string, string?>
                 {
@@ -106,6 +107,53 @@ namespace JC.Core.Services.AppServices.Workflow
                     ["status"] = status.ToString(),
                     ["page"] = page.ToString(),
                     ["pageSize"] = pageSize.ToString()
+                },
+                ct);
+        }
+
+        /// <summary>
+        /// 根据审批流id查询详情（started）
+        /// GET /api/workflow/tasks/started?appCode=...&page=...&pageSize=...
+        /// </summary>
+        public Task<ApiPagedResult<StartedTaskItem>> GetApprovalDataByIdAsync(
+            string processInstanceId = null,
+            CancellationToken ct = default)
+        {
+            // 你的真实路径
+            var path = $"{_opt.WorkflowPrefix.TrimEnd('/')}/processes/query";
+
+            return _api.GetFromJsonAsync<ApiPagedResult<StartedTaskItem>>(
+                path,
+                new Dictionary<string, string?>
+                {
+                    ["processInstanceId"] = processInstanceId
+                },
+                ct);
+        }
+
+        /// <summary>
+        /// 根据车牌号查询钉盘中的文件（默认 bucket/page/pageSize/expires）
+        /// </summary>
+        public Task<DingpanFileResponse?> GetPlateFilesAsync(
+            string plateKey,
+            CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(plateKey))
+            {
+                throw new ArgumentException("plateKey不能为空", nameof(plateKey));
+            }
+
+            var prefix = _opt.MinioPrefix?.Trim('/') ?? "api/minio";
+            var path = $"{ _opt.MinioBaseUrl.TrimEnd('/')}/{prefix}/plates/{plateKey}/images";
+
+            return _api.GetFromJsonAsync<DingpanFileResponse>(
+                path,
+                new Dictionary<string, string?>
+                {
+                    ["bucket"] = "jc-oa",
+                    ["page"] = "1",
+                    ["pageSize"] = "50",
+                    ["expires"] = "600"
                 },
                 ct);
         }

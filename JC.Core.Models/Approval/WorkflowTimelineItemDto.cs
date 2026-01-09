@@ -1,4 +1,8 @@
+using JC.Core.Models.Workflow;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace JC.Core.Models.Approval
 {
@@ -11,7 +15,9 @@ namespace JC.Core.Models.Approval
         public string AssigneeName { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
-        public WorkflowVariablesDto Variables { get; set; }
+        public WorkflowVariablesDto TransVariables { get; set; }
+        [JsonPropertyName("variables")]
+        public List<VariableItem>? Variables { get; set; }
     }
 }
 

@@ -593,27 +593,13 @@ function displayExistingCustomerArchiveAttachments() {
     }
 }
 
-// 查看客户档案文件
+// 查看客户档案文件（使用 FilePreviewer）
 function viewCustomerArchiveFile(filePath, fileName) {
     if (filePath && !filePath.startsWith('/') && !filePath.startsWith('http')) {
         filePath = '/' + filePath;
     }
     var fullPath = filePath && !filePath.startsWith('http') ? (window.location.origin + filePath) : filePath;
-    if (filePath.match(/\.(jpg|jpeg|png|gif|bmp)$/i)) {
-        parent.layer.open({
-            type: 1,
-            title: '查看图片 - ' + fileName,
-            shadeClose: true,
-            shade: 0.3,
-            maxmin: true,
-            area: ['90%', '90%'],
-            content: '<div style="display:flex;justify-content:center;align-items:center;width:100%;height:100%;background:#000;"><img src="' + fullPath + '" style="max-width:100%;max-height:100%;"/></div>',
-            btn: ['关闭'],
-            yes: function (index) { parent.layer.close(index); }
-        });
-    } else {
-        window.open(fullPath, '_blank');
-    }
+    FilePreviewer.preview(fullPath, fileName);
 }
 
 // 下载客户档案文件

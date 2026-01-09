@@ -61,6 +61,7 @@
             <div class="tool-div">
                 <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">&nbsp;查询</button>
                 <button id="batchSelect" type="button" class="btn btn-info" onclick="common.batchIndustryCustomerMessageQuery()"><img src="~/images/icon_cakan.png">&nbsp;批量查询</button>
+                <button id="btnDingpan" type="button" class="btn btn-primary" onclick="openDingpanQuery()"><img src="~/images/icon_cakan.png">&nbsp;查询钉盘资料</button>
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
                 <button id="btnBatchUpload" type="button" class="btn btn-warning" onclick="batchUploadModel()"><img src="/images/tianjia.png">&nbsp;批量上传</button>
                 <button id="btnBatchDownload" type="button" class="btn btn-success" onclick="batchDownload()"><img src="/images/tianjia.png">&nbsp;批量下载</button>
@@ -120,4 +121,17 @@
         <script src="~/js/grid.min.js" asp-append-version="true"></script>
         <script src="~/js/page/CarDataLibrary/CarDataLibraryIndex.min.js" asp-append-version="true"></script>
     </environment>
+    <script type="text/javascript">
+        function openDingpanQuery() {
+            parent.layer.open({
+                title: "钉盘资料查询",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/CarDataLibrary/DingpanQuery'],
+                area: ['80%', '90%'],
+                closeBtn: 1
+            });
+        }
+    </script>
 }

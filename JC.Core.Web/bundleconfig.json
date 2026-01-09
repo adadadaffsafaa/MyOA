@@ -1145,12 +1145,6 @@
     ]
   },
   {
-    "outputFileName": "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveSelect.min.js",
-    "inputFiles": [
-      "wwwroot/js/page/GpsRenewalProve/GpsRenewalProveSelect.js"
-    ]
-  },
-  {
     "outputFileName": "wwwroot/js/page/GpsRenewalProve/Entry.min.js",
     "inputFiles": [
       "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
@@ -1184,6 +1178,12 @@
     "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryIndex.min.js",
     "inputFiles": [
       "wwwroot/js/page/CarDataLibrary/CarDataLibraryIndex.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/CarDataLibrary/CarDataLibraryDingpan.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/CarDataLibrary/CarDataLibraryDingpan.js"
     ]
   },
   {
@@ -1414,6 +1414,14 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoney.min.js",
+    "inputFiles": [
+      "wwwroot/js/plugins/suggest/bootstrap-suggest.js",
+      "wwwroot/js/plugins/select2/js/select2.js",
+      "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoney.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Approval/InstallWriteOffList.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/InstallWriteOffList.js"
@@ -1426,15 +1434,33 @@
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoneyList.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/GpsRenewalProveUpdateMoneyList.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Approval/WriteOffStartedListBase.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/WriteOffStartedListBase.js"
     ]
   },
   {
+    "outputFileName": "wwwroot/js/page/Approval/UpdateMoneyBase.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Approval/UpdateMoneyBase.js"
+    ]
+  },
+  {
     "outputFileName": "wwwroot/js/page/Approval/ApprovalTimeline.min.js",
     "inputFiles": [
       "wwwroot/js/page/Approval/ApprovalTimeline.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/page/Document/FilePreviewer.min.js",
+    "inputFiles": [
+      "wwwroot/js/page/Document/FilePreviewer.js"
     ]
   },
   {
@@ -1515,6 +1541,17 @@
       "wwwroot/js/plugins/ztree/jquery.ztree.all.js",
       "wwwroot/js/page/roleAuthen.js",
       "wwwroot/js/json2.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  },
+  {
+    "outputFileName": "wwwroot/js/signalr-notification.min.js",
+    "inputFiles": [
+      "wwwroot/js/signalr-notification.js"
     ],
     "minify": {
       "enabled": true,

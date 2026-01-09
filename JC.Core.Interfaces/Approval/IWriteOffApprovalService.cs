@@ -13,11 +13,19 @@ namespace JC.Core.Interfaces.Approval
 
         Task<StatusDto> SubmitGpsRenewalProveWriteOffAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
 
-        Task<PagedResult<StartedTaskItem>> SearchAsync(WriteOffApprovalFilters filters, string userId);
+        Task<StatusDto> SubmitGpsRenewalProveUpdateMoneyAsync(WriteOffApprovalAddDto dto, string[] businessIdArray);
+
+        Task<PagedResult<WriteOffApprovalDto>> SearchAsync(WriteOffApprovalFilters filters, string userId);
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray);
 
+        Task<List<WriteOffApprovalCarOptionDto>> GetInstallAccountsByIdsAsync(List<string> ids);
+
         Task<StatusDto> VerifyInstallAccountsDataAsync(string id, string value, string[] businessIdArray);
+
+        Task<List<WriteOffApprovalCarOptionDto>> GetGpsRenewalProveByIdsAsync(List<string> ids);
+
+        Task<List<WriteOffApprovalCarOptionDto>> GetGpsRenewalProveByNumbersAsync(List<string> numbers);
 
         Task<List<WriteOffApprovalCarOptionDto>> GetAvailableGpsRenewalProveAsync(string keyword, string[] businessIdArray);
 
@@ -29,6 +37,10 @@ namespace JC.Core.Interfaces.Approval
 
         Task<StatusDto> RenewalProveWriteCallbackAsync(WorkflowCallbackDto dto);
 
+        Task<StatusDto> RenewalProveUpdateMoneyCallbackAsync(WorkflowCallbackDto dto);
+
         Task<StatusDto> DeleteAsync(string processInstanceId);
+
+        Task<WriteOffApprovalAddDto> QueryApprovalDataById(string processInstanceId);
     }
 }

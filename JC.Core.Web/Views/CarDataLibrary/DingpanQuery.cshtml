@@ -1,0 +1,78 @@
+@{
+    ViewBag.Title = "钉盘资料查询";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    .dp-search-bar {
+        margin-bottom: 15px;
+    }
+
+    .dp-thumb {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .dp-empty {
+        padding: 20px;
+        text-align: center;
+        color: #888;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>钉盘资料查询</h5>
+        </div>
+        <div class="ibox-content">
+            <div class="form-inline dp-search-bar">
+                <div class="form-group">
+                    <label for="plateKeyInput">车牌号：</label>
+                    <input id="plateKeyInput" type="text" class="form-control" placeholder="请输入车牌号" />
+                </div>
+                <button id="btnDingpanSearch" type="button" class="btn btn-info" style="margin-left:10px;">
+                    <i class="fa fa-search"></i> 查询
+                </button>
+                <button id="btnDingpanDownload" type="button" class="btn btn-success" style="margin-left:10px;" disabled>
+                    <i class="fa fa-download"></i> 全部下载
+                </button>
+            </div>
+
+            <div id="dingpanEmpty" class="dp-empty">
+                请输入车牌号后点击查询，支持图片预览与单条/全部下载。
+            </div>
+
+            <div class="table-responsive" style="display:none;" id="dingpanTableWrapper">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width:80px;">序号</th>
+                            <th style="width:140px;">文件</th>
+                            <th>文件名</th>
+                            <th style="width:180px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dingpanTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/select2/js/select2.js"></script>
+        <script src="~/js/page/Document/FilePreviewer.js"></script>
+        <script src="~/js/page/CarDataLibrary/CarDataLibraryDingpan.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/page/Document/FilePreviewer.min.js" asp-append-version="true"></script>
+        <script src="~/js/page/CarDataLibrary/CarDataLibraryDingpan.min.js" asp-append-version="true"></script>
+    </environment>
+}

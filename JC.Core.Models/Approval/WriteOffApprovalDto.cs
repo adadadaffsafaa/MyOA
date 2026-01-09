@@ -9,7 +9,6 @@ namespace JC.Core.Models.Approval
         public string BizNo { get; set; }
         public string Summary { get; set; }
         public string ApproveComment { get; set; }
-        public string SummaryExt { get; set; }
         public string Reason { get; set; }
         public decimal Amount { get; set; }
         public string CorrelationIds { get; set; }
@@ -21,6 +20,7 @@ namespace JC.Core.Models.Approval
         public string CurrentAssignees { get; set; }
         public List<string> CorrelationIdList { get; set; }
         public string CorrelationIdListStr { get; set; }
+        public string ApprovalContent { get; set; }
         public bool CanCancel { get; set; }
         public DateTime CreateDateTime { get; set; }
 

@@ -24,16 +24,14 @@
         });
     }
 
-    function againInitiate(config, processInstanceId, correlationIdListStr, reason) {
+    function againInitiate(config, processInstanceId) {
         parent.layer.open({
             title: "重新发起申请",
             offset: 'auto',
             type: 2,
             content: [
                 config.againUrl +
-                '?processInstanceId=' + processInstanceId +
-                '&correlationIdListStr=' + encodeURIComponent(correlationIdListStr) +
-                '&reason=' + encodeURIComponent(reason)
+                '?processInstanceId=' + processInstanceId
             ],
             area: ['80%', '85%'],
             closeBtn: 1
@@ -52,10 +50,12 @@
             btn: ['确认', '取消']
         }, function (index) {
             parent.layer.close(index);
+            window.$('#loading').show();
             $.ajax({
                 type: 'POST',
                 url: '/Approval/Delete?processInstanceId=' + processInstanceId,
                 success: function (data) {
+                    window.$('#loading').hide();
                     layer.msg(data.success ? "删除完成" : data.message);
                     $("#table_list").trigger("reloadGrid");
                 }
@@ -93,19 +93,20 @@
 
         var gridConfig = {
             title: config.listTitle,
-            shrinkToFit: false,
-            autowidth: true,
+            shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+            autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+            autoScroll: false,
             frozen: true,
-            rownumbers: true,
-            rownumWidth: 60,
+            rowList: [10, 15, 20, 25, 30, 40, 50, 500],
             url: '/Approval/GetStartedList?processDefinitionKey=' + config.processDefinitionKey,
+            postData: getFilters(),
             colNames: [
                 '操作', '状态', '创建时间', '当前审批阶段',
-                '审批人', '审批意见', '内容', '内容缩写',
-                '原因', '是否可以取消', '所选数据id集'
+                '审批人', '审批意见', '内容',
+                '原因', '是否可以取消', '所选数据id集', '数据内容'
             ],
             colModel: [
-                { name: 'All', width: 200, sortable: false },
+                { name: 'All', width: 180, sortable: false },
                 { name: 'status', width: 80 },
                 {
                     name: 'createDateTime',
@@ -114,13 +115,13 @@
                     formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' }
                 },
                 { name: 'currentStepName', width: 120 },
-                { name: 'currentAssignees', width: 120 },
+                { name: 'currentAssignees', width: 80 },
                 { name: 'approveComment', width: 200 },
-                { name: 'summary', width: 180, hidden: common.fieldVisible('Summary') },
-                { name: 'summaryExt', hidden: true },
-                { name: 'reason', width: 200 },
+                { name: 'summary', width: 320 },
+                { name: 'reason', width: 220 },
                 { name: 'canCancel', hidden: true },
-                { name: 'correlationIdListStr', hidden: true }
+                { name: 'correlationIdListStr', hidden: true },
+                { name: 'approvalContent', hidden: true }
             ],
             gridComplete: function () {
                 var ids = $("#table_list").jqGrid('getDataIDs');
@@ -129,24 +130,23 @@
                     var pid = ids[i];
 
                     var all = "<div style='text-align:center'>";
-                    all += "<a href='javascript:void(0)' onclick='WriteOffStartedList.view(\"" + pid + "\")'>查看审批流</a>";
+                    all += "<a style='color:#337ab7' href='javascript:void(0)' onclick='WriteOffStartedList.view(\"" + pid + "\")'>查看审批流</a>";
 
                     if (rowData.canCancel === "true") {
-                        all += " | <a href='javascript:void(0)' onclick='WriteOffStartedList.del(\"" + pid + "\")'>删除</a>";
+                        all += " | <a style='color:#ed5565' href='javascript:void(0)' onclick='WriteOffStartedList.del(\"" + pid + "\")'>删除</a>";
                     }
 
                     if (rowData.status === "拒绝") {
-                        all += " | <a href='javascript:void(0)' onclick='WriteOffStartedList.again(\"" +
-                            pid + "','" + rowData.correlationIdListStr + "','" + rowData.reason + "\")'>重新发起</a>";
+                        all += " | <a style='color:#337ab7' href='javascript:void(0)' " +
+                            "onclick='WriteOffStartedList.again(" +
+                            JSON.stringify(pid) +
+                            ")'>重新发起</a>";
                     }
 
                     all += "</div>";
 
-                    var summary = "<div title='" + rowData.summary + "'>" + rowData.summaryExt + "</div>";
-
                     $("#table_list").jqGrid('setRowData', pid, {
                         All: all,
-                        summary: summary
                     });
                 }
             }
@@ -154,13 +154,16 @@
 
         JucheapGrid.Load(gridConfig);
         $("#table_list").setGridHeight($(window).height() * 0.7);
+        //冻结列
         $("#table_list").jqGrid('setFrozenColumns');
+        $(".frozen-div").css("top", "0px");
+        $(".frozen-bdiv").css("top", "38.5px");
 
         // 暴露给 grid 内 onclick 使用
         WriteOffStartedList.view = viewTimeline;
         WriteOffStartedList.del = deleteModel;
-        WriteOffStartedList.again = function (pid, ids, reason) {
-            againInitiate(config, pid, ids, reason);
+        WriteOffStartedList.again = function (pid) {
+            againInitiate(config, pid);
         };
     }
 

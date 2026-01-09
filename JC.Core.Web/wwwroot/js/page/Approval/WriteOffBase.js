@@ -323,3 +323,28 @@ WriteOffBase.prototype.close = function (options) {
         window.location.href = options.url;
     }
 };
+
+// 初始化已选数据（重新发起用）
+WriteOffBase.prototype.initSelectedByIds = function (ids, fetchUrl) {
+    var self = this;
+    if (!ids || !ids.length) return;
+
+    $.ajax({
+        url: fetchUrl,
+        type: "GET",
+        traditional: true,
+        data: { ids: ids },
+        success: function (list) {
+            if (!list || !list.length) return;
+
+            list.forEach(function (item) {
+                if (!self.selectedItems.some(x => x[self.uniqueField] === item[self.uniqueField])) {
+                    self.selectedItems.push(item);
+                }
+            });
+
+            self.updateDisplay();
+            self.initSelect();
+        }
+    });
+};

@@ -12,6 +12,12 @@ namespace JC.Core.Models.Approval
         public List<string> SelectIds { get; set; }
 
         /// <summary>
+        /// 审批意见
+        /// </summary>
+        [Required]
+        public string ApproveComment { get; set; }
+
+        /// <summary>
         /// 销账原因
         /// </summary>
         [Required]
@@ -23,6 +29,12 @@ namespace JC.Core.Models.Approval
         /// </summary>
         [Required]
         public string Summary { get; set; }
+
+        /// <summary>
+        /// 详情
+        /// </summary>
+        [Required]
+        public string Sections { get; set; }
 
         /// <summary>
         /// 传入的Id集合
@@ -39,6 +51,15 @@ namespace JC.Core.Models.Approval
         public string ProcessDefinitionKey { get; set; }
         public string BizType { get; set; }
         public string BusinessKey { get; set; }
+
+        public List<UpdateMoneyItemDto> Items { get; set; }
+        public List<ProveUpdateMoneyRowDto> SeletctItems { get; set; }
+    }
+
+    public class UpdateMoneyItemDto
+    {
+        public string Id { get; set; }        // 对应前端 id
+        public decimal NewMoney { get; set; } // 对应前端 newMoney
     }
 }
 

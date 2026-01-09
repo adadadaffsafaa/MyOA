@@ -16,6 +16,7 @@ namespace JC.Core.Models.Approval
         public decimal? ReceivedAmount { get; set; }
         public decimal? NotReceivedAmount { get; set; }
         public decimal? Money { get; set; }
+        public decimal? NewMoney { get; set; }
     }
 }
 

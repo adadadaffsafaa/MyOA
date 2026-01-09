@@ -860,7 +860,7 @@ namespace JC.Core.Web
             //转网任务证明
             services.AddScoped<ITransferNetworkTaskService, TransferNetworkTaskService>();
             
-            //审批：新装未回款销账
+            //审批
             services.AddScoped<IWriteOffApprovalService, WriteOffApprovalService>();
 
             //ElasticSearch
@@ -906,6 +906,9 @@ namespace JC.Core.Web
             services.AddScoped<IExternalBindingService, ExternalBindingService>();
             services.AddHttpClient();
             services.AddScoped<ITokenRefreshService, TokenRefreshService>();
+
+            // 通知服务
+            services.AddScoped<JC.Core.Interfaces.Notifications.INotificationService, JC.Core.Services.AppServices.Notifications.NotificationService>();
 
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
@@ -1011,6 +1014,13 @@ namespace JC.Core.Web
             // Add external authentication middleware below. To configure them please see http://go.microsoft.com/fwlink/?LinkID=532715
 
             //app.UseMiddleware<VisitMiddleware>();
+
+            // 配置 SignalR Hub 路由（需要在 UseMvc 之前，使用端点路由）
+            app.UseRouting();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHub<JC.Core.Services.AppServices.Notifications.NotificationHub>("/notificationHub");
+            });
 
             app.UseMvc(routes =>
             {

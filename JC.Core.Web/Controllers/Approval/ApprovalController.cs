@@ -46,20 +46,16 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("新装未回款销账-新增页")]
-        public IActionResult InstallWriteOff(WriteOffApprovalAddDto dto = null)
+        public IActionResult InstallWriteOff()
         {
-            return View(dto);
+            return View();
         }
 
         [IgnoreRightFilter]
         [Description("新装未回款销账-重新发起页")]
-        public IActionResult InstallWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string reason)
+        public async Task<IActionResult> InstallWriteOffAgainInitiate(string processInstanceId)
         {
-            WriteOffApprovalAddDto dto = new()
-            {
-                SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
-                Reason = reason,
-            };
+            var dto = await _writeOffApprovalService.QueryApprovalDataById(processInstanceId);
             // 复用新增页的View，只是多了初始化数据
             return View("InstallWriteOff", dto);
         }
@@ -84,6 +80,16 @@ namespace JC.Core.Web.Controllers.Approval
             return Json(result);
         }
 
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("续费证明价格修改-提交")]
+        public async Task<IActionResult> SubmitGpsRenewalProveUpdateMoney([FromBody] WriteOffApprovalAddDto dto)
+        {
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.SubmitGpsRenewalProveUpdateMoneyAsync(dto, businessIdArray);
+            return Json(result);
+        }
+
         [HttpGet]
         [IgnoreRightFilter]
         [Description("新装未回款销账-可选车牌列表")]
@@ -91,6 +97,16 @@ namespace JC.Core.Web.Controllers.Approval
         {
             var businessIdArray = await InitFilters().ConfigureAwait(false);
             var result = await _writeOffApprovalService.GetAvailableInstallAccountsAsync(keyword, businessIdArray);
+            return Json(result);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("新装未回款销账-根据id集合查询车辆数据")]
+        public async Task<IActionResult> GetInstallAccountsByIds(List<string> ids)
+        {
+            var businessIdArray = await InitFilters().ConfigureAwait(false);
+            var result = await _writeOffApprovalService.GetInstallAccountsByIdsAsync(ids);
             return Json(result);
         }
 
@@ -120,15 +136,29 @@ namespace JC.Core.Web.Controllers.Approval
 
         [IgnoreRightFilter]
         [Description("续费证明销账-重新发起页")]
-        public IActionResult GpsRenewalProveWriteOffAgainInitiate(string processInstanceId, string correlationIdListStr, string reason)
+        public async Task<IActionResult> GpsRenewalProveWriteOffAgainInitiate(string processInstanceId)
         {
-            WriteOffApprovalAddDto dto = new()
-            {
-                SelectIds = JsonConvert.DeserializeObject<List<string>>(correlationIdListStr),
-                Reason = reason,
-            };
+            var dto = await _writeOffApprovalService.QueryApprovalDataById(processInstanceId);
             // 复用新增页的View，只是多了初始化数据
             return View("GpsRenewalProveWriteOff", dto);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("续费证明-根据id集合查询证明数据")]
+        public async Task<IActionResult> GetGpsRenewalProveByIds(List<string> ids)
+        {
+            var result = await _writeOffApprovalService.GetGpsRenewalProveByIdsAsync(ids);
+            return Json(result);
+        }
+
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("续费证明-根据编号集合查询证明数据")]
+        public async Task<IActionResult> GetGpsRenewalProveByNumbers(List<string> numbers)
+        {
+            var result = await _writeOffApprovalService.GetGpsRenewalProveByNumbersAsync(numbers);
+            return Json(result);
         }
 
         [HttpGet]
@@ -149,6 +179,30 @@ namespace JC.Core.Web.Controllers.Approval
             var businessIdArray = await InitFilters().ConfigureAwait(false);
             var result = await _writeOffApprovalService.VerifyGpsRenewalProveDataAsync(id, value, businessIdArray);
             return Json(result);
+        }
+
+        [IgnoreRightFilter]
+        [Description("续费证明价格修改-列表页")]
+        public IActionResult GpsRenewalProveUpdateMoneyList()
+        {
+            return View();
+        }
+
+        [IgnoreRightFilter]
+        [Description("续费证明价格修改-新增页")]
+        public IActionResult GpsRenewalProveUpdateMoney(WriteOffApprovalAddDto dto = null)
+        {
+            return View(dto);
+        }
+
+        [IgnoreRightFilter]
+        [Description("续费证明价格修改-重新发起页")]
+        public async Task<IActionResult> GpsRenewalProveUpdateMoneyAgainInitiate(string processInstanceId)
+        {
+            var dto = await _writeOffApprovalService.QueryApprovalDataById(processInstanceId);
+
+            // 复用新增页的View，只是多了初始化数据
+            return View("GpsRenewalProveUpdateMoney", dto);
         }
 
         /// <summary>
@@ -189,20 +243,6 @@ namespace JC.Core.Web.Controllers.Approval
         }
 
         [IgnoreRightFilter]
-        [Description("续费证明价格修改-占位页")]
-        public IActionResult RenewalPriceAdjust()
-        {
-            return View("Placeholder");
-        }
-
-        [IgnoreRightFilter]
-        [Description("续费证明销账-占位页")]
-        public IActionResult RenewalWriteOff()
-        {
-            return View("Placeholder");
-        }
-
-        [IgnoreRightFilter]
         [Description("审批流轨迹")]
         public IActionResult ApprovalTimeline(string processInstanceId)
         {
@@ -224,7 +264,7 @@ namespace JC.Core.Web.Controllers.Approval
             return Json(new { success = true, data = result });
         }
 
-        [HttpPost("approval/workflow/installWrite")]
+        [HttpPost("approval/workflow/installwrite")]
         [Authorize(Policy = "GatewayCallback")]
         public async Task<IActionResult> InstallWriteCallback([FromBody] WorkflowCallbackDto dto)
         {
@@ -236,7 +276,7 @@ namespace JC.Core.Web.Controllers.Approval
             return Ok(new { ok = result.Success, eventId = dto.EventId });
         }
 
-        [HttpPost("approval/workflow/renewalProveWrite")]
+        [HttpPost("approval/workflow/renewalprovewrite")]
         [Authorize(Policy = "GatewayCallback")]
         public async Task<IActionResult> RenewalProveWriteCallback([FromBody] WorkflowCallbackDto dto)
         {
@@ -248,7 +288,17 @@ namespace JC.Core.Web.Controllers.Approval
             return Ok(new { ok = result.Success, eventId = dto.EventId });
         }
 
+        [HttpPost("approval/workflow/renewalproveupdatemoney")]
+        [Authorize(Policy = "GatewayCallback")]
+        public async Task<IActionResult> RenewalProveUpdateMoneyCallback([FromBody] WorkflowCallbackDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.EventId))
+                return BadRequest("EventId is required.");
 
+            var result = await _writeOffApprovalService.RenewalProveUpdateMoneyCallbackAsync(dto);
+
+            return Ok(new { ok = result.Success, eventId = dto.EventId });
+        }
 
         /// <summary>
         /// 删除操作
