@@ -1530,9 +1530,15 @@ namespace JC.Core.Web.Controllers.Api
                     {
                         var token = _dingTalkService.GetDingTalkAccessToken();
                         string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
-                        string content = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo);
+                        string content = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, false);
 
                         await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_CKSIMInfo.Id, 0, content, "车辆安装完成提醒", true);
+
+                        string content1 = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, true);
+
+                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
+
+                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
                     }
                 }
             }
@@ -2334,13 +2340,17 @@ namespace JC.Core.Web.Controllers.Api
             return Json(z);
         }
 
-        private static string BuildInstallFinishedContent(InstallEntity install, CKSIMInfoEntity sim)
+        private static string BuildInstallFinishedContent(InstallEntity install, CKSIMInfoEntity sim, bool isBussiness)
         {
             var sb = new StringBuilder();
 
             sb.AppendLine("**车辆安装完成提醒！**\n");
 
             Append(sb, "客户名称", install.Costomerunit);
+            if (isBussiness && install.Bussiness.IsNotBlank())
+            {
+                Append(sb, "所属业务员", install.Bussiness);
+            }
             Append(sb, "车牌号", sim.CarNum);
             Append(sb, "车载号", sim.EquipmentID);
             Append(sb, "安装完成时间", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
