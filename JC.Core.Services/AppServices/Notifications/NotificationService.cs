@@ -15,11 +15,15 @@ namespace JC.Core.Services.AppServices.Notifications
     public class NotificationService : INotificationService
     {
         private readonly IHubContext<NotificationHub> _hubContext;
+        private readonly INotificationConnectionManager _connectionManager;
         private readonly ILog _log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(NotificationService));
 
-        public NotificationService(IHubContext<NotificationHub> hubContext)
+        public NotificationService(
+            IHubContext<NotificationHub> hubContext,
+            INotificationConnectionManager connectionManager)
         {
             _hubContext = hubContext;
+            _connectionManager = connectionManager;
         }
 
         /// <summary>
@@ -70,21 +74,27 @@ namespace JC.Core.Services.AppServices.Notifications
                 };
 
                 var groupName = $"user_{userId}";
-                
+
                 _log.Info($"准备向用户发送通知 - 用户ID: {userId}, 组名: {groupName}, 标题: {title}");
-                
-                // 检查是否有用户连接到该组（通过尝试发送来检测）
-                var clients = _hubContext.Clients.Group(groupName);
-                
-                // 发送通知
-                await clients.SendAsync("ReceiveNotification", notification);
-                
-                _log.Info($"通知已发送到 SignalR Hub - 用户ID: {userId}, 组名: {groupName}");
-                
-                // 注意：SignalR 不会抛出异常即使没有客户端连接，所以这里假设发送成功
-                // 实际是否收到取决于客户端是否已连接并加入组
-                // 如果客户端未连接，通知会被 SignalR 丢弃，但不会抛出异常
-                return NotificationResult.CreateSuccess(true);
+
+                // 如果用户当前在线，直接发送；否则加入待补偿队列
+                if (_connectionManager.IsUserOnline(userId))
+                {
+                    var clients = _hubContext.Clients.Group(groupName);
+                    await clients.SendAsync("ReceiveNotification", notification);
+                    _log.Info($"通知已发送到在线用户 - 用户ID: {userId}, 组名: {groupName}");
+                    return NotificationResult.CreateSuccess(true);
+                }
+                else
+                {
+                    // 用户不在线，加入待补偿队列
+                    _connectionManager.EnqueuePending(userId, notification);
+                    _log.Warn($"用户不在线，已加入待补偿队列 - 用户ID: {userId}, 标题: {title}");
+                    // 视为发送请求成功，但 UserConnected = false
+                    var result = NotificationResult.CreateSuccess(false);
+                    result.ErrorMessage = "用户当前不在线，通知已加入待补偿队列";
+                    return result;
+                }
             }
             catch (Exception ex)
             {

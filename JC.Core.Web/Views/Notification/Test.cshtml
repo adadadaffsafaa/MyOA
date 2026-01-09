@@ -6,6 +6,30 @@
 <div class="container" style="margin-top: 20px;">
     <h2>SignalR 实时通知测试</h2>
     
+    <div id="onlineStatusPanel" class="panel panel-default" style="margin-top: 20px;">
+        <div class="panel-heading">连接状态 / 在线统计</div>
+        <div class="panel-body">
+            <p>
+                <strong>当前在线用户数：</strong>
+                <span id="onlineUserCount" class="text-info">-</span>
+                <button id="btnRefreshStatus" type="button" class="btn btn-default btn-xs" style="margin-left:10px;">刷新</button>
+            </p>
+            <p>
+                <strong>在线用户：</strong>
+                <span id="onlineUserList" class="text-muted">(无数据)</span>
+            </p>
+            <hr />
+            <p>
+                <strong>当前连接状态：</strong>
+                <span id="signalrConnectionState" class="text-info">未知</span>
+            </p>
+            <p>
+                <strong>当前用户ID：</strong>
+                <span id="signalrCurrentUserId" class="text-info">(未设置)</span>
+            </p>
+        </div>
+    </div>
+
     <div class="panel panel-default" style="margin-top: 20px;">
         <div class="panel-heading">发送通知到所有用户</div>
         <div class="panel-body">
@@ -67,7 +91,32 @@
 <script>
     // 确保在 jQuery 加载后执行
     function initNotificationTest() {
-        // 显示 SignalR 连接状态
+        // 调用后端接口获取在线统计
+        function loadOnlineStatus() {
+            $.get('@Url.Action("Status", "Notification")', function (res) {
+                if (res && res.success) {
+                    $('#onlineUserCount').text(res.onlineUserCount);
+                    if (res.onlineUsers && res.onlineUsers.length > 0) {
+                        var names = $.map(res.onlineUsers, function (u) {
+                            if (u.realName && u.realName.length > 0) {
+                                return u.realName + ' (' + u.userId + ')';
+                            }
+                            return u.userId;
+                        });
+                        $('#onlineUserList').text(names.join(', '));
+                    } else {
+                        $('#onlineUserList').text('(暂无在线用户)');
+                    }
+                } else {
+                    $('#onlineUserList').text('获取失败: ' + (res && res.message ? res.message : '未知错误'));
+                }
+            }).fail(function (xhr, status, error) {
+                $('#onlineUserList').text('请求失败: ' + error);
+                console.error('获取在线状态失败:', xhr, status, error);
+            });
+        }
+
+        // 显示前端 SignalR 连接状态
         function checkSignalRStatus() {
             var status = {
                 signalRLoaded: typeof signalR !== 'undefined',
@@ -95,20 +144,22 @@
             return status;
         }
         
-        // 页面加载时检查状态
+        // 页面加载时检查状态 & 在线人数
         setTimeout(function() {
             var status = checkSignalRStatus();
-            var statusHtml = '<div class="alert alert-info" style="margin-top: 20px;">' +
-                '<h4>SignalR 连接状态</h4>' +
-                '<p>SignalR 库: ' + (status.signalRLoaded ? '<span class="text-success">✓ 已加载</span>' : '<span class="text-danger">✗ 未加载</span>') + '</p>' +
-                '<p>通知脚本: ' + (status.notificationLoaded ? '<span class="text-success">✓ 已加载</span>' : '<span class="text-danger">✗ 未加载</span>') + '</p>' +
-                '<p>连接对象: ' + (status.connectionExists ? '<span class="text-success">✓ 已创建</span>' : '<span class="text-danger">✗ 未创建</span>') + '</p>' +
-                '<p>连接状态: <span class="text-info">' + status.connectionState + '</span></p>' +
-                '<p>当前用户ID: <span class="text-info">' + (status.currentUserId || '(未设置)') + '</span></p>' +
-                '<p><small>提示：如果连接状态不是 "Connected"，请检查浏览器控制台的错误信息</small></p>' +
-                '</div>';
-            $('.container').prepend(statusHtml);
+            $('#signalrConnectionState').text(status.connectionState);
+            $('#signalrCurrentUserId').text(status.currentUserId || '(未设置)');
+
+            loadOnlineStatus();
         }, 1000);
+
+        // 手动刷新按钮
+        $('#btnRefreshStatus').on('click', function () {
+            var status = checkSignalRStatus();
+            $('#signalrConnectionState').text(status.connectionState);
+            $('#signalrCurrentUserId').text(status.currentUserId || '(未设置)');
+            loadOnlineStatus();
+        });
         
         // 发送到所有用户
         $('#formAll').submit(function (e) {

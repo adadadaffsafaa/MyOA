@@ -934,6 +934,8 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<EquipmentMessageBindEntity> EquipmentMessageBind { get; set; }
 
+        public DbSet<NotificationLogEntity> NotificationLog { get; set; }
+
         #endregion
     }
 }
