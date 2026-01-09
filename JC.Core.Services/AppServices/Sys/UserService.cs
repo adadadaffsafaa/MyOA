@@ -1032,5 +1032,20 @@ namespace JC.CoreServices.AppServices
 
             return query;
         }
+
+        /// <summary>
+        /// 根据用户id集合获取用户
+        /// </summary>
+        /// <param name="userIds">用户id集合</param>
+        /// <returns></returns>
+        public async Task<List<UserEntity>> GetUserByUserIds(List<string> userIds)
+        {
+            if (userIds == null || userIds.Count <= 0)
+                return new List<UserEntity>();
+
+            var userList = await _context.Users.Where(x => userIds.Contains(x.Id)).ToListAsync();
+
+            return userList;
+        }
     }
 }

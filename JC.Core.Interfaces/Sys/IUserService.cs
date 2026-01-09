@@ -4,6 +4,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters;
 using HanSa.Core.Models.Sys;
+using JC.Core.Data.Entity;
 
 namespace JC.CoreInterfaces
 {
@@ -172,5 +173,12 @@ namespace JC.CoreInterfaces
         /// <param name="groupId">组ID</param>
         /// <returns></returns>
         Task<string[]> FindGroupUsersNameByUserId(string userId);
+
+        /// <summary>
+        /// 获取用户真实名称
+        /// </summary>
+        /// <param name="userIds">用户id集合</param>
+        /// <returns></returns>
+        Task<List<UserEntity>> GetUserByUserIds(List<string> userIds);
     }
 }
