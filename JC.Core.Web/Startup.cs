@@ -177,12 +177,13 @@ namespace JC.Core.Web
             })
             .AddCookie(o =>
             {
-                // 开发：允许 http，避免 Secure 导致 Cookie 丢失
-                // 生产：强制 Secure + SameSite=None 以支持跨站
+                var isDev = _env.IsDevelopment();
 
-                o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // ← 允许 http
-                o.Cookie.SameSite = SameSiteMode.Lax;                     
+                o.Cookie.SecurePolicy = isDev
+                    ? CookieSecurePolicy.SameAsRequest
+                    : CookieSecurePolicy.Always;
 
+                o.Cookie.SameSite = SameSiteMode.Lax;
 
                 o.Cookie.Name = ".JC.CoreIdentity";
                 o.Cookie.HttpOnly = true;
@@ -190,7 +191,6 @@ namespace JC.Core.Web
                 o.ExpireTimeSpan = TimeSpan.FromDays(7);
                 o.LoginPath = "/Home/Login";
                 o.LogoutPath = "/Home/Logout";
-                //o.DataProtectionProvider = null;//如果需要做负载均衡，就需要提供一个Key
             })
             .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
             {
@@ -300,8 +300,8 @@ namespace JC.Core.Web
 
                 if (!isDev)
                 {
-                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-                    options.NonceCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                    options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.NonceCookie.SecurePolicy = CookieSecurePolicy.Always;
                 }
                 options.SaveTokens = true;
 
@@ -473,7 +473,7 @@ namespace JC.Core.Web
                             redirect = new Uri(new Uri($"{context.Request.Scheme}://{context.Request.Host}"), redirect).ToString();
                         }
                         context.ProtocolMessage.PostLogoutRedirectUri = redirect;
-
+                        Console.WriteLine($"[SchemeCheck] scheme={context.Request.Scheme}, xfp={context.Request.Headers["X-Forwarded-Proto"]}, host={context.Request.Host}");
                         return System.Threading.Tasks.Task.CompletedTask;
                     },
                     // 1) OIDC 验证阶段失败（例如令牌校验失败）
@@ -946,19 +946,22 @@ namespace JC.Core.Web
                 ForwardedHeaders = ForwardedHeaders.XForwardedProto
                      | ForwardedHeaders.XForwardedFor
                      | ForwardedHeaders.XForwardedHost,
-                // 如果代理和应用同机或在 docker 网段，建议显式信任；示例二选一或都加：
-                //KnownProxies = { IPAddress.Parse("127.0.0.1") },           // 反向代理在本机
-                //KnownNetworks = { new IPNetwork(IPAddress.Parse("172.18.0.0"), 16) } // 你的 docker 网段
-                ForwardLimit = null,
+
+                // 关键：只信任 Traefik（web 网络 IP）
+                KnownProxies = { IPAddress.Parse("172.23.0.2") },
+
+                // 只经过 1 层代理即可
+                ForwardLimit = 1,
                 RequireHeaderSymmetry = false
             });
             app.UseSession();
             // 全局 Cookie Policy 必须在 UseAuthentication 之前
             app.UseCookiePolicy(new CookiePolicyOptions
             {
-                // 不要全局强行覆盖 SameSite；由各认证中间件自己控制
                 MinimumSameSitePolicy = SameSiteMode.Unspecified,
-                Secure = CookieSecurePolicy.SameAsRequest
+                Secure = env.IsDevelopment()
+                        ? CookieSecurePolicy.SameAsRequest
+                        : CookieSecurePolicy.Always
             });
             if (env.IsDevelopment())
             {
