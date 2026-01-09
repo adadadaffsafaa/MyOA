@@ -907,6 +907,9 @@ namespace JC.Core.Web
             services.AddHttpClient();
             services.AddScoped<ITokenRefreshService, TokenRefreshService>();
 
+            // 通知服务
+            services.AddScoped<JC.Core.Interfaces.Notifications.INotificationService, JC.Core.Services.AppServices.Notifications.NotificationService>();
+
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
             services.AddApplicationInsightsTelemetry();
@@ -1008,6 +1011,13 @@ namespace JC.Core.Web
             // Add external authentication middleware below. To configure them please see http://go.microsoft.com/fwlink/?LinkID=532715
 
             //app.UseMiddleware<VisitMiddleware>();
+
+            // 配置 SignalR Hub 路由（需要在 UseMvc 之前，使用端点路由）
+            app.UseRouting();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHub<JC.Core.Services.AppServices.Notifications.NotificationHub>("/notificationHub");
+            });
 
             app.UseMvc(routes =>
             {

@@ -46,5 +46,62 @@
         <script src="~/js/site.min.js" asp-append-version="true"></script>
     </environment>
     <script src="~/js/plugins/layer/layer.js"></script>
+    
+    <!-- SignalR 客户端库 - 使用多个 CDN 源以确保可用性 -->
+    <script src="https://unpkg.com/@@microsoft/signalr@@5.0.0/dist/browser/signalr.min.js" 
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@5.0.0/dist/browser/signalr.min.js';"></script>
+    <!-- SignalR 通知脚本 -->
+    <environment names="Development">
+        <script src="~/js/signalr-notification.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/signalr-notification.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        // 初始化 SignalR 通知服务
+        $(document).ready(function () {
+            console.log('=== SignalR 通知服务初始化开始 ===');
+            
+            // 获取当前用户ID（从 Claims 中获取）
+            var userId = '@(User.Identity?.GetLoginUserId() ?? "")';
+            console.log('获取到的用户ID:', userId || '(空)');
+            
+            // 检查 SignalR 库是否加载
+            console.log('SignalR 库状态:', typeof signalR !== 'undefined' ? '已加载' : '未加载');
+            console.log('SignalRNotification 对象状态:', typeof SignalRNotification !== 'undefined' ? '已加载' : '未加载');
+            
+            if (userId && userId !== '') {
+                // 等待 SignalR 库加载完成后再初始化
+                if (typeof signalR !== 'undefined' && typeof SignalRNotification !== 'undefined') {
+                    console.log('立即初始化 SignalR 连接...');
+                    SignalRNotification.init(userId);
+                } else {
+                    console.log('SignalR 库未就绪，500ms 后重试...');
+                    // 如果 SignalR 库未加载，延迟重试
+                    setTimeout(function() {
+                        console.log('重试检查 SignalR 库状态...');
+                        console.log('SignalR 库状态:', typeof signalR !== 'undefined' ? '已加载' : '未加载');
+                        console.log('SignalRNotification 对象状态:', typeof SignalRNotification !== 'undefined' ? '已加载' : '未加载');
+                        
+                        if (typeof signalR !== 'undefined' && typeof SignalRNotification !== 'undefined') {
+                            console.log('重试初始化 SignalR 连接...');
+                            SignalRNotification.init(userId);
+                        } else {
+                            console.error('✗ SignalR 客户端库加载失败，通知功能不可用');
+                            console.error('请检查：');
+                            console.error('1. SignalR CDN 是否可访问');
+                            console.error('2. signalr-notification.js 文件是否正确加载');
+                        }
+                    }, 500);
+                }
+            } else {
+                console.warn('⚠ 用户ID为空，无法初始化 SignalR 通知服务');
+                console.warn('请确认用户已正确登录');
+            }
+            
+            console.log('=== SignalR 通知服务初始化结束 ===');
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

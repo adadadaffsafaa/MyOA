@@ -1547,5 +1547,16 @@
       "renameLocals": true
     },
     "sourceMap": false
+  },
+  {
+    "outputFileName": "wwwroot/js/signalr-notification.min.js",
+    "inputFiles": [
+      "wwwroot/js/signalr-notification.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
   }
 ]
