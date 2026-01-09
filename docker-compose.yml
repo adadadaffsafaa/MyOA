@@ -1,65 +1,78 @@
-version: "3.9"
-
 services:
   jc-core-web:
     image: ${IMAGE_REGISTRY}/jc/core-web:${JC_CORE_WEB_VERSION}
-    build:
-      context: .
-      dockerfile: JC.Core.Web/Dockerfile
-      args:
-        APP_VERSION: ${JC_CORE_WEB_VERSION}
+    container_name: jc-core-web
     restart: unless-stopped
+
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: "http://0.0.0.0:8080"
-      FontPath__Address: "/app/fonts/simhei.ttf"
       TZ: "Asia/Shanghai"
-      ConnectionStrings__Connection_MySql: "Datasource=mysql;Port=3306;Database=${MYSQL_DB_MAIN};uid=root;pwd=${MYSQL_ROOT_PASSWORD};Character Set=utf8mb4;Allow User Variables=True;"
-      ConnectionStrings__Connection_MySql_Hangfire: "Datasource=mysql;Port=3306;Database=${MYSQL_DB_HANGFIRE};uid=root;pwd=${MYSQL_ROOT_PASSWORD};Character Set=utf8mb4;Allow User Variables=True;"
-      SenparcSetting__Cache_Redis_Configuration: "${REDIS_CONN}"
-    ports:
-      - "${WEB_PORT}:8080"
+
+      # ===== 字体（统一从 .env 来）=====
+      FontPath__Address: "${FontPath__Address}"
+
+      # ===== 数据库连接（统一从 .env 来）=====
+      ConnectionStrings__Connection_MySql: "${ConnectionStrings__Connection_MySql}"
+      ConnectionStrings__Connection_MySql_Hangfire: "${ConnectionStrings__Connection_MySql_Hangfire}"
+
+      # ===== Senparc / Redis（统一从 .env 来）=====
+      SenparcSetting__IsDebug: "${SenparcSetting__IsDebug}"
+      SenparcSetting__DefaultCacheNamespace: "${SenparcSetting__DefaultCacheNamespace}"
+      SenparcSetting__Cache_Redis_Configuration: "${SenparcSetting__Cache_Redis_Configuration}"
+      SenparcSetting__Cache_Memcached_Configuration: "${SenparcSetting__Cache_Memcached_Configuration}"
+      SenparcSetting__SenparcUnionAgentKey: "${SenparcSetting__SenparcUnionAgentKey}"
+
+      # ===== ES（数组第 0 项）=====
+      EsConfig__ConnectionStrings__0: "${EsConfig__ConnectionStrings__0}"
+
+      # ===== CORS =====
+      Startup__Cors__IPs: "${Startup__Cors__IPs}"
+
+      # ===== Gateway =====
+      Gateway__BaseUrl: "${Gateway__BaseUrl}"
+      Gateway__MinioBaseUrl: "${Gateway__MinioBaseUrl}"
+      Gateway__WorkflowPrefix: "${Gateway__WorkflowPrefix}"
+
+      # ===== 钉钉 =====
+      DingTalkSetting__AgentId: "${DingTalkSetting__AgentId}"
+      DingTalkSetting__CorpId: "${DingTalkSetting__CorpId}"
+      DingTalkSetting__AppKey: "${DingTalkSetting__AppKey}"
+      DingTalkSetting__AppSecret: "${DingTalkSetting__AppSecret}"
+
     volumes:
       - "${APPDATA_DIR}:/app/App_Data"
       - "${UPLOADS_DIR}:/app/wwwroot/UploadFile"
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_started
+      - "${FONT_FILE}:/app/fonts/simhei.ttf:ro"
 
-  mysql:
-    image: mysql:8.0
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DB_MAIN}
-      TZ: "Asia/Shanghai"
-    command:
-      - --default-authentication-plugin=mysql_native_password
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
-      - --sql-mode=
-    ports:
-      - "${MYSQL_PORT}:3306"
-    volumes:
-      - jc_mysql_data:/var/lib/mysql
-      - ./mysql-init:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
+    networks:
+      - web
+      - internal_net
 
-  redis:
-    image: redis:7
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "${REDIS_PORT}:6379"
-    volumes:
-      - jc_redis_data:/data
+    # 对外网只走 Traefik，不再 ports 暴露
+    # ports: []
 
-volumes:
-  jc_mysql_data:
-  jc_redis_data:
+    labels:
+      - "traefik.enable=true"
+      # 多网络场景必须指定，否则 Traefik 可能选错网络回源
+      - "traefik.docker.network=web"
+
+      # 80 -> 443
+      - "traefik.http.routers.oa-http.rule=Host(`oa.jcts.xyz`)"
+      - "traefik.http.routers.oa-http.entrypoints=web"
+      - "traefik.http.routers.oa-http.middlewares=oa-https-redirect"
+      - "traefik.http.middlewares.oa-https-redirect.redirectscheme.scheme=https"
+
+      # HTTPS
+      - "traefik.http.routers.oa-https.rule=Host(`oa.jcts.xyz`)"
+      - "traefik.http.routers.oa-https.entrypoints=websecure"
+      - "traefik.http.routers.oa-https.tls=true"
+      - "traefik.http.routers.oa-https.tls.certresolver=${TRAEFIK_CERTRESOLVER}"
+
+      - "traefik.http.services.oa.loadbalancer.server.port=8080"
+
+networks:
+  web:
+    external: true
+  internal_net:
+    external: true
