@@ -44,10 +44,28 @@
             </div>
             <div class="mb15"></div>
 
-
-
             <!--折叠面板-->
             <div class="layui-collapse" lay-accordion>
+                <!--通知消息汇总-->
+                <div class="layui-colla-item">
+                    <h2 class="layui-colla-title" style="font-size:17px;font-weight:bold">
+                        &nbsp;通&nbsp;知&nbsp;消&nbsp;息&nbsp;
+                        <span id="notificationBadge" style="background:#f56c6c;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;margin-left:10px;display:none;">0</span>
+                    </h2>
+                    <div class="layui-colla-content layui-show">
+                        <div style="margin:20px;">
+                            <p style="margin-bottom:10px;">
+                                <b>未读通知：<font style="color:#f00;font-size:16px;" id="homeUnreadCount">0</font></b>
+                                <span style="margin-left:20px;">已读通知：<font style="color:#5FB878;font-size:16px;" id="homeReadCount">0</font></span>
+                            </p>
+                            <p>
+                                <button type="button" class="layui-btn layui-btn-normal" onclick="viewNotifications()">
+                                    <i class="fa fa-bell"></i> 查看我的通知
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
                 <div class="layui-colla-item">
                     <input type="text" id="MaintainModular" value="@ViewBag.MaintainModular" hidden />
                     <!--折叠标题-->
@@ -252,6 +270,57 @@
             });
         }
 
+
+        //加载通知汇总
+        function loadNotificationSummary() {
+            $.ajax({
+                url: "/NotificationLog/GetSummary",
+                dataType: "json",
+                async: true,
+                type: "GET",
+                success: function (result) {
+                    if (result) {
+                        var unreadCount = result.unreadCount || 0;
+                        var readCount = result.readCount || 0;
+                        
+                        $("#homeUnreadCount").text(unreadCount);
+                        $("#homeReadCount").text(readCount);
+                        
+                        if (unreadCount > 0) {
+                            $("#notificationBadge").text(unreadCount).show();
+                        } else {
+                            $("#notificationBadge").hide();
+                        }
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log("加载通知汇总失败:", error);
+                    console.log("响应:", xhr.responseText);
+                }
+            });
+        }
+
+        //查看通知
+        function viewNotifications() {
+            parent.layer.open({
+                title: "我的通知",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/NotificationLog/Index'],
+                area: ['90%', '90%'],
+                end: function () {
+                    loadNotificationSummary();
+                }
+            });
+        }
+
+        //页面加载时获取通知汇总
+        $(document).ready(function() {
+            loadNotificationSummary();
+            // 每30秒刷新一次通知汇总
+            setInterval(loadNotificationSummary, 30000);
+        });
 
         //巡检时间数据来源
         $.ajax({

@@ -54,7 +54,7 @@ namespace JC.Core.Services.AppServices.Notifications
         /// <summary>
         /// 向指定用户发送通知
         /// </summary>
-        public async Task<NotificationResult> SendNotificationToUserAsync(string userId, string title, string message, string type = "info", bool playSound = true, bool showNotification = true)
+        public async Task<NotificationResult> SendNotificationToUserAsync(string userId, string title, string message, string type = "info", bool playSound = true, bool showNotification = true, string logId = null)
         {
             try
             {
@@ -70,12 +70,13 @@ namespace JC.Core.Services.AppServices.Notifications
                     Message = message,
                     Type = type,
                     PlaySound = playSound,
-                    ShowNotification = showNotification
+                    ShowNotification = showNotification,
+                    LogId = logId // 设置日志ID，用于补偿后更新日志状态
                 };
 
                 var groupName = $"user_{userId}";
 
-                _log.Info($"准备向用户发送通知 - 用户ID: {userId}, 组名: {groupName}, 标题: {title}");
+                _log.Info($"准备向用户发送通知 - 用户ID: {userId}, 组名: {groupName}, 标题: {title}, LogId: {logId}");
 
                 // 如果用户当前在线，直接发送；否则加入待补偿队列
                 if (_connectionManager.IsUserOnline(userId))
@@ -89,7 +90,7 @@ namespace JC.Core.Services.AppServices.Notifications
                 {
                     // 用户不在线，加入待补偿队列
                     _connectionManager.EnqueuePending(userId, notification);
-                    _log.Warn($"用户不在线，已加入待补偿队列 - 用户ID: {userId}, 标题: {title}");
+                    _log.Warn($"用户不在线，已加入待补偿队列 - 用户ID: {userId}, 标题: {title}, LogId: {logId}");
                     // 视为发送请求成功，但 UserConnected = false
                     var result = NotificationResult.CreateSuccess(false);
                     result.ErrorMessage = "用户当前不在线，通知已加入待补偿队列";

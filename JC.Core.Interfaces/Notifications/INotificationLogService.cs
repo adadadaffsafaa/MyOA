@@ -1,4 +1,9 @@
 using JC.Core.Data.Entity.logging;
+using JC.Core.Infrastructure;
+using JC.Core.Models;
+using JC.Core.Models.Filters.Notifications;
+using JC.Core.Models.Notifications;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.Notifications
@@ -12,6 +17,31 @@ namespace JC.Core.Interfaces.Notifications
         /// 记录一次通知推送
         /// </summary>
         Task AddAsync(NotificationLogEntity entity);
+
+        /// <summary>
+        /// 分页查询通知记录
+        /// </summary>
+        Task<PagedResult<NotificationLogEntity>> SearchAsync(NotificationLogFilters filters);
+
+        /// <summary>
+        /// 获取用户未读通知数量
+        /// </summary>
+        Task<int> GetUnreadCountAsync(string userId);
+
+        /// <summary>
+        /// 标记用户的所有未读通知为已读
+        /// </summary>
+        Task<bool> MarkAllAsReadAsync(string userId);
+
+        /// <summary>
+        /// 获取用户通知汇总（已读/未读数量）
+        /// </summary>
+        Task<NotificationSummaryDto> GetSummaryAsync(string userId);
+
+        /// <summary>
+        /// 根据日志ID更新通知日志状态为成功
+        /// </summary>
+        Task<bool> UpdateStatusToSuccessAsync(string logId);
     }
 }
 

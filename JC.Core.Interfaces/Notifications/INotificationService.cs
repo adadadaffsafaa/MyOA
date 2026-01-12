@@ -27,8 +27,9 @@ namespace JC.Core.Interfaces.Notifications
         /// <param name="type">通知类型（info, success, warning, error）</param>
         /// <param name="playSound">是否播放提示音</param>
         /// <param name="showNotification">是否显示桌面通知</param>
+        /// <param name="logId">通知日志ID（用于补偿后更新日志状态）</param>
         /// <returns>通知发送结果，包含成功状态和异常信息</returns>
-        Task<NotificationResult> SendNotificationToUserAsync(string userId, string title, string message, string type = "info", bool playSound = true, bool showNotification = true);
+        Task<NotificationResult> SendNotificationToUserAsync(string userId, string title, string message, string type = "info", bool playSound = true, bool showNotification = true, string logId = null);
 
         /// <summary>
         /// 向指定用户组发送通知

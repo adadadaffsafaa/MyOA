@@ -41,5 +41,10 @@ namespace JC.Core.Models.Notifications
         /// 可选：跳转链接
         /// </summary>
         public string Url { get; set; }
+
+        /// <summary>
+        /// 通知日志ID（用于补偿后更新日志状态）
+        /// </summary>
+        public string LogId { get; set; }
     }
 }

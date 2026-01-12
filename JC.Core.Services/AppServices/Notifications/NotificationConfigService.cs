@@ -297,19 +297,11 @@ namespace JC.Core.Services.AppServices.Notifications
             {
                 try
                 {
-                    var result = await _notificationService.SendNotificationToUserAsync(
-                        userId: configUser.UserId,
-                        title: title,
-                        message: message,
-                        type: config.Type ?? "warning",
-                        playSound: config.PlaySound,
-                        showNotification: config.ShowNotification
-                    );
-
-                    // 记录推送结果到通知记录表
+                    // 先创建日志记录，获取 LogId
+                    var logId = Guid.NewGuid().ToString("N");
                     var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
                     {
-                        Id = Guid.NewGuid().ToString("N"),
+                        Id = logId,
                         UserId = configUser.UserId,
                         UserRealName = configUser.UserRealName,
                         NotificationType = config.NotificationType,
@@ -317,12 +309,33 @@ namespace JC.Core.Services.AppServices.Notifications
                         Content = message,
                         PlaySound = config.PlaySound,
                         ShowNotification = config.ShowNotification,
-                        Status = result.Success
-                            ? (result.UserConnected ? "Success" : "Queued")
-                            : "Failed",
-                        ErrorMessage = result.Success ? result.ErrorMessage : result.ErrorMessage,
+                        Status = "Queued", // 初始状态为队列中
+                        IsRead = false, // 未读
                         CreatedTime = DateTime.Now
                     };
+
+                    var result = await _notificationService.SendNotificationToUserAsync(
+                        userId: configUser.UserId,
+                        title: title,
+                        message: message,
+                        type: config.Type ?? "warning",
+                        playSound: config.PlaySound,
+                        showNotification: config.ShowNotification,
+                        logId: logId // 传递 LogId
+                    );
+
+                    // 更新推送结果状态
+                    logEntity.Status = result.Success
+                        ? (result.UserConnected ? "Success" : "Queued")
+                        : "Failed";
+                    
+                    // 只有发送成功的才标记已读/未读状态，其余标记为异常（null）
+                    if (logEntity.Status == "Failed")
+                    {
+                        logEntity.IsRead = null; // 异常状态
+                    }
+                    
+                    logEntity.ErrorMessage = result.Success ? result.ErrorMessage : result.ErrorMessage;
 
                     await _notificationLogService.AddAsync(logEntity);
                 }
@@ -347,6 +360,7 @@ namespace JC.Core.Services.AppServices.Notifications
                 ShowNotification = config != null ? config.ShowNotification : false,
                 Status = "Failed",
                 ErrorMessage = $"{notificationType}通知配置不存在或未启用，跳过通知",
+                IsRead = null, // 异常状态
                 CreatedTime = DateTime.Now
             };
 
