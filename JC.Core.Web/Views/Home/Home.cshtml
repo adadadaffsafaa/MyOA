@@ -317,9 +317,8 @@
 
         //页面加载时获取通知汇总
         $(document).ready(function() {
+           // 加载一次顶部未读消息汇总（后续由 SignalR 推送 + 兜底轮询统一刷新）
             loadNotificationSummary();
-            // 每30秒刷新一次通知汇总
-            setInterval(loadNotificationSummary, 30000);
         });
 
         //巡检时间数据来源

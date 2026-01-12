@@ -360,10 +360,8 @@
 <script>
     // 初始化 SignalR 通知服务和加载通知汇总（Main.cshtml 独立布局）
     $(document).ready(function () {
-        // 加载顶部未读消息汇总
+        // 加载一次顶部未读消息汇总（后续由 SignalR 推送 + 兜底轮询统一刷新）
         loadTopNotificationSummary();
-        // 每30秒刷新一次通知汇总
-        setInterval(loadTopNotificationSummary, 30000);
         
         console.log('=== SignalR 通知服务初始化开始 (Main.cshtml) ===');
         

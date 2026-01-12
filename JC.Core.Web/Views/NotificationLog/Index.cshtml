@@ -101,6 +101,15 @@
                             parent.layer.msg("操作成功", { icon: 1 });
                             loadSummary();
                             $("#table_list").trigger("reloadGrid");
+                            // 同步刷新首页、顶部铃铛等处的通知汇总（如果父页面已加载 SignalRNotification）
+                            try {
+                                if (window.parent && window.parent.SignalRNotification
+                                    && typeof window.parent.SignalRNotification.refreshSummary === 'function') {
+                                    window.parent.SignalRNotification.refreshSummary();
+                                }
+                            } catch (e) {
+                                console && console.warn && console.warn('刷新父页面通知汇总失败:', e);
+                            }
                         } else {
                             parent.layer.alert(result.message || "操作失败", { icon: 2 });
                         }
