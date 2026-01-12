@@ -52,6 +52,36 @@
       <script src="/js/css3-mediaqueries.js"  type="text/javascript"></script>
     <![endif]-->
 
+    <style type="text/css">
+        .top-notification {
+            margin-right: 15px;
+            color: #fff;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+        
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+        
+            background-color: #f56c6c;
+            color: #fff;
+        
+            font-size: 12px;
+            line-height: 18px;
+            text-align: center;
+        
+            border-radius: 999px; /* 关键：始终圆润 */
+            box-sizing: border-box;
+        
+            display: none; /* 默认隐藏 */
+            font-weight: 500;
+        }
+    </style>
     <style>
         #fir {
             position: fixed;
@@ -73,6 +103,13 @@
 
                 <div class="bk-settings-section">
                     <a href="javascript:void(0)" class="fullscreen" id="fullscreen"><i class="iconfont icon-msnui-fullscreen" title="全屏"></i></a>
+                    <!-- 顶部未读消息汇总 -->
+                    <a href="javascript:void(0)" onclick="viewNotificationsFromTop()" title="未读消息"
+                       class="top-notification">
+                        <i class="fa fa-bell"></i>
+                        <span id="topNotificationBadge" class="notification-badge">0</span>
+                    </a>
+
                     <a href="https://oadocs.egongli.net/" target="_blank" title="OA使用操作手册" style="margin-right: 15px; color: #fff; ">
                         <i class="fa fa-book" style="margin-right: 5px;"></i>OA使用操作手册
                     </a>
@@ -85,7 +122,7 @@
             </div>
         </div>
 
-        <div class="bk-contents content-section">
+            <div class="bk-contents content-section">
             <!--栏目显示区-->
             <div class="bk-con-menu" id="bk-con-menu">
 
@@ -275,13 +312,59 @@
                 }
             });
     }
+
+    //加载顶部未读消息汇总
+    function loadTopNotificationSummary() {
+        $.ajax({
+            url: "/NotificationLog/GetSummary",
+            dataType: "json",
+            async: true,
+            type: "GET",
+            success: function (result) {
+                if (result) {
+                    var unreadCount = result.unreadCount || 0;
+
+                    // 更新顶部角标
+                    if (unreadCount > 0) {
+                        $("#topNotificationBadge").text(unreadCount).show();
+                    } else {
+                        $("#topNotificationBadge").hide();
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                console.log("加载顶部未读消息汇总失败:", error);
+            }
+        });
+    }
+
+    //顶部查看通知
+    function viewNotificationsFromTop() {
+        layer.open({
+            title: "我的通知",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: ['/NotificationLog/Index'],
+            area: ['90%', '90%'],
+            end: function () {
+                loadTopNotificationSummary();
+            }
+        });
+    }
+
 </script>
 <script type="text/javascript">
     jQuery("#menu-section").slide({ type: "menu", titCell: ".mainCate", targetCell: ".subCate", delayTime: 0, triggerTime: 0, defaultPlay: false, returnDefault: true });
 </script>
 <script>
-    // 初始化 SignalR 通知服务（Main.cshtml 独立布局）
+    // 初始化 SignalR 通知服务和加载通知汇总（Main.cshtml 独立布局）
     $(document).ready(function () {
+        // 加载顶部未读消息汇总
+        loadTopNotificationSummary();
+        // 每30秒刷新一次通知汇总
+        setInterval(loadTopNotificationSummary, 30000);
+        
         console.log('=== SignalR 通知服务初始化开始 (Main.cshtml) ===');
         
         // 获取当前用户ID（从 Claims 中获取）
