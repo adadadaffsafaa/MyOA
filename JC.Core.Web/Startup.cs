@@ -915,6 +915,8 @@ namespace JC.Core.Web
             services.AddSingleton<INotificationConnectionManager, NotificationConnectionManager>();
             // 通知日志服务使用 MySQLContext（Scoped），因此自身也应为 Scoped，避免 Scoped 被 Singleton 依赖
             services.AddScoped<INotificationLogService, NotificationLogService>();
+            // 通知配置服务
+            services.AddScoped<INotificationConfigService, NotificationConfigService>();
 
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();

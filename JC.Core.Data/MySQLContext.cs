@@ -40,6 +40,7 @@ using JC.Core.Data.Entity.Prove;
 using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
 using System.Text.RegularExpressions;
 using JC.Core.Data.Entity.CarDataLibrary;
+using JC.Core.Data.Entity.Notifications;
 
 namespace JC.Core.Data
 {
@@ -935,6 +936,16 @@ namespace JC.Core.Data
         public DbSet<EquipmentMessageBindEntity> EquipmentMessageBind { get; set; }
 
         public DbSet<NotificationLogEntity> NotificationLog { get; set; }
+
+        /// <summary>
+        /// 通知提醒配置
+        /// </summary>
+        public DbSet<NotificationConfigEntity> NotificationConfig { get; set; }
+
+        /// <summary>
+        /// 通知配置用户关联
+        /// </summary>
+        public DbSet<NotificationConfigUserEntity> NotificationConfigUser { get; set; }
 
         #endregion
     }

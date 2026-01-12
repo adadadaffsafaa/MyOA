@@ -1,0 +1,281 @@
+@model JC.Core.Models.Notifications.NotificationConfigUpdateDto
+
+@{
+    ViewBag.Title = "编辑通知配置";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>编辑通知配置</h5>
+        </div>
+        <div class="ibox-content">
+            <form id="editForm" class="form-horizontal" method="POST">
+                <input type="hidden" id="Id" name="Id" value="@Model.Id" />
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">通知类型：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <input id="NotificationType" name="NotificationType" class="form-control" value="@Model.NotificationType" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">通知标题：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <input id="Title" name="Title" class="form-control" value="@Model.Title" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">通知内容模板：</label>
+                    <div class="col-sm-8">
+                        <textarea id="MessageTemplate" name="MessageTemplate" class="form-control" rows="3">@Model.MessageTemplate</textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">通知类型：</label>
+                    <div class="col-sm-8">
+                        <select id="Type" name="Type" class="form-control">
+                            <option value="info" selected="@(Model.Type == "info")">信息</option>
+                            <option value="warning" selected="@(Model.Type == "warning")">警告</option>
+                            <option value="error" selected="@(Model.Type == "error")">错误</option>
+                            <option value="success" selected="@(Model.Type == "success")">成功</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">是否播放声音：</label>
+                    <div class="col-sm-8">
+                        <input type="checkbox" id="PlaySound" name="PlaySound" @(Model.PlaySound ? "checked" : "") />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">是否显示桌面通知：</label>
+                    <div class="col-sm-8">
+                        <input type="checkbox" id="ShowNotification" name="ShowNotification" @(Model.ShowNotification ? "checked" : "") />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">是否启用：</label>
+                    <div class="col-sm-8">
+                        <input type="checkbox" id="IsEnabled" name="IsEnabled" @(Model.IsEnabled ? "checked" : "") />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备注：</label>
+                    <div class="col-sm-8">
+                        <textarea id="Remark" name="Remark" class="form-control" rows="2">@Model.Remark</textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">接收用户：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <div class="panel panel-info" style="border: 2px solid #5bc0de; margin-bottom: 15px;">
+                            <div class="panel-heading">
+                                <h4 class="panel-title" style="font-size:14px;font-weight:bold;">
+                                    <i class="fa fa-list"></i>从列表选择
+                                </h4>
+                            </div>
+                            <div class="panel-body">
+                                <select id="UserSelect" name="UserSelect" class="form-control" style="width:100%;"></select>
+                            </div>
+                        </div>
+                        <div id="selectedUsersList" style="margin-top: 10px;">
+                            <label style="font-weight:bold;">
+                                <i class="fa fa-check-circle"></i>
+                                已选择的用户
+                                <span id="selectedUsersCount" style="margin-left:10px;color:#5cb85c;">(0个)</span>
+                            </label>
+                            <div id="usersContainer" style="min-height:60px;padding:15px;border:2px solid #ddd;border-radius:4px;background:#f9f9f9;margin-top:8px;">
+                                <div style="color:#999;text-align:center;">暂无选择的用户</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="UserIds" name="UserIds" />
+                    </div>
+                </div>
+                <div class="box_btm_a">
+                    <button id="btnSave" class="btn btn-info" type="button"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        var selectedUsers = [];
+
+        function initSelect2() {
+            if ($("#UserSelect").data('select2')) {
+                $("#UserSelect").off('select2:select').select2('destroy');
+            }
+
+            $("#UserSelect").select2({
+                placeholder: "请搜索并选择用户（支持姓名或账号搜索）",
+                allowClear: true,
+                width: '100%',
+                ajax: {
+                    url: '@Url.Action("SearchActiveUsersForSelect2")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { keyword: params.term || '' };
+                    },
+                    processResults: function (data) {
+                        if (!data) return { results: [], pagination: { more: false } };
+                        var results = (data || []).map(function (item) {
+                            return { 
+                                id: item.id, 
+                                text: item.text, 
+                                realName: item.realName,
+                                loginName: item.loginName,
+                                departmentName: item.departmentName
+                            };
+                        }).filter(function (item) {
+                            return !selectedUsers.some(function (sel) { return sel.userId === item.id; });
+                        });
+                        return { results: results, pagination: { more: false } };
+                    },
+                    cache: true
+                },
+                minimumInputLength: 0
+            }).on('select2:select', function (e) {
+                var data = e.params.data;
+                if (data && data.id) {
+                    addUser(data.id, data.realName, data.loginName, data.departmentName);
+                    $("#UserSelect").val(null).trigger('change');
+                }
+            });
+        }
+
+        function addUser(userId, userName, loginName, departmentName) {
+            if (!userId) return;
+            if (selectedUsers.some(function (u) { return u.userId === userId; })) {
+                layer.msg("该用户已添加");
+                return;
+            }
+            selectedUsers.push({ 
+                userId: userId, 
+                userName: userName || '',
+                loginName: loginName || '',
+                departmentName: departmentName || ''
+            });
+            updateDisplay();
+            initSelect2();
+        }
+
+        function removeUser(userId) {
+            selectedUsers = selectedUsers.filter(function (u) { return u.userId !== userId; });
+            updateDisplay();
+            initSelect2();
+        }
+
+        function updateDisplay() {
+            updateUserIds();
+            var count = selectedUsers.length;
+            $("#selectedUsersCount").text("(" + count + "个)");
+            var html = '';
+            if (count === 0) {
+                html = '<div style="color:#999;text-align:center;">暂无选择的用户</div>';
+            } else {
+                selectedUsers.forEach(function (user) {
+                    html += '<div style="display:inline-block;margin:5px;padding:8px 12px;background:#fff;border:1px solid #ddd;border-radius:4px;">';
+                    html += '<span style="margin-right:8px;">' + (user.userName || user.userId) + '</span>';
+                    if (user.departmentName) {
+                        html += '<span style="color:#999;font-size:12px;margin-right:8px;">(' + user.departmentName + ')</span>';
+                    }
+                    html += '<a href="javascript:void(0)" onclick="removeUser(\'' + user.userId + '\')" style="color:#d9534f;margin-left:5px;"><i class="fa fa-times"></i></a>';
+                    html += '</div>';
+                });
+            }
+            $("#usersContainer").html(html);
+        }
+
+        function updateUserIds() {
+            $("#UserIds").val(selectedUsers.map(function (u) { return u.userId; }).join(','));
+        }
+
+        function loadConfig() {
+            $.ajax({
+                url: '@Url.Action("Get")?id=@Model.Id',
+                type: 'GET',
+                success: function(result) {
+                    if (result && result.success && result.dataList) {
+                        var config = result.dataList;
+                        if (config.users && config.users.length > 0) {
+                            selectedUsers = config.users.map(function(u) {
+                                return { 
+                                    userId: u.userId, 
+                                    userName: u.userRealName || '',
+                                    loginName: u.loginName || '',
+                                    departmentName: u.departmentName || ''
+                                };
+                            });
+                            updateDisplay();
+                        }
+                        initSelect2();
+                    }
+                }
+            });
+        }
+
+        $("#btnSave").click(function() {
+            var dto = {
+                Id: $("#Id").val(),
+                NotificationType: $("#NotificationType").val(),
+                Title: $("#Title").val(),
+                MessageTemplate: $("#MessageTemplate").val(),
+                Type: $("#Type").val(),
+                PlaySound: $("#PlaySound").is(':checked'),
+                ShowNotification: $("#ShowNotification").is(':checked'),
+                IsEnabled: $("#IsEnabled").is(':checked'),
+                Remark: $("#Remark").val(),
+                UserIds: selectedUsers.map(function(u) { return u.userId; })
+            };
+
+            if (!dto.NotificationType || !dto.Title || selectedUsers.length === 0) {
+                layer.msg("请填写必填项并至少选择一个用户");
+                return;
+            }
+
+            $("#btnSave").button("loading");
+
+            $.ajax({
+                url: '@Url.Action("Update")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(dto),
+                success: function(result) {
+                    $("#btnSave").button("reset");
+                    if (result.success) {
+                        layer.msg("更新成功", { icon: 1 }, function() {
+                            parent.layer.closeAll();
+                            parent.$("#table_list").trigger("reloadGrid");
+                        });
+                    } else {
+                        layer.msg(result.message || "更新失败", { icon: 2 });
+                    }
+                },
+                error: function() {
+                    $("#btnSave").button("reset");
+                    layer.msg("更新失败，请重试", { icon: 2 });
+                }
+            });
+        });
+
+        $("#btnBack").click(function() {
+            parent.layer.closeAll();
+        });
+
+        // 页面加载时初始化
+        $(document).ready(function() {
+            loadConfig();
+        });
+    </script>
+}
+
