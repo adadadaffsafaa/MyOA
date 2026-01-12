@@ -38,6 +38,7 @@ using JC.Core.Models.XJData;
 using Aspose.Pdf;
 using JC.Core.Services.AppServices.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -49,19 +50,28 @@ namespace JC.Core.Services.AppServices.Prove
         private readonly MySQLContext _context;
         private readonly ISysService _sysService;
         private readonly IDataCacheService _dataCacheService;
+        private readonly INotificationLogService _notificationLogService;
         private readonly IDingTalkService _dingTalkService;
+        private readonly INotificationService _notificationService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public GpsRenewalProveService(MySQLContext context, IDataCacheService dataCacheService, ISysService sysService, IDingTalkService dingTalkService)
+        public GpsRenewalProveService(MySQLContext context,
+                                      IDataCacheService dataCacheService,
+                                      ISysService sysService,
+                                      IDingTalkService dingTalkService,
+                                      INotificationService notificationService,
+                                      INotificationLogService notificationLogService)
         {
             _context = context;
             _dataCacheService = dataCacheService;
             _sysService = sysService;
             _dingTalkService = dingTalkService;
+            _notificationService = notificationService;
+            _notificationLogService = notificationLogService;
         }
 
         /// <summary>
@@ -497,7 +507,55 @@ namespace JC.Core.Services.AppServices.Prove
 
             await _context.GpsRenewalProve.AddRangeAsync(entityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var saveResult = await _context.SaveChangesAsync() > 0;
+
+            // 检查是否有需要运费的证明，如果有则发送通知（只通知一次）
+            if (saveResult && gpsRenewalProveAddDataList.Any(x => x.IsFreightStr == "是"))
+            {
+                try
+                {
+                    var freightCount = gpsRenewalProveAddDataList.Count(x => x.IsFreightStr == "是");
+                    var targetUserId = "1d3ade936a1c4c68a3be06e1ab6c8fa2";
+                    var title = "GPS续费证明货运时间处理提醒";
+                    var message = $"您有 {freightCount} 条GPS续费证明需要处理货运时间，请及时处理。";
+
+                    var result = await _notificationService.SendNotificationToUserAsync(
+                        userId: targetUserId,
+                        title: title,
+                        message: message,
+                        type: "warning",
+                        playSound: true,
+                        showNotification: true
+                    );
+                    var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == targetUserId);
+                    // 记录推送结果到通知记录表
+                    var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        UserId = targetUserId,
+                        UserRealName = user?.RealName, // 如需可在此处注入 IUserService 查询
+                        NotificationType = "GpsRenewalProveFreightTime",
+                        Title = title,
+                        Content = message,
+                        PlaySound = true,
+                        ShowNotification = true,
+                        Status = result.Success
+                            ? (result.UserConnected ? "Success" : "Queued")
+                            : "Failed",
+                        ErrorMessage = result.Success ? result.ErrorMessage : result.ErrorMessage,
+                        CreatedTime = DateTime.Now
+                    };
+
+                    await _notificationLogService.AddAsync(logEntity);
+                }
+                catch (Exception ex)
+                {
+                    // 记录异常到日志，但不影响主流程
+                    log.Error($"记录GPS续费证明货运时间通知时发生异常: {ex.Message}", ex);
+                }
+            }
+
+            return saveResult;
         }
 
         /// <summary>
