@@ -5,4 +5,4 @@ services:
       dockerfile: JC.Core.Web/Dockerfile
       target: final
       args:
-        APP_VERSION: "1.1.2"
+        APP_VERSION: "1.1.3"
