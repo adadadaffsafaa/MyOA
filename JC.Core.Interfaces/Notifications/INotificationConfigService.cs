@@ -50,6 +50,22 @@ namespace JC.Core.Interfaces.Notifications
         Task<PagedResult<NotificationConfigDto>> SearchAsync(NotificationConfigFilters filters);
 
         /// <summary>
+        /// 发送通知
+        /// </summary>
+        /// <param name="config">配置类</param>
+        /// <param name="message">通知内容</param>
+        /// <returns></returns>
+        Task SendNotification(NotificationConfigDto config, string message);
+
+        /// <summary>
+        /// 发送通知异常
+        /// </summary>
+        /// <param name="config">配置类</param>
+        /// <param name="notificationType">类型</param>
+        /// <returns></returns>
+        Task SendNotificationError(NotificationConfigDto config, string notificationType);
+
+        /// <summary>
         /// 根据通知类型获取配置
         /// </summary>
         /// <param name="notificationType">通知类型</param>

@@ -4,10 +4,12 @@ using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Notifications;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Notifications;
 using JC.Core.Models.Notifications;
+using log4net;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -23,11 +25,16 @@ namespace JC.Core.Services.AppServices.Notifications
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private readonly INotificationLogService _notificationLogService;
+        private readonly INotificationService _notificationService;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public NotificationConfigService(MySQLContext context, IMapper mapper)
+        public NotificationConfigService(MySQLContext context, IMapper mapper, INotificationLogService notificationLogService, INotificationService notificationService)
         {
             _context = context;
             _mapper = mapper;
+            _notificationLogService = notificationLogService;
+            _notificationService = notificationService;
         }
 
         /// <summary>
@@ -195,7 +202,7 @@ namespace JC.Core.Services.AppServices.Notifications
                 return null;
 
             var dto = _mapper.Map<NotificationConfigDto>(entity);
-            
+
             // 加载用户详细信息
             if (entity.Users != null && entity.Users.Any())
             {
@@ -241,7 +248,7 @@ namespace JC.Core.Services.AppServices.Notifications
 
             if (filters.keywords.IsNotBlank())
             {
-                query = query.Where(x => x.Title.Contains(filters.keywords) || 
+                query = query.Where(x => x.Title.Contains(filters.keywords) ||
                                         x.NotificationType.Contains(filters.keywords) ||
                                         (x.Remark != null && x.Remark.Contains(filters.keywords)));
             }
@@ -279,6 +286,71 @@ namespace JC.Core.Services.AppServices.Notifications
                 page = filters.page,
                 pagesize = filters.rows,
             };
+        }
+
+        public async Task SendNotification(NotificationConfigDto config, string message)
+        {
+            var title = config.Title;
+
+            // 向配置中的所有用户发送通知
+            foreach (var configUser in config.Users)
+            {
+                try
+                {
+                    var result = await _notificationService.SendNotificationToUserAsync(
+                        userId: configUser.UserId,
+                        title: title,
+                        message: message,
+                        type: config.Type ?? "warning",
+                        playSound: config.PlaySound,
+                        showNotification: config.ShowNotification
+                    );
+
+                    // 记录推送结果到通知记录表
+                    var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        UserId = configUser.UserId,
+                        UserRealName = configUser.UserRealName,
+                        NotificationType = config.NotificationType,
+                        Title = title,
+                        Content = message,
+                        PlaySound = config.PlaySound,
+                        ShowNotification = config.ShowNotification,
+                        Status = result.Success
+                            ? (result.UserConnected ? "Success" : "Queued")
+                            : "Failed",
+                        ErrorMessage = result.Success ? result.ErrorMessage : result.ErrorMessage,
+                        CreatedTime = DateTime.Now
+                    };
+
+                    await _notificationLogService.AddAsync(logEntity);
+                }
+                catch (Exception ex)
+                {
+                    log.Error($"向用户 {configUser.UserId} 发送GPS续费证明货运时间通知时发生异常: {ex.Message}", ex);
+                }
+            }
+        }
+        
+        public async Task SendNotificationError(NotificationConfigDto config, string notificationType)
+        {
+            var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                UserId = "",
+                UserRealName = "",
+                NotificationType = notificationType,
+                Title = "",
+                Content = "",
+                PlaySound = config != null ? config.PlaySound : false,
+                ShowNotification = config != null ? config.ShowNotification : false,
+                Status = "Failed",
+                ErrorMessage = $"{notificationType}通知配置不存在或未启用，跳过通知",
+                CreatedTime = DateTime.Now
+            };
+
+            await _notificationLogService.AddAsync(logEntity);
         }
 
         /// <summary>

@@ -253,10 +253,9 @@
                 success: function(result) {
                     $("#btnSave").button("reset");
                     if (result.success) {
-                        layer.msg("更新成功", { icon: 1 }, function() {
-                            parent.layer.closeAll();
-                            parent.$("#table_list").trigger("reloadGrid");
-                        });
+                        layer.msg("更新成功", { icon: 1 })
+                        parent.layer.closeAll();
+                        parent.$("#table_list").trigger("reloadGrid");
                     } else {
                         layer.msg(result.message || "更新失败", { icon: 2 });
                     }

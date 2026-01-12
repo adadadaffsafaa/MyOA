@@ -32,6 +32,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Data;
 using JC.Core.Services.AppServices.Utilities;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
 {
@@ -39,12 +40,14 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
     {
         private readonly ISysService _sysService;
         private readonly MySQLContext _context;
+        private readonly INotificationConfigService _notificationConfigService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public DingTalkGpsRenewalProveService(MySQLContext context, ISysService sysService)
+        public DingTalkGpsRenewalProveService(MySQLContext context, ISysService sysService, INotificationConfigService notificationConfigService)
         {
             _context = context;
             _sysService = sysService;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -380,6 +383,22 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                 if (!returnDto.Success)
                 {
                     returnDto.Message = "下单失败";
+                }
+
+                // 检查是否有需要运费的证明，如果有则发送通知（只通知一次）
+                if (returnDto.Success && entity.IsFreight)
+                {
+                    // 从配置中获取通知设置
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync("GpsRenewalProveFreightTime");
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, "GpsRenewalProveFreightTime");
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?.Replace("{count}", "1");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
                 }
             }
             catch (Exception ex)

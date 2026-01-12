@@ -227,9 +227,8 @@
                 success: function(result) {
                     $("#btnSave").button("reset");
                     if (result.success) {
-                        layer.msg("添加成功", { icon: 1 }, function() {
-                            window.location.href = '@Url.Action("Index")';
-                        });
+                        layer.msg("添加成功", { icon: 1 })
+                        window.location.href = '@Url.Action("Index")';
                     } else {
                         layer.msg(result.message || "添加失败", { icon: 2 });
                     }
