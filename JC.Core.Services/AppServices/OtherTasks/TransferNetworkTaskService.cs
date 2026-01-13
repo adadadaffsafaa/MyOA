@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using JC.Core.Models.Enum;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Models.Filters.Api;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.OtherTasks
 {
@@ -32,6 +33,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private readonly INotificationConfigService _notificationConfigService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
@@ -39,10 +41,11 @@ namespace JC.Core.Services.AppServices.OtherTasks
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public TransferNetworkTaskService(MySQLContext context, IMapper mapper)
+        public TransferNetworkTaskService(MySQLContext context, IMapper mapper, INotificationConfigService notificationConfigService)
         {
             _mapper = mapper;
             _context = context;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -494,6 +497,20 @@ namespace JC.Core.Services.AppServices.OtherTasks
                         }
                     }
                     await SaveOrUpdateCustomerArchiveAttachments(customerArchivesId, existingCustomerArchiveAttachments, customerArchiveFiles);
+                }
+
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("TransferNetworkTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "TransferNetworkTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{Bussiness}", creator ?? "")
+                                .Replace("{CarNum}", dto.CarNum ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
                 }
 
                 return new StatusDto { Success = true, Message = "保存成功" };
@@ -2017,6 +2034,20 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     {
                         message += $"（还有 {failMessages.Count - 10} 条失败信息）";
                     }
+                }
+
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("TransferNetworkTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "TransferNetworkTaskAdd");
+                }
+                else
+                {
+                    var sendMessage = config.MessageTemplate?
+                                .Replace("{Bussiness}", creator ?? "")
+                                .Replace("{CarNum}", carNums.Count.ToString()+"辆车" ?? "");
+                    await _notificationConfigService.SendNotification(config, sendMessage);
                 }
 
                 return new StatusDto
