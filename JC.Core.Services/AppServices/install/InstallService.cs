@@ -28,6 +28,7 @@ using JC.Core.Data.Entity.Customer;
 using Newtonsoft.Json;
 using JC.Core.Models.SMS;
 using JC.Core.Interfaces.SMS;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -37,17 +38,19 @@ namespace JC.Core.Services.AppServices.Install
         private readonly IMapper _mapper;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
         private readonly ISMSDataService _smsDataService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public InstallService(MySQLContext context, IMapper mapper, ISMSDataService smsDataService)
+        public InstallService(MySQLContext context, IMapper mapper, ISMSDataService smsDataService, INotificationConfigService notificationConfigService)
         {
             _mapper = mapper;
             _context = context;
             _smsDataService = smsDataService;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -327,6 +330,25 @@ namespace JC.Core.Services.AppServices.Install
                 await AddCKSIMInfo(entity, postData, motorCadeInfos);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
+
+                if (boolFlag)
+                {
+                    // 从配置中获取通知设置
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync("InstallAdd");
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, "InstallAdd");
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", entity.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", entity.Costomerunit ?? "")
+                                    .Replace("{InstallArea}", entity.InstallArea ?? "")
+                                    .Replace("{PlannedInstallationTime}", entity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
+                }
 
                 transaction.Commit();
             }

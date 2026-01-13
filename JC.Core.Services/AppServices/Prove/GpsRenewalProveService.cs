@@ -512,7 +512,7 @@ namespace JC.Core.Services.AppServices.Prove
 
             var saveResult = await _context.SaveChangesAsync() > 0;
 
-            // 检查是否有需要运费的证明，如果有则发送通知（只通知一次）
+            // 检查是否有需要修改货运时间的证明，如果有则发送通知（只通知一次）
             if (saveResult && gpsRenewalProveAddDataList.Any(x => x.IsFreightStr == "是"))
             {
                 // 从配置中获取通知设置
