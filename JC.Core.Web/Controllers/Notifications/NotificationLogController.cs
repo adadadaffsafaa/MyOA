@@ -40,7 +40,17 @@ namespace JC.Core.Web.Controllers.Notifications
         }
 
         /// <summary>
-        /// 分页查询通知记录
+        /// 通知列表
+        /// </summary>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        public IActionResult List()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// 分页查询我的通知记录
         /// </summary>
         [IgnoreRightFilter]
         public async Task<IActionResult> Search( NotificationLogFilters filters)
@@ -60,6 +70,21 @@ namespace JC.Core.Web.Controllers.Notifications
             filters.UserId = userId;
 
             var result = await _notificationLogService.SearchAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 分页查询全部通知记录
+        /// </summary>
+        [IgnoreRightFilter]
+        public async Task<IActionResult> SearchAllList(NotificationLogFilters filters)
+        {
+            if (filters == null)
+            {
+                filters = new NotificationLogFilters { page = 1, rows = 20 };
+            }
+
+            var result = await _notificationLogService.SearchAllListAsync(filters);
             return Json(result);
         }
 

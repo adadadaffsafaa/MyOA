@@ -1,0 +1,163 @@
+@{
+    ViewBag.Title = "通知列表";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+    <style>
+        .notification-summary {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .summary-item {
+            display: inline-block;
+            margin-right: 30px;
+            font-size: 14px;
+        }
+        .summary-item strong {
+            color: #1ab394;
+            font-size: 18px;
+        }
+        .summary-item.unread strong {
+            color: #f8ac59;
+        }
+        .summary-item.exception strong {
+            color: #ed5565;
+        }
+        .ui-jqgrid-bdiv {
+            overflow-x: auto !important;
+        }
+
+        .ui-jqgrid-hbox th {
+            text-align: center;
+        }
+
+        .ui-pg-input {
+            text-align: center;
+        }
+
+        /*冻结列头文字居中*/
+        .table > thead:first-child > tr:first-child > th {
+            text-align: center;
+        }
+        /*冻结列文字内容居中*/
+        .ui-jqgrid tr.jqgrow {
+            text-align: center;
+        }
+    </style>
+}
+<div class="clear"></div>
+<div class=" wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <select id="ddlStatus" class="form-control" style="width:150px;display:inline-block;margin-left:10px;">
+                    <option value="">全部状态</option>
+                    <option value="Success">成功</option>
+                    <option value="Queued">队列中</option>
+                    <option value="Failed">失败</option>
+                </select>
+                <input style="width:300px;margin-left:10px;" id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+        function searchData() {
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                status: $("#ddlStatus").val() || null
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+            var config = {
+                title: '列表',
+                shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+                autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+                autoScroll: false,
+                frozen: true,
+                url: '@Url.Action("SearchAllList")',
+                colNames: ['主键', '推送人', '类型', '标题', '内容', '发送状态', '是否显示桌面通知', '是否播放声音', '是否已读', '推送时间', '阅读时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'userRealName', index: 'userRealName', width: 100 },
+                    { name: 'notificationType', index: 'notificationType', width: 220 },
+                    { name: 'title', index: 'title', width: 250 },
+                    { name: 'content', index: 'content', width: 300 },
+                    { name: 'status', index: 'status', width: 80, formatter: function(cellvalue) {
+                        if (cellvalue === 'Success') return '<span style="color:green;">成功</span>';
+                        if (cellvalue === 'Queued') return '<span style="color:orange;">队列中</span>';
+                        if (cellvalue === 'Failed') return '<span style="color:red;">失败</span>';
+                        return cellvalue;
+                    }},
+                    { name: 'showNotification', index: 'showNotification', width: 120, formatter: function(cellvalue) {
+                        if (cellvalue === true) return '<span style="color:green;">是</span>';
+                        return '<span style="color:orange;">否</span>';
+                    }},
+                    { name: 'playSound', index: 'playSound', width: 120, formatter: function(cellvalue) {
+                        if (cellvalue === true) return '<span style="color:green;">是</span>';
+                        return '<span style="color:orange;">否</span>';
+                    }},
+                    { name: 'isRead', index: 'isRead', width: 80, formatter: function(cellvalue) {
+                        if (cellvalue === null) return '<span style="color:red;">异常</span>';
+                        if (cellvalue === true) return '<span style="color:green;">已读</span>';
+                        return '<span style="color:orange;">未读</span>';
+                    }},
+                    { name: 'createdTime', index: 'createdTime', width: 180, formatter: 'date', formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' } },
+                    { name: 'readTime', index: 'readTime', width: 180, formatter: function(cellvalue) {
+                        if (!cellvalue) return '-';
+                        return new Date(cellvalue).toLocaleString('zh-CN', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+                    }}
+                ],
+            };
+            JucheapGrid.Load(config);
+        
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+            //冻结列
+            $("#table_list").jqGrid('setFrozenColumns');
+            $(".frozen-div").css("top", "0px");
+            $(".frozen-bdiv").css("top", "38.5px");
+
+            $("#btnSearch").click(function() {
+                searchData();
+            });
+
+            $("#ddlIsRead, #ddlStatus").change(function() {
+                searchData();
+            });
+        });
+    </script>
+}
+

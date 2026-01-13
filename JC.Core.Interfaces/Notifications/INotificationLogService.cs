@@ -24,6 +24,11 @@ namespace JC.Core.Interfaces.Notifications
         Task<PagedResult<NotificationLogEntity>> SearchAsync(NotificationLogFilters filters);
 
         /// <summary>
+        /// 分页查询全部通知记录
+        /// </summary>
+        Task<PagedResult<NotificationLogEntity>> SearchAllListAsync(NotificationLogFilters filters);
+
+        /// <summary>
         /// 获取用户未读通知数量
         /// </summary>
         Task<int> GetUnreadCountAsync(string userId);

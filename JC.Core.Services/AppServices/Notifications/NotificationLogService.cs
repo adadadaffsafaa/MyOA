@@ -93,6 +93,43 @@ namespace JC.Core.Services.AppServices.Notifications
         }
 
         /// <summary>
+        /// 分页查询全部通知记录
+        /// </summary>
+        public async Task<PagedResult<NotificationLogEntity>> SearchAllListAsync(NotificationLogFilters filters)
+        {
+            var query = _context.NotificationLog.AsNoTracking();
+
+            // 按通知类型筛选
+            if (!string.IsNullOrWhiteSpace(filters.NotificationType))
+            {
+                query = query.Where(x => x.NotificationType == filters.NotificationType);
+            }
+
+            // 按状态筛选
+            if (!string.IsNullOrWhiteSpace(filters.Status))
+            {
+                query = query.Where(x => x.Status == filters.Status);
+            }
+
+            var total = await query.CountAsync();
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            var list = await query
+                .OrderByDescending(x => x.CreatedTime)
+                .Skip(skip)
+                .Take(filters.rows)
+                .ToListAsync();
+
+            return new PagedResult<NotificationLogEntity>
+            {
+                rows = list,
+                records = total,
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
         /// 获取用户未读通知数量
         /// </summary>
         public async Task<int> GetUnreadCountAsync(string userId)
