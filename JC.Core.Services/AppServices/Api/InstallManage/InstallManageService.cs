@@ -1865,7 +1865,26 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 routineTaskEntity.FinanceHandleState = "未处理";
                 _context.RoutineTask.Add(routineTaskEntity);
             }
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("RoutineTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "RoutineTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{Bussiness}", apiInstallFormFilters.Business ?? "")
+                                .Replace("{TaskType}", apiInstallFormFilters.TaskType ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>
