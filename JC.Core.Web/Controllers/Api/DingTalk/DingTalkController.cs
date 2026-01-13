@@ -61,7 +61,7 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
             AppUserDto appUserDto = new AppUserDto();
             var accessToken = _dingTalkService.GetDingTalkAccessToken();
             var dUserId = _dingTalkService.GetDingTalkUserId(ddApiFilters.Code, accessToken);
-            var user = await _userService.FindByDUserIdAsync("505053455839830002");
+            var user = await _userService.FindByDUserIdAsync(dUserId);
             if (null != user) {
                 appUserDto.UserId = user.Id;
                 appUserDto.BelongingBusinessIdList = await GetBelongingBusinessIdList(user.Id);
