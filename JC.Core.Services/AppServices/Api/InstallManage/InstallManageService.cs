@@ -1105,8 +1105,8 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     var message = config.MessageTemplate?
                                 .Replace("{Bussiness}", installEntity.Bussiness ?? "")
                                 .Replace("{Costomerunit}", installEntity.Costomerunit ?? "")
-                                .Replace("{InstallArea}", installEntity.InstallArea ?? "");
-                                .Replace("{PlannedInstallationTime}", installEntity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "")
+                                .Replace("{InstallArea}", installEntity.InstallArea ?? "")
+                                .Replace("{PlannedInstallationTime}", installEntity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "");
                     await _notificationConfigService.SendNotification(config, message);
                 }
             }
@@ -1804,6 +1804,24 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                 await _context.MaintainData.AddRangeAsync(list);
                 statusDto.Success = await _context.SaveChangesAsync() > 0;
+
+                if (statusDto.Success)
+                {
+                    // 从配置中获取通知设置
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync("MaintainAdd");
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, "MaintainAdd");
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", apiInstallFormFilters.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", apiInstallFormFilters.CustomerUnit ?? "")
+                                    .Replace("{Area}", apiInstallFormFilters.Area ?? "");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
+                }
             }
             catch (Exception e)
             {

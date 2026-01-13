@@ -29,6 +29,7 @@ using JC.Core.Models.SMS;
 using JC.Core.Interfaces.SMS;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.CoreServices.AppServices
 {
@@ -43,6 +44,7 @@ namespace JC.CoreServices.AppServices
         private readonly ISMSDataService _smsDataService;
         private readonly IDingTalkService _dingTalkService;
         private readonly ITypeService _typeService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
@@ -51,7 +53,7 @@ namespace JC.CoreServices.AppServices
         /// <param name="mapper"></param>
         /// <param name="pathCodeService"></param>
         public MaintainDataService(MySQLContext context,
-            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService)
+            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService)
         {
             _mapper = mapper;
             _context = context;
@@ -59,6 +61,8 @@ namespace JC.CoreServices.AppServices
             _typeService = typeService;
             _smsDataService = smsDataService;
             _dingTalkService = dingTalkService;
+            _notificationConfigService = notificationConfigService;
+
         }
 
         /// <summary>
@@ -1402,8 +1406,27 @@ namespace JC.CoreServices.AppServices
                     list.Add(maintainDataEntity);
                 }
 
+
                 await _context.MaintainData.AddRangeAsync(list);
                 statusDto.Success = await _context.SaveChangesAsync() > 0;
+
+                if (statusDto.Success)
+                {
+                    // 从配置中获取通知设置
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync("MaintainAdd");
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, "MaintainAdd");
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", dto.UserName ?? "")
+                                    .Replace("{Costomerunit}", dto.CostomerName ?? "")
+                                    .Replace("{Area}", dto.Area ?? "");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
+                }
             }
             catch(Exception e)
             {
