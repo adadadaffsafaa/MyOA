@@ -1610,9 +1610,9 @@ namespace JC.Core.Services.AppServices.Prove
                     var userList = await _context.Users.Where(x => userIdList.Contains(x.Id)).ToListAsync();
                     foreach(var item in userList)
                     {
+                        var userProveList = queryList.Where(x => x.BelongingBusinessId == item.Id).ToList();
                         if (item.DUserId.IsNotBlank())
                         {
-                            var userProveList = queryList.Where(x => x.BelongingBusinessId == item.Id).ToList();
                             var token = _dingTalkService.GetDingTalkAccessToken();
                             string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
                             string content =
@@ -1621,6 +1621,22 @@ namespace JC.Core.Services.AppServices.Prove
                                             $"车牌号：{string.Join(",", userProveList.Select(x => x.CarNum))}\n\n" +
                                             $"原因：{filters.FreightHandleRemarks}。";
                             await _dingTalkService.SendWorkNoticeAsync(token, agentId, item.RealName, item.Id, item.DUserId, "", 4, content, "证明缺资料提醒", true);
+                        }
+
+                        string notificationType = "GpsRenewalProveLackOfMaterials";
+                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                        if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                        {
+                            await _notificationConfigService.SendNotificationError(config, notificationType);
+                        }
+                        else
+                        {
+                            var message = config.MessageTemplate?
+                                        .Replace("{CarNum}", string.Join(",", userProveList.Select(x => x.CarNum)) ?? "")
+                                        .Replace("{ProveNumber}", string.Join(",", userProveList.Select(x => x.ProveNumber)) ?? "")
+                                        .Replace("{FreightHandleRemarks}", filters.FreightHandleRemarks ?? "");
+                            await _notificationConfigService.SendNotificationToUser(config, message, item.RealName, item.Id);
                         }
                     }
                 }
