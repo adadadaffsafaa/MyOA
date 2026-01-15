@@ -23,6 +23,7 @@ using JC.Core.Models.Enum;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Interfaces.Notifications;
+using JC.Core.Interfaces.Api.DingTalk;
 
 namespace JC.Core.Services.AppServices.OtherTasks
 {
@@ -34,6 +35,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly IDingTalkService _dingTalkService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
@@ -41,11 +43,12 @@ namespace JC.Core.Services.AppServices.OtherTasks
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public TransferNetworkTaskService(MySQLContext context, IMapper mapper, INotificationConfigService notificationConfigService)
+        public TransferNetworkTaskService(MySQLContext context, IMapper mapper, INotificationConfigService notificationConfigService, IDingTalkService dingTalkService)
         {
             _mapper = mapper;
             _context = context;
             _notificationConfigService = notificationConfigService;
+            _dingTalkService = dingTalkService;
         }
 
         /// <summary>
@@ -259,6 +262,20 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 if (entity.ResultStatus == "待补充")
                 {
                     entity.ResultStatus = "已补充、待处理";
+
+                    // 从配置中获取通知设置
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync("TransferNetworkTaskAgainAdd");
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, "TransferNetworkTaskAgainAdd");
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", entity.Creator ?? "")
+                                    .Replace("{CarNum}", dto.CarNum ?? "");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
                 }
                 else
                 {
@@ -1699,7 +1716,47 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 entity.ProcessTime = DateTime.Now;
                 entity.UpdateTime = DateTime.Now;
 
-                await _context.SaveChangesAsync();
+                var isBool = await _context.SaveChangesAsync() > 0;
+                if (isBool)
+                {
+                    var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == entity.Creator);
+                    if (user != null)
+                    {
+                        if (user.DUserId.IsNotBlank())
+                        {
+                            var token = _dingTalkService.GetDingTalkAccessToken();
+                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string content =
+                                            $"**您有新的转网任务单已处理！**\n\n" +
+                                            $"车牌号：{entity.CarNum ?? ""}\n\n" +
+                                            $"提交状态：{submitStatus}\n\n" +
+                                            $"资料完整性：{dataIntegrity}\n\n" +
+                                            $"结果状态：{resultStatus}\n\n" +
+                                            $"处理时间：{DateTime.Now.ToString("yyyy-MM-dd")}\n\n" +
+                                            $"原因：{processRemarks}。";
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, user.RealName, user.Id, user.DUserId, "", 3, content, "转网任务已处理提醒", true);
+                        }
+
+                        string notificationType = "TransferNetworkTaskProcess";
+                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                        if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                        {
+                            await _notificationConfigService.SendNotificationError(config, notificationType);
+                        }
+                        else
+                        {
+                            var message = config.MessageTemplate?
+                                        .Replace("{CarNum}", entity.CarNum ?? "")
+                                        .Replace("{SubmitStatus}", submitStatus ?? "")
+                                        .Replace("{DataIntegrity}", dataIntegrity ?? "")
+                                        .Replace("{ResultStatus}", resultStatus ?? "")
+                                        .Replace("{ProcessTime}", DateTime.Now.ToString("yyyy-MM-dd"))
+                                        .Replace("{Remarks}", processRemarks ?? "");
+                            await _notificationConfigService.SendNotificationToUser(config, message, user.RealName, user.Id);
+                        }
+                    }
+                }
                 return true;
             }
             catch (Exception ex)
