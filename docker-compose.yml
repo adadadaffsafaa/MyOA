@@ -44,6 +44,9 @@ services:
       - "${APPDATA_DIR}:/app/App_Data"
       - "${UPLOADS_DIR}:/app/wwwroot/UploadFile"
       - "${FONT_FILE}:/app/fonts/simhei.ttf:ro"
+      - "${LOGS_DIR}:/app/logs"
+      - /usr/share/zoneinfo/Asia/Shanghai:/etc/localtime:ro
+      - ./timezone:/etc/timezone:ro
 
     networks:
       - web

@@ -131,10 +131,12 @@ namespace JC.Core.Web
         public Startup(IConfiguration configuration, IWebHostEnvironment env)
         {
             Configuration = configuration;
+            _env = env;
 
             var repository = LogManager.CreateRepository(Constants.Log4net.RepositoryName);
-            XmlConfigurator.Configure(repository, new FileInfo("log4net.config"));
-            _env = env;
+
+            var configPath = Path.Combine(env.ContentRootPath, "log4net.config");
+            XmlConfigurator.Configure(repository, new FileInfo(configPath));
         }
 
         public IConfiguration Configuration { get; }
@@ -1049,21 +1051,6 @@ namespace JC.Core.Web
                     bool y = await dbService.InitMemoryCache().ConfigureAwait(false);
                 }
             });
-        }
-
-        private X509Certificate2 GetCertificate()
-        {
-            var assembly = typeof(Startup).GetTypeInfo().Assembly;
-            using (var stream = assembly.GetManifestResourceStream(
-                assembly.GetManifestResourceNames().First(r => r.EndsWith("cnblogs.pfx"))))
-            {
-                if (stream == null)
-                    throw new ArgumentNullException(nameof(stream));
-
-                var bytes = new byte[stream.Length];
-                stream.Read(bytes, 0, bytes.Length);
-                return new X509Certificate2(bytes);
-            }
         }
 
 
