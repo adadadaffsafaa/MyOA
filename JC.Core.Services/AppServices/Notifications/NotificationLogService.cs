@@ -74,6 +74,11 @@ namespace JC.Core.Services.AppServices.Notifications
                 query = query.Where(x => x.Status == filters.Status);
             }
 
+            if (!string.IsNullOrWhiteSpace(filters.keywords))
+            {
+                query = query.Where(x => x.Content.Contains(filters.keywords));
+            }
+
             var total = await query.CountAsync();
 
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
