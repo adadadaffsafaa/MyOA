@@ -5,6 +5,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Interfaces.Api.ChangeTask;
+using JC.Core.Interfaces.Notifications;
 using JC.Core.Models.ExitWebTask;
 using JC.Core.Models.Filters.Api;
 using Microsoft.EntityFrameworkCore;
@@ -18,10 +19,12 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
     public class ChangeTaskService : IChangeTaskService
     {
         private readonly MySQLContext _context;
+        private readonly INotificationConfigService _notificationConfigService;
 
-        public ChangeTaskService(MySQLContext context)
+        public ChangeTaskService(MySQLContext context, INotificationConfigService notificationConfigService)
         {
             _context = context;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -188,7 +191,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var addList = GetExitWebTaskEntityList(apiFilters);
+                var addList =await GetExitWebTaskEntityList(apiFilters);
 
                 if (addList.Count > 0)
                 {
@@ -208,7 +211,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var addList = GetExitWebTaskEntityList(apiFilters);
+                var addList = await GetExitWebTaskEntityList(apiFilters);
 
                 if (addList.Count > 0)
                 {
@@ -228,7 +231,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var addList = GetExitWebTaskEntityList(apiFilters);
+                var addList = await GetExitWebTaskEntityList(apiFilters);
 
                 if (addList.Count > 0)
                 {
@@ -248,7 +251,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var addList = GetExitWebTaskEntityList(apiFilters);
+                var addList = await GetExitWebTaskEntityList(apiFilters);
 
                 if (addList.Count > 0)
                 {
@@ -268,7 +271,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var addList = GetExitWebTaskEntityList(apiFilters);
+                var addList = await GetExitWebTaskEntityList(apiFilters);
 
                 if (addList.Count > 0)
                 {
@@ -291,7 +294,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
             {
                 using (var transaction = _context.Database.BeginTransaction())
                 {
-                    var addList = GetExitWebTaskEntityList(apiFilters);
+                    var addList = await GetExitWebTaskEntityList(apiFilters);
 
                     if (addList.Count > 0)
                     {
@@ -314,7 +317,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var addList = GetExitWebTaskEntityList(apiFilters);
+                var addList = await GetExitWebTaskEntityList(apiFilters);
 
                 if (addList.Count > 0)
                 {
@@ -334,7 +337,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         {
             if (apiFilters != null && apiFilters.CarMessageList.Count > 0)
             {
-                var addList = GetExitWebTaskEntityList(apiFilters);
+                var addList = await GetExitWebTaskEntityList(apiFilters);
 
                 if (addList.Count > 0)
                 {
@@ -595,14 +598,14 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
         /// </summary>
         /// <param name="apiFilters">存储参数</param>
         /// <returns></returns>
-        public List<ExitWebTaskEntity> GetExitWebTaskEntityList(ApiFilters apiFilters)
+        public async Task<List<ExitWebTaskEntity>> GetExitWebTaskEntityList(ApiFilters apiFilters)
         {
             var idArray = apiFilters.CarMessageList.Select(x => x.Id).ToArray();
 
-            var queryBasicInformationList = _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToList();
+            var queryBasicInformationList =await _context.BasicInformation.Where(x => !x.IsDeleted && idArray.Contains(x.Id)).ToListAsync();
 
             var userName = "";
-            var user = _context.Users.FirstOrDefault(x => !x.IsDeleted && x.Id == apiFilters.UserId);
+            var user =await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == apiFilters.UserId);
             if (user != null)
             {
                 userName = user.RealName;
@@ -631,6 +634,24 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                         entity.HandleState = "已处理";
                     }
                     list.Add(entity);
+                }
+            }
+
+            if (apiFilters.TaskType != "转卖")
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", apiFilters.TaskType)
+                                .Replace("{Bussiness}", userName)
+                                .Replace("{CarSum}", apiFilters.CarMessageList.Count.ToString());
+                    await _notificationConfigService.SendNotification(config, message);
                 }
             }
 

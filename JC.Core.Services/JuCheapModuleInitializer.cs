@@ -32,6 +32,8 @@ using JC.Core.Data.Entity.CarDataLibrary;
 using JC.Core.Models.Prove;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Models.OtherTasks;
+using JC.Core.Data.Entity.Notifications;
+using JC.Core.Models.Notifications;
 
 namespace JC.CoreServices
 {
@@ -401,6 +403,13 @@ namespace JC.CoreServices
 
             //转网任务
             config.CreateMap<TransferNetworkTaskAddDto, TransferNetworkTaskEntity>().ReverseMap();
+
+            // 通知配置映射
+            config.CreateMap<NotificationConfigEntity, NotificationConfigDto>().ReverseMap();
+            config.CreateMap<NotificationConfigEntity, NotificationConfigAddDto>().ReverseMap();
+            config.CreateMap<NotificationConfigEntity, NotificationConfigUpdateDto>().ReverseMap();
+            config.CreateMap<NotificationConfigDto, NotificationConfigUpdateDto>().ReverseMap();
+            config.CreateMap<NotificationConfigUserEntity, NotificationConfigUserDto>().ReverseMap();
         }
     }
 }

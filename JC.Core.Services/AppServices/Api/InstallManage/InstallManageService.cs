@@ -10,6 +10,7 @@ using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.InstallManage;
+using JC.Core.Interfaces.Notifications;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Enum;
@@ -28,11 +29,13 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
     public class InstallManageService : IInstallManageService
     {
         private readonly MySQLContext _context;
+        private readonly INotificationConfigService _notificationConfigService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public InstallManageService(MySQLContext context)
+        public InstallManageService(MySQLContext context, INotificationConfigService notificationConfigService)
         {
             _context = context;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -1049,9 +1052,10 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
         /// <returns></returns>
         public async Task<bool> AddInstallForm(ApiInstallFormFilters apiInstallFormFilters)
         {
+            InstallEntity installEntity = new();
             using (var transaction = _context.Database.BeginTransaction())
             {
-                var installEntity = await AddInstallEntity(apiInstallFormFilters);
+                installEntity = await AddInstallEntity(apiInstallFormFilters);
                 if (installEntity.Id != null)
                 {
                     var entities = _context.parts.Where(x => !x.IsDeleted && x.InstallID == installEntity.Id);
@@ -1086,7 +1090,56 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 }
                 transaction.Commit();
             }
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                string notificationType = "InstallAdd";
+                var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                if (config != null && config.Users != null && config.Users.Any())
+                {
+                    string xJAreaName = null;
+                    if (!string.IsNullOrWhiteSpace(installEntity.InstallArea))
+                    {
+                        var distArea = await _context.DistributionArea
+                            .FirstOrDefaultAsync(x => !x.IsDeleted && installEntity.InstallArea.Contains(x.AreaName));
+                        xJAreaName = distArea?.XJAreaName;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(xJAreaName))
+                    {
+                        var userIds = config.Users.Select(u => u.UserId).ToArray();
+                        var users = await _context.Users
+                            .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                            .ToListAsync();
+
+                        var matchedUserIds = users
+                            .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                            .Select(u => u.Id)
+                            .ToHashSet();
+
+                        config.Users = config.Users
+                            .Where(u => matchedUserIds.Contains(u.UserId))
+                            .ToList();
+                    }
+                }
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, notificationType);
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{Bussiness}", installEntity.Bussiness ?? "")
+                                .Replace("{Costomerunit}", installEntity.Costomerunit ?? "")
+                                .Replace("{InstallArea}", installEntity.InstallArea ?? "")
+                                .Replace("{PlannedInstallationTime}", installEntity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>
@@ -1779,6 +1832,53 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                 await _context.MaintainData.AddRangeAsync(list);
                 statusDto.Success = await _context.SaveChangesAsync() > 0;
+
+                if (statusDto.Success)
+                {
+                    string notificationType = "MaintainAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(apiInstallFormFilters.Area))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && apiInstallFormFilters.Area.Contains(x.AreaName));
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", apiInstallFormFilters.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", apiInstallFormFilters.CustomerUnit ?? "")
+                                    .Replace("{Area}", apiInstallFormFilters.Area ?? "");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
+                }
             }
             catch (Exception e)
             {
@@ -1822,7 +1922,26 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                 routineTaskEntity.FinanceHandleState = "未处理";
                 _context.RoutineTask.Add(routineTaskEntity);
             }
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("RoutineTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "RoutineTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{Bussiness}", apiInstallFormFilters.Business ?? "")
+                                .Replace("{TaskType}", apiInstallFormFilters.TaskType ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>

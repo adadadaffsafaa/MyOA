@@ -15,6 +15,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using JC.Core.Data.Entity.OtherTasks;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.RoutineTask
 {
@@ -22,16 +23,18 @@ namespace JC.Core.Services.AppServices.RoutineTask
     {
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public RoutineTaskService(MySQLContext context, IMapper mapper)
+        public RoutineTaskService(MySQLContext context, IMapper mapper, INotificationConfigService notificationConfigService)
         {
             _mapper = mapper;
             _context = context;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -58,7 +61,25 @@ namespace JC.Core.Services.AppServices.RoutineTask
             entity.FinanceHandleState = "未处理";
             _context.RoutineTask.Add(entity);
 
-            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("RoutineTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "RoutineTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{Bussiness}", entity.Bussiness ?? "")
+                                .Replace("{TaskType}", entity.TaskType ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+            return boolFlag ? entity.Id : string.Empty;
         }
 
         /// <summary>

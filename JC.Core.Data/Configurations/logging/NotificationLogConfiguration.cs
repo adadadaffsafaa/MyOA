@@ -24,6 +24,8 @@ namespace JC.Core.Data.Configurations
             builder.Property(e => e.Content);
             builder.Property(e => e.PlaySound);
             builder.Property(e => e.ShowNotification);
+            builder.Property(e => e.IsRead);
+            builder.Property(e => e.ReadTime);
         }
     }
 }

@@ -29,6 +29,7 @@ using JC.Core.Models.SMS;
 using JC.Core.Interfaces.SMS;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.CoreServices.AppServices
 {
@@ -43,6 +44,7 @@ namespace JC.CoreServices.AppServices
         private readonly ISMSDataService _smsDataService;
         private readonly IDingTalkService _dingTalkService;
         private readonly ITypeService _typeService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
@@ -51,7 +53,7 @@ namespace JC.CoreServices.AppServices
         /// <param name="mapper"></param>
         /// <param name="pathCodeService"></param>
         public MaintainDataService(MySQLContext context,
-            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService)
+            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService)
         {
             _mapper = mapper;
             _context = context;
@@ -59,6 +61,8 @@ namespace JC.CoreServices.AppServices
             _typeService = typeService;
             _smsDataService = smsDataService;
             _dingTalkService = dingTalkService;
+            _notificationConfigService = notificationConfigService;
+
         }
 
         /// <summary>
@@ -427,26 +431,54 @@ namespace JC.CoreServices.AppServices
                     if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
                     {
                         var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
-                        if (users != null && users.DUserId.IsNotBlank())
+                        if (users != null)
                         {
-                            var token = _dingTalkService.GetDingTalkAccessToken();
-                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
-                            string content =
-                                            $"**车辆维护完成提醒！**\n\n" +
-                                            $"客户名称：{dto.CostomerName}\n\n" +
-                                            $"车牌号：{dto.CarNum}\n\n" +
-                                            $"异常类型：{dto.AbnormalType}。";
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, entity.Id, 1, content, "车辆维护完成提醒", true);
+                            if (users.DUserId.IsNotBlank())
+                            {
+                                var token = _dingTalkService.GetDingTalkAccessToken();
+                                string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                                string content =
+                                                $"**车辆维护完成提醒！**\n\n" +
+                                                $"客户名称：{dto.CostomerName}\n\n" +
+                                                $"车牌号：{dto.CarNum}\n\n" +
+                                                $"异常类型：{dto.AbnormalType}。";
+                                await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, entity.Id, 1, content, "车辆维护完成提醒", true);
 
-                            string content1 =
-                                          $"**车辆维护完成提醒！**\n\n" +
-                                          $"所属业务员：{users.RealName}\n\n" +
-                                          $"客户名称：{dto.CostomerName}\n\n" +
-                                          $"车牌号：{dto.CarNum}\n\n" +
-                                          $"异常类型：{dto.AbnormalType}。";
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", entity.Id, 1, content1, "车辆维护完成提醒", true);
+                                string content1 =
+                                              $"**车辆维护完成提醒！**\n\n" +
+                                              $"所属业务员：{users.RealName}\n\n" +
+                                              $"客户名称：{dto.CostomerName}\n\n" +
+                                              $"车牌号：{dto.CarNum}\n\n" +
+                                              $"异常类型：{dto.AbnormalType}。";
+                                await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", entity.Id, 1, content1, "车辆维护完成提醒", true);
+                                await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", entity.Id, 1, content1, "车辆维护完成提醒", true);
+                            }
 
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", entity.Id, 1, content1, "车辆维护完成提醒", true);
+                            string notificationType = "MaintainComplete";
+                            var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                            if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                            {
+                                await _notificationConfigService.SendNotificationError(config, notificationType);
+                            }
+                            else
+                            {
+                                var message = config.MessageTemplate?
+                                            .Replace("{CarNum}", dto.CarNum ?? "")
+                                            .Replace("{CostomerName}", dto.CostomerName ?? "")
+                                            .Replace("{AbnormalType}", dto.AbnormalType ?? "")
+                                            .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+
+                                var message1 = $"所属业务员：{users?.RealName ?? ""}\n" +
+                                             config.MessageTemplate?
+                                            .Replace("{CarNum}", dto.CarNum ?? "")
+                                            .Replace("{CostomerName}", dto.CostomerName ?? "")
+                                            .Replace("{AbnormalType}", dto.AbnormalType ?? "")
+                                            .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+                                await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
+                                await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                                await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                            }
                         }
                     }
                 }
@@ -1402,8 +1434,55 @@ namespace JC.CoreServices.AppServices
                     list.Add(maintainDataEntity);
                 }
 
+
                 await _context.MaintainData.AddRangeAsync(list);
                 statusDto.Success = await _context.SaveChangesAsync() > 0;
+
+                if (statusDto.Success)
+                {
+                    // 从配置中获取通知设置
+                    string notificationType = "MaintainAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(dto.Area))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && dto.Area.Contains(x.AreaName) );
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", dto.UserName ?? "")
+                                    .Replace("{Costomerunit}", dto.CostomerName ?? "")
+                                    .Replace("{Area}", dto.Area ?? "");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
+                }
             }
             catch(Exception e)
             {
@@ -1773,12 +1852,37 @@ namespace JC.CoreServices.AppServices
                             string content1 =
                                           $"**车辆维护完成提醒！**\n\n" +
                                           $"所属业务员：{users.RealName}\n\n" +
-                                          $"客户名称：{dto.CostomerName}\n\n" +
-                                          $"车牌号：{dto.CarNum}\n\n" +
-                                          $"异常类型：{dto.AbnormalType}。";
+                                          $"客户名称：{Entity_MaintainData.CostomerName}\n\n" +
+                                          $"车牌号：{Entity_MaintainData.CarNum}\n\n" +
+                                          $"异常类型：{Entity_MaintainData.AbnormalType}。";
                             await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", Entity_MaintainData.Id, 1, content1, "车辆维护完成提醒", true);
-
                             await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", Entity_MaintainData.Id, 1, content1, "车辆维护完成提醒", true);
+
+                            string notificationType = "MaintainComplete";
+                            var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                            if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                            {
+                                await _notificationConfigService.SendNotificationError(config, notificationType);
+                            }
+                            else
+                            {
+                                var message = config.MessageTemplate?
+                                            .Replace("{CarNum}", Entity_MaintainData.CarNum ?? "")
+                                            .Replace("{CostomerName}", Entity_MaintainData.CostomerName ?? "")
+                                            .Replace("{AbnormalType}", Entity_MaintainData.AbnormalType ?? "")
+                                            .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+
+                                var message1 = $"所属业务员：{users?.RealName ?? ""}\n" +
+                                             config.MessageTemplate?
+                                            .Replace("{CarNum}", Entity_MaintainData.CarNum ?? "")
+                                            .Replace("{CostomerName}", Entity_MaintainData.CostomerName ?? "")
+                                            .Replace("{AbnormalType}", Entity_MaintainData.AbnormalType ?? "")
+                                            .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+                                await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
+                                await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                                await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                            }
                         }
                     }
                 }

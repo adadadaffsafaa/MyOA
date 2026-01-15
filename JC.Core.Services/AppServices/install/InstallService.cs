@@ -28,6 +28,7 @@ using JC.Core.Data.Entity.Customer;
 using Newtonsoft.Json;
 using JC.Core.Models.SMS;
 using JC.Core.Interfaces.SMS;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -37,17 +38,19 @@ namespace JC.Core.Services.AppServices.Install
         private readonly IMapper _mapper;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
         private readonly ISMSDataService _smsDataService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public InstallService(MySQLContext context, IMapper mapper, ISMSDataService smsDataService)
+        public InstallService(MySQLContext context, IMapper mapper, ISMSDataService smsDataService, INotificationConfigService notificationConfigService)
         {
             _mapper = mapper;
             _context = context;
             _smsDataService = smsDataService;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -327,6 +330,54 @@ namespace JC.Core.Services.AppServices.Install
                 await AddCKSIMInfo(entity, postData, motorCadeInfos);
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
+
+                if (boolFlag)
+                {
+                    string notificationType = "InstallAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(entity.InstallArea))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && entity.InstallArea.Contains(x.AreaName));
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", entity.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", entity.Costomerunit ?? "")
+                                    .Replace("{InstallArea}", entity.InstallArea ?? "")
+                                    .Replace("{PlannedInstallationTime}", entity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "");
+                        await _notificationConfigService.SendNotification(config, message);
+                    }
+                }
 
                 transaction.Commit();
             }

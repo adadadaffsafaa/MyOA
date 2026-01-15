@@ -66,6 +66,16 @@ namespace JC.Core.Data.Entity.logging
         /// 最后更新时间
         /// </summary>
         public DateTime? UpdatedTime { get; set; }
+
+        /// <summary>
+        /// 是否已读（true-已读，false-未读，null-异常状态）
+        /// </summary>
+        public bool? IsRead { get; set; }
+
+        /// <summary>
+        /// 阅读时间
+        /// </summary>
+        public DateTime? ReadTime { get; set; }
     }
 }
 

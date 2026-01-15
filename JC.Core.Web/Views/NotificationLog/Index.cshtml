@@ -1,0 +1,191 @@
+@{
+    ViewBag.Title = "我的通知";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+    <style>
+        .notification-summary {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .summary-item {
+            display: inline-block;
+            margin-right: 30px;
+            font-size: 14px;
+        }
+        .summary-item strong {
+            color: #1ab394;
+            font-size: 18px;
+        }
+        .summary-item.unread strong {
+            color: #f8ac59;
+        }
+        .summary-item.exception strong {
+            color: #ed5565;
+        }
+    </style>
+}
+<div class="clear"></div>
+<div class=" wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="notification-summary">
+                <div class="summary-item">
+                    <span>未读：</span><strong id="unreadCount">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>已读：</span><strong id="readCount">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>总计：</span><strong id="totalCount">0</strong>
+                </div>
+                <button id="btnMarkAllRead" type="button" class="btn btn-success" onclick="markAllAsRead()" style="float:right;">
+                    <i class="fa fa-check"></i>&nbsp;标记全部已读
+                </button>
+            </div>
+            <div class="tool-div">
+                <select id="ddlIsRead" class="form-control" style="width:150px;display:inline-block;">
+                    <option value="">全部</option>
+                    <option value="false">未读</option>
+                    <option value="true">已读</option>
+                </select>
+                <select id="ddlStatus" class="form-control" style="width:150px;display:inline-block;margin-left:10px;">
+                    <option value="">全部状态</option>
+                    <option value="Success">成功</option>
+                    <option value="Queued">队列中</option>
+                    <option value="Failed">失败</option>
+                </select>
+                <input style="width:300px;margin-left:10px;" id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索关键字" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        function markAllAsRead() {
+            parent.layer.confirm('确定要将所有未读通知标记为已读吗？', { icon: 3, title: '提示' }, function (index) {
+                $.ajax({
+                    url: "@Url.Action("MarkAllAsRead")",
+                    type: "POST",
+                    dataType: "json",
+                    success: function (result) {
+                        if (result.success) {
+                            parent.layer.msg("操作成功", { icon: 1 });
+                            loadSummary();
+                            $("#table_list").trigger("reloadGrid");
+                            // 同步刷新首页、顶部铃铛等处的通知汇总（如果父页面已加载 SignalRNotification）
+                            try {
+                                if (window.parent && window.parent.SignalRNotification
+                                    && typeof window.parent.SignalRNotification.refreshSummary === 'function') {
+                                    window.parent.SignalRNotification.refreshSummary();
+                                }
+                            } catch (e) {
+                                console && console.warn && console.warn('刷新父页面通知汇总失败:', e);
+                            }
+                        } else {
+                            parent.layer.alert(result.message || "操作失败", { icon: 2 });
+                        }
+                    },
+                    error: function () {
+                        parent.layer.alert("操作失败", { icon: 2 });
+                    }
+                });
+                parent.layer.close(index);
+            });
+        }
+
+        function loadSummary() {
+            $.ajax({
+                url: "@Url.Action("GetSummary")",
+                type: "GET",
+                dataType: "json",
+                success: function (result) {
+                    if (result) {
+                        $("#unreadCount").text(result.unreadCount || 0);
+                        $("#readCount").text(result.readCount || 0);
+                        $("#totalCount").text(result.totalCount || 0);
+                    }
+                }
+            });
+        }
+
+        function searchData() {
+            var json = {
+                keywords: $("#txtSearchKey").val(),
+                isRead: $("#ddlIsRead").val() === "" ? null : ($("#ddlIsRead").val() === "true"),
+                status: $("#ddlStatus").val() || null
+            };
+            XPage.Search(json);
+        }
+
+         $(document).ready(function() {
+            var config = {
+                title: '我的通知列表',
+                url: '@Url.Action("Search")',
+                colNames: ['主键', '标题', '内容', '发送状态', '是否已读', '推送时间', '阅读时间'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'title', index: 'title', width: 200 },
+                    { name: 'content', index: 'content', width: 300 },
+                    { name: 'status', index: 'status', width: 80, formatter: function(cellvalue) {
+                        if (cellvalue === 'Success') return '<span style="color:green;">成功</span>';
+                        if (cellvalue === 'Queued') return '<span style="color:orange;">队列中</span>';
+                        if (cellvalue === 'Failed') return '<span style="color:red;">失败</span>';
+                        return cellvalue;
+                    }},
+                    { name: 'isRead', index: 'isRead', width: 80, formatter: function(cellvalue) {
+                        if (cellvalue === null) return '<span style="color:red;">异常</span>';
+                        if (cellvalue === true) return '<span style="color:green;">已读</span>';
+                        return '<span style="color:orange;">未读</span>';
+                    }},
+                    { name: 'createdTime', index: 'createdTime', width: 150, formatter: 'date', formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' } },
+                    { name: 'readTime', index: 'readTime', width: 150, formatter: function(cellvalue) {
+                        if (!cellvalue) return '-';
+                        return new Date(cellvalue).toLocaleString('zh-CN', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+                    }}
+                ]
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+
+            $("#btnSearch").click(function() {
+                searchData();
+            });
+
+            $("#ddlIsRead, #ddlStatus").change(function() {
+                searchData();
+            });
+            loadSummary();
+        });
+    </script>
+}
+

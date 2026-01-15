@@ -7,6 +7,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.ExitWebTask;
+using JC.Core.Interfaces.Notifications;
 using JC.Core.Models;
 using JC.Core.Models.Enum;
 using JC.Core.Models.ExitWebTask;
@@ -27,16 +28,17 @@ namespace JC.Core.Services.AppServices.ExitWebTask
     {
         private readonly MySQLContext _context;
         private readonly IDataCacheService _dataCacheService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public ExitWebTaskService(MySQLContext context, IDataCacheService dataCacheService)
+        public ExitWebTaskService(MySQLContext context, IDataCacheService dataCacheService, INotificationConfigService notificationConfigService)
         {
             _context = context;
             _dataCacheService = dataCacheService;
-
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -648,7 +650,27 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag && selectTaskType != "转卖")
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", selectTaskType)
+                                .Replace("{Bussiness}", userName ?? "")
+                                .Replace("{CarSum}", query.Count.ToString() ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>
@@ -682,6 +704,24 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
                 boolFlag = await _context.SaveChangesAsync() > 0;
                 transaction.Commit();
+            }
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", selectTaskType)
+                                .Replace("{Bussiness}", userName ?? "")
+                                .Replace("{CarSum}", query.Count.ToString() ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
             }
 
             return boolFlag;
@@ -723,7 +763,27 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (exitWebTaskEntityList.Count > 0)
                 await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", "恢复使用")
+                                .Replace("{Bussiness}", userName ?? "")
+                                .Replace("{CarSum}", exitWebTaskDtoList.Count.ToString() ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>
@@ -764,7 +824,27 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             if (exitWebTaskEntityList.Count > 0)
                 await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", "变更车牌")
+                                .Replace("{Bussiness}", userName ?? "")
+                                .Replace("{CarSum}", exitWebTaskDtoList.Count.ToString() ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>
@@ -795,7 +875,27 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", "变更客户名称")
+                                .Replace("{Bussiness}", userName ?? "")
+                                .Replace("{CarSum}", query.Count.ToString() ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>
@@ -825,7 +925,27 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", "个人车转行业车")
+                                .Replace("{Bussiness}", userName ?? "")
+                                .Replace("{CarSum}", query.Count.ToString() ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>
@@ -855,7 +975,27 @@ namespace JC.Core.Services.AppServices.ExitWebTask
 
             await _context.ExitWebTask.AddRangeAsync(exitWebTaskEntityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var boolFlag = await _context.SaveChangesAsync() > 0;
+
+            if (boolFlag)
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
+                }
+                else
+                {
+                    var message = config.MessageTemplate?
+                                .Replace("{TaskType}", "行业车转个人车")
+                                .Replace("{Bussiness}", userName ?? "")
+                                .Replace("{CarSum}", query.Count.ToString() ?? "");
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return boolFlag;
         }
 
         /// <summary>

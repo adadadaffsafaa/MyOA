@@ -38,6 +38,7 @@ using JC.Core.Models.XJData;
 using Aspose.Pdf;
 using JC.Core.Services.AppServices.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -49,19 +50,31 @@ namespace JC.Core.Services.AppServices.Prove
         private readonly MySQLContext _context;
         private readonly ISysService _sysService;
         private readonly IDataCacheService _dataCacheService;
+        private readonly INotificationLogService _notificationLogService;
         private readonly IDingTalkService _dingTalkService;
+        private readonly INotificationService _notificationService;
+        private readonly INotificationConfigService _notificationConfigService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public GpsRenewalProveService(MySQLContext context, IDataCacheService dataCacheService, ISysService sysService, IDingTalkService dingTalkService)
+        public GpsRenewalProveService(MySQLContext context,
+                                      IDataCacheService dataCacheService,
+                                      ISysService sysService,
+                                      IDingTalkService dingTalkService,
+                                      INotificationService notificationService,
+                                      INotificationLogService notificationLogService,
+                                      INotificationConfigService notificationConfigService)
         {
             _context = context;
             _dataCacheService = dataCacheService;
             _sysService = sysService;
             _dingTalkService = dingTalkService;
+            _notificationService = notificationService;
+            _notificationLogService = notificationLogService;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -497,7 +510,26 @@ namespace JC.Core.Services.AppServices.Prove
 
             await _context.GpsRenewalProve.AddRangeAsync(entityList);
 
-            return await _context.SaveChangesAsync() > 0;
+            var saveResult = await _context.SaveChangesAsync() > 0;
+
+            // 检查是否有需要修改货运时间的证明，如果有则发送通知（只通知一次）
+            if (saveResult && gpsRenewalProveAddDataList.Any(x => x.IsFreightStr == "是"))
+            {
+                // 从配置中获取通知设置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync("GpsRenewalProveFreightTime");
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    await _notificationConfigService.SendNotificationError(config, "GpsRenewalProveFreightTime");
+                }
+                else
+                {
+                    var freightCount = gpsRenewalProveAddDataList.Count(x => x.IsFreightStr == "是");
+                    var message = config.MessageTemplate?.Replace("{count}", freightCount.ToString());
+                    await _notificationConfigService.SendNotification(config, message);
+                }
+            }
+
+            return saveResult;
         }
 
         /// <summary>
@@ -1578,9 +1610,9 @@ namespace JC.Core.Services.AppServices.Prove
                     var userList = await _context.Users.Where(x => userIdList.Contains(x.Id)).ToListAsync();
                     foreach(var item in userList)
                     {
+                        var userProveList = queryList.Where(x => x.BelongingBusinessId == item.Id).ToList();
                         if (item.DUserId.IsNotBlank())
                         {
-                            var userProveList = queryList.Where(x => x.BelongingBusinessId == item.Id).ToList();
                             var token = _dingTalkService.GetDingTalkAccessToken();
                             string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
                             string content =
@@ -1589,6 +1621,22 @@ namespace JC.Core.Services.AppServices.Prove
                                             $"车牌号：{string.Join(",", userProveList.Select(x => x.CarNum))}\n\n" +
                                             $"原因：{filters.FreightHandleRemarks}。";
                             await _dingTalkService.SendWorkNoticeAsync(token, agentId, item.RealName, item.Id, item.DUserId, "", 4, content, "证明缺资料提醒", true);
+                        }
+
+                        string notificationType = "GpsRenewalProveLackOfMaterials";
+                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                        if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                        {
+                            await _notificationConfigService.SendNotificationError(config, notificationType);
+                        }
+                        else
+                        {
+                            var message = config.MessageTemplate?
+                                        .Replace("{CarNum}", string.Join(",", userProveList.Select(x => x.CarNum)) ?? "")
+                                        .Replace("{ProveNumber}", string.Join(",", userProveList.Select(x => x.ProveNumber)) ?? "")
+                                        .Replace("{FreightHandleRemarks}", filters.FreightHandleRemarks ?? "");
+                            await _notificationConfigService.SendNotificationToUser(config, message, item.RealName, item.Id);
                         }
                     }
                 }

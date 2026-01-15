@@ -11,6 +11,88 @@
     let currentUserId = null;
     let notificationPermission = 'default'; // 'default', 'granted', 'denied'
 
+    // 通知汇总轮询定时器（SignalR 兜底轮询）
+    let summaryPollingTimer = null;
+
+    /**
+     * 统一刷新通知汇总（首页、顶部铃铛、通知页 三端）
+     * 说明：
+     *  - 主框架页：  `loadTopNotificationSummary`
+     *  - 首页页签：  `loadNotificationSummary`
+     *  - 通知列表页：`loadSummary`
+     *  所有函数如果存在则被调用，不存在则忽略，保证兼容性
+     */
+    function refreshNotificationSummary() {
+        // 工具方法：在指定窗口中尝试刷新三种汇总方法
+        function tryRefreshInWindow(w, desc) {
+            if (!w) return;
+            try {
+                if (typeof w.loadTopNotificationSummary === 'function') {
+                    w.loadTopNotificationSummary();
+                }
+            } catch (e) {
+                console.warn('[SignalR] 刷新顶部铃铛汇总失败（' + desc + '）:', e);
+            }
+
+            try {
+                if (typeof w.loadNotificationSummary === 'function') {
+                    w.loadNotificationSummary();
+                }
+            } catch (e) {
+                console.warn('[SignalR] 刷新首页通知汇总失败（' + desc + '）:', e);
+            }
+
+            try {
+                if (typeof w.loadSummary === 'function') {
+                    w.loadSummary();
+                }
+            } catch (e) {
+                console.warn('[SignalR] 刷新通知列表汇总失败（' + desc + '）:', e);
+            }
+        }
+
+        // 当前窗口内刷新（通常是主框架页 Main）
+        tryRefreshInWindow(window, '当前窗口');
+
+        // 主窗体 / 父窗体中刷新（兼容在子 iframe 中调用的情况）
+        if (window.parent && window.parent !== window) {
+            tryRefreshInWindow(window.parent, '父窗口');
+        }
+
+        // 子 iframe 中刷新（首页 Home、通知页 NotificationLog 通常运行在这里）
+        try {
+            if (window.frames && window.frames.length > 0) {
+                for (let i = 0; i < window.frames.length; i++) {
+                    tryRefreshInWindow(window.frames[i], '子窗口[' + i + ']');
+                }
+            }
+        } catch (e) {
+            console.warn('[SignalR] 在子窗口中刷新通知汇总失败:', e);
+        }
+    }
+
+    /**
+     * 启用通知汇总轮询（作为 SignalR 的兜底方案）
+     * @param {number} intervalMs - 轮询间隔（毫秒），默认 60000
+     */
+    function startSummaryPolling(intervalMs) {
+        if (summaryPollingTimer) {
+            // 已经启动过兜底轮询
+            return;
+        }
+
+        const interval = intervalMs || 60000;
+        console.log('[SignalR] 启动通知汇总兜底轮询，间隔(ms):', interval);
+
+        summaryPollingTimer = window.setInterval(function () {
+            try {
+                refreshNotificationSummary();
+            } catch (e) {
+                console.warn('[SignalR] 轮询刷新通知汇总异常:', e);
+            }
+        }, interval);
+    }
+
     /**
      * 初始化 SignalR 连接
      * @param {string} userId - 当前用户ID（可选）
@@ -137,6 +219,13 @@
 
         // 显示页面内通知（使用 layer）
         showPageNotification(notification);
+
+        // 收到通知后，同步刷新三端通知汇总（首页、顶部铃铛、通知页）
+        try {
+            refreshNotificationSummary();
+        } catch (e) {
+            console.warn('[SignalR] 收到通知后刷新汇总失败:', e);
+        }
     }
 
     /**
@@ -294,6 +383,13 @@
         disconnect();
     });
 
+    // 默认启动一次兜底轮询（即便 SignalR 不可用，也能定时刷新汇总）
+    try {
+        startSummaryPolling(60000); // 与原来 60 秒轮询保持一致
+    } catch (e) {
+        console.warn('[SignalR] 启动通知汇总兜底轮询失败:', e);
+    }
+
     // 导出全局对象
     window.SignalRNotification = {
         init: initSignalR,
@@ -302,6 +398,10 @@
         disconnect: disconnect,
         requestNotificationPermission: requestNotificationPermission,
         playSound: playNotificationSound,
+        // 手工触发：刷新三端通知汇总
+        refreshSummary: refreshNotificationSummary,
+        // 手工触发：启动兜底轮询
+        startSummaryPolling: startSummaryPolling,
         // 用于调试：获取连接对象
         getConnection: function() {
             return connection;

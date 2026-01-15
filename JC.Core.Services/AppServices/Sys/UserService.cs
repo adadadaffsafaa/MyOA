@@ -146,7 +146,8 @@ namespace JC.CoreServices.AppServices
                     }
                     entity.PostName = userUpdateDto.PostName;
                     entity.XJArea = userUpdateDto.XJArea;
-                    entity.JFArea = userUpdateDto.JFArea;
+                entity.JFArea = userUpdateDto.JFArea;
+                entity.NotificationArea = userUpdateDto.NotificationArea;
                     entity.DataPermission = userUpdateDto.DataPermission;
                     if (entity.UserState != userUpdateDto.UserState)
                     {

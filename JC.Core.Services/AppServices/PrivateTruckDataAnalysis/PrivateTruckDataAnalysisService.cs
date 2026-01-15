@@ -62,10 +62,14 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var fourYearFirstDate = GetCurMonthFirstDay(yearWindow[3].ToString(), "1");
 
             //获取今年的第一天
-            var dateTimeFirstDate = GetCurMonthFirstDay(currentYear.ToString(), "1");
+            //var dateTimeFirstDate = GetCurMonthFirstDay(currentYear.ToString(), "1");
+
+            //获取当前时间前9个月的时间
+            var now = DateTime.Now;
+            var dateTimeBefore9Months = now.AddMonths(-9);
 
             //只取今年1号之前安装的数据
-            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate >= fourYearFirstDate && x.CarType == "个人车辆" && x.InstallDate < dateTimeFirstDate).ToListAsync();
+            var queryBasicInformationList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextTimePayDate >= fourYearFirstDate && x.CarType == "个人车辆" && x.InstallDate < dateTimeBefore9Months).ToListAsync();
 
             //查询出基础资料的数据（用于统计待跟进数量）
             var queryBasicInformationAwaitFollowUpList = queryBasicInformationList.Where(x => x.UseState != "退网").ToList();
@@ -523,10 +527,14 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             dateTimeYearArray[3] = targetYear - 3;
 
             //获取目标年份的第一天
-            var dateTimeFirstDate = GetCurMonthFirstDay(targetYear.ToString(), "1");
+            //var dateTimeFirstDate = GetCurMonthFirstDay(targetYear.ToString(), "1");
+
+            //获取当前时间前9个月的时间
+            var now = DateTime.Now;
+            var dateTimeBefore9Months = now.AddMonths(-9);
 
             //只取目标年1号之前安装的数据
-            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网" && x.InstallDate < dateTimeFirstDate).ToListAsync();
+            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.CarType == "个人车辆" && x.UseState != "退网" && x.InstallDate < dateTimeBefore9Months).ToListAsync();
 
             foreach (var item in dateTimeYearArray)
             {
@@ -559,10 +567,14 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var nextTimePayLastDate = GetCurMonthLastDay(targetYear.ToString(), month.ToString());
 
             //获取当年第一天
-            var dateTimeYearFirstDate = GetCurMonthFirstDay(targetYear.ToString(), "1");
+            //var dateTimeYearFirstDate = GetCurMonthFirstDay(targetYear.ToString(), "1");
+
+            //获取当前时间前9个月的时间
+            var now = DateTime.Now;
+            var dateTimeBefore9Months = now.AddMonths(-9);
 
             //只取安装时间为今年以前的数据
-            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextFollowTime >= nextTimePayFirstDate && x.NextFollowTime <= nextTimePayLastDate && x.InstallDate < dateTimeYearFirstDate && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
+            var queryBasicInformationAwaitFollowUpList = await _context.BasicInformation.Where(x => !x.IsDeleted && x.NextFollowTime >= nextTimePayFirstDate && x.NextFollowTime <= nextTimePayLastDate && x.InstallDate < dateTimeBefore9Months && x.CarType == "个人车辆" && x.UseState != "退网").ToListAsync();
 
             var waitFollowUpCount = queryBasicInformationAwaitFollowUpList.Count;
 
@@ -821,9 +833,13 @@ namespace JC.Core.Services.AppServices.PrivateTruckDataAnalysis
             var dateTimeYearStr = (targetYear - filters.FrontFewYear).ToString();
 
             //获取今年的第一天
-            var dateTimeFirstDate = GetCurMonthFirstDay(targetYear.ToString(), "1");
-             
-            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网" && item.InstallDate < dateTimeFirstDate);
+            //var dateTimeFirstDate = GetCurMonthFirstDay(targetYear.ToString(), "1");
+
+            //获取当前时间前9个月的时间
+            var now = DateTime.Now;
+            var dateTimeBefore9Months = now.AddMonths(-9);
+
+            var query = _context.BasicInformation.Where(item => !item.IsDeleted && item.CarType == "个人车辆" && item.UseState != "退网" && item.InstallDate < dateTimeBefore9Months);
             var currentTime = DateTime.Now.ToString("yyyy-MM-dd") + " 00:00:00";
             
 

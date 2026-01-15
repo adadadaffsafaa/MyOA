@@ -8,6 +8,7 @@ using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.Finance;
+using JC.Core.Interfaces.Notifications;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
 using Jcts.Core.Infrastructure.Utilities;
@@ -27,15 +28,17 @@ namespace JC.Core.Services.AppServices.Finance
     {
         private readonly MySQLContext _context;
         private readonly IDingTalkService _dingTalkService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public IndustryCustomerRecordedAuditService(MySQLContext context, IDingTalkService dingTalkService)
+        public IndustryCustomerRecordedAuditService(MySQLContext context, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService)
         {
             _context = context;
             _dingTalkService = dingTalkService;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -709,17 +712,38 @@ namespace JC.Core.Services.AppServices.Finance
             if (result && userId.IsNotBlank())
             {
                 var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
-                if (user != null && user.DUserId.IsNotBlank())
+                if (user != null)
                 {
-                    var token = _dingTalkService.GetDingTalkAccessToken();
-                    string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
-                    string content =
-                                    $"**{message}入账退回提醒！**\n\n" +
-                                    $"入账类型：{feeType}\n\n" +
-                                    $"入账金额：{entryMoney}\n\n" +
-                                    $"入账时间：{entryTime}\n\n" +
-                                    $"原因：{entryAuditStateRemarks}。";
-                    await _dingTalkService.SendWorkNoticeAsync(token, agentId, user.RealName, userId, user.DUserId, industryCustomerAccountId, 2, content , "入账退回提醒",true);
+                    if (user.DUserId.IsNotBlank())
+                    {
+                        var token = _dingTalkService.GetDingTalkAccessToken();
+                        string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                        string content =
+                                        $"**{message}入账退回提醒！**\n\n" +
+                                        $"入账类型：{feeType}\n\n" +
+                                        $"入账金额：{entryMoney}\n\n" +
+                                        $"入账时间：{entryTime}\n\n" +
+                                        $"原因：{entryAuditStateRemarks}。";
+                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, user.RealName, userId, user.DUserId, industryCustomerAccountId, 2, content, "入账退回提醒", true);
+
+                    }
+
+                    string notificationType = "EntryBounced";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
+                    }
+                    else
+                    {
+                        var sendMessage = config.MessageTemplate?
+                                    .Replace("{FeeType}", feeType ?? "")
+                                    .Replace("{EntryMoney}", entryMoney.ToString() ?? "")
+                                    .Replace("{EntryTime}", entryTime ?? "")
+                                    .Replace("{EntryAuditStateRemarks}", entryAuditStateRemarks ?? "");
+                        await _notificationConfigService.SendNotificationToUser(config, sendMessage, user.RealName, user.Id);
+                    }
                 }
             }
 

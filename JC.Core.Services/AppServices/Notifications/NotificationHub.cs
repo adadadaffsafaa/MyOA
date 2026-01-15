@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.SignalR;
 using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace JC.Core.Services.AppServices.Notifications
 {
@@ -13,10 +14,12 @@ namespace JC.Core.Services.AppServices.Notifications
     public class NotificationHub : Hub
     {
         private readonly INotificationConnectionManager _connectionManager;
+        private readonly INotificationLogService _notificationLogService;
 
-        public NotificationHub(INotificationConnectionManager connectionManager)
+        public NotificationHub(INotificationConnectionManager connectionManager, INotificationLogService notificationLogService)
         {
             _connectionManager = connectionManager;
+            _notificationLogService = notificationLogService;
         }
 
         private string GetUserId()
@@ -68,11 +71,25 @@ namespace JC.Core.Services.AppServices.Notifications
 
             // 发送该用户的待补偿通知
             var pendingList = _connectionManager.DequeuePending(userId);
-            if (pendingList != null)
+            if (pendingList != null && pendingList.Any())
             {
                 foreach (var notification in pendingList)
                 {
-                    await Clients.Group($"user_{userId}").SendAsync("ReceiveNotification", notification);
+                    try
+                    {
+                        await Clients.Group($"user_{userId}").SendAsync("ReceiveNotification", notification);
+                        
+                        // 补偿发送成功后，更新 NotificationLog 状态为成功
+                        if (!string.IsNullOrWhiteSpace(notification.LogId))
+                        {
+                            await _notificationLogService.UpdateStatusToSuccessAsync(notification.LogId);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        // 记录发送失败，但不影响其他通知的发送
+                        // 可以在这里记录日志
+                    }
                 }
             }
         }
