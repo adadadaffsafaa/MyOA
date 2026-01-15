@@ -333,11 +333,40 @@ namespace JC.Core.Services.AppServices.Install
 
                 if (boolFlag)
                 {
-                    // 从配置中获取通知设置
-                    var config = await _notificationConfigService.GetByNotificationTypeAsync("InstallAdd");
+                    string notificationType = "InstallAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(entity.InstallArea))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && entity.InstallArea.Contains(x.AreaName));
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+
                     if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
                     {
-                        await _notificationConfigService.SendNotificationError(config, "InstallAdd");
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
                     }
                     else
                     {

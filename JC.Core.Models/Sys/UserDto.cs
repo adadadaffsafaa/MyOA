@@ -85,6 +85,11 @@ namespace JC.Core.Models
         public string JFArea { get; set; }
 
         /// <summary>
+        /// 通知所属区域（用于安装等业务通知，一个用户可管理多个区域，建议逗号分隔存储）
+        /// </summary>
+        public string NotificationArea { get; set; }
+
+        /// <summary>
         /// 是否可以授权（默认：否）
         /// </summary>
         public bool IsAuthorizer { get; set; }

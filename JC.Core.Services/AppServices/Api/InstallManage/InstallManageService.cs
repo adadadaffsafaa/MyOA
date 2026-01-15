@@ -1094,11 +1094,39 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (boolFlag)
             {
-                // 从配置中获取通知设置
-                var config = await _notificationConfigService.GetByNotificationTypeAsync("InstallAdd");
+                string notificationType = "InstallAdd";
+                var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                if (config != null && config.Users != null && config.Users.Any())
+                {
+                    string xJAreaName = null;
+                    if (!string.IsNullOrWhiteSpace(installEntity.InstallArea))
+                    {
+                        var distArea = await _context.DistributionArea
+                            .FirstOrDefaultAsync(x => !x.IsDeleted && installEntity.InstallArea.Contains(x.AreaName));
+                        xJAreaName = distArea?.XJAreaName;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(xJAreaName))
+                    {
+                        var userIds = config.Users.Select(u => u.UserId).ToArray();
+                        var users = await _context.Users
+                            .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                            .ToListAsync();
+
+                        var matchedUserIds = users
+                            .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                            .Select(u => u.Id)
+                            .ToHashSet();
+
+                        config.Users = config.Users
+                            .Where(u => matchedUserIds.Contains(u.UserId))
+                            .ToList();
+                    }
+                }
                 if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
                 {
-                    await _notificationConfigService.SendNotificationError(config, "InstallAdd");
+                    await _notificationConfigService.SendNotificationError(config, notificationType);
                 }
                 else
                 {
@@ -1807,11 +1835,40 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                 if (statusDto.Success)
                 {
-                    // 从配置中获取通知设置
-                    var config = await _notificationConfigService.GetByNotificationTypeAsync("MaintainAdd");
+                    string notificationType = "MaintainAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(apiInstallFormFilters.Area))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && apiInstallFormFilters.Area.Contains(x.AreaName));
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+
                     if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
                     {
-                        await _notificationConfigService.SendNotificationError(config, "MaintainAdd");
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
                     }
                     else
                     {

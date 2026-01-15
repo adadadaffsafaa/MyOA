@@ -84,6 +84,11 @@ namespace JC.Core.Data.Entity
         public string JFArea { get; set; }
 
         /// <summary>
+        /// 通知所属区域（用于安装等业务通知，一个用户可管理多个区域，建议逗号分隔存储）
+        /// </summary>
+        public string NotificationArea { get; set; }
+
+        /// <summary>
         /// OpenId
         /// </summary>
         public string OpenId { get; set; }
