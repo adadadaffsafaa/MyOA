@@ -1541,19 +1541,22 @@ namespace JC.Core.Web.Controllers.Api
                 if (EntityInstall != null && EntityInstall.Bussiness.IsNotBlank())
                 {
                     var users = await _context.Users.FirstOrDefaultAsync(x => EntityInstall.Bussiness.Equals(x.RealName));
-                    if (users != null && users.DUserId.IsNotBlank())
+                    if (users != null)
                     {
-                        var token = _dingTalkService.GetDingTalkAccessToken();
-                        string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
-                        string content = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, false);
+                        if (users.DUserId.IsNotBlank())
+                        {
+                            var token = _dingTalkService.GetDingTalkAccessToken();
+                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string content = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, false);
 
-                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_CKSIMInfo.Id, 0, content, "车辆安装完成提醒", true);
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_CKSIMInfo.Id, 0, content, "车辆安装完成提醒", true);
 
-                        string content1 = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, true);
+                            string content1 = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, true);
 
-                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
 
-                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
+                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
+                        }
 
                         string notificationType = "InstallComplete";
                         var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);

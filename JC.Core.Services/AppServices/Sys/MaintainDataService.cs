@@ -431,25 +431,28 @@ namespace JC.CoreServices.AppServices
                     if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
                     {
                         var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
-                        if (users != null && users.DUserId.IsNotBlank())
+                        if (users != null)
                         {
-                            var token = _dingTalkService.GetDingTalkAccessToken();
-                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
-                            string content =
-                                            $"**车辆维护完成提醒！**\n\n" +
-                                            $"客户名称：{dto.CostomerName}\n\n" +
-                                            $"车牌号：{dto.CarNum}\n\n" +
-                                            $"异常类型：{dto.AbnormalType}。";
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, entity.Id, 1, content, "车辆维护完成提醒", true);
+                            if (users.DUserId.IsNotBlank())
+                            {
+                                var token = _dingTalkService.GetDingTalkAccessToken();
+                                string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                                string content =
+                                                $"**车辆维护完成提醒！**\n\n" +
+                                                $"客户名称：{dto.CostomerName}\n\n" +
+                                                $"车牌号：{dto.CarNum}\n\n" +
+                                                $"异常类型：{dto.AbnormalType}。";
+                                await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, entity.Id, 1, content, "车辆维护完成提醒", true);
 
-                            string content1 =
-                                          $"**车辆维护完成提醒！**\n\n" +
-                                          $"所属业务员：{users.RealName}\n\n" +
-                                          $"客户名称：{dto.CostomerName}\n\n" +
-                                          $"车牌号：{dto.CarNum}\n\n" +
-                                          $"异常类型：{dto.AbnormalType}。";
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", entity.Id, 1, content1, "车辆维护完成提醒", true);
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", entity.Id, 1, content1, "车辆维护完成提醒", true);
+                                string content1 =
+                                              $"**车辆维护完成提醒！**\n\n" +
+                                              $"所属业务员：{users.RealName}\n\n" +
+                                              $"客户名称：{dto.CostomerName}\n\n" +
+                                              $"车牌号：{dto.CarNum}\n\n" +
+                                              $"异常类型：{dto.AbnormalType}。";
+                                await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", entity.Id, 1, content1, "车辆维护完成提醒", true);
+                                await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", entity.Id, 1, content1, "车辆维护完成提醒", true);
+                            }
 
                             string notificationType = "MaintainComplete";
                             var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
