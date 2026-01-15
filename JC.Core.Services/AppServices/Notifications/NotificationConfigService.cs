@@ -345,7 +345,61 @@ namespace JC.Core.Services.AppServices.Notifications
                 }
             }
         }
-        
+
+        public async Task SendNotificationToUser(NotificationConfigDto config, string message, string userName, string userId)
+        {
+            var title = config.Title;
+
+            try
+            {
+                // 先创建日志记录，获取 LogId
+                var logId = Guid.NewGuid().ToString("N");
+                var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
+                {
+                    Id = logId,
+                    UserId = userId,
+                    UserRealName = userName,
+                    NotificationType = config.NotificationType,
+                    Title = title,
+                    Content = message,
+                    PlaySound = config.PlaySound,
+                    ShowNotification = config.ShowNotification,
+                    Status = "Queued", // 初始状态为队列中
+                    IsRead = false, // 未读
+                    CreatedTime = DateTime.Now
+                };
+
+                var result = await _notificationService.SendNotificationToUserAsync(
+                    userId: userId,
+                    title: title,
+                    message: message,
+                    type: config.Type ?? "warning",
+                    playSound: config.PlaySound,
+                    showNotification: config.ShowNotification,
+                    logId: logId // 传递 LogId
+                );
+
+                // 更新推送结果状态
+                logEntity.Status = result.Success
+                    ? (result.UserConnected ? "Success" : "Queued")
+                    : "Failed";
+
+                // 只有发送成功的才标记已读/未读状态，其余标记为异常（null）
+                if (logEntity.Status == "Failed")
+                {
+                    logEntity.IsRead = null; // 异常状态
+                }
+
+                logEntity.ErrorMessage = result.Success ? result.ErrorMessage : result.ErrorMessage;
+
+                await _notificationLogService.AddAsync(logEntity);
+            }
+            catch (Exception ex)
+            {
+                log.Error($"向用户 {userId} 发送GPS续费证明货运时间通知时发生异常: {ex.Message}", ex);
+            }
+        }
+
         public async Task SendNotificationError(NotificationConfigDto config, string notificationType)
         {
             var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity

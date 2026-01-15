@@ -10,6 +10,7 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.CKSIMInfo;
 using JC.Core.Interfaces.Install;
+using JC.Core.Interfaces.Notifications;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Models;
 using JC.Core.Models.CKSIMInfo;
@@ -47,10 +48,23 @@ namespace JC.Core.Web.Controllers.Api
         private readonly ITypeGroupService _TypeGroupService;
         private readonly IUserService _userService;
         private readonly IDingTalkService _dingTalkService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public APPInstallController(IDingTalkService dingTalkService, IAppInstallService appInstallService, IInstallService InstallService, IXJUserService XJUserService, IMapper mapper, MySQLContext context, ISysService sysService, ICKSIMInfoService cksiminfoSvc, ITypeService _TypeSvc, ITypeGroupService _TypeGroupSvc, IUserService userService)
+        public APPInstallController(
+            IDingTalkService dingTalkService, 
+            IAppInstallService appInstallService, 
+            IInstallService InstallService, 
+            IXJUserService XJUserService, 
+            IMapper mapper, 
+            MySQLContext context, 
+            ISysService sysService, 
+            ICKSIMInfoService cksiminfoSvc, 
+            ITypeService _TypeSvc, 
+            ITypeGroupService _TypeGroupSvc, 
+            IUserService userService,
+            INotificationConfigService notificationConfigService)
         {
             _dingTalkService = dingTalkService;
             _appInstallService = appInstallService;
@@ -63,6 +77,7 @@ namespace JC.Core.Web.Controllers.Api
             _TypeService = _TypeSvc;
             _TypeGroupService = _TypeGroupSvc;
             _userService = userService;
+            _notificationConfigService = notificationConfigService;
         }
 
         #region---F7移动端：【当天安装任务】模块---
@@ -1539,6 +1554,33 @@ namespace JC.Core.Web.Controllers.Api
                         await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
 
                         await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
+
+                        string notificationType = "InstallComplete";
+                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                        if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                        {
+                            await _notificationConfigService.SendNotificationError(config, notificationType);
+                        }
+                        else
+                        {
+                            var message = config.MessageTemplate?
+                                        .Replace("{CarNum}", Entity_CKSIMInfo.CarNum ?? "")
+                                        .Replace("{EquipmentID}", Entity_CKSIMInfo.EquipmentID ?? "")
+                                        .Replace("{XMPerson}", Entity_CKSIMInfo.XMPerson ?? "")
+                                        .Replace("{JFCompleteTime}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+
+                            var message1 = $"所属业务员：{users?.RealName ?? ""}\n" +
+                                    config.MessageTemplate?
+                                    .Replace("{Bussiness}", EntityInstall.Bussiness ?? "")
+                                    .Replace("{CarNum}", Entity_CKSIMInfo.CarNum ?? "")
+                                    .Replace("{EquipmentID}", Entity_CKSIMInfo.EquipmentID ?? "")
+                                    .Replace("{XMPerson}", Entity_CKSIMInfo.XMPerson ?? "")
+                                    .Replace("{JFCompleteTime}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+                            await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
+                            await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                            await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                        }
                     }
                 }
             }

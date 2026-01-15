@@ -1,3 +1,4 @@
+using JC.Core.Data.Entity;
 using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Notifications;
@@ -56,6 +57,14 @@ namespace JC.Core.Interfaces.Notifications
         /// <param name="message">通知内容</param>
         /// <returns></returns>
         Task SendNotification(NotificationConfigDto config, string message);
+
+        /// <summary>
+        /// 发送通知
+        /// </summary>
+        /// <param name="config">配置类</param>
+        /// <param name="message">通知内容</param>
+        /// <returns></returns>
+        Task SendNotificationToUser(NotificationConfigDto config, string message, string userName, string userId);
 
         /// <summary>
         /// 发送通知异常
