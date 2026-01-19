@@ -502,7 +502,7 @@ namespace JC.Core.Services.AppServices.Prove
                 }
                 else
                 {
-                    return Fail("不存在打印模板,请联系管理员");
+                    return Fail("不存在打印模板,请联系管理员"+ filePath);
                 }
             }
 
