@@ -15,7 +15,7 @@ require.config({
 define('app', ['lib/router', 'js/utils', 'routes'], function (Router, Utils, Routes) {
     Router.init();
     var $$ = Dom7;
-    var postUrl = 'http://localhost:11236/';
+    var postUrl = 'https://oa.egongli.net/';
     //var postUrl = 'http://192.168.10.69:5001/';
     var user = {
         id: '',
