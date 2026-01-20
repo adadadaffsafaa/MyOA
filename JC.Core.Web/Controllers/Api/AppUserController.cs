@@ -1,11 +1,13 @@
 ﻿using AutoMapper;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Models;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters;
 using JC.Core.Web.Filters;
 using JC.Core.Web.Models;
 using JC.CoreInterfaces;
+using log4net;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -29,6 +31,7 @@ namespace JC.Core.Web.Controllers.Api
         private readonly IUserService _userService;
         private readonly IRoleService _roleService;
         private readonly IMapper _mapper;
+        private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(AppUserController).Name);
 
         public AppUserController(IUserService userSvc, IRoleService roleSvc, IMapper mapper)
         {
@@ -47,12 +50,9 @@ namespace JC.Core.Web.Controllers.Api
         {
             //通过，用code换取access_token
             //var wxresult = OAuthApi.GetAccessToken(appId, appSecret, model.Code);
-
+            log.Info(">>>进入Login <<<");
             var result = new JsonResultModel<UserDto>();
             result.flag = false;
-            result.msg = "进入后端方法";
-            return Json(result);
-
             if (!ModelState.IsValid)
             {
                 result.msg = "用户名或密码不正确";
@@ -94,6 +94,7 @@ namespace JC.Core.Web.Controllers.Api
             }
             ModelState.AddModelError(loginDto.Result == LoginResult.AccountNotExists ? "LoginName" : "Password",
                 loginDto.Message);
+            log.Info(">>>result返回 result.msg = <<<" + result.msg + "result.flag="+ result.flag);
             return Json(result);
         }
 
