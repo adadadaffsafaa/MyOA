@@ -10,7 +10,7 @@ services:
       TZ: "Asia/Shanghai"
 
       # ===== 字体（统一从 .env 来）=====
-      FontPath__Address: "${FontPath__Address}"
+      FontPath__Address: "/data/jc-oa/fonts/simhei.ttf"
 
       # ===== 数据库连接（统一从 .env 来）=====
       ConnectionStrings__Connection_MySql: "${ConnectionStrings__Connection_MySql}"
@@ -43,7 +43,7 @@ services:
     volumes:
       - "${APPDATA_DIR}:/app/App_Data"
       - "${UPLOADS_DIR}:/app/wwwroot/UploadFile"
-      - "${FONT_FILE}:/app/fonts/simhei.ttf:ro"
+      - "${FONT_FILE}:/app/fonts:ro"
       - "${LOGS_DIR}:/app/logs"
       - /usr/share/zoneinfo/Asia/Shanghai:/etc/localtime:ro
       - ./timezone:/etc/timezone:ro
@@ -61,13 +61,13 @@ services:
       - "traefik.docker.network=web"
 
       # 80 -> 443
-      - "traefik.http.routers.oa-http.rule=Host(`oa.jcts.xyz`)"
+      - "traefik.http.routers.oa-http.rule=Host(`oa.egongli.net`)"
       - "traefik.http.routers.oa-http.entrypoints=web"
       - "traefik.http.routers.oa-http.middlewares=oa-https-redirect"
       - "traefik.http.middlewares.oa-https-redirect.redirectscheme.scheme=https"
 
       # HTTPS
-      - "traefik.http.routers.oa-https.rule=Host(`oa.jcts.xyz`)"
+      - "traefik.http.routers.oa-https.rule=Host(`oa.egongli.net`)"
       - "traefik.http.routers.oa-https.entrypoints=websecure"
       - "traefik.http.routers.oa-https.tls=true"
       - "traefik.http.routers.oa-https.tls.certresolver=${TRAEFIK_CERTRESOLVER}"

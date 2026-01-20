@@ -45,6 +45,7 @@ using JC.Core.Interfaces.XJData;
 using JC.Core.Interfaces.YjCar;
 using JC.Core.Interfaces.YJData;
 using JC.Core.Models;
+using JC.Core.Models.BasicData;
 using JC.Core.Models.Workflow;
 using JC.Core.Services.AppServices;
 using JC.Core.Services.AppServices.Api.ChangeTask;
@@ -552,6 +553,8 @@ namespace JC.Core.Web
 
             ////使用Sqlite数据库
             //services.AddDbContext<JuCheapContext>(options => options.UseSqlite(Configuration.GetConnectionString("Connection_Sqlite")));
+            // 钉钉配置绑定（支持 DingTalkSetting__Xxx 环境变量）
+            services.Configure<DingTalkSetting>(Configuration.GetSection("DingTalkSetting"));
 
             //使用MySql数据库
             services.AddDbContext<MySQLContext>(options => options
@@ -944,6 +947,15 @@ namespace JC.Core.Web
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            // ★ 在启动阶段把配置注入到静态工具类
+            var dingTalkSetting = app.ApplicationServices
+                                     .GetRequiredService<IOptions<DingTalkSetting>>()
+                                     .Value;
+
+            var logger = LogManager.GetLogger(Constants.Log4net.RepositoryName, "Startup");
+            logger.Info($"[Startup] DingTalk AppKey={dingTalkSetting.AppKey}");
+            logger.Info($"[Startup] DingTalk AppSecretEmpty={string.IsNullOrWhiteSpace(dingTalkSetting.AppSecret)}");
+            DingTalkHelper.Init(dingTalkSetting);
             //logger.LogInformation($"ThreadPool.ThreadCount: {ThreadPool.ThreadCount}");
             app.UseForwardedHeaders(new ForwardedHeadersOptions
             {

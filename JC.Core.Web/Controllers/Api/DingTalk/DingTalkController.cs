@@ -3,12 +3,14 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Models.AppDto;
+using JC.Core.Models.BasicData;
 using JC.Core.Models.Filters;
 using JC.Core.Models.Filters.DingTalk;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
 using log4net;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,16 +23,18 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
     [IgnoreRightFilter]
     public class DingTalkController : Controller
     {
+        private readonly DingTalkSetting _cfg;
         private readonly IUserService _userService;
         private readonly IDingTalkService _dingTalkService;
         private readonly IUsersGroupRelationService _usersGroupRelationService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(DingTalkController).Name);
 
-        public DingTalkController(IUserService userSvc, IDingTalkService dingTalkService, IUsersGroupRelationService usersGroupRelationService)
+        public DingTalkController(IUserService userSvc, IDingTalkService dingTalkService, IUsersGroupRelationService usersGroupRelationService, IOptionsSnapshot<DingTalkSetting> dingTalkOpt)
         {
             _userService = userSvc;
             _dingTalkService = dingTalkService;
             _usersGroupRelationService = usersGroupRelationService;
+            _cfg = dingTalkOpt.Value;
         }
 
         /// <summary>
@@ -41,12 +45,19 @@ namespace JC.Core.Web.Controllers.Api.DingTalk
         [HttpPost]
         public string GetJSSDKConfig([FromBody] DDApiFilters ddApiFilters)
         {
-            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
-            string corpId = Appsettings.app(new string[] { "DingTalkSetting", "CorpId" }).ObjToString();
+            log.Info(">>> Enter GetBelongingBusinessIds controller <<<");
+            var agentId = _cfg.AgentId;
+            var corpId = _cfg.CorpId;
+            //string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+            //string corpId = Appsettings.app(new string[] { "DingTalkSetting", "CorpId" }).ObjToString();
+            log.InfoFormat("agentId====================" + agentId);
+            log.InfoFormat("CorpId====================" + corpId);
             var ticket = _dingTalkService.GetDingTalkTicket();
+            log.InfoFormat("ticket====================" + ticket);
             var jssdkUiPackage = _dingTalkService.GetDingTalkUiPackage(agentId, corpId, ticket, ddApiFilters.Url);
             var rsObj = new { success = true, data = jssdkUiPackage };
             var configData = JsonHelper.ObjToJson(rsObj);
+            log.InfoFormat("configData===================={0}", configData);
             return configData;
         }
 

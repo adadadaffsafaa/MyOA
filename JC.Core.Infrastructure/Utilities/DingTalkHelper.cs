@@ -9,6 +9,17 @@ namespace JC.Core.Infrastructure.Utilities
 {
     public class DingTalkHelper
     {
+        // ★ 用于承接 DI 注入的配置（启动时注入一次）
+        private static DingTalkSetting _cfg;
+
+        /// <summary>
+        /// 启动时注入配置（在 Startup.Configure 调用一次即可）
+        /// </summary>
+        public static void Init(DingTalkSetting cfg)
+        {
+            _cfg = cfg ?? throw new ArgumentNullException(nameof(cfg));
+        }
+
         /// <summary>
         /// 获取随机字符串
         /// </summary>
@@ -33,9 +44,17 @@ namespace JC.Core.Infrastructure.Utilities
         /// <returns></returns>
         public static OapiGettokenResponse GetAccessTokenResponse()
         {
+            if (_cfg == null)
+                throw new InvalidOperationException("DingTalkHelper 未初始化，请在 Startup.Configure 中调用 DingTalkHelper.Init(...)");
+
             OapiGettokenResponse oapiGettokenResponse = new();
-            string appkey = Appsettings.app(new string[] { "DingTalkSetting", "AppKey" }).ObjToString(); //应用的唯一标识key
-            string appsecret = Appsettings.app(new string[] { "DingTalkSetting", "AppSecret" }).ObjToString(); //应用的密钥
+
+            // ★ 改为从配置读取（支持 Docker 环境变量 DingTalkSetting__AppKey / AppSecret）
+            string appkey = _cfg.AppKey;
+            string appsecret = _cfg.AppSecret;
+
+            //string appkey = Appsettings.app(new string[] { "DingTalkSetting", "AppKey" }).ObjToString(); //应用的唯一标识key
+            //string appsecret = Appsettings.app(new string[] { "DingTalkSetting", "AppSecret" }).ObjToString(); //应用的密钥
             if (!string.IsNullOrEmpty(appkey) && !string.IsNullOrEmpty(appsecret))
             {
                 IDingTalkClient client = new DefaultDingTalkClient("https://oapi.dingtalk.com/gettoken");
@@ -90,11 +109,10 @@ namespace JC.Core.Infrastructure.Utilities
             string plain = "jsapi_ticket=" + ticket + "&noncestr=" + noncestr + "&timestamp=" + timeStamp + "&url=" + DecodeUrl(url);
             try
             {
-                SHA256Managed sha256 = new();
-                byte[] SHA256Data = Encoding.UTF8.GetBytes(plain);
-                byte[] by = sha256.ComputeHash(SHA256Data);
-                string ret = ByteToHex(by);
-                return ret;
+                using var sha256 = SHA256.Create();
+                byte[] data = Encoding.UTF8.GetBytes(plain);
+                byte[] hash = sha256.ComputeHash(data);
+                return ByteToHex(hash);
             }
             catch (Exception e)
             {
@@ -158,6 +176,36 @@ namespace JC.Core.Infrastructure.Utilities
             OapiUserGetuserinfoResponse rsp = client.Execute(req, token);
         
             return rsp;
+        }
+
+        public static string GetAccessToken()
+        {
+            var resp = GetAccessTokenResponse();
+            if (resp == null)
+                throw new Exception("DingTalk gettoken: response is null.");
+
+            // DingTalk SDK 的字段一般是 Errcode/Errmsg/AccessToken（具体属性名以你引用版本为准）
+            // 这里用反射/或直接属性取值都行；我按常见字段写直取。
+            if (resp.Errcode != 0 || string.IsNullOrWhiteSpace(resp.AccessToken))
+                throw new Exception($"DingTalk gettoken failed: errcode={resp.Errcode}, errmsg={resp.Errmsg}, token={(string.IsNullOrWhiteSpace(resp.AccessToken) ? "<empty>" : "<non-empty>")}");
+
+            return resp.AccessToken;
+        }
+
+        /// <summary>
+        /// 获取 jsapi_ticket 字符串（失败时抛出明确异常）
+        /// </summary>
+        public static string GetJsApiTicketValue(string accessToken)
+        {
+            var rsp = GetJsApiTicket(accessToken);
+            if (rsp == null)
+                throw new Exception("DingTalk get_jsapi_ticket: response is null.");
+
+            // 常见字段：Errcode/Errmsg/Ticket/ExpiresIn
+            if (rsp.Errcode != 0 || string.IsNullOrWhiteSpace(rsp.Ticket))
+                throw new Exception($"DingTalk get_jsapi_ticket failed: errcode={rsp.Errcode}, errmsg={rsp.Errmsg}, ticket={(string.IsNullOrWhiteSpace(rsp.Ticket) ? "<empty>" : "<non-empty>")}");
+
+            return rsp.Ticket;
         }
     }
 }
