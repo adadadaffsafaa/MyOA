@@ -50,6 +50,9 @@ namespace JC.Core.Web.Controllers.Api
 
             var result = new JsonResultModel<UserDto>();
             result.flag = false;
+            result.msg = "进入后端方法";
+            return Json(result);
+
             if (!ModelState.IsValid)
             {
                 result.msg = "用户名或密码不正确";
