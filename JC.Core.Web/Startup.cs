@@ -952,6 +952,15 @@ namespace JC.Core.Web
                                      .GetRequiredService<IOptions<DingTalkSetting>>()
                                      .Value;
 
+            var cfg = app.ApplicationServices.GetRequiredService<IConfiguration>();
+            var opt = app.ApplicationServices.GetRequiredService<IOptions<DingTalkSetting>>().Value;
+
+            LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(Startup).Name)
+                .Info($"[CFG] DingTalkSetting:AppKey={cfg["DingTalkSetting:AppKey"] ?? "<null>"}");
+
+            LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(Startup).Name)
+                .Info($"[OPT] DingTalkSetting.AppKey={(opt.AppKey ?? "<null>")}");
+
             var logger = LogManager.GetLogger(Constants.Log4net.RepositoryName, "Startup");
             logger.Info($"[Startup] DingTalk AppKey={dingTalkSetting.AppKey}");
             logger.Info($"[Startup] DingTalk AppSecretEmpty={string.IsNullOrWhiteSpace(dingTalkSetting.AppSecret)}");
