@@ -92,6 +92,11 @@ namespace JC.CoreServices.AppServices
                 var type_costomerLevel = await _context.CostomerType.FirstOrDefaultAsync(m => m.Id == filters.costomerLevel);
                 query = query.Where(x => x.CostomerLevel.Contains(type_costomerLevel.CostomerType));
             }
+            if (filters.costomerType.IsNotBlank())
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.costomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
+            }
             if (filters.area.IsNotBlank())
             {
                 var type_areaName = await _context.DistributionArea.FirstOrDefaultAsync(m => m.Id == filters.area);
@@ -266,6 +271,11 @@ namespace JC.CoreServices.AppServices
             {
                 var type_costomerLevel = await _context.CostomerType.FirstOrDefaultAsync(m => m.Id == filters.costomerLevel);
                 query = query.Where(x => x.CostomerLevel.Contains(type_costomerLevel.CostomerType));
+            }
+            if (filters.costomerType.IsNotBlank())
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.costomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
             }
             if (filters.area.IsNotBlank())
             {

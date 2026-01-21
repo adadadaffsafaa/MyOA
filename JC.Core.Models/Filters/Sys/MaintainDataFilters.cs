@@ -30,7 +30,10 @@ namespace JC.Core.Models.Filters
         /// </summary>
         public string costomerLevel { get; set; }
 
-      
+        /// <summary>
+        /// 客户类型
+        /// </summary>
+        public string costomerType { get; set; }
 
         /// <summary>
         /// 区域

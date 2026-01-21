@@ -148,7 +148,12 @@
                     <td><input id="recorderTime_end" type="text" style="width:150px" class="input form-control" /></td>
                     <td align="right"> 联系人电话：</td>
                     <td><input style="width:150px;" id="thisDriverTel" name="thisDriverTel" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 客户类型：</td>
+                    <td>
+                        <select id="costomerType" style="width:150px" name="costomerType" class="form-control" placeholder=""></select>
+                    </td>
                 </tr>
+
             </table>
         </div>
         <input style="display: none" id="guid" name="guid" />
@@ -248,6 +253,15 @@
                         dataType: 'json'
                     }
                  });
+
+                $('#costomerType').select2({
+                    placeholder: "",
+                        allowClear: true,
+                        ajax: {
+                            url: '@Url.Action("GetTypes", "TypeGroup",new { q = "客户类型" })',
+                            dataType: 'json'
+                        }
+                });
 
               //巡检区域
               @*$('#area').select2({
@@ -566,6 +580,7 @@
                 motorCadeName: $("#motorCadeName").val(),
                 costomerName: $("#costomerName").val(),
                 costomerLevel: $("#costomerLevel").val(),
+                costomerType: $("#costomerType").val(),
                 area: $("#area").val(),
                 isMaintain: $("#isMaintain").val(),
                 isOver: $("#isOver").val(),
@@ -671,6 +686,7 @@
             filters.motorCadeName = $("#motorCadeName").val();
             filters.costomerName = $("#costomerName").val();
             filters.costomerLevel = $("#costomerLevel").val();
+            filters.costomerType = $("#costomerType").val();
             filters.area = $("#area").val();
             filters.isMaintain = $("#isMaintain").val();
             filters.isOver = $("#isOver").val();
