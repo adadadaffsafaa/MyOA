@@ -208,7 +208,7 @@ namespace JC.Core.Web
                 {
                     ValidateIssuer = true,
                     NameClaimType = "preferred_username",
-                    ValidateAudience=false,
+                    ValidateAudience = false,
                     RoleClaimType = "roles"
                     // 常见还需要：ValidateAudience=true + ValidAudience="oa-web" 或你的资源端 audience
                 };
@@ -271,7 +271,7 @@ namespace JC.Core.Web
             })
             .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>
             {
-                var isDev = _env.IsDevelopment(); 
+                var isDev = _env.IsDevelopment();
                 if (isDev)
                 {
                     // 本地跑 Keycloak（http）
@@ -290,7 +290,7 @@ namespace JC.Core.Web
                 }
 
                 // ==== Keycloak 基本信息（按你的实际域和 realm 改）====
-                
+
                 options.ClientId = "oa-web";                 // 你在 Keycloak 配的 client
                 options.ResponseType = "code";
 
@@ -401,7 +401,8 @@ namespace JC.Core.Web
                         var userService = ctx.HttpContext.RequestServices.GetRequiredService<IUserService>(); // 你已有的
 
                         var binding = await bindingService.FindByProviderSubjectAsync("keycloak", sub);
-                        if (binding == null) {
+                        if (binding == null)
+                        {
                             // 把外部登录信息放进 Session，供绑定页显示与提交
                             ctx.HttpContext.Session.SetString("ext.provider", "keycloak");
                             ctx.HttpContext.Session.SetString("ext.sub", sub);
@@ -519,7 +520,7 @@ namespace JC.Core.Web
                 });
             });
 
-            services.AddSingleton<Appsettings>(_ => new Appsettings(Configuration));
+            services.AddSingleton(new Appsettings(AppContext.BaseDirectory));
 
             //在ConfigureServices 中配置跨域
             services.AddCors(options =>
@@ -765,7 +766,7 @@ namespace JC.Core.Web
 
             //客户合同
             services.AddScoped<ICustomerArcovenantService, CustomerArcovenantService>();
-           
+
             //个人货车
             services.AddScoped<IPrivateTruckService, PrivateTruckService>();
 
@@ -866,7 +867,7 @@ namespace JC.Core.Web
 
             //转网任务证明
             services.AddScoped<ITransferNetworkTaskService, TransferNetworkTaskService>();
-            
+
             //审批
             services.AddScoped<IWriteOffApprovalService, WriteOffApprovalService>();
 
@@ -951,15 +952,6 @@ namespace JC.Core.Web
             var dingTalkSetting = app.ApplicationServices
                                      .GetRequiredService<IOptions<DingTalkSetting>>()
                                      .Value;
-
-            var cfg = app.ApplicationServices.GetRequiredService<IConfiguration>();
-            var opt = app.ApplicationServices.GetRequiredService<IOptions<DingTalkSetting>>().Value;
-
-            LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(Startup).Name)
-                .Info($"[CFG] DingTalkSetting:AppKey={cfg["DingTalkSetting:AppKey"] ?? "<null>"}");
-
-            LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(Startup).Name)
-                .Info($"[OPT] DingTalkSetting.AppKey={(opt.AppKey ?? "<null>")}");
 
             var logger = LogManager.GetLogger(Constants.Log4net.RepositoryName, "Startup");
             logger.Info($"[Startup] DingTalk AppKey={dingTalkSetting.AppKey}");
