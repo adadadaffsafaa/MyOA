@@ -519,7 +519,7 @@ namespace JC.Core.Web
                 });
             });
 
-            services.AddSingleton(new Appsettings(AppContext.BaseDirectory));
+            services.AddSingleton<Appsettings>(_ => new Appsettings(Configuration));
 
             //在ConfigureServices 中配置跨域
             services.AddCors(options =>
