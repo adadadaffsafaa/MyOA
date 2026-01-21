@@ -39,6 +39,7 @@ using Aspose.Pdf;
 using JC.Core.Services.AppServices.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.Notifications;
+using Microsoft.Extensions.Options;
 
 namespace JC.Core.Services.AppServices.Prove
 {
@@ -47,6 +48,7 @@ namespace JC.Core.Services.AppServices.Prove
     /// </summary>
     public class GpsRenewalProveService : IGpsRenewalProveService
     {
+        private readonly DingTalkSetting _dingTalkSetting;
         private readonly MySQLContext _context;
         private readonly ISysService _sysService;
         private readonly IDataCacheService _dataCacheService;
@@ -66,7 +68,8 @@ namespace JC.Core.Services.AppServices.Prove
                                       IDingTalkService dingTalkService,
                                       INotificationService notificationService,
                                       INotificationLogService notificationLogService,
-                                      INotificationConfigService notificationConfigService)
+                                      INotificationConfigService notificationConfigService, 
+                                      IOptionsSnapshot<DingTalkSetting> opt)
         {
             _context = context;
             _dataCacheService = dataCacheService;
@@ -75,6 +78,7 @@ namespace JC.Core.Services.AppServices.Prove
             _notificationService = notificationService;
             _notificationLogService = notificationLogService;
             _notificationConfigService = notificationConfigService;
+            _dingTalkSetting = opt.Value;
         }
 
         /// <summary>
@@ -525,7 +529,7 @@ namespace JC.Core.Services.AppServices.Prove
                 {
                     var freightCount = gpsRenewalProveAddDataList.Count(x => x.IsFreightStr == "是");
                     var message = config.MessageTemplate?.Replace("{count}", freightCount.ToString());
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -1604,40 +1608,82 @@ namespace JC.Core.Services.AppServices.Prove
 
                 result = await _context.SaveChangesAsync() > 0;
 
-                if (result && freightHandleState == "缺资料")
+                if (result)
                 {
-                    var userIdList = queryList.Select(x => x.BelongingBusinessId).ToList();
+                    var isLackMaterial = freightHandleState == "缺资料";
+
+                    var dingTitle = isLackMaterial
+                        ? "证明缺资料提醒"
+                        : "证明已修改货运时间提醒";
+
+                    var dingContentTitle = isLackMaterial
+                        ? "**证明缺资料提醒！**"
+                        : "**证明已修改货运时间提醒！**";
+
+                    var notificationType = isLackMaterial
+                        ? "GpsRenewalProveLackOfMaterials"
+                        : "GpsRenewalProveUpdateFreightDate";
+
+                    var userIdList = queryList.Select(x => x.BelongingBusinessId).Distinct().ToList();
                     var userList = await _context.Users.Where(x => userIdList.Contains(x.Id)).ToListAsync();
-                    foreach(var item in userList)
+                    var proveGroup = queryList .GroupBy(x => x.BelongingBusinessId).ToDictionary(x => x.Key, x => x.ToList());
+
+                    var token = _dingTalkService.GetDingTalkAccessToken();
+                    string agentId = _dingTalkSetting.AgentId;
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    foreach (var user in userList)
                     {
-                        var userProveList = queryList.Where(x => x.BelongingBusinessId == item.Id).ToList();
-                        if (item.DUserId.IsNotBlank())
+                        if (!proveGroup.TryGetValue(user.Id, out var userProveList))
+                            continue;
+
+                        var proveNumbers = string.Join(",", userProveList.Select(x => x.ProveNumber));
+                        var carNums = string.Join(",", userProveList.Select(x => x.CarNum));
+
+                        #region 钉钉通知
+                        if (user.DUserId.IsNotBlank())
                         {
-                            var token = _dingTalkService.GetDingTalkAccessToken();
-                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
                             string content =
-                                            $"**证明缺资料提醒！**\n\n" +
-                                            $"证明编号：{string.Join(",", userProveList.Select(x => x.ProveNumber))}\n\n" +
-                                            $"车牌号：{string.Join(",", userProveList.Select(x => x.CarNum))}\n\n" +
-                                            $"原因：{filters.FreightHandleRemarks}。";
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, item.RealName, item.Id, item.DUserId, "", 4, content, "证明缺资料提醒", true);
+                                $"{dingContentTitle}\n\n" +
+                                $"证明编号：{proveNumbers}\n\n" +
+                                $"车牌号：{carNums}\n\n" +
+                                $"原因：{filters.FreightHandleRemarks}。";
+
+                            await _dingTalkService.SendWorkNoticeAsync(
+                                token,
+                                agentId,
+                                user.RealName,
+                                user.Id,
+                                user.DUserId,
+                                "",
+                                4,
+                                content,
+                                dingTitle,
+                                true
+                            );
                         }
+                        #endregion
 
-                        string notificationType = "GpsRenewalProveLackOfMaterials";
-                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
-
+                        #region 系统通知
                         if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
                         {
-                            await _notificationConfigService.SendNotificationError(config, notificationType);
+                            await _notificationConfigService
+                                .SendNotificationError(config, notificationType);
                         }
                         else
                         {
-                            var message = config.MessageTemplate?
-                                        .Replace("{CarNum}", string.Join(",", userProveList.Select(x => x.CarNum)) ?? "")
-                                        .Replace("{ProveNumber}", string.Join(",", userProveList.Select(x => x.ProveNumber)) ?? "")
-                                        .Replace("{FreightHandleRemarks}", filters.FreightHandleRemarks ?? "");
-                            await _notificationConfigService.SendNotificationToUser(config, message, item.RealName, item.Id);
+                            filters.CarNumListStr = carNums;
+                            filters.ProveNumberListStr = proveNumbers;
+
+                            await _notificationConfigService
+                                .SendNotificationByEntityToUserAsync(
+                                    config,
+                                    filters,
+                                    user.RealName,
+                                    user.Id
+                                );
                         }
+                        #endregion
                     }
                 }
             }

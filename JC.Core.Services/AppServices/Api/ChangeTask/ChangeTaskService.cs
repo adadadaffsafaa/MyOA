@@ -651,7 +651,7 @@ namespace JC.Core.Services.AppServices.Api.ChangeTask
                                 .Replace("{TaskType}", apiFilters.TaskType)
                                 .Replace("{Bussiness}", userName)
                                 .Replace("{CarSum}", apiFilters.CarMessageList.Count.ToString());
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 

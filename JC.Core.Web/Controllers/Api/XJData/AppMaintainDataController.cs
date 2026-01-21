@@ -27,6 +27,7 @@ using JC.Core.Interfaces.SMS;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.Notifications;
+using Microsoft.Extensions.Options;
 
 namespace JC.Core.Web.Controllers.Api
 {
@@ -42,6 +43,7 @@ namespace JC.Core.Web.Controllers.Api
         private readonly ISMSDataService _smsDataService;
         private readonly IDingTalkService _dingTalkService;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly DingTalkSetting _dingTalkSetting;
 
         public AppMaintainDataController(
             IAppMaintainDataService appmaintaindataService,
@@ -52,7 +54,8 @@ namespace JC.Core.Web.Controllers.Api
             IUserService userService, 
             ISMSDataService smsDataService, 
             IDingTalkService dingTalkService,
-            INotificationConfigService notificationConfigService)
+            INotificationConfigService notificationConfigService, 
+            IOptionsSnapshot<DingTalkSetting> opt)
         {
             _maintaindataService = maintaindataService;
             _mapper = mapper;
@@ -63,6 +66,7 @@ namespace JC.Core.Web.Controllers.Api
             _smsDataService = smsDataService;
             _dingTalkService = dingTalkService;
             _notificationConfigService = notificationConfigService;
+            _dingTalkSetting = opt.Value;
         }
 
         #region---F7移动端：【我的任务】模块---
@@ -1062,7 +1066,7 @@ namespace JC.Core.Web.Controllers.Api
                             if (users.DUserId.IsNotBlank())
                             {
                                 var token = _dingTalkService.GetDingTalkAccessToken();
-                                string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                                string agentId = _dingTalkSetting.AgentId;
                                 string content =
                                                 $"**车辆维护完成提醒！**\n\n" +
                                                 $"客户名称：{Entity_MaintainData.CostomerName}\n\n" +
@@ -1102,9 +1106,9 @@ namespace JC.Core.Web.Controllers.Api
                                             .Replace("{CostomerName}", Entity_MaintainData.CostomerName ?? "")
                                             .Replace("{AbnormalType}", Entity_MaintainData.AbnormalType ?? "")
                                             .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-                                await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
-                                await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
-                                await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message, users.RealName, users.Id);
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
                             }
                         }
                     }
@@ -2628,7 +2632,7 @@ namespace JC.Core.Web.Controllers.Api
             var usersList = await _context.Users.Where(x => belongingBusinessList.Contains(x.Id)).ToListAsync();
 
             var token = _dingTalkService.GetDingTalkAccessToken();
-            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+            string agentId = _dingTalkSetting.AgentId;
             foreach (var users in usersList)
             {
                 var basicInformationCarNumList = queryBasicInformationList.Where(x => x.BelongingBusinessId == users.Id).Select(x => x.CarNum).ToList();
@@ -2676,9 +2680,9 @@ namespace JC.Core.Web.Controllers.Api
                                 .Replace("{CarNum}", carNumStr ?? "")
                                 .Replace("{CostomerName}", costomerName ?? "")
                                 .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-                    await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
-                    await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
-                    await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                    await _notificationConfigService.SendNotificationToUserAsync(config, message, users.RealName, users.Id);
+                    await _notificationConfigService.SendNotificationToUserAsync(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                    await _notificationConfigService.SendNotificationToUserAsync(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
                 }
             }
 

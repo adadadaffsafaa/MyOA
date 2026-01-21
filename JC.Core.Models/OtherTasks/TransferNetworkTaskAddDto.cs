@@ -42,6 +42,12 @@ namespace JC.Core.Models.OtherTasks
         public string Remarks { get; set; }
 
         /// <summary>
+        /// 所属业务员
+        /// </summary>
+        [Display(Name = "所属业务员")]
+        public string Bussiness { get; set; }
+
+        /// <summary>
         /// 创建人
         /// </summary>
         [Display(Name = "创建人")]

@@ -11,9 +11,11 @@ using JC.Core.Models.Filters.Notifications;
 using JC.Core.Models.Notifications;
 using log4net;
 using Microsoft.EntityFrameworkCore;
+using NPOI.SS.Formula.Functions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace JC.Core.Services.AppServices.Notifications
@@ -288,115 +290,119 @@ namespace JC.Core.Services.AppServices.Notifications
             };
         }
 
-        public async Task SendNotification(NotificationConfigDto config, string message)
+        public async Task SendNotificationByMessageAsync(NotificationConfigDto config, string message)
         {
-            var title = config.Title;
-
-            // 向配置中的所有用户发送通知
-            foreach (var configUser in config.Users)
+            foreach (var user in config.Users)
             {
-                try
-                {
-                    // 先创建日志记录，获取 LogId
-                    var logId = Guid.NewGuid().ToString("N");
-                    var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
-                    {
-                        Id = logId,
-                        UserId = configUser.UserId,
-                        UserRealName = configUser.UserRealName,
-                        NotificationType = config.NotificationType,
-                        Title = title,
-                        Content = message,
-                        PlaySound = config.PlaySound,
-                        ShowNotification = config.ShowNotification,
-                        Status = "Queued", // 初始状态为队列中
-                        IsRead = false, // 未读
-                        CreatedTime = DateTime.Now
-                    };
-
-                    var result = await _notificationService.SendNotificationToUserAsync(
-                        userId: configUser.UserId,
-                        title: title,
-                        message: message,
-                        type: config.Type ?? "warning",
-                        playSound: config.PlaySound,
-                        showNotification: config.ShowNotification,
-                        logId: logId // 传递 LogId
-                    );
-
-                    // 更新推送结果状态
-                    logEntity.Status = result.Success
-                        ? (result.UserConnected ? "Success" : "Queued")
-                        : "Failed";
-                    
-                    // 只有发送成功的才标记已读/未读状态，其余标记为异常（null）
-                    if (logEntity.Status == "Failed")
-                    {
-                        logEntity.IsRead = null; // 异常状态
-                    }
-                    
-                    logEntity.ErrorMessage = result.Success ? result.ErrorMessage : result.ErrorMessage;
-
-                    await _notificationLogService.AddAsync(logEntity);
-                }
-                catch (Exception ex)
-                {
-                    log.Error($"向用户 {configUser.UserId} 发送GPS续费证明货运时间通知时发生异常: {ex.Message}", ex);
-                }
+                await SendToSingleUserAsync(
+                    config,
+                    message,
+                    user.UserId,
+                    user.UserRealName);
             }
         }
 
-        public async Task SendNotificationToUser(NotificationConfigDto config, string message, string userName, string userId)
+        public async Task SendNotificationByEntityAsync<T>(NotificationConfigDto config, T entity)
         {
-            var title = config.Title;
+            var message = ReplaceTemplatePlaceholders(entity, config.MessageTemplate);
+
+            foreach (var user in config.Users)
+            {
+                await SendToSingleUserAsync(
+                    config,
+                    message,
+                    user.UserId,
+                    user.UserRealName);
+            }
+        }
+
+        private string ReplaceTemplatePlaceholders<T>(T source, string template)
+        {
+            if (string.IsNullOrWhiteSpace(template) || source == null)
+                return template ?? string.Empty;
+
+            return Regex.Replace(template, "{(.*?)}", match =>
+            {
+                var propertyName = match.Groups[1].Value;
+                var property = typeof(T).GetProperty(propertyName);
+                var value = property?.GetValue(source);
+
+                return value switch
+                {
+                    null => string.Empty,
+                    DateTime dt => dt.ToString("yyyy-MM-dd"),
+                    _ => Convert.ToString(value)
+                };
+            });
+        }
+
+        public async Task SendNotificationToUserAsync( NotificationConfigDto config, string message, string userName, string userId)
+        {
+            await SendToSingleUserAsync(config, message, userId, userName);
+        }
+
+        public async Task SendNotificationByEntityToUserAsync<T>(NotificationConfigDto config, T entity, string userName, string userId)
+        {
+            var message = ReplaceTemplatePlaceholders(entity, config.MessageTemplate);
+
+            await SendToSingleUserAsync(config, message, userId, userName);
+        }
+
+        private async Task SendToSingleUserAsync(NotificationConfigDto config, string message, string userId, string userRealName)
+        {
+            var logId = Guid.NewGuid().ToString("N");
+
+            var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
+            {
+                Id = logId,
+                UserId = userId,
+                UserRealName = userRealName,
+                NotificationType = config.NotificationType,
+                Title = config.Title,
+                Content = message,
+                PlaySound = config.PlaySound,
+                ShowNotification = config.ShowNotification,
+                Status = "Queued",
+                IsRead = false,
+                CreatedTime = DateTime.Now
+            };
 
             try
             {
-                // 先创建日志记录，获取 LogId
-                var logId = Guid.NewGuid().ToString("N");
-                var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
-                {
-                    Id = logId,
-                    UserId = userId,
-                    UserRealName = userName,
-                    NotificationType = config.NotificationType,
-                    Title = title,
-                    Content = message,
-                    PlaySound = config.PlaySound,
-                    ShowNotification = config.ShowNotification,
-                    Status = "Queued", // 初始状态为队列中
-                    IsRead = false, // 未读
-                    CreatedTime = DateTime.Now
-                };
-
                 var result = await _notificationService.SendNotificationToUserAsync(
                     userId: userId,
-                    title: title,
+                    title: config.Title,
                     message: message,
                     type: config.Type ?? "warning",
                     playSound: config.PlaySound,
                     showNotification: config.ShowNotification,
-                    logId: logId // 传递 LogId
+                    logId: logId
                 );
 
-                // 更新推送结果状态
                 logEntity.Status = result.Success
                     ? (result.UserConnected ? "Success" : "Queued")
                     : "Failed";
 
-                // 只有发送成功的才标记已读/未读状态，其余标记为异常（null）
                 if (logEntity.Status == "Failed")
                 {
-                    logEntity.IsRead = null; // 异常状态
+                    logEntity.IsRead = null;
                 }
 
-                logEntity.ErrorMessage = result.Success ? result.ErrorMessage : result.ErrorMessage;
-
-                await _notificationLogService.AddAsync(logEntity);
+                logEntity.ErrorMessage = result.ErrorMessage;
             }
             catch (Exception ex)
             {
-                log.Error($"向用户 {userId} 发送GPS续费证明货运时间通知时发生异常: {ex.Message}", ex);
+                logEntity.Status = "Failed";
+                logEntity.IsRead = null;
+                logEntity.ErrorMessage = ex.Message;
+
+                log.Error(
+                    $"向用户 {userId} 发送通知异常: {ex.Message}",
+                    ex);
+            }
+            finally
+            {
+                await _notificationLogService.AddAsync(logEntity);
             }
         }
 

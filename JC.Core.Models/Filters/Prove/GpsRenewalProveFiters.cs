@@ -98,6 +98,11 @@ namespace JC.Core.Models.Filters.Prove
         public string CarNum { get; set; }
 
         /// <summary>
+        /// 车牌号
+        /// </summary>
+        public string CarNumListStr { get; set; }
+
+        /// <summary>
         /// 车载号
         /// </summary>
         public string TerminalID { get; set; }
@@ -211,6 +216,11 @@ namespace JC.Core.Models.Filters.Prove
         /// 证明编号
         /// </summary>
         public string ProveNumber { get; set; }
+
+        /// <summary>
+        /// 证明编号
+        /// </summary>
+        public string ProveNumberListStr { get; set; }
 
         /// <summary>
         /// 使用状态

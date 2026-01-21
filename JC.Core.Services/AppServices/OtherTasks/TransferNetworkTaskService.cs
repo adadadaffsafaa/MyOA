@@ -24,6 +24,7 @@ using JC.Core.Infrastructure.Enums;
 using JC.Core.Models.Filters.Api;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Interfaces.Api.DingTalk;
+using Microsoft.Extensions.Options;
 
 namespace JC.Core.Services.AppServices.OtherTasks
 {
@@ -37,18 +38,20 @@ namespace JC.Core.Services.AppServices.OtherTasks
         private readonly INotificationConfigService _notificationConfigService;
         private readonly IDingTalkService _dingTalkService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
+        private readonly DingTalkSetting _dingTalkSetting;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public TransferNetworkTaskService(MySQLContext context, IMapper mapper, INotificationConfigService notificationConfigService, IDingTalkService dingTalkService)
+        public TransferNetworkTaskService(MySQLContext context, IMapper mapper, INotificationConfigService notificationConfigService, IDingTalkService dingTalkService, IOptionsSnapshot<DingTalkSetting> opt)
         {
             _mapper = mapper;
             _context = context;
             _notificationConfigService = notificationConfigService;
             _dingTalkService = dingTalkService;
+            _dingTalkSetting = opt.Value;
         }
 
         /// <summary>
@@ -271,10 +274,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     }
                     else
                     {
-                        var message = config.MessageTemplate?
-                                    .Replace("{Bussiness}", entity.Creator ?? "")
-                                    .Replace("{CarNum}", dto.CarNum ?? "");
-                        await _notificationConfigService.SendNotification(config, message);
+                        await _notificationConfigService.SendNotificationByEntityAsync(config, entity);
                     }
                 }
                 else
@@ -524,10 +524,8 @@ namespace JC.Core.Services.AppServices.OtherTasks
                 }
                 else
                 {
-                    var message = config.MessageTemplate?
-                                .Replace("{Bussiness}", creator ?? "")
-                                .Replace("{CarNum}", dto.CarNum ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    dto.Bussiness = creator;
+                    await _notificationConfigService.SendNotificationByEntityAsync(config, dto);
                 }
 
                 return new StatusDto { Success = true, Message = "保存成功" };
@@ -1725,7 +1723,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                         if (user.DUserId.IsNotBlank())
                         {
                             var token = _dingTalkService.GetDingTalkAccessToken();
-                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string agentId = _dingTalkSetting.AgentId;
                             string content =
                                             $"**您有新的转网任务单已处理！**\n\n" +
                                             $"车牌号：{entity.CarNum ?? ""}\n\n" +
@@ -1746,14 +1744,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                         }
                         else
                         {
-                            var message = config.MessageTemplate?
-                                        .Replace("{CarNum}", entity.CarNum ?? "")
-                                        .Replace("{SubmitStatus}", submitStatus ?? "")
-                                        .Replace("{DataIntegrity}", dataIntegrity ?? "")
-                                        .Replace("{ResultStatus}", resultStatus ?? "")
-                                        .Replace("{ProcessTime}", DateTime.Now.ToString("yyyy-MM-dd"))
-                                        .Replace("{Remarks}", processRemarks ?? "");
-                            await _notificationConfigService.SendNotificationToUser(config, message, user.RealName, user.Id);
+                            await _notificationConfigService.SendNotificationByEntityToUserAsync(config, entity, user.RealName, user.Id);
                         }
                     }
                 }
@@ -2104,7 +2095,7 @@ namespace JC.Core.Services.AppServices.OtherTasks
                     var sendMessage = config.MessageTemplate?
                                 .Replace("{Bussiness}", creator ?? "")
                                 .Replace("{CarNum}", carNums.Count.ToString()+"辆车" ?? "");
-                    await _notificationConfigService.SendNotification(config, sendMessage);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, sendMessage);
                 }
 
                 return new StatusDto

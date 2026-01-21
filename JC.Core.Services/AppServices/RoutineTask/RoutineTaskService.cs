@@ -76,7 +76,7 @@ namespace JC.Core.Services.AppServices.RoutineTask
                     var message = config.MessageTemplate?
                                 .Replace("{Bussiness}", entity.Bussiness ?? "")
                                 .Replace("{TaskType}", entity.TaskType ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
             return boolFlag ? entity.Id : string.Empty;

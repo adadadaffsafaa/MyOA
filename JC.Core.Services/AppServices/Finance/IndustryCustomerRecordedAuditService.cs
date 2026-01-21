@@ -14,6 +14,7 @@ using JC.Core.Models.Filters.Customer;
 using Jcts.Core.Infrastructure.Utilities;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -29,16 +30,18 @@ namespace JC.Core.Services.AppServices.Finance
         private readonly MySQLContext _context;
         private readonly IDingTalkService _dingTalkService;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly DingTalkSetting _dingTalkSetting;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public IndustryCustomerRecordedAuditService(MySQLContext context, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService)
+        public IndustryCustomerRecordedAuditService(MySQLContext context, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService, IOptionsSnapshot<DingTalkSetting> opt)
         {
             _context = context;
             _dingTalkService = dingTalkService;
             _notificationConfigService = notificationConfigService;
+            _dingTalkSetting = opt.Value;
         }
 
         /// <summary>
@@ -717,7 +720,7 @@ namespace JC.Core.Services.AppServices.Finance
                     if (user.DUserId.IsNotBlank())
                     {
                         var token = _dingTalkService.GetDingTalkAccessToken();
-                        string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                        string agentId = _dingTalkSetting.AgentId;
                         string content =
                                         $"**{message}入账退回提醒！**\n\n" +
                                         $"入账类型：{feeType}\n\n" +
@@ -742,7 +745,7 @@ namespace JC.Core.Services.AppServices.Finance
                                     .Replace("{EntryMoney}", entryMoney.ToString() ?? "")
                                     .Replace("{EntryTime}", entryTime ?? "")
                                     .Replace("{EntryAuditStateRemarks}", entryAuditStateRemarks ?? "");
-                        await _notificationConfigService.SendNotificationToUser(config, sendMessage, user.RealName, user.Id);
+                        await _notificationConfigService.SendNotificationToUserAsync(config, sendMessage, user.RealName, user.Id);
                     }
                 }
             }

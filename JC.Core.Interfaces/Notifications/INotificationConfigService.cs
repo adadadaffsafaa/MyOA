@@ -3,6 +3,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Notifications;
 using JC.Core.Models.Notifications;
+using NPOI.SS.Formula.Functions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -51,12 +52,20 @@ namespace JC.Core.Interfaces.Notifications
         Task<PagedResult<NotificationConfigDto>> SearchAsync(NotificationConfigFilters filters);
 
         /// <summary>
-        /// 发送通知
+        /// 发送通知（直接消息）
         /// </summary>
         /// <param name="config">配置类</param>
         /// <param name="message">通知内容</param>
         /// <returns></returns>
-        Task SendNotification(NotificationConfigDto config, string message);
+        Task SendNotificationByMessageAsync(NotificationConfigDto config, string message);
+
+        /// <summary>
+        /// 发送通知（基于实体模板）
+        /// </summary>
+        /// <param name="config">配置类</param>
+        /// <param name="entity">实体</param>
+        /// <returns></returns>
+        Task SendNotificationByEntityAsync<T>(NotificationConfigDto config, T entity);
 
         /// <summary>
         /// 发送通知
@@ -64,7 +73,15 @@ namespace JC.Core.Interfaces.Notifications
         /// <param name="config">配置类</param>
         /// <param name="message">通知内容</param>
         /// <returns></returns>
-        Task SendNotificationToUser(NotificationConfigDto config, string message, string userName, string userId);
+        Task SendNotificationToUserAsync(NotificationConfigDto config, string message, string userName, string userId);
+
+        /// <summary>
+        /// 发送通知
+        /// </summary>
+        /// <param name="config">配置类</param>
+        /// <param name="entity">实体</param>
+        /// <returns></returns>
+        Task SendNotificationByEntityToUserAsync<T>(NotificationConfigDto config, T entity, string userName, string userId);
 
         /// <summary>
         /// 发送通知异常

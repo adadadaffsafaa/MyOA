@@ -666,7 +666,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", selectTaskType)
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -720,7 +720,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", selectTaskType)
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -779,7 +779,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "恢复使用")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", exitWebTaskDtoList.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -840,7 +840,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "变更车牌")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", exitWebTaskDtoList.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -891,7 +891,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "变更客户名称")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -941,7 +941,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "个人车转行业车")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -991,7 +991,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "行业车转个人车")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 

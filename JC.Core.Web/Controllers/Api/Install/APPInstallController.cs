@@ -24,6 +24,7 @@ using log4net;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -49,6 +50,7 @@ namespace JC.Core.Web.Controllers.Api
         private readonly IUserService _userService;
         private readonly IDingTalkService _dingTalkService;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly DingTalkSetting _dingTalkSetting;
 
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
@@ -64,7 +66,8 @@ namespace JC.Core.Web.Controllers.Api
             ITypeService _TypeSvc, 
             ITypeGroupService _TypeGroupSvc, 
             IUserService userService,
-            INotificationConfigService notificationConfigService)
+            INotificationConfigService notificationConfigService, 
+            IOptionsSnapshot<DingTalkSetting> opt)
         {
             _dingTalkService = dingTalkService;
             _appInstallService = appInstallService;
@@ -78,12 +81,11 @@ namespace JC.Core.Web.Controllers.Api
             _TypeGroupService = _TypeGroupSvc;
             _userService = userService;
             _notificationConfigService = notificationConfigService;
+            _dingTalkSetting = opt.Value;
+
         }
 
         #region---F7移动端：【当天安装任务】模块---
-
-
-
 
         ///<samary>
         ///获取区域内安装任务
@@ -1546,7 +1548,7 @@ namespace JC.Core.Web.Controllers.Api
                         if (users.DUserId.IsNotBlank())
                         {
                             var token = _dingTalkService.GetDingTalkAccessToken();
-                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string agentId = _dingTalkSetting.AgentId;
                             string content = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, false);
 
                             await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_CKSIMInfo.Id, 0, content, "车辆安装完成提醒", true);
@@ -1568,6 +1570,7 @@ namespace JC.Core.Web.Controllers.Api
                         else
                         {
                             var message = config.MessageTemplate?
+                                        .Replace("{Costomerunit}", EntityInstall.Costomerunit ?? "")
                                         .Replace("{CarNum}", Entity_CKSIMInfo.CarNum ?? "")
                                         .Replace("{EquipmentID}", Entity_CKSIMInfo.EquipmentID ?? "")
                                         .Replace("{XMPerson}", Entity_CKSIMInfo.XMPerson ?? "")
@@ -1576,13 +1579,14 @@ namespace JC.Core.Web.Controllers.Api
                             var message1 = $"所属业务员：{users?.RealName ?? ""}\n" +
                                     config.MessageTemplate?
                                     .Replace("{Bussiness}", EntityInstall.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", EntityInstall.Costomerunit ?? "")
                                     .Replace("{CarNum}", Entity_CKSIMInfo.CarNum ?? "")
                                     .Replace("{EquipmentID}", Entity_CKSIMInfo.EquipmentID ?? "")
                                     .Replace("{XMPerson}", Entity_CKSIMInfo.XMPerson ?? "")
                                     .Replace("{JFCompleteTime}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-                            await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
-                            await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
-                            await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                            await _notificationConfigService.SendNotificationToUserAsync(config, message, users.RealName, users.Id);
+                            await _notificationConfigService.SendNotificationToUserAsync(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                            await _notificationConfigService.SendNotificationToUserAsync(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
                         }
                     }
                 }

@@ -30,6 +30,7 @@ using JC.Core.Interfaces.SMS;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Notifications;
+using Microsoft.Extensions.Options;
 
 namespace JC.CoreServices.AppServices
 {
@@ -45,6 +46,7 @@ namespace JC.CoreServices.AppServices
         private readonly IDingTalkService _dingTalkService;
         private readonly ITypeService _typeService;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly DingTalkSetting _dingTalkSetting;
 
         /// <summary>
         /// ctor
@@ -53,7 +55,7 @@ namespace JC.CoreServices.AppServices
         /// <param name="mapper"></param>
         /// <param name="pathCodeService"></param>
         public MaintainDataService(MySQLContext context,
-            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService)
+            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService, IOptionsSnapshot<DingTalkSetting> opt)
         {
             _mapper = mapper;
             _context = context;
@@ -62,14 +64,14 @@ namespace JC.CoreServices.AppServices
             _smsDataService = smsDataService;
             _dingTalkService = dingTalkService;
             _notificationConfigService = notificationConfigService;
-
+            _dingTalkSetting = opt.Value;
         }
 
         /// <summary>
         /// 导出excel
         /// </summary>
         /// <param name="filter">查询条件</param>
-        public async Task<bool> ImportExcel(MaintainDataFilters filters)
+        public async Task<StatusDto> ImportExcel(MaintainDataFilters filters)
         {
             var query = _context.MaintainData.Where(item => !item.IsDeleted);
 
@@ -204,23 +206,29 @@ namespace JC.CoreServices.AppServices
 
                 dt.Rows.Add(row);
             }
-            //IO文件流
-            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + "维护跟进.xls";
-            //引用样式
-            ExcelHelper eh = new ExcelHelper(path);
-            var sheetname = "维护跟进";//title
-            //var columnnum = "A2: AI2"; | ｜ | | | |
-            int count = eh.DataTableToExcel(dt, sheetname, true, "A2:L2");
 
-            if (count == 0 || count == -1)
-            {
-                return false;
-            }
-            else
-            {
-                return true;
+            var fileName = "维护跟进";
 
+            var guid = Guid.NewGuid().ToString("N");
+            var path = Directory.GetCurrentDirectory() + Path.DirectorySeparatorChar + "wwwroot" + Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+            var getpath = Path.DirectorySeparatorChar + "UploadFile" + Path.DirectorySeparatorChar + fileName + "-" + guid + ".xls";
+
+            var sheetName = fileName;
+
+            FileInfo file = new(path);
+            if (file.Exists)
+            {
+                file.Delete();
+                file = new FileInfo(path);
             }
+
+            var flag = EPPlusExcelExportHelper.ExportExcel(dt, file, "", sheetName, false, null);
+            return new StatusDto
+            {
+                Success = flag,
+                Url = flag ? getpath : null,
+                Message = flag ? null : "导出失败"
+            };
         }
 
         /// <summary>
@@ -436,7 +444,7 @@ namespace JC.CoreServices.AppServices
                             if (users.DUserId.IsNotBlank())
                             {
                                 var token = _dingTalkService.GetDingTalkAccessToken();
-                                string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                                string agentId = _dingTalkSetting.AgentId;
                                 string content =
                                                 $"**车辆维护完成提醒！**\n\n" +
                                                 $"客户名称：{dto.CostomerName}\n\n" +
@@ -475,9 +483,9 @@ namespace JC.CoreServices.AppServices
                                             .Replace("{CostomerName}", dto.CostomerName ?? "")
                                             .Replace("{AbnormalType}", dto.AbnormalType ?? "")
                                             .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-                                await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
-                                await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
-                                await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message, users.RealName, users.Id);
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
                             }
                         }
                     }
@@ -1480,7 +1488,7 @@ namespace JC.CoreServices.AppServices
                                     .Replace("{Bussiness}", dto.UserName ?? "")
                                     .Replace("{Costomerunit}", dto.CostomerName ?? "")
                                     .Replace("{Area}", dto.Area ?? "");
-                        await _notificationConfigService.SendNotification(config, message);
+                        await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                     }
                 }
             }
@@ -1841,7 +1849,7 @@ namespace JC.CoreServices.AppServices
                         if (users != null && users.DUserId.IsNotBlank())
                         {
                             var token = _dingTalkService.GetDingTalkAccessToken();
-                            string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                            string agentId = _dingTalkSetting.AgentId;
                             string content =
                                             $"**车辆维护完成提醒！**\n\n" +
                                             $"客户名称：{Entity_MaintainData.CostomerName}\n\n" +
@@ -1879,9 +1887,9 @@ namespace JC.CoreServices.AppServices
                                             .Replace("{CostomerName}", Entity_MaintainData.CostomerName ?? "")
                                             .Replace("{AbnormalType}", Entity_MaintainData.AbnormalType ?? "")
                                             .Replace("{MaintainData}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-                                await _notificationConfigService.SendNotificationToUser(config, message, users.RealName, users.Id);
-                                await _notificationConfigService.SendNotificationToUser(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
-                                await _notificationConfigService.SendNotificationToUser(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message, users.RealName, users.Id);
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
+                                await _notificationConfigService.SendNotificationToUserAsync(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
                             }
                         }
                     }

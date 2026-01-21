@@ -370,12 +370,7 @@ namespace JC.Core.Services.AppServices.Install
                     }
                     else
                     {
-                        var message = config.MessageTemplate?
-                                    .Replace("{Bussiness}", entity.Bussiness ?? "")
-                                    .Replace("{Costomerunit}", entity.Costomerunit ?? "")
-                                    .Replace("{InstallArea}", entity.InstallArea ?? "")
-                                    .Replace("{PlannedInstallationTime}", entity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "");
-                        await _notificationConfigService.SendNotification(config, message);
+                        await _notificationConfigService.SendNotificationByEntityAsync(config, entity);
                     }
                 }
 

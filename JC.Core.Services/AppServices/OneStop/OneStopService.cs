@@ -21,6 +21,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
+using Microsoft.Extensions.Options;
 
 namespace JC.Core.Services.AppServices.OneStop
 {
@@ -29,17 +30,19 @@ namespace JC.Core.Services.AppServices.OneStop
         private readonly MySQLContext _context;
         private readonly IExceptionHandlerService _exceptionHandlerService;
         private readonly IDingTalkService _dingTalkService;
+        private readonly DingTalkSetting _dingTalkSetting;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="exceptionHandlerService"></param>
-        public OneStopService(MySQLContext context, IExceptionHandlerService exceptionHandlerService, IDingTalkService dingTalkService)
+        public OneStopService(MySQLContext context, IExceptionHandlerService exceptionHandlerService, IDingTalkService dingTalkService, IOptionsSnapshot<DingTalkSetting> opt)
         {
             _context = context;
             _exceptionHandlerService = exceptionHandlerService;
             _dingTalkService = dingTalkService;
+            _dingTalkSetting = opt.Value;
         }
 
         /// <summary>
@@ -1340,7 +1343,7 @@ namespace JC.Core.Services.AppServices.OneStop
                 if (user != null && user.DUserId.IsNotBlank())
                 {
                     var token = _dingTalkService.GetDingTalkAccessToken();
-                    string agentId = Appsettings.app(new string[] { "DingTalkSetting", "AgentId" }).ObjToString();
+                    string agentId = _dingTalkSetting.AgentId;
                     string content =
                                     $"**{message}入账退回提醒！**\n\n" +
                                     $"入账类型：{feeType}\n\n" +

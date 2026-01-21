@@ -397,7 +397,7 @@ namespace JC.Core.Services.AppServices.Api.GpsRenewalProve
                     else
                     {
                         var message = config.MessageTemplate?.Replace("{count}", "1");
-                        await _notificationConfigService.SendNotification(config, message);
+                        await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                     }
                 }
             }

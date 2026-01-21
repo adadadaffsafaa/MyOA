@@ -27,7 +27,7 @@ namespace JC.CoreInterfaces
         /// </summary>
         /// <param name="filter">查询条件</param>
         /// <returns></returns>
-        Task<bool> ImportExcel(MaintainDataFilters filter);
+        Task<StatusDto> ImportExcel(MaintainDataFilters filter);
 
         /// <summary>
         /// 分页搜索

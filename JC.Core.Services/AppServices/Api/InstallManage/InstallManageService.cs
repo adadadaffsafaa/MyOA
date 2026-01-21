@@ -1135,7 +1135,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                                 .Replace("{Costomerunit}", installEntity.Costomerunit ?? "")
                                 .Replace("{InstallArea}", installEntity.InstallArea ?? "")
                                 .Replace("{PlannedInstallationTime}", installEntity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
@@ -1876,7 +1876,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                                     .Replace("{Bussiness}", apiInstallFormFilters.Bussiness ?? "")
                                     .Replace("{Costomerunit}", apiInstallFormFilters.CustomerUnit ?? "")
                                     .Replace("{Area}", apiInstallFormFilters.Area ?? "");
-                        await _notificationConfigService.SendNotification(config, message);
+                        await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                     }
                 }
             }
@@ -1937,7 +1937,7 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
                     var message = config.MessageTemplate?
                                 .Replace("{Bussiness}", apiInstallFormFilters.Business ?? "")
                                 .Replace("{TaskType}", apiInstallFormFilters.TaskType ?? "");
-                    await _notificationConfigService.SendNotification(config, message);
+                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
                 }
             }
 
