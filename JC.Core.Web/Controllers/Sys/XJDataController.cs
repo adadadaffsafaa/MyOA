@@ -1428,6 +1428,70 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
+        /// 获取联系人电话
+        /// </summary>
+        /// <param name="simId"></param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [HttpPost]
+        public async Task<IActionResult> GetTelNumberOrCadeName(string cadeName, string value)
+        {
+            //var queryList_CarAbnormal = _context.CarAbnormal.Where(item => !item.IsDeleted && item.Id == id).ToList();
+            var queryList_CarAbnormal = _context.CarAbnormal.Where(item => !item.IsDeleted);
+
+            if (cadeName.IsNotBlank())
+            {
+                var queryMotorCadeInfo =await _context.MotorCadeInfo.FirstOrDefaultAsync(item => !item.IsDeleted && item.MotorCadeName == cadeName);
+                if(queryMotorCadeInfo != null)
+                {
+                    queryList_CarAbnormal = queryList_CarAbnormal.Where(x => x.MotorCadeInfoId == queryMotorCadeInfo.Id);
+                }
+            }
+
+            var queryCarAbnormal = await queryList_CarAbnormal.FirstOrDefaultAsync();
+
+            //电话号码
+            var TelNumber = "";
+            if (queryCarAbnormal == null)
+            {
+                //当手机为空时，返回空字符串即可。
+                //queryList_CarAbnormal = _context.CarAbnormal.Where(item => !item.IsDeleted && item.CarNum == id).ToList();
+                TelNumber = "";
+            }
+            else
+            {
+                var queryList__MotorCadeInfo = _context.MotorCadeInfo.Where(item => !item.IsDeleted && item.Id == queryCarAbnormal.MotorCadeInfoId).ToList();
+                var queryList__XJUser = _context.XJUser.Where(item => !item.IsDeleted && item.Id == queryList__MotorCadeInfo.FirstOrDefault().XJUserId).ToList();
+                var queryList__CarInfo = _context.CarInfo.Where(item => !item.IsDeleted && item.CarNum == queryCarAbnormal.CarNum).ToList();
+
+                //进行标识判断
+                if (value == "老板")
+                {
+                    if (queryList__XJUser.Count() > 0)
+                    {
+                        TelNumber = queryList__XJUser.FirstOrDefault().BossTel;
+                    }
+                }
+                if (value == "车队")
+                {
+                    if (queryList__MotorCadeInfo.Count() > 0)
+                    {
+                        TelNumber = queryList__MotorCadeInfo.FirstOrDefault().MotorCadeTel;
+                    }
+                }
+                if (value == "司机")
+                {
+                    if (queryList__CarInfo.Count() > 0)
+                    {
+                        TelNumber = queryList__CarInfo.FirstOrDefault().DriverTel;
+                    }
+                }
+            }
+
+            return Json(TelNumber);
+        }
+
+        /// <summary>
         /// 获取油检联系人电话
         /// </summary>
         /// <param name="simId"></param>

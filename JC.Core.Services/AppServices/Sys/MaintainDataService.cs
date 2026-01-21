@@ -1433,6 +1433,7 @@ namespace JC.CoreServices.AppServices
                         ThisContactName = dto.ThisContactName,
                         AbnormalType = dto.AbnormalType,
                         Remarks = dto.Remarks,
+                        troubleMess = dto.troubleMess,
                         RecorderTime = DateTime.Now.ToString(),
                         IsMaintain = "未安排",
                         DataSource = DataSourceType.PC,

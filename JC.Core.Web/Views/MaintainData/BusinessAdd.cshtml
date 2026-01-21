@@ -140,7 +140,13 @@
                         </div>
                     </div>
                 </div>
-                
+                 <div class="form-group">
+                    <label class="col-sm-2 control-label">故障描述：</label>
+                    <div class="col-sm-8">
+                        @Html.TextBoxFor(m => m.troubleMess, new { @class = "form-control", placeholder = "" })
+                        @Html.ValidationMessageFor(m => m.troubleMess)
+                    </div>
+                </div>
                 <div class="form-group">
                     <label class="col-sm-2 control-label">备注：</label>
                     <div class="col-sm-8">
@@ -336,7 +342,30 @@
                        }
                    },
                });
+            }else{
+               var cadeName = $("#CostomerName").val();
+               if(cadeName != "" && cadeName!= null){
+                   $.ajax({
+                       url: "/XJData/GetTelNumberOrCadeName?value=" + value + "&cadeName=" + cadeName,    //请求的url地址
+                       dataType: "json",   //返回格式为json
+                       async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                       //data: { "id": "value" },    //参数值
+                       type: "Post",   //请求方式
+                       success: function (req) {
+                           //请求成功时处理
+                           console.log("联系人电话：" + req);
+                           $("#thisDriverTel").val(req);
+                           if (req != "") {
+                   
+                           } else {
+                               layer.msg('此联系人不存在联系方式！');
+                           }
+                       },
+                   });
+               }
+            
             }
+
         }
 
          //校验车是否在【巡检】【维护单】【接口】中存在
