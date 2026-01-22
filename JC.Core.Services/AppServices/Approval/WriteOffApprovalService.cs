@@ -298,7 +298,7 @@ namespace JC.Core.Services.AppServices.Approval
             dto.CorrelationIdList = installAccounts.Select(x => x.Id).ToList();
             dto.BackApi = "approval/workflow/installWrite";
             dto.ProcessDefinitionKey = "new_install_unpaid_writeoff";
-            dto.BizType = "NEW_INSTALL_UNPAID_WRITROFF";
+            dto.BizType = "NEW_INSTALL_UNPAID_WRITEOFF";
             dto.BusinessKey = $"OA:NEW_INSTALL_UNPAID_WRITEOFF:{ Guid.NewGuid().ToString("N")}";
             return await SubmitWriteOffAsync(dto);
         }
