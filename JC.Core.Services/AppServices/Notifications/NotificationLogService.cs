@@ -7,6 +7,7 @@ using JC.Core.Models.Filters.Notifications;
 using JC.Core.Models.Notifications;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -220,6 +221,58 @@ namespace JC.Core.Services.AppServices.Notifications
             if (logEntity.IsRead == null)
             {
                 logEntity.IsRead = false;
+            }
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 标记单条通知为已读
+        /// </summary>
+        public async Task<bool> MarkAsReadAsync(string logId, string userId)
+        {
+            if (string.IsNullOrWhiteSpace(logId) || string.IsNullOrWhiteSpace(userId))
+                return false;
+
+            var logEntity = await _context.Set<NotificationLogEntity>()
+                .FirstOrDefaultAsync(x => x.Id == logId && x.UserId == userId);
+
+            if (logEntity == null)
+                return false;
+
+            // 如果已经是已读状态，直接返回成功
+            if (logEntity.IsRead == true)
+                return true;
+
+            var now = DateTime.Now;
+            logEntity.IsRead = true;
+            logEntity.ReadTime = now;
+            logEntity.UpdatedTime = now;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        /// <summary>
+        /// 批量标记通知为已读
+        /// </summary>
+        public async Task<bool> MarkBatchAsReadAsync(List<string> logIds, string userId)
+        {
+            if (logIds == null || !logIds.Any() || string.IsNullOrWhiteSpace(userId))
+                return false;
+
+            var notifications = await _context.Set<NotificationLogEntity>()
+                .Where(x => logIds.Contains(x.Id) && x.UserId == userId && x.IsRead != true)
+                .ToListAsync();
+
+            if (!notifications.Any())
+                return true;
+
+            var now = DateTime.Now;
+            foreach (var notification in notifications)
+            {
+                notification.IsRead = true;
+                notification.ReadTime = now;
+                notification.UpdatedTime = now;
             }
 
             return await _context.SaveChangesAsync() > 0;

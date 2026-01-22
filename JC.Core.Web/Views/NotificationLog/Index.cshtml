@@ -51,6 +51,9 @@
                 <button id="btnMarkAllRead" type="button" class="btn btn-success" onclick="markAllAsRead()" style="float:right;">
                     <i class="fa fa-check"></i>&nbsp;标记全部已读
                 </button>
+                <button id="btnMarkBatchRead" type="button" class="btn btn-primary" onclick="markBatchAsRead()" style="float:right;margin-right:10px;">
+                    <i class="fa fa-check-square"></i>&nbsp;批量标记已读
+                </button>
             </div>
             <div class="tool-div">
                 <select id="ddlIsRead" class="form-control" style="width:150px;display:inline-block;">
@@ -122,6 +125,99 @@
             });
         }
 
+        function markSingleAsRead(logId) {
+            if (!logId) {
+                parent.layer.alert("通知ID不能为空", { icon: 2 });
+                return;
+            }
+
+            $.ajax({
+                url: "@Url.Action("MarkAsRead")",
+                type: "POST",
+                data: { logId: logId },
+                dataType: "json",
+                success: function (result) {
+                    if (result.success) {
+                        parent.layer.msg("操作成功", { icon: 1 });
+                        loadSummary();
+                        $("#table_list").trigger("reloadGrid");
+                        // 同步刷新首页、顶部铃铛等处的通知汇总
+                        try {
+                            if (window.parent && window.parent.SignalRNotification
+                                && typeof window.parent.SignalRNotification.refreshSummary === 'function') {
+                                window.parent.SignalRNotification.refreshSummary();
+                            }
+                        } catch (e) {
+                            console && console.warn && console.warn('刷新父页面通知汇总失败:', e);
+                        }
+                    } else {
+                        parent.layer.alert(result.message || "操作失败", { icon: 2 });
+                    }
+                },
+                error: function () {
+                    parent.layer.alert("操作失败", { icon: 2 });
+                }
+            });
+        }
+
+        function markBatchAsRead() {
+            var selectedRowIds = jQuery("#table_list").jqGrid('getGridParam', 'selarrrow');
+            
+            if (!selectedRowIds || selectedRowIds.length === 0) {
+                parent.layer.alert("请至少选择一条通知", { icon: 2 });
+                return;
+            }
+
+            // 获取选中行的数据，过滤出未读的通知
+            var unreadIds = [];
+            for (var i = 0; i < selectedRowIds.length; i++) {
+                var rowData = jQuery("#table_list").jqGrid('getRowData', selectedRowIds[i]);
+                // 检查是否未读（排除已读和异常状态）
+                var isRead = rowData.isRead;
+                if (isRead !== 'true' && isRead !== true && isRead !== '已读') {
+                    // 使用行的 ID（因为 id 列是 key，所以 rowId 就是通知 ID）
+                    unreadIds.push(selectedRowIds[i]);
+                }
+            }
+
+            if (unreadIds.length === 0) {
+                parent.layer.alert("所选通知都已标记为已读", { icon: 2 });
+                return;
+            }
+
+            parent.layer.confirm('确定要将选中的 ' + unreadIds.length + ' 条通知标记为已读吗？', { icon: 3, title: '提示' }, function (index) {
+                $.ajax({
+                    url: "@Url.Action("MarkBatchAsRead")",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify(unreadIds),
+                    dataType: "json",
+                    success: function (result) {
+                        if (result.success) {
+                            parent.layer.msg("操作成功", { icon: 1 });
+                            loadSummary();
+                            $("#table_list").trigger("reloadGrid");
+                            // 同步刷新首页、顶部铃铛等处的通知汇总
+                            try {
+                                if (window.parent && window.parent.SignalRNotification
+                                    && typeof window.parent.SignalRNotification.refreshSummary === 'function') {
+                                    window.parent.SignalRNotification.refreshSummary();
+                                }
+                            } catch (e) {
+                                console && console.warn && console.warn('刷新父页面通知汇总失败:', e);
+                            }
+                        } else {
+                            parent.layer.alert(result.message || "操作失败", { icon: 2 });
+                        }
+                    },
+                    error: function () {
+                        parent.layer.alert("操作失败", { icon: 2 });
+                    }
+                });
+                parent.layer.close(index);
+            });
+        }
+
         function loadSummary() {
             $.ajax({
                 url: "@Url.Action("GetSummary")",
@@ -150,7 +246,8 @@
             var config = {
                 title: '我的通知列表',
                 url: '@Url.Action("Search")',
-                colNames: ['主键', '标题', '内容', '发送状态', '是否已读', '推送时间', '阅读时间'],
+                multiselect: true,
+                colNames: ['主键', '标题', '内容', '发送状态', '是否已读', '推送时间', '阅读时间', '操作'],
                 colModel: [
                     { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                     { name: 'title', index: 'title', width: 200 },
@@ -170,6 +267,12 @@
                     { name: 'readTime', index: 'readTime', width: 150, formatter: function(cellvalue) {
                         if (!cellvalue) return '-';
                         return new Date(cellvalue).toLocaleString('zh-CN', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+                    }},
+                    { name: 'action', index: 'action', width: 100, align: 'center', sortable: false, formatter: function(cellvalue, options, rowObject) {
+                        if (rowObject.isRead === true || rowObject.isRead === 'true') {
+                            return '<span style="color:#999;">已读</span>';
+                        }
+                        return '<a href="javascript:void(0)" onclick="markSingleAsRead(\'' + rowObject.id + '\')" style="color:#337ab7;">标记已读</a>';
                     }}
                 ]
             };

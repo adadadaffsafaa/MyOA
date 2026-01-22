@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Infrastructure.Extentions;
@@ -119,6 +120,50 @@ namespace JC.Core.Web.Controllers.Notifications
             }
 
             var result = await _notificationLogService.MarkAllAsReadAsync(userId);
+            return Json(new StatusDto { Success = result, Message = result ? "操作成功" : "操作失败" });
+        }
+
+        /// <summary>
+        /// 标记单条通知为已读
+        /// </summary>
+        [HttpPost]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> MarkAsRead(string logId)
+        {
+            var userId = User.Identity.GetLoginUserId();
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Json(new StatusDto { Success = false, Message = "用户未登录" });
+            }
+
+            if (string.IsNullOrWhiteSpace(logId))
+            {
+                return Json(new StatusDto { Success = false, Message = "通知ID不能为空" });
+            }
+
+            var result = await _notificationLogService.MarkAsReadAsync(logId, userId);
+            return Json(new StatusDto { Success = result, Message = result ? "操作成功" : "操作失败" });
+        }
+
+        /// <summary>
+        /// 批量标记通知为已读
+        /// </summary>
+        [HttpPost]
+        [IgnoreRightFilter]
+        public async Task<IActionResult> MarkBatchAsRead([FromBody] List<string> logIds)
+        {
+            var userId = User.Identity.GetLoginUserId();
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Json(new StatusDto { Success = false, Message = "用户未登录" });
+            }
+
+            if (logIds == null || logIds.Count == 0)
+            {
+                return Json(new StatusDto { Success = false, Message = "请至少选择一条通知" });
+            }
+
+            var result = await _notificationLogService.MarkBatchAsReadAsync(logIds, userId);
             return Json(new StatusDto { Success = result, Message = result ? "操作成功" : "操作失败" });
         }
     }

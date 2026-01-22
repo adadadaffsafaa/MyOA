@@ -47,6 +47,16 @@ namespace JC.Core.Interfaces.Notifications
         /// 根据日志ID更新通知日志状态为成功
         /// </summary>
         Task<bool> UpdateStatusToSuccessAsync(string logId);
+
+        /// <summary>
+        /// 标记单条通知为已读
+        /// </summary>
+        Task<bool> MarkAsReadAsync(string logId, string userId);
+
+        /// <summary>
+        /// 批量标记通知为已读
+        /// </summary>
+        Task<bool> MarkBatchAsReadAsync(List<string> logIds, string userId);
     }
 }
 
