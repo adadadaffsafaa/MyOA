@@ -296,7 +296,7 @@ namespace JC.Core.Services.AppServices.Approval
             ApprovalSectionDto approvalContent = BuildInstallWriteOffSection(installAccounts);
             dto.Sections = JsonConvert.SerializeObject(approvalContent);
             dto.CorrelationIdList = installAccounts.Select(x => x.Id).ToList();
-            dto.BackApi = "approval/workflow/installWrite";
+            dto.BackApi = "approval/workflow/installwrite";
             dto.ProcessDefinitionKey = "new_install_unpaid_writeoff";
             dto.BizType = "NEW_INSTALL_UNPAID_WRITEOFF";
             dto.BusinessKey = $"OA:NEW_INSTALL_UNPAID_WRITEOFF:{ Guid.NewGuid().ToString("N")}";
@@ -323,7 +323,7 @@ namespace JC.Core.Services.AppServices.Approval
             ApprovalSectionDto approvalContent = BuildProveWriteOffSection(gpsRenewalProves);
             dto.Sections = JsonConvert.SerializeObject(approvalContent);
             dto.CorrelationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
-            dto.BackApi = "approval/workflow/renewalProveWrite";
+            dto.BackApi = "approval/workflow/renewalprovewrite";
             dto.ProcessDefinitionKey = "renewal_prove_writeoff";
             dto.BizType = "RENEWAL_PROVE_WRITEOFF";
             dto.BusinessKey = $"OA:RENEWAL_PROVE_WRITEOFF:{ Guid.NewGuid().ToString("N")}";
@@ -352,7 +352,7 @@ namespace JC.Core.Services.AppServices.Approval
             ApprovalSectionProveUpdateMoneyDto approvalContent = BuildProveUpdateMoneySection(gpsRenewalProves, dto.Items);
             dto.Sections = JsonConvert.SerializeObject(approvalContent);
             dto.CorrelationIdList = gpsRenewalProves.Select(x => x.Id).ToList();
-            dto.BackApi = "approval/workflow/renewalProveUpdateMoney";
+            dto.BackApi = "approval/workflow/renewalproveupdatemoney";
             dto.ProcessDefinitionKey = "renewal_prove_update_money";
             dto.BizType = "RENEWAL_PROVE_UPDATE_MONEY";
             dto.BusinessKey = $"OA:RENEWAL_PROVE_UPDATE_MONEY:{ Guid.NewGuid().ToString("N")}";
