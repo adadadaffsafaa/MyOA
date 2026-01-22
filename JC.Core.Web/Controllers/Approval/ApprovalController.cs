@@ -273,7 +273,7 @@ namespace JC.Core.Web.Controllers.Approval
 
             var result = await _writeOffApprovalService.InstallWriteCallbackAsync(dto);
 
-            return Ok(new { ok = result.Success, eventId = dto.EventId });
+            return Ok(new { ok = result.Success, eventId = dto.EventId, message = result.Message });
         }
 
         [HttpPost("approval/workflow/renewalprovewrite")]
@@ -285,7 +285,7 @@ namespace JC.Core.Web.Controllers.Approval
 
             var result = await _writeOffApprovalService.RenewalProveWriteCallbackAsync(dto);
 
-            return Ok(new { ok = result.Success, eventId = dto.EventId });
+            return Ok(new { ok = result.Success, eventId = dto.EventId, message = result.Message });
         }
 
         [HttpPost("approval/workflow/renewalproveupdatemoney")]
@@ -297,7 +297,7 @@ namespace JC.Core.Web.Controllers.Approval
 
             var result = await _writeOffApprovalService.RenewalProveUpdateMoneyCallbackAsync(dto);
 
-            return Ok(new { ok = result.Success, eventId = dto.EventId });
+            return Ok(new { ok = result.Success, eventId = dto.EventId, message = result.Message });
         }
 
         /// <summary>
