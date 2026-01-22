@@ -299,7 +299,7 @@ namespace JC.Core.Services.AppServices.Approval
             dto.BackApi = "approval/workflow/installWrite";
             dto.ProcessDefinitionKey = "new_install_unpaid_writeoff";
             dto.BizType = "NEW_INSTALL_UNPAID_WRITROFF";
-            dto.BusinessKey = $"OA:NEW_INSTALL_UNPAID_WRITROFF:{ Guid.NewGuid().ToString("N")}";
+            dto.BusinessKey = $"OA:NEW_INSTALL_UNPAID_WRITEOFF:{ Guid.NewGuid().ToString("N")}";
             return await SubmitWriteOffAsync(dto);
         }
 

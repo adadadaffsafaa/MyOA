@@ -139,7 +139,7 @@ UpdateMoneyBase.prototype.submit = function (options) {
     var token = $('input[name="__RequestVerificationToken"]').val();
     var $btn = $(options.btnId); var originalHtml = $btn.html();
     $btn.attr("disabled", "disabled").html('<i class="fa fa-spinner fa-spin"></i> 提交中...');
-
+    var baseHrefUrl = this.hrefUrl;
     $.ajax({
         url: this.submitUrl,
         type: "POST",
@@ -167,7 +167,7 @@ UpdateMoneyBase.prototype.submit = function (options) {
                             console.log('关闭layer窗口失败:', e);
                         }
                     }
-                    window.location.href = this.hrefUrl;
+                    window.location.href = baseHrefUrl;
                 }, 800);
             } else {
                 layer.msg(res.message || '提交失败', { icon: 2 });

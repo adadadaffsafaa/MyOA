@@ -4,7 +4,7 @@
     window.__updateMoneyInstance = new UpdateMoneyBase({
         apiUrl: "/Approval/GetGpsRenewalProve",           // 下拉搜索完整数据
         submitUrl: "/Approval/SubmitGpsRenewalProveUpdateMoney",
-        hrefUrl: "/Approval/GpsRenewalProveWriteOffList",
+        hrefUrl: "/Approval/GpsRenewalProveUpdateMoneyList",
         selectId: "#ProveSelect",
         batchInputId: "#batchProveInput",
         tableId: "#selectedTable",
