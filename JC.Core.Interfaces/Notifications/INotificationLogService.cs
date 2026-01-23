@@ -57,6 +57,13 @@ namespace JC.Core.Interfaces.Notifications
         /// 批量标记通知为已读
         /// </summary>
         Task<bool> MarkBatchAsReadAsync(List<string> logIds, string userId);
+
+        /// <summary>
+        /// 获取指定用户待补偿的通知记录（队列中的消息）
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <returns>待补偿通知列表</returns>
+        Task<List<NotificationLogEntity>> GetPendingQueueByUserAsync(string userId);
     }
 }
 

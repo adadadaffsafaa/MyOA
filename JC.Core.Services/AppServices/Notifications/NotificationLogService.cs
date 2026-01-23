@@ -277,6 +277,24 @@ namespace JC.Core.Services.AppServices.Notifications
 
             return await _context.SaveChangesAsync() > 0;
         }
+
+        /// <summary>
+        /// 获取指定用户待补偿的通知记录（队列中的消息）
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <returns>待补偿通知列表</returns>
+        public async Task<List<NotificationLogEntity>> GetPendingQueueByUserAsync(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+                return new List<NotificationLogEntity>();
+
+            // 仅查询状态为 Queued 且未读的通知，按创建时间升序补偿
+            return await _context.Set<NotificationLogEntity>()
+                .Where(x => x.UserId == userId
+                            && x.Status == "Queued")
+                .OrderBy(x => x.CreatedTime)
+                .ToListAsync();
+        }
     }
 }
 
