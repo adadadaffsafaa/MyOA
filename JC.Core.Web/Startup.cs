@@ -21,6 +21,7 @@ using JC.Core.Interfaces.CarDataLibrary;
 using JC.Core.Interfaces.CKSIMInfo;
 using JC.Core.Interfaces.Customer;
 using JC.Core.Interfaces.DingTalkConfiguration;
+using JC.Core.Interfaces.DailySummary;
 using JC.Core.Interfaces.ExceptionHandling;
 using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Interfaces.Finance;
@@ -63,6 +64,7 @@ using JC.Core.Services.AppServices.CarDataLibrary;
 using JC.Core.Services.AppServices.CKSIMInfo;
 using JC.Core.Services.AppServices.Customer;
 using JC.Core.Services.AppServices.DingTalkConfiguration;
+using JC.Core.Services.AppServices.DailySummary;
 using JC.Core.Services.AppServices.ExitWebTask;
 using JC.Core.Services.AppServices.Finance;
 using JC.Core.Services.AppServices.Finance.FinancialVehicleManagement;
@@ -811,6 +813,9 @@ namespace JC.Core.Web
             //钉钉角色授权
             services.AddScoped<IDingTalkRolesMenusService, DingTalkRolesMenusService>();
 
+            //每日汇总服务
+            services.AddScoped<IDailySummaryService, DailySummaryService>();
+
             //退网任务
             services.AddScoped<IExitWebTaskService, ExitWebTaskService>();
 
@@ -1029,6 +1034,7 @@ namespace JC.Core.Web
             RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStorageDefaultersDataAnalyseAsync(), "0 30 2 * * ?", TimeZoneInfo.Local); //每天的2点30都执行一次(定时存储欠款数据)
             RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 50 2 * * ?", TimeZoneInfo.Local); //每天的2点50都执行一次(定时存储回款数据)
             RecurringJob.AddOrUpdate<ISysService>(a => a.GetTerminalsAlarmTypeCountAsync(), "0 0 1 1 * ?", TimeZoneInfo.Local); //每月1日1点执行定时获取超速,疲劳驾驶
+            RecurringJob.AddOrUpdate<IDailySummaryService>(a => a.SendYesterdaySummaryAsync(), "0 45 7 * * ? ", TimeZoneInfo.Local); //每天7点45分执行发送昨天的汇总消息
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJData(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatab(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatac(), "0 */30 * * * ?");

@@ -12,6 +12,7 @@ using JC.Core.Interfaces.CKSIMInfo;
 using JC.Core.Interfaces.Install;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Interfaces.Sys;
+using JC.Core.Interfaces.DailySummary;
 using JC.Core.Models;
 using JC.Core.Models.CKSIMInfo;
 using JC.Core.Models.Filters;
@@ -50,6 +51,7 @@ namespace JC.Core.Web.Controllers.Api
         private readonly IUserService _userService;
         private readonly IDingTalkService _dingTalkService;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly IDailySummaryService _dailySummaryService;
         private readonly DingTalkSetting _dingTalkSetting;
 
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
@@ -66,7 +68,8 @@ namespace JC.Core.Web.Controllers.Api
             ITypeService _TypeSvc, 
             ITypeGroupService _TypeGroupSvc, 
             IUserService userService,
-            INotificationConfigService notificationConfigService, 
+            INotificationConfigService notificationConfigService,
+            IDailySummaryService dailySummaryService,
             IOptionsSnapshot<DingTalkSetting> opt)
         {
             _dingTalkService = dingTalkService;
@@ -81,6 +84,7 @@ namespace JC.Core.Web.Controllers.Api
             _TypeGroupService = _TypeGroupSvc;
             _userService = userService;
             _notificationConfigService = notificationConfigService;
+            _dailySummaryService = dailySummaryService;
             _dingTalkSetting = opt.Value;
 
         }
@@ -1537,6 +1541,7 @@ namespace JC.Core.Web.Controllers.Api
             var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == Entity_CKSIMInfo.InstallID);
             EntityInstall.InstalledQuantity += 1;
 
+            // 将安装完成记录添加到每日汇总，不再立即发送消息
             bool hasSent = await _context.DingTalkNotice.AnyAsync(x => x.AssociationId == Entity_CKSIMInfo.Id && x.Type == 0);
             if (!hasSent)
             {
@@ -1545,49 +1550,18 @@ namespace JC.Core.Web.Controllers.Api
                     var users = await _context.Users.FirstOrDefaultAsync(x => EntityInstall.Bussiness.Equals(x.RealName));
                     if (users != null)
                     {
-                        if (users.DUserId.IsNotBlank())
-                        {
-                            var token = _dingTalkService.GetDingTalkAccessToken();
-                            string agentId = _dingTalkSetting.AgentId;
-                            string content = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, false);
-
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, users.RealName, users.Id, users.DUserId, Entity_CKSIMInfo.Id, 0, content, "车辆安装完成提醒", true);
-
-                            string content1 = BuildInstallFinishedContent(EntityInstall, Entity_CKSIMInfo, true);
-
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "王慧英", "fe73d26053bf45f79806f70570ab3b83", "manager7590", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
-
-                            await _dingTalkService.SendWorkNoticeAsync(token, agentId, "董翠环", "eed5db992f984ec4bada1f5a850af914", "024165024433613682", Entity_CKSIMInfo.Id, 0, content1, "车辆维护完成提醒", true);
-                        }
-
-                        string notificationType = "InstallComplete";
-                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
-
-                        if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
-                        {
-                            await _notificationConfigService.SendNotificationError(config, notificationType);
-                        }
-                        else
-                        {
-                            var message = config.MessageTemplate?
-                                        .Replace("{Costomerunit}", EntityInstall.Costomerunit ?? "")
-                                        .Replace("{CarNum}", Entity_CKSIMInfo.CarNum ?? "")
-                                        .Replace("{EquipmentID}", Entity_CKSIMInfo.EquipmentID ?? "")
-                                        .Replace("{XMPerson}", Entity_CKSIMInfo.XMPerson ?? "")
-                                        .Replace("{JFCompleteTime}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-
-                            var message1 = $"所属业务员：{users?.RealName ?? ""}\n" +
-                                    config.MessageTemplate?
-                                    .Replace("{Bussiness}", EntityInstall.Bussiness ?? "")
-                                    .Replace("{Costomerunit}", EntityInstall.Costomerunit ?? "")
-                                    .Replace("{CarNum}", Entity_CKSIMInfo.CarNum ?? "")
-                                    .Replace("{EquipmentID}", Entity_CKSIMInfo.EquipmentID ?? "")
-                                    .Replace("{XMPerson}", Entity_CKSIMInfo.XMPerson ?? "")
-                                    .Replace("{JFCompleteTime}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-                            await _notificationConfigService.SendNotificationToUserAsync(config, message, users.RealName, users.Id);
-                            await _notificationConfigService.SendNotificationToUserAsync(config, message1, "董翠环", "eed5db992f984ec4bada1f5a850af914");
-                            await _notificationConfigService.SendNotificationToUserAsync(config, message1, "王慧英", "fe73d26053bf45f79806f70570ab3b83");
-                        }
+                        // 添加到每日汇总
+                        await _dailySummaryService.AddInstallRecordAsync(
+                            users.RealName,
+                            users.Id,
+                            users.DUserId ?? "",
+                            Entity_CKSIMInfo.CarNum ?? "",
+                            Entity_CKSIMInfo.EquipmentID ?? "",
+                            EntityInstall.Costomerunit ?? "",
+                            Entity_CKSIMInfo.XMPerson ?? "",
+                            BuildDeviceAndAccessoriesText(Entity_CKSIMInfo),
+                            DateTime.Now
+                        );
                     }
                 }
             }
@@ -2506,6 +2480,14 @@ namespace JC.Core.Web.Controllers.Api
                     sb.AppendLine($"存储配件：\n{sim.CameraAccessories}");
                 }
             }
+        }
+
+        private static string BuildDeviceAndAccessoriesText(CKSIMInfoEntity sim)
+        {
+            if (sim == null) return string.Empty;
+            var sb = new StringBuilder();
+            AppendDeviceAndAccessories(sb, sim);
+            return sb.ToString().Trim();
         }
 
         /// <summary>

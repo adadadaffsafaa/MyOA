@@ -21,6 +21,7 @@ using JC.Core.Services.AppServices.Keycloak;
 using JC.Core.Services.AppServices.Workflow;
 using log4net;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 
 namespace JC.Core.Services.AppServices.Approval
@@ -32,16 +33,18 @@ namespace JC.Core.Services.AppServices.Approval
         private readonly ICurrentUser _currentUser;
         private readonly WorkflowGatewayClient _workflowClient;
         private readonly IDingTalkService _dingTalkService;
+        private readonly DingTalkSetting _dingTalkSetting;
         private readonly ILog _log = LogManager.GetLogger(Constants.Log4net.RepositoryName, typeof(WriteOffApprovalService));
         StatusDto Fail(string message) => new StatusDto { Success = false, Message = message };
 
-        public WriteOffApprovalService(MySQLContext context, GatewayApiClient gateway, ICurrentUser currentUser, WorkflowGatewayClient workflowClient, IDingTalkService dingTalkService)
+        public WriteOffApprovalService(MySQLContext context, GatewayApiClient gateway, ICurrentUser currentUser, WorkflowGatewayClient workflowClient, IDingTalkService dingTalkService, IOptionsSnapshot<DingTalkSetting> opt)
         {
             _context = context;
             _gateway = gateway;
             _currentUser = currentUser;
             _workflowClient = workflowClient;
             _dingTalkService = dingTalkService;
+            _dingTalkSetting = opt.Value;
         }
 
         public async Task<List<WriteOffApprovalCarOptionDto>> GetAvailableInstallAccountsAsync(string keyword, string[] businessIdArray)
@@ -742,7 +745,7 @@ namespace JC.Core.Services.AppServices.Approval
                 return;
 
             var token = _dingTalkService.GetDingTalkAccessToken();
-            var agentId = Appsettings.app(new[] { "DingTalkSetting", "AgentId" }).ObjToString();
+            var agentId = _dingTalkSetting.AgentId;
 
             var content =
                 $"**{title}！**\n\n" +

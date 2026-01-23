@@ -100,6 +100,26 @@
             XPage.Search(json);
         }
 
+        function showContentDetail(id, content) {
+            // 恢复转义的换行符
+            var decodedContent = content.replace(/\\n/g, '\n').replace(/\\r/g, '\r');
+            // 合并多个连续的换行符为最多一个（减少间隔）
+            decodedContent = decodedContent.replace(/\n{2,}/g, '\n');
+            // 转义 HTML 特殊字符
+            decodedContent = decodedContent.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            // 将换行符转换为 <br>
+            decodedContent = decodedContent.replace(/\n/g, '<br>');
+            
+            parent.layer.open({
+                type: 1,
+                title: '通知详情',
+                shadeClose: true,
+                shade: 0.3,
+                area: ['800px', '600px'],
+                content: '<div style="padding: 20px; line-height: 1.5; word-wrap: break-word; font-size: 14px;">' + decodedContent + '</div>'
+            });
+        }
+
         $(document).ready(function () {
             var config = {
                 title: '列表',
@@ -114,7 +134,15 @@
                     { name: 'userRealName', index: 'userRealName', width: 100 },
                     { name: 'notificationType', index: 'notificationType', width: 220 },
                     { name: 'title', index: 'title', width: 250 },
-                    { name: 'content', index: 'content', width: 300 },
+                    { name: 'content', index: 'content', width: 300, formatter: function(cellvalue, options, rowObject) {
+                        if (rowObject.notificationType === 'DailySummary') {
+                            var content = cellvalue || '';
+                            // 转义单引号和反斜杠，避免 JavaScript 错误
+                            content = content.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r');
+                            return '<a href="javascript:void(0)" onclick="showContentDetail(\'' + rowObject.id + '\', \'' + content + '\')" style="color:#337ab7;">查看详情</a>';
+                        }
+                        return cellvalue || '';
+                    }},
                     { name: 'status', index: 'status', width: 80, formatter: function(cellvalue) {
                         if (cellvalue === 'Success') return '<span style="color:green;">成功</span>';
                         if (cellvalue === 'Queued') return '<span style="color:orange;">队列中</span>';

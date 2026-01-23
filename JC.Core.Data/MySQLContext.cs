@@ -36,6 +36,7 @@ using JC.Core.Data.Entity.Customer;
 using JC.Core.Data.Entity.OneStop;
 using JC.Core.Data.Entity.TechnicalServiceCommission;
 using JC.Core.Data.Entity.DingTalkConfiguration;
+using JC.Core.Data.Entity.DailySummary;
 using JC.Core.Data.Entity.Prove;
 using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
 using System.Text.RegularExpressions;
@@ -929,6 +930,11 @@ namespace JC.Core.Data
         /// 实体类--钉钉通知
         /// </summary>
         public DbSet<DingTalkNoticeEntity> DingTalkNotice { get; set; }
+
+        /// <summary>
+        /// 实体类--每日汇总
+        /// </summary>
+        public DbSet<DailySummaryEntity> DailySummary { get; set; }
 
         /// <summary>
         /// 实体类--设备信息绑定
