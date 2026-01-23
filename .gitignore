@@ -352,3 +352,4 @@ healthchecksdb
 /JC.Core.Web/wwwroot/js/menu.min.js
 /JC.Core.Web/wwwroot/js/page/Finance/BasicInformationIndex.min.js
 /JC.Core.Web/wwwroot/js/page/Finance/InstallAccountIndex.min.js
+/JC.Core.Web/appsettings.json
