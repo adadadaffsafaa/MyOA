@@ -1646,8 +1646,12 @@ namespace JC.Core.Services.AppServices.Prove
                             string content =
                                 $"{dingContentTitle}\n\n" +
                                 $"证明编号：{proveNumbers}\n\n" +
-                                $"车牌号：{carNums}\n\n" +
-                                $"原因：{filters.FreightHandleRemarks}。";
+                                $"车牌号：{carNums}";
+                                
+                            if (isLackMaterial)
+                            {
+                                content = content + $"\n\n原因：{filters.FreightHandleRemarks}。";
+                            }
 
                             await _dingTalkService.SendWorkNoticeAsync(
                                 token,
