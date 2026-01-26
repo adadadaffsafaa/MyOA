@@ -88,12 +88,11 @@ namespace JC.Core.Services.AppServices.Notifications
                 }
                 else
                 {
-                    // 用户不在线，加入待补偿队列
-                    _connectionManager.EnqueuePending(userId, notification);
-                    _log.Warn($"用户不在线，已加入待补偿队列 - 用户ID: {userId}, 标题: {title}, LogId: {logId}");
-                    // 视为发送请求成功，但 UserConnected = false
+                    // 用户不在线，不再依赖内存待补偿队列，改由 NotificationLog 记录并在用户下次上线时从数据库补偿
+                    _log.Warn($"用户不在线，通知将通过 NotificationLog 记录为队列状态，待用户下次上线时补偿推送 - 用户ID: {userId}, 标题: {title}, LogId: {logId}");
+                    // 视为发送请求成功，但 UserConnected = false（由上层根据该标记写入 Status = Queued）
                     var result = NotificationResult.CreateSuccess(false);
-                    result.ErrorMessage = "用户当前不在线，通知已加入待补偿队列";
+                    result.ErrorMessage = "用户当前不在线，通知已记录为待补偿状态";
                     return result;
                 }
             }

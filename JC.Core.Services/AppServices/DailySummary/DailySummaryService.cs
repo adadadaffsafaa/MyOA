@@ -260,8 +260,7 @@ namespace JC.Core.Services.AppServices.DailySummary
 
                         // 同步发送系统通知给管理员（王慧英、董翠环）
                         var adminMessage = $"所属业务员：{summary.BussinessName ?? ""}\n\n" + message;
-                        config.Title = summary.BussinessName ?? "" + (config.Title ?? string.Empty)
-                            .Replace("{SummaryDate}", summaryDate.ToString("yyyy-MM-dd")); 
+                        config.Title = summary.BussinessName + (config.Title ?? string.Empty).Replace("{SummaryDate}", summaryDate.ToString("yyyy-MM-dd")); 
                         await _notificationConfigService.SendNotificationToUserAsync(config, adminMessage, AdminName1, AdminId1);
                         await _notificationConfigService.SendNotificationToUserAsync(config, adminMessage, AdminName2, AdminId2);
                     }

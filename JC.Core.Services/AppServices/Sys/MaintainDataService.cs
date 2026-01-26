@@ -1817,26 +1817,22 @@ namespace JC.CoreServices.AppServices
             {
                 Entity_MaintainData.IsOver = dto.IsOver;//技术是否完成
 
-                var dingTalkNotice = await _context.DingTalkNotice.FirstOrDefaultAsync(x => x.AssociationId == Entity_MaintainData.Id && x.Type == 1);
-                if (dingTalkNotice == null)
+                var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum == Entity_MaintainData.CarNum && x.UseState == "在网");
+                if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
                 {
-                    var basicInformation = await _context.BasicInformation.FirstOrDefaultAsync(x => !x.IsDeleted && x.CarNum == Entity_MaintainData.CarNum && x.UseState == "在网");
-                    if (basicInformation != null && basicInformation.BelongingBusinessId.IsNotBlank())
+                    var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
+                    if (users != null)
                     {
-                        var users = await _context.Users.FirstOrDefaultAsync(x => basicInformation.BelongingBusinessId == x.Id);
-                        if (users != null)
-                        {
-                            // 将维护完成记录添加到每日汇总，不再立即发送消息
-                            await _dailySummaryService.AddMaintainRecordAsync(
-                                users.RealName,
-                                users.Id,
-                                users.DUserId ?? "",
-                                Entity_MaintainData.CarNum ?? "",
-                                Entity_MaintainData.CostomerName ?? "",
-                                Entity_MaintainData.AbnormalType ?? "",
-                                DateTime.Now
-                            );
-                        }
+                        // 将维护完成记录添加到每日汇总，不再立即发送消息
+                        await _dailySummaryService.AddMaintainRecordAsync(
+                            users.RealName,
+                            users.Id,
+                            users.DUserId ?? "",
+                            Entity_MaintainData.CarNum ?? "",
+                            Entity_MaintainData.CostomerName ?? "",
+                            Entity_MaintainData.AbnormalType ?? "",
+                            DateTime.Now
+                        );
                     }
                 }
             }
