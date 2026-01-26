@@ -798,7 +798,7 @@ $(document).ready(function () {
             {
                 name: 'serveValidLastDate',
                 index: 'serveValidLastDate',
-                width: 100,
+                width: 130,
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('ServeValidLastDate')
