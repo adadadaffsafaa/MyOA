@@ -1541,28 +1541,23 @@ namespace JC.Core.Web.Controllers.Api
             var EntityInstall = await _context.Install.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == Entity_CKSIMInfo.InstallID);
             EntityInstall.InstalledQuantity += 1;
 
-            // 将安装完成记录添加到每日汇总，不再立即发送消息
-            bool hasSent = await _context.DingTalkNotice.AnyAsync(x => x.AssociationId == Entity_CKSIMInfo.Id && x.Type == 0);
-            if (!hasSent)
+            if (EntityInstall != null && EntityInstall.Bussiness.IsNotBlank())
             {
-                if (EntityInstall != null && EntityInstall.Bussiness.IsNotBlank())
+                var users = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && EntityInstall.Bussiness.Equals(x.RealName));
+                if (users != null)
                 {
-                    var users = await _context.Users.FirstOrDefaultAsync(x => EntityInstall.Bussiness.Equals(x.RealName));
-                    if (users != null)
-                    {
-                        // 添加到每日汇总
-                        await _dailySummaryService.AddInstallRecordAsync(
-                            users.RealName,
-                            users.Id,
-                            users.DUserId ?? "",
-                            Entity_CKSIMInfo.CarNum ?? "",
-                            Entity_CKSIMInfo.EquipmentID ?? "",
-                            EntityInstall.Costomerunit ?? "",
-                            Entity_CKSIMInfo.XMPerson ?? "",
-                            BuildDeviceAndAccessoriesText(Entity_CKSIMInfo),
-                            DateTime.Now
-                        );
-                    }
+                    // 添加到每日汇总
+                    await _dailySummaryService.AddInstallRecordAsync(
+                        users.RealName,
+                        users.Id,
+                        users.DUserId ?? "",
+                        Entity_CKSIMInfo.CarNum ?? "",
+                        Entity_CKSIMInfo.EquipmentID ?? "",
+                        EntityInstall.Costomerunit ?? "",
+                        Entity_CKSIMInfo.XMPerson ?? "",
+                        BuildDeviceAndAccessoriesText(Entity_CKSIMInfo),
+                        DateTime.Now
+                    );
                 }
             }
 
