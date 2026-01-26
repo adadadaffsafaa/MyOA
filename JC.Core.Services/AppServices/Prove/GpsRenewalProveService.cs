@@ -226,7 +226,7 @@ namespace JC.Core.Services.AppServices.Prove
             var idArray = queryList.Select(x => x.Id).ToArray();
             var carNumArray = queryList.Select(x => x.CarNum).ToArray();
 
-            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && x.GeneratedState == "待生成" && idArray.Contains(x.BasicInformationId)).ToListAsync();
+            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && idArray.Contains(x.BasicInformationId)).ToListAsync();
 
 
             CXCarFilter cXCarFilter = new();
@@ -239,16 +239,15 @@ namespace JC.Core.Services.AppServices.Prove
 
             foreach (var item in queryList)
             {
-                var queryGpsRenewalProve = queryGpsRenewalProveList.FirstOrDefault(x => x.BasicInformationId == item.Id);
+                var proves = queryGpsRenewalProveList
+                            .Where(x => x.BasicInformationId == item.Id)
+                            .OrderByDescending(x => x.ServeValidLastDate)
+                            .ToList();
+                var latestProve = proves.FirstOrDefault();
+                var waitGenerateProve = proves.FirstOrDefault(x => x.GeneratedState == "待生成");
 
-                var waitDisposeProve = "否";
-
-                if (queryGpsRenewalProve != null)
-                {
-                    waitDisposeProve = "是";
-                }
-
-                item.WaitDisposeProve = waitDisposeProve;
+                item.WaitDisposeProve = waitGenerateProve == null ? "否" : "是";
+                item.ServeValidLastDate = latestProve?.ServeValidLastDate;
 
                 if (carAbnormalDtoList != null)
                 {

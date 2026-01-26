@@ -129,7 +129,7 @@ $(document).ready(function () {
         autoScroll: false,
         frozen: true,
         url: '/GpsRenewalProve/GetBasicInformation',
-        colNames: ['是否已下单', '客户单位名称', '车牌号', '车载号', '异常时间', '车类型', '设备名称', '所属业务员', '下次缴费时间', '安装业务员', '安装日期', '使用状态'],
+        colNames: ['是否已下单', '客户单位名称', '车牌号', '车载号', '异常时间', '车类型', '设备名称', '所属业务员', '下次缴费时间', '证明最后服务时间', '安装业务员', '安装日期', '使用状态'],
         colModel: [
             { name: 'waitDisposeProve', index: 'waitDisposeProve', width: 100, hidden: common.fieldVisible('WaitDisposeProve') },
             { name: 'costomerUnit', index: 'costomerUnit', width: 200, hidden: common.fieldVisible('CostomerUnit') },
@@ -146,6 +146,14 @@ $(document).ready(function () {
                 formatter: "date",
                 formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
                 hidden: common.fieldVisible('NextTimePayDate')
+            },
+            {
+                name: 'serveValidLastDate',
+                index: 'serveValidLastDate',
+                width: 130,
+                formatter: "date",
+                formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' },
+                hidden: common.fieldVisible('ServeValidLastDate')
             },
             { name: 'business', index: 'business', width: 100, hidden: common.fieldVisible('Business') },
             {

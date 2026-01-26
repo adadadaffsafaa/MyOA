@@ -991,6 +991,17 @@ namespace JC.Core.Services.AppServices
                 records = selectList.Count;
             }
 
+            var querIdList = querySelectList.Select(x => x.Id).ToList();
+            var gpsRenewalProveList = await _context.GpsRenewalProve.Where(x => querIdList.Contains(x.BasicInformationId) && !x.IsInvalidated).ToListAsync();
+            foreach(var item in querySelectList)
+            {
+                var gpsRenewalProve = gpsRenewalProveList.Where(x => x.BasicInformationId == item.Id).OrderByDescending(x => x.ServeValidLastDate).FirstOrDefault();
+                if(gpsRenewalProve != null)
+                {
+                    item.ServeValidLastDate = gpsRenewalProve.ServeValidLastDate;
+                }
+            }
+
             return new PagedResult<BasicInformationDto>
             {
                 rows = querySelectList,
