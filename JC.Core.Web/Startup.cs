@@ -20,8 +20,8 @@ using JC.Core.Interfaces.Approval;
 using JC.Core.Interfaces.CarDataLibrary;
 using JC.Core.Interfaces.CKSIMInfo;
 using JC.Core.Interfaces.Customer;
-using JC.Core.Interfaces.DingTalkConfiguration;
 using JC.Core.Interfaces.DailySummary;
+using JC.Core.Interfaces.DingTalkConfiguration;
 using JC.Core.Interfaces.ExceptionHandling;
 using JC.Core.Interfaces.ExitWebTask;
 using JC.Core.Interfaces.Finance;
@@ -47,6 +47,7 @@ using JC.Core.Interfaces.YjCar;
 using JC.Core.Interfaces.YJData;
 using JC.Core.Models;
 using JC.Core.Models.BasicData;
+using JC.Core.Models.Sso;
 using JC.Core.Models.Workflow;
 using JC.Core.Services.AppServices;
 using JC.Core.Services.AppServices.Api.ChangeTask;
@@ -63,8 +64,8 @@ using JC.Core.Services.AppServices.Approval;
 using JC.Core.Services.AppServices.CarDataLibrary;
 using JC.Core.Services.AppServices.CKSIMInfo;
 using JC.Core.Services.AppServices.Customer;
-using JC.Core.Services.AppServices.DingTalkConfiguration;
 using JC.Core.Services.AppServices.DailySummary;
+using JC.Core.Services.AppServices.DingTalkConfiguration;
 using JC.Core.Services.AppServices.ExitWebTask;
 using JC.Core.Services.AppServices.Finance;
 using JC.Core.Services.AppServices.Finance.FinancialVehicleManagement;
@@ -121,6 +122,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Reflection;
+using System.Runtime.Intrinsics.X86;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Principal;
@@ -157,6 +159,25 @@ namespace JC.Core.Web
             services.AddSession();//使用Session
             services.AddSignalR();//使用 SignalR
             services.Configure<GatewayOptions>(Configuration.GetSection("Gateway"));
+            services.Configure<SsoOptions>(Configuration.GetSection("Sso"));
+            Console.WriteLine($"[CFG] json Sso:GatewayBaseUrl = '{Configuration["Sso:GatewayBaseUrl"] ?? "<null>"}'");
+            Console.WriteLine($"[ENV] Sso__GatewayBaseUrl = '{Environment.GetEnvironmentVariable("Sso__GatewayBaseUrl") ?? "<null>"}'");
+
+            services.AddHttpClient("SsoGateway", (sp, http) =>
+            {
+                var opt = sp.GetRequiredService<IOptions<SsoOptions>>().Value;
+
+                var baseUrl = (opt.GatewayBaseUrl ?? "").Trim();
+                if (string.IsNullOrWhiteSpace(baseUrl))
+                    throw new InvalidOperationException("配置缺失：Sso:GatewayBaseUrl 不能为空（必须是 http(s)://...）");
+
+                if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ||
+                    (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                    throw new InvalidOperationException($"配置错误：Sso:GatewayBaseUrl='{baseUrl}' 不是合法绝对地址（必须以 http:// 或 https:// 开头）");
+
+                http.BaseAddress = new Uri(uri.ToString().TrimEnd('/') + "/");
+                http.Timeout = TimeSpan.FromSeconds(10);
+            });
             services.AddAuthentication(options =>
             {
                 // 本地会话仍用 Cookie
@@ -193,9 +214,40 @@ namespace JC.Core.Web
                 o.Cookie.Name = ".JC.CoreIdentity";
                 o.Cookie.HttpOnly = true;
                 o.Cookie.Path = "/";
-                o.ExpireTimeSpan = TimeSpan.FromDays(7);
-                o.LoginPath = "/Home/Login";
+                o.ExpireTimeSpan = TimeSpan.FromHours(8);
+                o.SlidingExpiration = false;
+                o.LoginPath = "/sso/qr";
                 o.LogoutPath = "/Home/Logout";
+
+                o.Events = new CookieAuthenticationEvents
+                {
+                    OnRedirectToLogin = ctx =>
+                    {
+                        if (IsApiRequest(ctx.Request))
+                        {
+                            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                            return Task.CompletedTask;
+                        }
+
+                        var returnUrl = ctx.Request.PathBase + ctx.Request.Path + ctx.Request.QueryString;
+                        var url = "/sso/qr?returnUrl=" + Uri.EscapeDataString(returnUrl);
+                        ctx.Response.Redirect(url);
+                        return Task.CompletedTask;
+                    },
+
+                    OnRedirectToAccessDenied = ctx =>
+                    {
+                        if (IsApiRequest(ctx.Request))
+                        {
+                            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                            return Task.CompletedTask;
+                        }
+
+                        // 你也可以跳到 OA 自己的无权限页
+                        ctx.Response.Redirect("/Home/NoPermission");
+                        return Task.CompletedTask;
+                    }
+                };
             })
             .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
             {
@@ -447,6 +499,7 @@ namespace JC.Core.Web
 
                         // 可选：持久化
                         ctx.Properties.IsPersistent = true;
+                        ctx.Properties.ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8);
 
                         // 记录最后登录等
                         await bindingService.TouchLoginAsync(binding.Id);
@@ -948,6 +1001,26 @@ namespace JC.Core.Web
             services.AddScoped<ICurrentUser, CurrentUser>();
 
 
+        }
+
+        static bool IsApiRequest(HttpRequest req)
+        {
+            var path = req.Path.Value ?? "";
+            if (path.StartsWith("/api", StringComparison.OrdinalIgnoreCase)) return true;
+
+            // SignalR / 你的一些回调也不适合 302
+            if (path.StartsWith("/notificationHub", StringComparison.OrdinalIgnoreCase)) return true;
+
+            var accept = req.Headers["Accept"].ToString();
+            if (!string.IsNullOrWhiteSpace(accept) &&
+                accept.Contains("application/json", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            var xrw = req.Headers["X-Requested-With"].ToString();
+            if (string.Equals(xrw, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return false;
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

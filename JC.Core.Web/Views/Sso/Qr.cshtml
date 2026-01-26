@@ -1,0 +1,163 @@
+﻿@{
+    Layout = null;
+    var returnUrl = (string)(ViewData["ReturnUrl"] ?? "/");
+}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>扫码登录</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: #111b2e;
+            --text: #e6eefc;
+            --muted: #9bb0d1;
+            --line: rgba(255,255,255,.10);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(1200px 800px at 20% 10%, #1a2a52 0%, var(--bg) 55%, #070b14 100%);
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .card {
+            width: min(420px, 100%);
+            background: rgba(17,27,46,.92);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.45);
+            padding: 18px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 18px;
+            margin: 0 0 6px 0;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .qrwrap {
+            margin: 14px 0 10px 0;
+            background: #fff;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #qrcode {
+            width: 260px;
+            height: 260px;
+        }
+        @@media (max-width:360px) {
+            #qrcode
+
+        {
+            width: 220px;
+            height: 220px;
+        }
+
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+            .btn.primary {
+                background: rgba(88,151,255,.18);
+                border-color: rgba(88,151,255,.35);
+            }
+
+        .status {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--muted);
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>扫码登录</h1>
+        <div class="muted">请使用微信扫一扫完成登录，成功后会自动进入系统。</div>
+        <div class="qrwrap"><div id="qrcode"></div></div>
+        <div class="status" id="status">正在生成二维码…</div>
+        <div class="row">
+            <button class="btn primary" id="btnRefresh">刷新二维码</button>
+            <button class="btn" onclick="location.href='@returnUrl'">返回</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        (function(){
+          const returnUrl = "@returnUrl".replace(/&amp;/g, "&");
+          const box = document.getElementById("qrcode");
+          const statusEl = document.getElementById("status");
+          const btnRefresh = document.getElementById("btnRefresh");
+          let qrId = null;
+          let timer = null;
+
+          function setStatus(t){ statusEl.textContent = t; }
+          function clear(){ box.innerHTML=""; if(timer) clearInterval(timer); timer=null; qrId=null; }
+
+          async function init(){
+            clear();
+            setStatus("正在生成二维码…");
+            const r = await fetch("/sso/qr/init?returnUrl=" + encodeURIComponent(returnUrl), { credentials:"same-origin" });
+            if(!r.ok){ setStatus("初始化失败，请刷新重试"); return; }
+            const data = await r.json();
+            qrId = data.qrId;
+
+            new QRCode(box, { text: data.text, width: box.clientWidth, height: box.clientHeight, correctLevel: QRCode.CorrectLevel.M });
+            setStatus("请使用微信扫码");
+            timer = setInterval(poll, 1000);
+          }
+
+          async function poll(){
+            if(!qrId) return;
+            const r = await fetch("/sso/qr/poll?qrId=" + encodeURIComponent(qrId), { credentials:"same-origin" });
+            if(!r.ok) return;
+            const data = await r.json();
+            if(data.status === "pending") return;
+            if(data.status === "expired"){ setStatus("二维码已过期，请点击刷新"); clearInterval(timer); timer=null; return; }
+            if(data.status === "confirmed" && data.otc){
+              setStatus("已确认，正在登录…");
+              clearInterval(timer); timer=null;
+              location.replace("/sso/exchange?otc=" + encodeURIComponent(data.otc) + "&returnUrl=" + encodeURIComponent(returnUrl));
+            }
+          }
+
+          btnRefresh.addEventListener("click", init);
+          init();
+        })();
+    </script>
+</body>
+</html>
