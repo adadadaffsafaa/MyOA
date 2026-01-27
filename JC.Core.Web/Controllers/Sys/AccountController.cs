@@ -103,9 +103,9 @@ namespace JC.Core.Web.Controllers.Sys
 
             // 用你 OA 期望的Claims 签入本地 Cookie（与你的 IdentityExtention / RightFilter 对齐）
             var identity = new ClaimsIdentity(CookieAuthenticationDefaults.AuthenticationScheme);
-            identity.AddClaim(new Claim(ClaimTypes.Name, loginDto.User.LoginName));
+            identity.AddClaim(new Claim(ClaimTypes.Name, loginDto.User.RealName));
             identity.AddClaim(new Claim("LoginUserId", loginDto.User.Id.ToString()));
-            identity.AddClaim(new Claim("UserName", loginDto.User.LoginName ?? ""));
+            identity.AddClaim(new Claim("UserName", loginDto.User.RealName ?? ""));
             identity.AddClaim(new Claim("OrgId", loginDto.User.DepartmentName?.ToString() ?? ""));
             identity.AddClaim(new Claim("OrgName", loginDto.User.DepartmentName ?? ""));
 

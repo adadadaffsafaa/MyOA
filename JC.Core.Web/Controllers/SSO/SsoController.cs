@@ -241,7 +241,7 @@ namespace JC.Core.Web.Controllers.SSO
                 ClaimTypes.Name,
                 ClaimTypes.Role);
 
-            identity.AddClaim(new Claim(ClaimTypes.Name, localUser.LoginName));
+            identity.AddClaim(new Claim(ClaimTypes.Name, localUser.RealName));
             identity.AddClaim(new Claim("sub", sub)); // 保留 keycloak_user_id
 
             identity.AddClaim(new Claim("LoginUserId", localUser.Id));               // ★ RightFilter 必需
