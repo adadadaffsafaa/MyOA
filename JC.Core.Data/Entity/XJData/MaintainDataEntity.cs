@@ -148,6 +148,12 @@ namespace JC.Core.Data.Entity.XJData
         public string AbnormalType { get; set; }
 
         /// <summary>
+        /// 维护单类型
+        /// </summary>
+        [Description("维护单类型")]
+        public string MaintainType { get; set; }
+
+        /// <summary>
         /// 异常时间
         /// </summary>
         [Description("异常时间")]
@@ -230,6 +236,24 @@ namespace JC.Core.Data.Entity.XJData
         /// </summary>
         [Description("是否结单")]
         public string ISNYStatement { get; set; }
+
+        /// <summary>
+        /// 是否异常结单
+        /// </summary>
+        [Description("是否异常结单")]
+        public string AbnormalISNYStatement { get; set; }
+
+        /// <summary>
+        /// 异常结单人
+        /// </summary>
+        [Description("异常结单人")]
+        public string AbnormalISNYStatementName { get; set; }
+
+        /// <summary>
+        /// 异常结单时间
+        /// </summary>
+        [Description("异常结单时间")]
+        public DateTime? AbnormalISNYStatementTime { get; set; }
 
         /// <summary>
         /// 技术建议

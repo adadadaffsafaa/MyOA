@@ -173,5 +173,8 @@ namespace JC.CoreInterfaces
 
         Task<PagedResult<DataLogItemDto>> SearchAsync_DataLogItem(string id, DataLogFilters filters);
 
+        Task<StatusDto> AbnormalISNYStatementAsync(string id, string userName);
+
+
     }
 }

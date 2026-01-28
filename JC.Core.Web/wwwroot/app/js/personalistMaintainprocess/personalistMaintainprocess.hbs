@@ -19,6 +19,15 @@
                 </li>
                 <li class="item-content item-input">
                     <div class="item-inner">
+                        <div class="item-title item-label">维护单类型</div>
+                        <div class="item-input-wrap">
+                            <input readonly="readonly" type="text" id="MaintainType" name="MaintainType" value="{{model.maintainType}}">
+                            <span class="input-clear-button"></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="item-content item-input">
+                    <div class="item-inner">
                         <div class="item-title item-label">自编号</div>
                         <div class="item-input-wrap">
                             <input type="text" id="CarNumber" name="CarNumber" placeholder="自编号" value="{{model.carNumber}}">
@@ -184,7 +193,7 @@
                     <div class="item-inner">
                         <div class="item-title item-label">联系人电话</div>
                         <div class="item-input-wrap">
-                            <input id="thisDriverTel" name="thisDriverTel" type="text" value="{{model.thisDriverTel}}" placeholder="联系人电话"/>
+                            <input id="thisDriverTel" name="thisDriverTel" type="text" value="{{model.thisDriverTel}}" placeholder="联系人电话" />
                         </div>
                     </div>
                 </li>

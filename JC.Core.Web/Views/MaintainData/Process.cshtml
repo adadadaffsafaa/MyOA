@@ -513,6 +513,21 @@
                                 <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
                             </div>
                         </div>
+
+                        <label class="col-sm-2 control-label">维护单类型：</label>
+                        <div class="col-sm-3">
+                            @{
+                                var maintainTypeOptions = new[] { "", "过保单", "内部单"};
+                                var isMaintainTypeFreight = Model?.MaintainType;
+                            }
+                            <select id="MaintainType" name="MaintainType" class="form-control">
+                                @foreach (var maintainTypeOption in maintainTypeOptions)
+                                {
+                                    <option value="@maintainTypeOption" selected="@(isMaintainTypeFreight == maintainTypeOption)">@maintainTypeOption</option>
+                                }
+                            </select>
+                            <span asp-validation-for="MaintainType"></span>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -565,6 +580,191 @@
                             @Html.ValidationMessageFor(m => m.TechnicalServiceSmsNoticeTelephone)
                         </div>
                     </div>
+
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">技服是否完成：</label>
+                        <div class="col-sm-3">
+                            <select id="IsOver" name="IsOver" class="form-control" placeholder="">
+                                @if (Model.IsOver == null)
+                                {
+                                    <option value="" selected="selected">-请选择-</option>
+                                    <option value="已完成">是</option>
+                                    <option value="未完成">否</option>
+                                    <option value="异常">异常</option>
+                                }
+                                @if (Model.IsOver == "已完成")
+                                {
+                                    <option value="">-请选择-</option>
+                                    <option value="已完成" selected="selected">是</option>
+                                    <option value="未完成">否</option>
+                                    <option value="异常">异常</option>
+                                }
+                                @if (Model.IsOver == "未完成")
+                                {
+                                    <option value="">-请选择-</option>
+                                    <option value="已完成">是</option>
+                                    <option value="未完成" selected="selected">否</option>
+                                    <option value="异常">异常</option>
+                                }
+                                @if (Model.IsOver == "异常")
+                                {
+                                    <option value="">-请选择-</option>
+                                    <option value="已完成">是</option>
+                                    <option value="未完成">否</option>
+                                    <option value="异常" selected="selected">异常</option>
+                                }
+                            </select>
+                        </div>
+
+                        <label class="col-sm-2 control-label" id="label_KHAutograph" hidden>客户签名：</label>
+                        <div class="col-sm-3" id="DIV_KHAutograph" hidden>
+                            @Html.TextBoxFor(m => m.KHAutograph, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="DIV_ProcessMess" hidden>
+                        <label class="col-sm-2 control-label">处理情况：</label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.ProcessMess, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.ProcessMess)
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="DIV_ShareMess" hidden>
+                        <label class="col-sm-2 control-label">维护心得：</label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.ShareMess, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.ShareMess)
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="DIV_CommunicateExperience" hidden>
+                        <label class="col-sm-2 control-label">沟通心得：</label>
+                        <div class="col-sm-8">
+                            @Html.TextBoxFor(m => m.CommunicateExperience, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.CommunicateExperience)
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="DIV_ISNYStatement" hidden>
+                        <label class="col-sm-2 control-label">是否结单：</label>
+                        <div class="col-sm-3">
+                            <select id="ISNYStatement" name="ISNYStatement" class="form-control">
+                                @if (Model.ISNYStatement == "" || Model.ISNYStatement == null)
+                                {
+                                    <option value="" selected="selected">-请选择-</option>
+                                    <option value="是">是</option>
+                                    <option value="否">否</option>
+                                }
+                                @if (Model.ISNYStatement == "是")
+                                {
+                                    <option value="">-请选择-</option>
+                                    <option value="是" selected="selected">是</option>
+                                    <option value="否">否</option>
+                                }
+                                @if (Model.ISNYStatement == "否")
+                                {
+                                    <option value="">-请选择-</option>
+                                    <option value="是">是</option>
+                                    <option value="否" selected="selected">否</option>
+                                }
+
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="ibox-content" id="Div_IsComputeCommission" hidden>
+                        <span><font style="color: #f00; margin-left: 100px ">提示：看车后一小时结单如未结单不计算提成，由协调判断！！</font></span>
+                        <div class="form-group">
+                             <label class="col-sm-2 control-label">是否计入技服提成：</label>
+                             <div class="col-sm-3">
+                                 <select id="IsComputeCommission" name="IsComputeCommission" class="form-control" style = "background-color: #FFFFFF" >
+                                     <option value=1 selected>计入</option>
+                                     <option value=0>不计入</option>
+                                 </select>
+                             </div>
+
+                             <label class="col-sm-2 control-label">是否发送短信：</label>
+                             <div class="col-sm-3">
+                                 <select id="CoordinateIsSmsNotice" name="CoordinateIsSmsNotice" class="form-control" style = "background-color: #FFFFFF" >
+                                     <option value=0 selected>否</option>
+                                     <option value=1>是</option>
+                                 </select>
+                             </div>
+                        </div>
+                    </div>
+
+                    <div class="ibox-content" id="Div_NotComputeCommissionReason" hidden>
+                        <div class="form-group">
+                            <label class="col-sm-2 control-label">不计入提成原因：<span class="red">*</span></label>
+                            <div class="col-sm-8">
+                                @Html.TextBoxFor(m => m.NotComputeCommissionReason, new { @class = "form-control", placeholder = "" })
+                                @Html.ValidationMessageFor(m => m.NotComputeCommissionReason)
+                            </div>
+                        </div>
+                    </div>
+            
+                    <div class="ibox-content" id="Div_CoordinateSmsNoticeTelephone" hidden>
+                       <div class="form-group">
+                           <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
+                           <div class="col-sm-3" id="phone-coordinate-container">
+                               <div class="input-group">
+                                   <input type="text" id="CoordinateSmsNoticeTelephoneList" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" autocomplete="off" />
+                                   <div class="input-group-btn">
+                                       <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                           <span class="caret"></span>
+                                       </button>
+                                       <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                                   </div>
+                               </div>
+                           </div>
+                           <div class="col-sm-1">
+                               <button type="button" class="btn btn-success" id="add-coordinate-phone-btn">添加</button>
+                           </div>
+                       </div>
+                       <div class="form-group" hidden>
+                           <label class="col-sm-2 control-label">协调短信通知电话：</label>
+                           <div class="col-sm-8">
+                               @Html.TextBoxFor(m => m.CoordinateSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
+                               @Html.ValidationMessageFor(m => m.CoordinateSmsNoticeTelephone)
+                           </div>
+                       </div>
+                    </div>
+
+                    <div class="ibox-content" id="listb" hidden>
+                        <div class="form-group">
+                            @*<label class="col-sm-2 control-label">提成分配：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.Remarks)
+                        </div>*@
+
+                            <label class="col-sm-2 control-label">采取心得：</label>
+                            <div class="col-sm-3">
+                                <select id="TakeShareMess" name="TakeShareMess" class="form-control" placeholder="">
+                                    @if (Model.TakeShareMess == null)
+                                    {
+                                        <option value="" selected="selected">-请选择-</option>
+                                        <option value="采取">采取</option>
+                                        <option value="不采取">不采取</option>
+                                    }
+                                    @if (Model.TakeShareMess == "采取")
+                                    {
+                                        <option value=""></option>
+                                        <option value="采取" selected="selected">采取</option>
+                                        <option value="不采取">不采取</option>
+                                    }
+                                    @if (Model.TakeShareMess == "不采取")
+                                    {
+                                        <option value=""></option>
+                                        <option value="采取">采取</option>
+                                        <option value="不采取" selected="selected">不采取</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -575,49 +775,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="col-sm-2 control-label">技服是否完成：</label>
-                    <div class="col-sm-3">
-                        <select id="IsOver" name="IsOver" class="form-control" placeholder="">
-                            @if (Model.IsOver == null)
-                            {
-                                <option value="" selected="selected">-请选择-</option>
-                                <option value="已完成">是</option>
-                                <option value="未完成">否</option>
-                                <option value="异常">异常</option>
-                            }
-                            @if (Model.IsOver == "已完成")
-                            {
-                                <option value="">-请选择-</option>
-                                <option value="已完成" selected="selected">是</option>
-                                <option value="未完成">否</option>
-                                <option value="异常">异常</option>
-                            }
-                            @if (Model.IsOver == "未完成")
-                            {
-                                <option value="">-请选择-</option>
-                                <option value="已完成">是</option>
-                                <option value="未完成" selected="selected">否</option>
-                                <option value="异常">异常</option>
-                            }
-                            @if (Model.IsOver == "异常")
-                            {
-                                <option value="">-请选择-</option>
-                                <option value="已完成">是</option>
-                                <option value="未完成">否</option>
-                                <option value="异常" selected="selected">异常</option>
-                            }
-                        </select>
-                    </div>
-
-                    <label class="col-sm-2 control-label" id="label_KHAutograph" hidden>客户签名：</label>
-                    <div class="col-sm-3" id="DIV_KHAutograph" hidden>
-                        @Html.TextBoxFor(m => m.KHAutograph, new { @class = "form-control", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.Remarks)
-                    </div>
-                </div>
-
-
-                <div class="form-group">
                     <label class="col-sm-2 control-label">录单人：</label>
                     <div class="col-sm-3">
                         <input class="form-control" asp-for="Recorder" placeholder="手机端生成" readonly="readonly" />
@@ -626,150 +783,6 @@
                     <label class="col-sm-2 control-label">录单时间：</label>
                     <div class="col-sm-3">
                         <input class="form-control" asp-for="RecorderTime" placeholder="手机端生成" readonly="readonly" />
-                    </div>
-                </div>
-
-
-                <div class="form-group" id="DIV_ProcessMess" hidden>
-                    <label class="col-sm-2 control-label">处理情况：</label>
-                    <div class="col-sm-8">
-                        @Html.TextBoxFor(m => m.ProcessMess, new { @class = "form-control", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.ProcessMess)
-                    </div>
-                </div>
-
-                <div class="form-group" id="DIV_ShareMess" hidden>
-                    <label class="col-sm-2 control-label">维护心得：</label>
-                    <div class="col-sm-8">
-                        @Html.TextBoxFor(m => m.ShareMess, new { @class = "form-control", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.ShareMess)
-                    </div>
-                </div>
-
-                <div class="form-group" id="DIV_CommunicateExperience" hidden>
-                    <label class="col-sm-2 control-label">沟通心得：</label>
-                    <div class="col-sm-8">
-                        @Html.TextBoxFor(m => m.CommunicateExperience, new { @class = "form-control", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.CommunicateExperience)
-                    </div>
-                </div>
-
-                <div class="form-group" id="DIV_ISNYStatement" hidden>
-                    <label class="col-sm-2 control-label">是否结单：</label>
-                    <div class="col-sm-3">
-                        <select id="ISNYStatement" name="ISNYStatement" class="form-control">
-                            @if (Model.ISNYStatement == "" || Model.ISNYStatement == null)
-                            {
-                                <option value="" selected="selected">-请选择-</option>
-                                <option value="是">是</option>
-                                <option value="否">否</option>
-                            }
-                            @if (Model.ISNYStatement == "是")
-                            {
-                                <option value="">-请选择-</option>
-                                <option value="是" selected="selected">是</option>
-                                <option value="否">否</option>
-                            }
-                            @if (Model.ISNYStatement == "否")
-                            {
-                                <option value="">-请选择-</option>
-                                <option value="是">是</option>
-                                <option value="否" selected="selected">否</option>
-                            }
-
-                        </select>
-                    </div>
-                </div>
-
-                <div class="ibox-content" id="Div_IsComputeCommission" hidden>
-                    <span><font style="color: #f00; margin-left: 100px ">提示：看车后一小时结单如未结单不计算提成，由协调判断！！</font></span>
-                    <div class="form-group">
-                         <label class="col-sm-2 control-label">是否计入技服提成：</label>
-                         <div class="col-sm-3">
-                             <select id="IsComputeCommission" name="IsComputeCommission" class="form-control" style = "background-color: #FFFFFF" >
-                                 <option value=1 selected>计入</option>
-                                 <option value=0>不计入</option>
-                             </select>
-                         </div>
-
-                         <label class="col-sm-2 control-label">是否发送短信：</label>
-                         <div class="col-sm-3">
-                             <select id="CoordinateIsSmsNotice" name="CoordinateIsSmsNotice" class="form-control" style = "background-color: #FFFFFF" >
-                                 <option value=0 selected>否</option>
-                                 <option value=1>是</option>
-                             </select>
-                         </div>
-                    </div>
-                </div>
-
-                <div class="ibox-content" id="Div_NotComputeCommissionReason" hidden>
-                    <div class="form-group">
-                        <label class="col-sm-2 control-label">不计入提成原因：<span class="red">*</span></label>
-                        <div class="col-sm-8">
-                            @Html.TextBoxFor(m => m.NotComputeCommissionReason, new { @class = "form-control", placeholder = "" })
-                            @Html.ValidationMessageFor(m => m.NotComputeCommissionReason)
-                        </div>
-                    </div>
-                </div>
-            
-                <div class="ibox-content" id="Div_CoordinateSmsNoticeTelephone" hidden>
-                   <div class="form-group">
-                       <label class="col-sm-2 control-label">协调短信通知电话：<span class="red">*</span></label>
-                       <div class="col-sm-3" id="phone-coordinate-container">
-                           <div class="input-group">
-                               <input type="text" id="CoordinateSmsNoticeTelephoneList" name="CoordinateSmsNoticeTelephoneList" class="form-control" placeholder="协调短信通知电话" autocomplete="off" />
-                               <div class="input-group-btn">
-                                   <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
-                                       <span class="caret"></span>
-                                   </button>
-                                   <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
-                               </div>
-                           </div>
-                       </div>
-                       <div class="col-sm-1">
-                           <button type="button" class="btn btn-success" id="add-coordinate-phone-btn">添加</button>
-                       </div>
-                   </div>
-                   <div class="form-group" hidden>
-                       <label class="col-sm-2 control-label">协调短信通知电话：</label>
-                       <div class="col-sm-8">
-                           @Html.TextBoxFor(m => m.CoordinateSmsNoticeTelephone, new { @class = "form-control", placeholder = "" })
-                           @Html.ValidationMessageFor(m => m.CoordinateSmsNoticeTelephone)
-                       </div>
-                   </div>
-                </div>
-
-                <div class="ibox-content" id="listb" hidden>
-                    <div class="form-group">
-                        @*<label class="col-sm-2 control-label">提成分配：</label>
-                    <div class="col-sm-3">
-                        @Html.TextBoxFor(m => m.Remarks, new { @class = "form-control", placeholder = "" })
-                        @Html.ValidationMessageFor(m => m.Remarks)
-                    </div>*@
-
-                        <label class="col-sm-2 control-label">采取心得：</label>
-                        <div class="col-sm-3">
-                            <select id="TakeShareMess" name="TakeShareMess" class="form-control" placeholder="">
-                                @if (Model.TakeShareMess == null)
-                                {
-                                    <option value="" selected="selected">-请选择-</option>
-                                    <option value="采取">采取</option>
-                                    <option value="不采取">不采取</option>
-                                }
-                                @if (Model.TakeShareMess == "采取")
-                                {
-                                    <option value=""></option>
-                                    <option value="采取" selected="selected">采取</option>
-                                    <option value="不采取">不采取</option>
-                                }
-                                @if (Model.TakeShareMess == "不采取")
-                                {
-                                    <option value=""></option>
-                                    <option value="采取">采取</option>
-                                    <option value="不采取" selected="selected">不采取</option>
-                                }
-                            </select>
-                        </div>
                     </div>
                 </div>
 

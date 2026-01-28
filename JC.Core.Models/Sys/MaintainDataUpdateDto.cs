@@ -61,6 +61,12 @@ namespace JC.Core.Models
         public string Maintainlevel { get; set; }
 
         /// <summary>
+        /// 维护单类型
+        /// </summary>
+        [Display(Name = "维护单类型")]
+        public string MaintainType { get; set; }
+
+        /// <summary>
         /// 是否安排维护
         /// </summary>
         [Display(Name = "是否安排维护")]

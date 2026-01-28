@@ -161,6 +161,12 @@ namespace JC.Core.Models
         public string DriverTel { get; set; }
 
         /// <summary>
+        /// 维护单类型
+        /// </summary>
+        [Display(Name = "维护单类型")]
+        public string MaintainType { get; set; }
+
+        /// <summary>
         /// 异常类型
         /// </summary>
         [Display(Name = "异常类型")]

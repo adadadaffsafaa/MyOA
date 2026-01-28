@@ -49,6 +49,7 @@ namespace JC.CoreServices.AppServices
         private readonly INotificationConfigService _notificationConfigService;
         private readonly IDailySummaryService _dailySummaryService;
         private readonly DingTalkSetting _dingTalkSetting;
+        StatusDto Fail(string msg) => new() { Success = false, Message = msg };
 
         /// <summary>
         /// ctor
@@ -118,6 +119,21 @@ namespace JC.CoreServices.AppServices
             {
                 var type_AbnormalType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.AbnormalType);
                 query = query.Where(x => x.AbnormalType.Contains(type_AbnormalType.TypeName));
+            }
+            if (filters.maintainType.IsNotBlank())
+            {
+                query = query.Where(x => x.MaintainType.Equals(filters.maintainType));
+            }
+            if (filters.abnormalISNYStatement.IsNotBlank())
+            {
+                if (filters.abnormalISNYStatement == "否")
+                {
+                    query = query.Where(x => x.AbnormalISNYStatement.Equals(filters.abnormalISNYStatement) || x.AbnormalISNYStatement == null || x.AbnormalISNYStatement == "");
+                }
+                else
+                {
+                    query = query.Where(x => x.AbnormalISNYStatement.Equals(filters.abnormalISNYStatement));
+                }
             }
 
             //维护日期
@@ -299,6 +315,21 @@ namespace JC.CoreServices.AppServices
                 var type_AbnormalType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.AbnormalType);
                 query = query.Where(x => x.AbnormalType.Contains(type_AbnormalType.TypeName));
             }
+            if (filters.maintainType.IsNotBlank())
+            {
+                query = query.Where(x => x.MaintainType.Equals(filters.maintainType));
+            }
+            if (filters.abnormalISNYStatement.IsNotBlank())
+            {
+                if(filters.abnormalISNYStatement == "否")
+                {
+                    query = query.Where(x => x.AbnormalISNYStatement.Equals(filters.abnormalISNYStatement) || x.AbnormalISNYStatement == null || x.AbnormalISNYStatement == "");
+                }
+                else
+                {
+                    query = query.Where(x => x.AbnormalISNYStatement.Equals(filters.abnormalISNYStatement));
+                }
+            }
 
             //维护日期
             if (filters.MaintainDate != null && filters.MaintainDate_end == null)
@@ -365,6 +396,7 @@ namespace JC.CoreServices.AppServices
                     AbnormalTimeString = (item.AbnormalTime != null) ? Convert.ToDateTime(item.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
                     AbnormalDate = item.AbnormalDate,
                     AbnormalType = item.AbnormalType,
+                    MaintainType = item.MaintainType,
                     troubleMess = item.troubleMess,
                     Creator= item.Creator,
                     CreateTime = item.CreateDateTime,
@@ -404,6 +436,7 @@ namespace JC.CoreServices.AppServices
                 AbnormalTimeString = (item.AbnormalTime != null) ? Convert.ToDateTime(item.AbnormalTime).ToString("yyyy-MM-dd HH:mm:ss") : "",
                 AbnormalDate = item.AbnormalDate,
                 AbnormalType = item.AbnormalType,
+                MaintainType = item.MaintainType,
                 troubleMess = item.troubleMess,
                 Creator = item.Creator,
                 CreateTime = item.CreateDateTime,
@@ -572,6 +605,7 @@ namespace JC.CoreServices.AppServices
                     entity.MaintainMatter = dto.MaintainMatter;//维护注意事项
                     entity.Area = dto.Area;//维护区域
                     entity.Maintainlevel = dto.Maintainlevel;//维护级别
+                    entity.MaintainType = dto.MaintainType;//维护类型
                     entity.DutyMan = dto.DutyMan;//责任人
                     entity.WorkMan = dto.WorkMan;//技服1
                     entity.WorkMan1 = dto.WorkMan1;//技服2
@@ -1884,12 +1918,16 @@ namespace JC.CoreServices.AppServices
                 Entity_MaintainData.MaintainMatter = dto.MaintainMatter;//维护注意事项
                 Entity_MaintainData.Area = dto.Area;//维护区域
                 Entity_MaintainData.Maintainlevel = dto.Maintainlevel;//维护级别
+                Entity_MaintainData.MaintainType = dto.MaintainType;//维护级别
                 Entity_MaintainData.DutyMan = dto.DutyMan;//责任人
                 Entity_MaintainData.WorkMan = dto.WorkMan;//技服1
                 Entity_MaintainData.WorkMan1 = dto.WorkMan1;//技服2
                 Entity_MaintainData.MaintainDate = dto.MaintainDate;
                 Entity_MaintainData.DetailsDate = DateTime.Now;
                 Entity_MaintainData.DetailsName = entity_User.RealName;
+                Entity_MaintainData.AbnormalISNYStatementTime = null;
+                Entity_MaintainData.AbnormalISNYStatementName = null;
+                Entity_MaintainData.AbnormalISNYStatement = null;
 
                 if (null != oilabnormalentity)
                 {
@@ -2481,6 +2519,9 @@ namespace JC.CoreServices.AppServices
                             if (dto.IsMaintain == "已安排")
                             {
                                 item.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
+                                item.AbnormalISNYStatementTime = null;
+                                item.AbnormalISNYStatementName = null;
+                                item.AbnormalISNYStatement = null;
 
                                 if (null != oilabnormalentity)
                                 {
@@ -2714,6 +2755,20 @@ namespace JC.CoreServices.AppServices
                     NewValue = item.NewValue,
                     DataType = item.DataType,
                 }).PagingAsync(filters.page, filters.rows);
+        }
+
+        public async Task<StatusDto> AbnormalISNYStatementAsync(string id, string userName)
+        {
+            var maintain = await _context.MaintainData.FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == id);
+            if (maintain == null)
+                return Fail("未找到维护单，结单失败。");
+
+            maintain.AbnormalISNYStatement = "是";
+            maintain.AbnormalISNYStatementTime = DateTime.Now;
+            maintain.AbnormalISNYStatementName = userName;
+
+            _context.MaintainData.Update(maintain);
+            return new StatusDto { Success = await _context.SaveChangesAsync() > 0 };
         }
     }
 }

@@ -376,6 +376,16 @@
                                 <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
                             </div>
                         </div>
+
+                        <label class="col-sm-2 control-label">维护单类型：</label>
+                        <div class="col-sm-3">
+                            <select id="MaintainType" name="MaintainType" class="form-control" placeholder="">
+                                <option value="" selected="selected"></option>
+                                <option value="过保单">过保单</option>
+                                <option value="内部单">内部单</option>
+                            </select>
+                            <span asp-validation-for="MaintainType"></span>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label class="col-sm-2 control-label">技服1：</label>

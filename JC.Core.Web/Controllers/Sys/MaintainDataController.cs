@@ -102,6 +102,63 @@ namespace JC.Core.Web.Controllers
             return View();
         }
 
+        /// <summary>
+        /// 异常单首页
+        /// </summary>
+        /// <returns></returns>
+        [Description("维护跟进-异常单首页")]
+        public IActionResult AbnormalIndex()
+        {
+            //2020-6-8权限：查看、处理、操作记录若没有权限，则不用显示此列
+            var userid = User.Identity.GetLoginUserId();
+            //查看按钮
+            var recordurl = string.Format("/{0}/{1}", "MaintainData", "Select");
+            var Select = _userService.HasRightAsync(userid, recordurl).Result;
+            @ViewBag.Select = Select;
+
+            //编辑按钮
+            var recordurl1 = string.Format("/{0}/{1}", "MaintainData", "Process");
+            var Edit = _userService.HasRightAsync(userid, recordurl1).Result;
+            @ViewBag.Edit = Edit;
+
+            //操作记录
+            var recordurl2 = string.Format("/{0}/{1}", "MaintainData", "MaintainData_DataLogIndex");
+            var DataLog = _userService.HasRightAsync(userid, recordurl2).Result;
+            @ViewBag.DataLog = DataLog;
+
+            //导出
+            var recordurl3 = string.Format("/{0}/{1}", "MaintainData", "btnInpor");
+            var ImportExcel = _userService.HasRightAsync(userid, recordurl3).Result;
+            @ViewBag.ImportExcel = ImportExcel;
+
+            //批量派单
+            var recordurl4 = string.Format("/{0}/{1}", "MaintainData", "btnBatchSendOrders");
+            var batchSendOrders = _userService.HasRightAsync(userid, recordurl4).Result;
+            @ViewBag.BatchSendOrders = batchSendOrders;
+
+            //批量结单
+            var recordurl5 = string.Format("/{0}/{1}", "MaintainData", "btnBatchStatement");
+            var batchStatement = _userService.HasRightAsync(userid, recordurl5).Result;
+            @ViewBag.BatchStatement = batchStatement;
+
+            //逻辑删除
+            var recordurl6 = string.Format("/{0}/{1}", "MaintainData", "btnDel");
+            var del = _userService.HasRightAsync(userid, recordurl6).Result;
+            @ViewBag.DelRight = del;
+
+            //添加按钮
+            var recordurl7 = string.Format("/{0}/{1}", "MaintainData", "Add");
+            var Add = _userService.HasRightAsync(userid, recordurl7).Result;
+            @ViewBag.AddRight = Add;
+
+            //业务添加按钮
+            var recordurl8 = string.Format("/{0}/{1}", "MaintainData", "BusinessAdd");
+            var BusinessAdd = _userService.HasRightAsync(userid, recordurl8).Result;
+            @ViewBag.BusinessAddRight = BusinessAdd;
+
+            return View();
+        }
+
 
         /// <summary>
         /// 添加
@@ -1193,6 +1250,18 @@ namespace JC.Core.Web.Controllers
         {
             var datalogitemList = await _maintaindataService.SearchAsync_DataLogItem(id, filters);
             return Json(datalogitemList);
+        }
+
+        /// <summary>
+        /// 异常结单操作
+        /// </summary>
+        [IgnoreRightFilter]
+        [Description("异常结单操作")]
+        public async Task<IActionResult> AbnormalISNYStatement(string id)
+        {
+            var userName = User.Identity.GetLoginUserName();
+            var result = await _maintaindataService.AbnormalISNYStatementAsync(id, userName).ConfigureAwait(false);
+            return Json(result);
         }
 
         #endregion

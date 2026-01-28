@@ -260,6 +260,11 @@
                             @Html.ValidationMessageFor(m => m.DutyMan)
                         </div>
 
+                         <label class="col-sm-2 control-label">维护单类型：</label>
+                        <div class="col-sm-3">
+                            @Html.TextBoxFor(m => m.MaintainType, new { @class = "form-control", disabled = "disabled", placeholder = "" })
+                            @Html.ValidationMessageFor(m => m.MaintainType)
+                        </div>
                     </div>
 
                     <div class="form-group">

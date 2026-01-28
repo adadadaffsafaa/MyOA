@@ -8,7 +8,15 @@ namespace JC.Core.Models.Filters
     /// </summary>
     public class MaintainDataFilters : BaseFilter
     {
-        
+        /// <summary>
+        /// 是否异常结算
+        /// </summary>
+        public string abnormalISNYStatement { get; set; }
+
+        /// <summary>
+        /// 维护单类型
+        /// </summary>
+        public string maintainType { get; set; }
 
         /// <summary>
         /// 车队名称

@@ -123,7 +123,7 @@ namespace JC.Core.Services.AppServices.XJData
 
             if (filters.keywords.IsNotBlank())
             {
-                query = query.Where(x => x.Id.Contains(filters.keywords));
+                query = query.Where(x => x.CarNum.Contains(filters.keywords) || x.FaultType.Contains(filters.keywords) || x.AbnormalSituation.Contains(filters.keywords) || x.TechnicalProposal.Contains(filters.keywords));
             }
 
             var queryList = query.ToList();
