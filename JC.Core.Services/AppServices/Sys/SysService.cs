@@ -1408,17 +1408,19 @@ namespace JC.Core.Services.AppServices.Sys
         }
 
         /// <summary>
-        /// 同步超速、疲劳驾驶报警
+        /// 同步超速、疲劳驾驶报警（批量处理，收集错误统一打印）
         /// </summary>
-        /// <param name="simId"></param>
         /// <returns></returns>
-        /// <exception cref="System.Exception"></exception>
         public async Task GetTerminalsAlarmTypeCountAsync()
         {
             const int batchSize = 100; // 每批处理100辆车辆
             var totalCars = await _context.CarAbnormal.CountAsync();
             var processed = 0;
+
             string token = await GetCBLTokenAsync().ConfigureAwait(true);
+
+            // 用于收集所有处理失败的车辆信息
+            var errorList = new List<string>();
 
             while (processed < totalCars)
             {
@@ -1442,7 +1444,9 @@ namespace JC.Core.Services.AppServices.Sys
                     }
                     catch (Exception ex)
                     {
-                        log.Error($"获取车辆 {car.SimID} 报警数据失败", ex);
+                        // 收集错误信息，不立即打印
+                        errorList.Add($"车辆 {car.SimID} 获取报警失败: {ex.Message}");
+
                         // 保留原始值作为默认
                         updates.Add((car.Id, car.csNum, car.plNum));
                     }
@@ -1461,6 +1465,13 @@ namespace JC.Core.Services.AppServices.Sys
 
                 await _context.SaveChangesAsync();
                 processed += batchSize;
+            }
+
+            // 批量打印所有错误
+            if (errorList.Any())
+            {
+                var allErrors = string.Join("; ", errorList);
+                log.Error($"以下车辆报警数据获取失败: {allErrors}");
             }
         }
 
