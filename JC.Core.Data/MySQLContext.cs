@@ -42,6 +42,7 @@ using JC.Core.Data.Entity.TimingStorageTask.DataAnalyse;
 using System.Text.RegularExpressions;
 using JC.Core.Data.Entity.CarDataLibrary;
 using JC.Core.Data.Entity.Notifications;
+using JC.Core.Data.Entity.AbnormalDaily;
 
 namespace JC.Core.Data
 {
@@ -952,6 +953,21 @@ namespace JC.Core.Data
         /// 通知配置用户关联
         /// </summary>
         public DbSet<NotificationConfigUserEntity> NotificationConfigUser { get; set; }
+
+        /// <summary>
+        /// 预警规则表
+        /// </summary>
+        public DbSet<WarningRuleEntity> WarningRule { get; set; }
+
+        /// <summary>
+        /// 异常池主表
+        /// </summary>
+        public DbSet<AbnormalPoolEntity> AbnormalPool { get; set; }
+
+        /// <summary>
+        /// 异常说明表
+        /// </summary>
+        public DbSet<AbnormalRemarkEntity> AbnormalRemark { get; set; }
 
         #endregion
     }

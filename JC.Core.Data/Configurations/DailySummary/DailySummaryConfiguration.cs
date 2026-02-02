@@ -27,3 +27,4 @@ namespace JC.Core.Data.Configurations.DailySummary
 
 
 
+

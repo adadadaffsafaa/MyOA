@@ -89,6 +89,11 @@ namespace JC.Core.Data.Entity
         public string NotificationArea { get; set; }
 
         /// <summary>
+        /// 安装维护区域（用于安装维护单异常池等业务，一个用户可管理多个区域，建议逗号分隔存储）
+        /// </summary>
+        public string InstallMaintainArea { get; set; }
+
+        /// <summary>
         /// OpenId
         /// </summary>
         public string OpenId { get; set; }

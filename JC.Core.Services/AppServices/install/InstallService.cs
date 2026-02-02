@@ -1891,6 +1891,13 @@ namespace JC.Core.Services.AppServices.Install
                 //【是否结单业务】：结单将数据添加到【财务管理-基础资料】
                 if (dto.Iscomplete == "是")
                 {
+                    var abnormalPool = await _context.AbnormalPool.FirstOrDefaultAsync(x => !x.IsClosed && x.BizId == entity.Id);
+                    if (abnormalPool != null)
+                    {
+                        abnormalPool.IsClosed = true;
+                        abnormalPool.CloseReason = "已结单";
+                    }
+
                     if (dto.CoordinateIsSmsNotice == 1 && dto.CoordinateSmsNoticeTelephone.IsNotBlank())
                     {
                         var telephoneList = dto.CoordinateSmsNoticeTelephone.Split(",", StringSplitOptions.RemoveEmptyEntries).Select(t => t.Trim()).ToList();
@@ -3093,6 +3100,10 @@ namespace JC.Core.Services.AppServices.Install
             if (filters.InstallAbnormal.IsNotBlank())
             {
                 query = query.Where(x => x.InstallAbnormal == filters.InstallAbnormal);
+            }
+            if (filters.isStock.IsNotBlank())
+            {
+                query = query.Where(x => x.IsStock == filters.isStock);
             }
 
             var queryList = query.ToList();

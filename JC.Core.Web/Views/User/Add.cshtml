@@ -191,6 +191,31 @@
                         </div>
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" asp-for="InstallMaintainArea">安装维护区域：</label>
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <input asp-for="InstallMaintainArea" id="InstallMaintainArea" class="form-control" placeholder="请搜索并选择区域" />
+                            <span asp-validation-for="InstallMaintainArea"></span>
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                        <div id="selectedInstallMaintainAreasList" style="margin-top: 10px;">
+                            <label style="font-weight:bold;">
+                                <i class="fa fa-check-circle"></i>
+                                已选择的区域
+                                <span id="selectedInstallMaintainAreasCount" style="margin-left:10px;color:#5cb85c;">(0个)</span>
+                            </label>
+                            <div id="installMaintainAreasContainer" style="min-height:40px;padding:10px;border:2px solid #ddd;border-radius:4px;background:#f9f9f9;margin-top:8px;">
+                                <div style="color:#999;text-align:center;">暂无选择的区域</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="form-group" id="BelongsKeyCustomersMangerDis">
                     <div class="form-group">
                         <label class="col-sm-3 control-label">@Html.LabelFor(m => m.BelongsKeyCustomersManger):</label>
@@ -269,6 +294,10 @@
                 // 提交前确保更新 NotificationArea 的值
                 if (typeof updateNotificationAreaValue === 'function') {
                     updateNotificationAreaValue();
+                }
+                // 提交前确保更新 InstallMaintainArea 的值
+                if (typeof updateInstallMaintainAreaValue === 'function') {
+                    updateInstallMaintainAreaValue();
                 }
                 $('#loading').show();
                 $("#TJ-box").button("loading");
@@ -470,6 +499,91 @@
         
         // 获得焦点时，如果当前值是逗号分隔的列表，清空以便搜索
         $("#NotificationArea").on('focus', function() {
+            var currentValue = $(this).val();
+            // 如果当前值包含逗号，说明是已选值的列表，清空以便搜索
+            if (currentValue && currentValue.indexOf(',') !== -1) {
+                $(this).val("");
+            }
+        });
+
+        // 安装维护区域相关脚本
+        var installMaintainAreaValues = []; // 存储已选中的值
+        
+        // 初始化：如果已有值，解析并存储到数组中
+        var initialInstallMaintainValue = $("#InstallMaintainArea").val();
+        if (initialInstallMaintainValue && initialInstallMaintainValue.trim().length > 0) {
+            installMaintainAreaValues = initialInstallMaintainValue.split(/[,，]/).map(function(v) { return v.trim(); }).filter(function(v) { return v.length > 0; });
+            updateInstallMaintainAreasDisplay();
+        }
+        
+        $("#InstallMaintainArea").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: false,
+                showHeader: true,
+                effectiveFieldsAlias: { typeName: "安装维护区域" },
+                effectiveFields: ["typeName"],
+                getDataMethod: "url",
+                url: "/Type/GetTypeListWithTypeCode?typeGroupCode=XJArea&typeGroupName=",
+                idField: "typeCode",
+                keyField: "typeName"
+            }).on('onSetSelectValue', function (e, data) {
+                console.log(data);
+                console.log(data.id);
+                
+                var selectedValue = data.key;
+                
+                // 检查是否已存在该值，避免重复
+                if (installMaintainAreaValues.indexOf(selectedValue) === -1) {
+                    // 值不存在，添加到列表
+                    installMaintainAreaValues.push(selectedValue);
+                    updateInstallMaintainAreasDisplay();
+                } else {
+                    layer.msg("该区域已添加");
+                }
+                
+                // 清空输入框以便继续选择其他值
+                setTimeout(function() {
+                    $("#InstallMaintainArea").val("");
+                    $("#InstallMaintainArea").trigger('input');
+                }, 50);
+            }).on('onUnsetSelectValue', function () {
+                console.log("没有选择");
+            });
+        
+        // 移除区域
+        function removeInstallMaintainArea(areaName) {
+            installMaintainAreaValues = installMaintainAreaValues.filter(function (v) { return v !== areaName; });
+            updateInstallMaintainAreasDisplay();
+        }
+        
+        // 更新区域显示
+        function updateInstallMaintainAreasDisplay() {
+            updateInstallMaintainAreaValue();
+            var count = installMaintainAreaValues.length;
+            $("#selectedInstallMaintainAreasCount").text("(" + count + "个)");
+            var html = '';
+            if (count === 0) {
+                html = '<div style="color:#999;text-align:center;">暂无选择的区域</div>';
+            } else {
+                installMaintainAreaValues.forEach(function (areaName) {
+                    html += '<div style="display:inline-block;margin:5px;padding:8px 12px;background:#fff;border:1px solid #ddd;border-radius:4px;">';
+                    html += '<span style="margin-right:8px;">' + areaName + '</span>';
+                    html += '<a href="javascript:void(0)" onclick="removeInstallMaintainArea(\'' + areaName.replace(/'/g, "\\'") + '\')" style="color:#d9534f;margin-left:5px;"><i class="fa fa-times"></i></a>';
+                    html += '</div>';
+                });
+            }
+            $("#installMaintainAreasContainer").html(html);
+        }
+        
+        // 更新输入框的实际值（用于提交）
+        function updateInstallMaintainAreaValue() {
+            var $input = $("#InstallMaintainArea");
+            var actualValue = installMaintainAreaValues.join(",");
+            $input.val(actualValue);
+        }
+        
+        // 获得焦点时，如果当前值是逗号分隔的列表，清空以便搜索
+        $("#InstallMaintainArea").on('focus', function() {
             var currentValue = $(this).val();
             // 如果当前值包含逗号，说明是已选值的列表，清空以便搜索
             if (currentValue && currentValue.indexOf(',') !== -1) {

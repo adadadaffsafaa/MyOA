@@ -206,6 +206,12 @@ namespace JC.Core.Models
         public string Reason { get; set; }
 
         /// <summary>
+        /// 删除原因
+        /// </summary>
+        [Display(Name = "删除原因")]
+        public string DeleteReason { get; set; }
+
+        /// <summary>
         /// 备注
         /// </summary>
         [Display(Name = "备注")]

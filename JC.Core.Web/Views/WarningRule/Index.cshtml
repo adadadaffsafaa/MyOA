@@ -1,0 +1,229 @@
+
+@{
+    ViewBag.Title = "预警规则管理";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow: auto !important;
+    }
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    .ui-pg-input {
+        text-align: center;
+    }
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+</style>
+
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <div class="tool-div">
+            <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+            <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()">
+                <img src="~/images/tianjia.png">添加
+            </button>
+            <button id="btnEdit" type="button" class="btn btn-info" onclick="editModel()">
+                <i class="fa fa-paste"></i> 编辑
+            </button>
+            <button id="btnDel" type="button" class="btn btn-info" onclick="delData()">
+                <i class="fa fa-dedent"></i> 删除
+            </button>
+            <button class="btn btn-info" type="button" onClick="document.location.reload();">
+                <img src="~/images/icon_sx.png">刷新
+            </button>
+        </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right">业务类型：</td>
+                    <td>
+                        <select id="bizType" name="bizType" class="form-control">
+                            <option value="">全部</option>
+                            <option value="Install">安装</option>
+                            <option value="Maintain">维护</option>
+                        </select>
+                    </td>
+                    <td align="right">派单状态：</td>
+                    <td>
+                        <select id="dispatchStatus" name="dispatchStatus" class="form-control">
+                            <option value="">全部</option>
+                            <option value="Unassigned">未派单</option>
+                            <option value="Assigned">已派单</option>
+                        </select>
+                    </td>
+                    <td align="right">预警级别：</td>
+                    <td>
+                        <select id="warningLevel" name="warningLevel" class="form-control">
+                            <option value="">全部</option>
+                            <option value="1">一级预警</option>
+                            <option value="2">二级预警</option>
+                            <option value="3">三级预警</option>
+                        </select>
+                    </td>
+                    <td align="right">是否启用：</td>
+                    <td>
+                        <select id="isEnabled" name="isEnabled" class="form-control">
+                            <option value="">全部</option>
+                            <option value="true">启用</option>
+                            <option value="false">禁用</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button id="btnSearch" class="btn btn btn-info" type="button">
+                            <i class="fa fa-search"></i> 搜索
+                        </button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        function addModel() {
+            window.location.href = "@Url.Action("Add")";
+        }
+
+        function editModel() {
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                window.location.href = "@Url.Action("Edit")/" + row.id;
+            } else {
+                parent.layer.alert("请选择要编辑的数据");
+            }
+        }
+
+        function delData() {
+            var delDatas = JucheapGrid.GetDataTableDeleteData();
+            var ids = delDatas.Data;
+
+            if (delDatas.Len > 0 && ids.length > 0) {
+                parent.layer.confirm("确认要删除这" + delDatas.Len + "条数据？", function () {
+                    $.ajax({
+                        url: '/WarningRule/BatchDelete',
+                        type: 'POST',
+                        dataType: 'json',
+                        contentType: 'application/json',
+                        data: JSON.stringify(ids),
+                        success: function (res) {
+                            if (res.success) {
+                                parent.layer.msg("删除成功");
+                                $("#table_list").trigger("reloadGrid");
+                            } else {
+                                parent.layer.msg("删除失败：" + (res.message || ""));
+                            }
+                        }
+                    });
+                });
+            } else {
+                layer.msg("请选择需要删除的数据！");
+            }
+        }
+
+        function searchData() {
+            var json = {
+                bizType: $("#bizType").val(),
+                dispatchStatus: $("#dispatchStatus").val(),
+                warningLevel: $("#warningLevel").val() ? parseInt($("#warningLevel").val()) : null,
+                isEnabled: $("#isEnabled").val() === "" ? null : ($("#isEnabled").val() === "true")
+            };
+            XPage.Search(json);
+        }
+
+        $(document).ready(function () {
+            var config = {
+                title: '预警规则列表',
+                url: '@Url.Action("GetListWithPager")',
+                colNames: ['主键', '业务类型', '派单状态', '超期天数', '预警级别', '优先级', '是否启用', '创建时间', '更新时间'],
+                colModel: [
+                   { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                   { 
+                       name: 'bizType', index: 'bizType', width: 100,
+                       formatter: function (value) {
+                           return value == "Install" ? "安装" : (value == "Maintain" ? "维护" : value);
+                       }
+                   },
+                   { 
+                       name: 'dispatchStatus', index: 'dispatchStatus', width: 100,
+                       formatter: function (value) {
+                           return value == "Assigned" ? "已派单" : (value == "Unassigned" ? "未派单" : value);
+                       }
+                   },
+                   { name: 'overdueDays', index: 'overdueDays', width: 100 },
+                   { 
+                       name: 'warningLevel', index: 'warningLevel', width: 100,
+                       formatter: function (value) {
+                           if (value == 1) return '<span class="label label-danger">一级预警</span>';
+                           if (value == 2) return '<span class="label label-warning">二级预警</span>';
+                           if (value == 3) return '<span class="label label-info">三级预警</span>';
+                           return '';
+                       }
+                   },
+                   { name: 'priority', index: 'priority', width: 100 },
+                   { 
+                       name: 'isEnabled', index: 'isEnabled', width: 100,
+                       formatter: function (value) {
+                           return value ? '<span class="label label-success">启用</span>' : '<span class="label label-default">禁用</span>';
+                       }
+                   },
+                   { name: 'createdTime', index: 'createdTime', width: 150 },
+                   { name: 'updatedTime', index: 'updatedTime', width: 150 }
+                ],
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}
+

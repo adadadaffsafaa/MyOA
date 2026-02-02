@@ -554,35 +554,84 @@
         }
 
 
-        function delData() { //删除
-            if ('@ViewBag.DelRight' == "False") {
-                layer.msg("没有操作权限,需要请联系管理员！");
-                return false;
+        function delData() {
+            if ('@ViewBag.DelRight' === "False") {
+                parent.layer.msg("没有操作权限,需要请联系管理员！", { icon: 2 });
+                return;
             }
+        
             var delDatas = JucheapGrid.GetDataTableDeleteData();
-            if (delDatas.Len > 0 && delDatas.Data.length > 0) {
-                parent.layer.confirm("确认要操作这" + delDatas.Len + "条数据？", function () {
+            if (!delDatas || delDatas.Len <= 0) {
+                parent.layer.msg("请选择需要批量处理的数据！", { icon: 2 });
+                return;
+            }
+        
+            parent.layer.open({
+                type: 1,
+                title: "删除维护单",
+                area: ['420px', '360px'],
+                shade: 0.4,
+                zIndex: parent.layer.zIndex,   // ⭐ 很重要
+                content:
+                    '<div style="padding:15px;">' +
+                        '<div style="margin-bottom:10px;">确认要操作这 ' + delDatas.Len + ' 条数据？</div>' +
+                        '<div style="margin-bottom:5px;color:#f00;">删除原因（必填）：</div>' +
+                        '<textarea id="txtDeleteReason" ' +
+                            'style="width:100%;height:80px;" ' +
+                            'class="form-control" ' +
+                            'placeholder="请输入删除原因"></textarea>' +
+                    '</div>',
+                btn: ['确认删除', '取消'],
+                yes: function (index, layero) {
+        
+                    // ✅ 唯一正确的取值方式
+                    var reason = layero.find('#txtDeleteReason').val();
+        
+                    if (!reason || reason.trim() === "") {
+                        parent.layer.msg("请输入删除原因", {
+                            icon: 2,
+                            zIndex: parent.layer.zIndex + 1
+                        });
+                        return;
+                    }
+        
+                    var payload = {
+                        ids: delDatas.Data,
+                        deleteReason: reason.trim()
+                    };
+        
                     $.ajax({
                         url: '/MaintainData/BtnDel',
                         type: 'POST',
                         dataType: 'json',
-                        data: JSON.stringify(delDatas.Data),
-                        traditional: true,
-                        contentType: "application/json, charset=utf-8",
+                        contentType: 'application/json; charset=utf-8',
+                        data: JSON.stringify(payload),
                         success: function (res) {
                             if (res.flag) {
-                                parent.layer.msg("操作成功");
+                                parent.layer.msg("操作成功", {
+                                    icon: 1,
+                                    zIndex: parent.layer.zIndex + 1
+                                });
                                 $("#table_list").trigger("reloadGrid");
+                                parent.layer.close(index);
                             } else {
-                                parent.layer.msg("操作失败");
+                                parent.layer.msg(res.msg || "操作失败", {
+                                    icon: 2,
+                                    zIndex: parent.layer.zIndex + 1
+                                });
                             }
+                        },
+                        error: function () {
+                            parent.layer.msg("请求失败，请稍后重试", {
+                                icon: 2,
+                                zIndex: parent.layer.zIndex + 1
+                            });
                         }
                     });
-                });
-            }else {
-                layer.msg("请选择需要批量处理的数据！");
-            }
+                }
+            });
         }
+
 
         function searchData() { //搜索
             var json = {

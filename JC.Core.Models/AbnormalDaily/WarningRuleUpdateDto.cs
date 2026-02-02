@@ -1,0 +1,62 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace JC.Core.Models.AbnormalDaily
+{
+    /// <summary>
+    /// 预警规则更新DTO
+    /// </summary>
+    [Display(Name = "预警规则更新DTO")]
+    public class WarningRuleUpdateDto
+    {
+        /// <summary>
+        /// 主键
+        /// </summary>
+        [Display(Name = "主键")]
+        [Required(ErrorMessage = "ID不能为空")]
+        public string Id { get; set; }
+
+        /// <summary>
+        /// 业务类型（Install / Maintain）
+        /// </summary>
+        [Display(Name = "业务类型")]
+        [Required(ErrorMessage = "业务类型不能为空")]
+        public string BizType { get; set; }
+
+        /// <summary>
+        /// 派单状态（Unassigned / Assigned）
+        /// </summary>
+        [Display(Name = "派单状态")]
+        [Required(ErrorMessage = "派单状态不能为空")]
+        public string DispatchStatus { get; set; }
+
+        /// <summary>
+        /// 超期天数阈值
+        /// </summary>
+        [Display(Name = "超期天数阈值")]
+        [Required(ErrorMessage = "超期天数阈值不能为空")]
+        [Range(0, int.MaxValue, ErrorMessage = "超期天数必须大于等于0")]
+        public int OverdueDays { get; set; }
+
+        /// <summary>
+        /// 预警级别（1/2/3，1最高）
+        /// </summary>
+        [Display(Name = "预警级别")]
+        [Required(ErrorMessage = "预警级别不能为空")]
+        [Range(1, 3, ErrorMessage = "预警级别必须在1-3之间")]
+        public int WarningLevel { get; set; }
+
+        /// <summary>
+        /// 规则优先级（数值越大越优先）
+        /// </summary>
+        [Display(Name = "规则优先级")]
+        public int Priority { get; set; }
+
+        /// <summary>
+        /// 是否启用
+        /// </summary>
+        [Display(Name = "是否启用")]
+        public bool IsEnabled { get; set; }
+    }
+}
+
+

@@ -1,0 +1,209 @@
+@{
+    ViewBag.Title = "异常说明";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+    var id = ViewBag.Id;
+}
+@section styles
+{
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+}
+
+<style type="text/css">
+    .detail-section {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 4px;
+    }
+    .detail-section h3 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #337ab7;
+    }
+    .detail-row { margin-bottom: 10px; }
+    .detail-label {
+        display: inline-block;
+        width: 120px;
+        font-weight: bold;
+        color: #666;
+    }
+    .detail-value { display: inline-block; color: #333; }
+    .remark-form {
+        margin-top: 20px;
+        padding: 15px;
+        background: #fff;
+        border-radius: 4px;
+        border: 1px solid #eee;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>填写异常说明</h5>
+        </div>
+        <div class="ibox-content">
+            <div id="explainContent">
+                <div style="text-align:center;padding:50px;">
+                    <i class="fa fa-spinner fa-spin fa-3x"></i>
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script src="~/layui/layui.js" charset="utf-8"></script>
+    <script>
+        var abnormalId = '@id';
+
+        function loadDetail() {
+            $.ajax({
+                url: "/AbnormalPool/GetDetail",
+                type: "POST",
+                data: { id: abnormalId },
+                dataType: "json",
+                success: function (result) {
+                    if (result) {
+                        renderExplain(result);
+                    } else {
+                        $("#explainContent").html("<div style='text-align:center;padding:50px;color:#999;'>未找到异常记录</div>");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#explainContent").html("<div style='text-align:center;padding:50px;color:#f56c6c;'>加载失败：" + error + "</div>");
+                }
+            });
+        }
+
+        function formatExplainStatusText(value) {
+            if (value == "PendingExplain") return '待说明';
+            if (value == "PendingBusinessExplain") return '待业务说明';
+            if (value == "Explained") return '已说明';
+            return value || '';
+        }
+
+        function renderExplain(data) {
+            var html = '<div class="detail-section">';
+            html += '<h3>基本信息</h3>';
+            html += '<div class="detail-row"><span class="detail-label">业务类型：</span><span class="detail-value">' + (data.bizType == "Install" ? "安装" : (data.bizType == "Maintain" ? "维护" : data.bizType)) + '</span></div>';
+            html += '<div class="detail-row"><span class="detail-label">业务信息：</span><span class="detail-value">' + (data.bizInfo || '') + '</span></div>';
+            html += '<div class="detail-row"><span class="detail-label">说明状态：</span><span class="detail-value">' + formatExplainStatusText(data.explainStatus) + '</span></div>';
+            html += '</div>';
+
+            if (data.explainStatus == "Explained") {
+                html += '<div style="text-align:center;color:#67c23a;padding:30px;">该异常已说明，无需再次填写。</div>';
+                html += '<div style="text-align:center;"><button type="button" class="btn btn-default" onclick="parent.layer.closeAll()">关闭</button></div>';
+                $("#explainContent").html(html);
+                return;
+            }
+
+            html += '<div class="remark-form">';
+            html += '<h4>填写说明</h4>';
+            html += '<form id="remarkForm">';
+            html += '<div style="margin-bottom:15px;">';
+            html += '<label>角色类型：</label>';
+
+            if (data.explainStatus == "PendingExplain") {
+                // 待说明：只能选协调/技服
+                html += '<select id="roleType" name="roleType" class="form-control" style="width:200px;display:inline-block;margin-left:10px;">';
+                html += '<option value="协调">协调</option>';
+                html += '<option value="技服">技服</option>';
+                html += '</select>';
+            } else if (data.explainStatus == "PendingBusinessExplain") {
+                // 待业务说明：固定业务且不可改
+                html += '<select id="roleType" name="roleType" class="form-control" style="width:200px;display:inline-block;margin-left:10px;" disabled="disabled">';
+                html += '<option value="业务" selected="selected">业务</option>';
+                html += '</select>';
+                html += '<input type="hidden" id="roleTypeHidden" value="业务" />';
+            } else {
+                html += '<span style="margin-left:10px;color:#999;">未知状态，无法填写说明</span>';
+            }
+            html += '</div>';
+
+            // 待说明时（协调/技服）必须选择是否需要业务介入；待业务说明时不显示
+            if (data.explainStatus == "PendingExplain") {
+                html += '<div id="needBizWrap" style="margin-bottom:15px;">';
+                html += '<label>需要业务介入说明：</label>';
+                html += '<label style="margin-left:10px;"><input type="radio" name="needBiz" value="true" /> 是</label>';
+                html += '<label style="margin-left:10px;"><input type="radio" name="needBiz" value="false" /> 否</label>';
+                html += '</div>';
+            }
+
+            html += '<div style="margin-bottom:15px;">';
+            html += '<label>说明内容：</label>';
+            html += '<textarea id="content" name="content" class="form-control" rows="5" style="margin-top:10px;"></textarea>';
+            html += '</div>';
+            html += '<div>';
+            html += '<button type="button" class="btn btn-primary" onclick="addRemark()">提交</button>';
+            html += '<button type="button" class="btn btn-default" onclick="parent.layer.closeAll()" style="margin-left:10px;">关闭</button>';
+            html += '</div>';
+            html += '</form>';
+            html += '</div>';
+
+            $("#explainContent").html(html);
+        }
+
+        function addRemark() {
+            var roleType = $("#roleType").prop("disabled") ? $("#roleTypeHidden").val() : $("#roleType").val();
+            var content = $("#content").val();
+            var needBusinessExplain = null;
+
+            if (!content || content.trim() == '') {
+                layer.msg("请输入说明内容");
+                return;
+            }
+
+            // 待说明：协调/技服必选是否业务介入
+            var explainStatusText = $("#explainContent").find(".detail-row").eq(2).text();
+            // 更稳妥：直接按控件是否存在判断
+            if ($("#needBizWrap").length > 0) {
+                var selected = $("input[name='needBiz']:checked").val();
+                if (selected === undefined) {
+                    layer.msg("请先选择是否需要业务介入说明");
+                    return;
+                }
+                needBusinessExplain = (selected === "true");
+            }
+
+            var data = {
+                abnormalId: abnormalId,
+                roleType: roleType,
+                content: content,
+                needBusinessExplain: needBusinessExplain
+            };
+
+            $.ajax({
+                url: "/AbnormalPool/AddRemark",
+                type: "POST",
+                data: JSON.stringify(data),
+                contentType: "application/json",
+                dataType: "json",
+                success: function (result) {
+                    if (result.success) {
+                        layer.msg("提交成功");
+                        // 只关闭当前弹窗
+                        var index = parent.layer.getFrameIndex(window.name);
+                        parent.layer.close(index);
+                    } else {
+                        layer.msg("提交失败：" + (result.message || ""));
+                    }
+                },
+                error: function (xhr, status, error) {
+                    layer.msg("提交失败：" + error);
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            loadDetail();
+        });
+    </script>
+}
+
+

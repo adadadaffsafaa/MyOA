@@ -100,12 +100,13 @@ namespace JC.CoreInterfaces
         Task<bool> DeleteAsync(string id);
 
         /// <summary>
-        /// 批量删除
+        /// 批量删除（逻辑删除，记录删除原因）
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <param name="updater">更新人</param>
+        /// <param name="deleteReason">删除原因</param>
         /// <returns></returns>
-        Task<bool> DeleteAsync(List<string> ids, string updater);
+        Task<bool> DeleteAsync(List<string> ids, string updater, string deleteReason);
 
         /// <summary>
         /// 根据id批量删除

@@ -78,6 +78,12 @@ namespace JC.Core.Models
         public string NotificationArea { get; set; }
 
         /// <summary>
+        /// 安装维护区域（用于安装维护单异常池等业务，一个用户可管理多个区域，建议逗号分隔存储）
+        /// </summary>
+        [Display(Name = "安装维护区域")]
+        public string InstallMaintainArea { get; set; }
+
+        /// <summary>
         /// 是否可以授权（否认：否）
         /// </summary>
         [Display(Name = "是否可以授权")]

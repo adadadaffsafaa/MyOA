@@ -1846,7 +1846,7 @@ namespace JC.CoreServices.AppServices
             var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
             var Entity_MaintainData = _context.MaintainData.FirstOrDefault(m => m.Id == dto.Id);
             Entity_MaintainData.IsMaintain = dto.IsMaintain;//是否安排维护
-            //Entity_MaintainData.IsOver = dto.IsOver;//技术是否完成
+
             if (dto.IsOver == "已完成")
             {
                 Entity_MaintainData.IsOver = dto.IsOver;//技术是否完成
@@ -2108,6 +2108,27 @@ namespace JC.CoreServices.AppServices
             // entity_HistoryXJData.XJAreaName = dto.Area;
             // entity_HistoryXJData.XJMan = dto.DutyMan;
 
+
+            var abnormalPool = await _context.AbnormalPool.FirstOrDefaultAsync(x => !x.IsClosed && x.BizId == Entity_MaintainData.Id);
+
+            if (abnormalPool != null)
+            {
+                if (dto.ISNYStatement == "是")
+                {
+                    abnormalPool.IsClosed = true;
+                    abnormalPool.CloseReason = "已结单";
+                }else if(dto.IsOver == "已完成")
+                {
+                    abnormalPool.DispatchStatus = "Assigned";
+                    abnormalPool.CurrentStatus = "未结单";
+                }
+                else if(dto.IsMaintain == "已安排")
+                {
+                    abnormalPool.DispatchStatus = "Assigned";
+                    abnormalPool.CurrentStatus = "未完成";
+                }
+            }
+
             //大于0返回true，否则返回false
             _context.Entry(Entity_MaintainData).State = EntityState.Modified;
             return await _context.SaveChangesAsync() > 0;
@@ -2315,12 +2336,13 @@ namespace JC.CoreServices.AppServices
         }
 
         /// <summary>
-        /// 逻辑删除
+        /// 逻辑删除（记录删除原因）
         /// </summary>
         /// <param name="ids">id数组</param>
         /// <param name="updater">用户信息</param>
+        /// <param name="deleteReason">删除原因</param>
         /// <returns></returns>
-        public async Task<bool> DeleteAsync(List<string> ids, string updater)
+        public async Task<bool> DeleteAsync(List<string> ids, string updater, string deleteReason)
         {
             var entities = await _context.MaintainData.Where(item => !item.IsDeleted && ids.Contains(item.Id)).ToListAsync();
             entities.ForEach(item =>
@@ -2328,6 +2350,7 @@ namespace JC.CoreServices.AppServices
                 item.IsDeleted = true;
                 item.Updater = updater;
                 item.UpdateTime = DateTime.Now;
+                item.DeleteReason = deleteReason;
             });
 
             return await _context.SaveChangesAsync() > 0;
@@ -2553,6 +2576,26 @@ namespace JC.CoreServices.AppServices
                             }
 
                         }
+
+                        var abnormalPoolLList = await _context.AbnormalPool.Where(x => !x.IsClosed && idsArrary.Contains(x.BizId)).ToListAsync();
+                        foreach (var abnormalPool in abnormalPoolLList)
+                        {
+                            if (dto.ISNYStatement == "是")
+                            {
+                                abnormalPool.IsClosed = true;
+                                abnormalPool.CloseReason = "已结单";
+                            }
+                            else if (dto.IsOver == "已完成")
+                            {
+                                abnormalPool.DispatchStatus = "Assigned";
+                                abnormalPool.CurrentStatus = "未结单";
+                            }
+                            else if (dto.IsMaintain == "已安排")
+                            {
+                                abnormalPool.DispatchStatus = "Assigned";
+                                abnormalPool.CurrentStatus = "未完成";
+                            }
+                        }
                         result = await _context.SaveChangesAsync() > 0;
 
                         transaction.Commit();
@@ -2627,6 +2670,16 @@ namespace JC.CoreServices.AppServices
                                 await _context.ShareMess.AddAsync(entity_ShareMessDto);
                             }
                             
+                        }
+
+                        var abnormalPoolLList = await _context.AbnormalPool.Where(x => !x.IsClosed && idsArrary.Contains(x.BizId)).ToListAsync();
+                        foreach (var abnormalPool in abnormalPoolLList)
+                        {
+                            if (dto.ISNYStatement == "是")
+                            {
+                                abnormalPool.IsClosed = true;
+                                abnormalPool.CloseReason = "已结单";
+                            }
                         }
                         result = await _context.SaveChangesAsync() > 0;
 

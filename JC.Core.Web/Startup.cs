@@ -45,6 +45,7 @@ using JC.Core.Interfaces.TimingStorageTask;
 using JC.Core.Interfaces.XJData;
 using JC.Core.Interfaces.YjCar;
 using JC.Core.Interfaces.YJData;
+using JC.Core.Interfaces.AbnormalDaily;
 using JC.Core.Models;
 using JC.Core.Models.BasicData;
 using JC.Core.Models.Sso;
@@ -89,6 +90,7 @@ using JC.Core.Services.AppServices.Workflow;
 using JC.Core.Services.AppServices.XJData;
 using JC.Core.Services.AppServices.YjCar;
 using JC.Core.Services.AppServices.YJData;
+using JC.Core.Services.AppServices.AbnormalDaily;
 using JC.Core.Services.ExceptionHandling;
 using JC.Core.Web.Filters;
 using JC.CoreInterfaces;
@@ -984,6 +986,10 @@ namespace JC.Core.Web
 
             //代码生成器
             services.AddScoped<ICodeGenertor, CodeGenerator>();
+
+            //异常池服务
+            services.AddScoped<IAbnormalPoolService, AbnormalPoolService>();
+            services.AddScoped<IWarningRuleService, WarningRuleService>();
             services.AddApplicationInsightsTelemetry();
 
             //单点登录加审批
@@ -1108,6 +1114,7 @@ namespace JC.Core.Web
             RecurringJob.AddOrUpdate<IDataAnalyseService>(a => a.TimingStoragePaymentDataAnalyseAsync(), "0 50 2 * * ?", TimeZoneInfo.Local); //每天的2点50都执行一次(定时存储回款数据)
             RecurringJob.AddOrUpdate<ISysService>(a => a.GetTerminalsAlarmTypeCountAsync(), "0 0 1 1 * ?", TimeZoneInfo.Local); //每月1日1点执行定时获取超速,疲劳驾驶
             RecurringJob.AddOrUpdate<IDailySummaryService>(a => a.SendYesterdaySummaryAsync(), "0 45 7 * * ? ", TimeZoneInfo.Local); //每天7点45分执行发送昨天的汇总消息
+            RecurringJob.AddOrUpdate<IAbnormalPoolService>(a => a.ScanAbnormalAsync(), "0 30 0 * * ?", TimeZoneInfo.Local); //每天凌晨12点半执行异常扫描
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJData(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatab(), "0 */30 * * * ?");
             //RecurringJob.AddOrUpdate<IXJTaskService>(a => a.OilUpdateAsync_XJDatac(), "0 */30 * * * ?");

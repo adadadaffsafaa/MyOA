@@ -312,55 +312,40 @@ namespace JC.Core.Web.Controllers
         [Description("协调-看板数据")]
         public async Task<IActionResult> GetInstallData()
         {
-            //取cookie中存放的区域
-            var XJAreaNameVar = Request.Cookies["XJAreaNameVar"];
             var userid = User.Identity.GetLoginUserId();
             var entity = await _context.Users.FirstOrDefaultAsync(u => u.Id == userid);
 
-            var xJAreaName = "";
-            //默认以账号关联区域为主
-            if (entity.XJArea.IsNotBlank())
+           
+
+            var queryInstallData = _context.Install.Where(x =>x.Iscomplete != "是" && !x.IsDeleted);
+
+            if (entity != null && entity.InstallMaintainArea.IsNotBlank())
             {
-                xJAreaName = entity.XJArea; //账号若关联巡检区域则只显示该区域内车辆
-            }
-            //cookie巡检区域不为空时
-            if (XJAreaNameVar.IsNotBlank())
-            {
-                if (XJAreaNameVar == "全部")
-                {
-                    xJAreaName = null;
-                }
-                else
-                {
-                    xJAreaName = XJAreaNameVar;
-                }
+                var areas = entity.InstallMaintainArea.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                var distAreas = await _context.DistributionArea
+                           .Where(x => !x.IsDeleted && areas.Contains(x.XJAreaName)).Select(x => x.AreaName).ToListAsync();
+                queryInstallData = queryInstallData.Where(x => distAreas.Contains(x.InstallArea));
             }
 
-            var InstallData = _context.Install.Where(x => !x.IsDeleted).ToList();
-            var CKSIMInfoData = _context.CKSIMInfo.Where(x => !x.IsDeleted).ToList();
-            if (xJAreaName != "")
-            {
-                InstallData = InstallData.Where(x => x.xJAreaName == xJAreaName).ToList();
-            }
+            var InstallData = await queryInstallData.ToListAsync();
 
             List<string> list = new List<string>();
-
             //------------------------协调-----------------------
             //未阅数ps：过滤条件：查阅显示为“未阅”
-            var WYS = InstallData.Where(x => !x.IsDeleted && x.YNConsult == "未阅").ToList();
+            var WYS = InstallData.Where(x => x.YNConsult == "未阅").ToList();
             //未安排数ps：过滤条件：是否安排安装“否”并是否需要技术到现场为“是”
-            var WAPS = InstallData.Where(x => !x.IsDeleted && x.IsdistributeLeaflets == "否" && x.YNTechnologyScene == true).ToList();
+            var WAPS = InstallData.Where(x => x.IsdistributeLeaflets == "否" && x.YNTechnologyScene == true).ToList();
             //数量异常数ps：过滤条件：数量是否异常为“是”
-            var SLYCS = InstallData.Where(x => !x.IsDeleted && x.NumberYNAbnormal == "数量异常").ToList();
+            var SLYCS = InstallData.Where(x => x.NumberYNAbnormal == "数量异常").ToList();
 
             var A = WYS.Count + "|" + WAPS.Count + "|" + SLYCS.Count;
             list.Add(A);
 
             //-----------------------仓库-----------------------
             //未备货数ps：过滤条件：备货情况为“未备货”并“是否需要仓库备货”为“是”
-            var WBHS = InstallData.Where(x => !x.IsDeleted && x.IsStock == "未备货").ToList();
+            var WBHS = InstallData.Where(x => x.IsStock == "未备货").ToList();
             //未备齐数ps：过滤条件：备货情况为“未备齐”并“是否需要仓库备货”为“是”
-            var WBQS = InstallData.Where(x => !x.IsDeleted && x.IsStock == "未备齐").ToList();
+            var WBQS = InstallData.Where(x => x.IsStock == "未备齐").ToList();
 
             var B = WBHS.Count + "|" + WBQS.Count;
             list.Add(B);

@@ -1,376 +1,317 @@
-﻿
-
-@{
+﻿@{
     ViewBag.Title = "系统首页";
     Layout = "~/Views/Shared/_Layout_Content.cshtml";
 }
+
 @section styles
-    {
-    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
-    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
-    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
-    <link href="~/css/grid.min.css" rel="stylesheet">
+{
     <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { background: #f5f7fa; color: #333; font-family: "Microsoft YaHei", sans-serif; }
+        .home-container { padding: 20px; }
 
-    <environment names="Development">
-        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
-    </environment>
-    <environment names="Staging,Production">
-        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
-    </environment>
+        .section-title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: #1f3c88; }
+
+        /* 欢迎卡片 */
+        .welcome-card { background: #fff; border-radius: 12px; padding: 10px 30px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        .welcome-card:hover { transform: translateY(-3px); }
+        .welcome-title { font-size: 28px; font-weight: 700; color: #1f3c88; margin-bottom: 8px; }
+        .welcome-subtitle { font-size: 14px; color: #666; }
+
+        /* 异常/预警卡片 */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer; transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .stat-header { display:flex; justify-content: space-between; align-items: center; }
+        .stat-info { display: flex; flex-direction: column; }
+        .stat-label { font-size: 14px; color: #888; margin-bottom: 4px; }
+        .stat-value { font-size: 32px; font-weight: 700; color: #333; }
+        .stat-trend { font-size: 12px; color: #27ae60; margin-top: 3px; }
+
+        .stat-icon { font-size: 30px; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; }
+        .level1 .stat-icon { background: #ff4b5c; }
+        .level2 .stat-icon { background: #f4a261; }
+        .level3 .stat-icon { background: #6fcf97; }
+        .total .stat-icon { background: #1f3c88; }
+
+        .sub-stats { margin-top: 10px; display:flex; justify-content: space-between; font-size: 12px; color:#555; flex-wrap: wrap; gap:5px; }
+        .sub-stat { display:flex; flex-direction:column; align-items:center; }
+        .sub-stat span { font-weight:700; font-size: 14px; }
+
+        /* 安装管理 */
+        .install-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .install-card { background: #fff; border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; }
+        .install-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .install-card h4 { font-size: 16px; color: #1f3c88; margin-bottom: 10px; }
+        .item-row { display:flex; justify-content: space-between; margin-bottom:6px; }
+        .item-row span { font-weight:500; }
+
+        /* 通知模块 */
+        .notification-panel { background: #fff; border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.08); margin-bottom:25px; }
+        .notification-title { font-size:16px; color:#1f3c88; display:flex; align-items:center; gap:8px; }
+        .notification-badge { background: #ff4b5c; padding: 3px 10px; border-radius:20px; font-size:12px; color:#fff; }
+        .notification-stats { display:flex; gap:30px; margin-top:15px; }
+        .notification-stat-item { display:flex; flex-direction:column; }
+        .notification-stat-label { font-size:13px; color:#888; margin-bottom:5px; }
+        .notification-stat-value { font-size:20px; font-weight:700; }
+        .notification-stat-value.unread { color:#ff4b5c; }
+        .notification-stat-value.read { color:#27ae60; }
+
+        @@media (max-width:768px){ .stats-grid,.install-panel{grid-template-columns:1fr;} .notification-stats{flex-direction:column;gap:10px;} }
+    </style>
 }
-@*加上水平滚动条*@
-<style type="text/css">
-    .ui-jqgrid-bdiv {
-        overflow: auto !important;
-    }
-</style>
 
-<div class="wrapper wrapper-content">
-    <div class="ibox float-e-margins">
-        <div class="ibox-title">
-            <h5>首页</h5>
-            <div class="ibox-tools">
-                <a class="collapse-link">
-                    <i class="fa fa-chevron-up"></i>
-                </a>
+<div class="home-container">
+    <!-- 欢迎 -->
+    <div class="welcome-card">
+        <div class="welcome-title">欢迎回来</div>
+        <div class="welcome-subtitle">今天是 <span id="currentDate"></span>，祝您工作顺利！</div>
+    </div>
+
+    <!-- 异常/预警/派单状态 -->
+    <div class="section-title"><i class="fa fa-chart-line"></i> 安装维护单异常与预警</div>
+    <div class="stats-grid">
+        <!-- 总异常 -->
+        <div class="stat-card total" onclick="viewAbnormalWorkbench('')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">总异常数</div>
+                    <div class="stat-value" id="totalCount">0</div>
+                </div>
+                <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
+            </div>
+            <div class="sub-stats">
+                <div class="sub-stat">安装异常<span id="totalInstallAbnormal">0</span></div>
+                <div class="sub-stat">维护异常<span id="totalMaintainAbnormal">0</span></div>
+                <div class="sub-stat">已派单<span id="totalDispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="totalNotDispatched">0</span></div>
             </div>
         </div>
-        <div class="ibox-content">
-            <div class="tool-div">
-                <div id="SelectDiv">
 
+        <!-- 一级预警 -->
+        <div class="stat-card level1" onclick="viewAbnormalWorkbench('1')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">一级预警</div>
+                    <div class="stat-value" id="level1Count">0</div>
+                    <div class="stat-trend">需立即处理</div>
                 </div>
+                <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
             </div>
-            <div class="mb15"></div>
-
-            <!--折叠面板-->
-            <div class="layui-collapse" lay-accordion>
-                <!--通知消息汇总-->
-                <div class="layui-colla-item">
-                    <h2 class="layui-colla-title" style="font-size:17px;font-weight:bold">
-                        &nbsp;通&nbsp;知&nbsp;消&nbsp;息&nbsp;
-                        <span id="notificationBadge" style="background:#f56c6c;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;margin-left:10px;display:none;">0</span>
-                    </h2>
-                    <div class="layui-colla-content layui-show">
-                        <div style="margin:20px;">
-                            <p style="margin-bottom:10px;">
-                                <b>未读通知：<font style="color:#f00;font-size:16px;" id="homeUnreadCount">0</font></b>
-                                <span style="margin-left:20px;">已读通知：<font style="color:#5FB878;font-size:16px;" id="homeReadCount">0</font></span>
-                            </p>
-                            <p>
-                                <button type="button" class="layui-btn layui-btn-normal" onclick="viewNotifications()">
-                                    <i class="fa fa-bell"></i> 查看我的通知
-                                </button>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <div class="layui-colla-item">
-                    <input type="text" id="MaintainModular" value="@ViewBag.MaintainModular" hidden />
-                    <!--折叠标题-->
-                    <h2 class="layui-colla-title" style="font-size:17px;font-weight:bold">&nbsp;维&nbsp;护&nbsp;模&nbsp;块&nbsp;</h2>
-                    <!--内容区域,layui-show属性为默认初始展示-->
-                    <div class="layui-colla-content layui-show">
-                        <h2 class="pdi_h2" id="SBTitle" align="center" style="font-size:17px;font-weight:bold">&nbsp;维&nbsp;护&nbsp;跟&nbsp;进&nbsp;模&nbsp;块&nbsp;</h2>
-
-                        <p style="margin:20px;"><b><u>长期未维护：3台</u><font style="color:#002bff">&nbsp;&nbsp;规则待定</font></b></p>
-                        <p style="margin:20px;"><b><u>超期未沟通车队数：<font style="color:#f00" id="cqMotorcadeNum"></font></u></b></p>
-                        <p style="margin:20px;"><b><u>重复维护：5台</u><font style="color:#002bff">&nbsp;&nbsp;车辆重复维护的时间间隔小于系统设置的“重复维护时间”</font></b></p>
-                    </div>
-                </div>
-
-                <div class="layui-colla-item" id="InstallModular_Div">
-                    <input type="text" id="InstallModular" value="@ViewBag.InstallModular" hidden />
-                    <!--折叠标题-->
-                    <h2 class="layui-colla-title" style="font-size:17px;font-weight:bold">&nbsp;安&nbsp;装&nbsp;模&nbsp;块&nbsp;</h2>
-                    <!--内容区域-->
-                    <div class="layui-colla-content">
-                        <table style="width:100%">
-                            <tr>
-                                <td><h2 class="pdi_h2" align="center" style="font-size:17px;font-weight:bold">&nbsp;协&nbsp;调&nbsp;</h2></td>
-                                <td><h2 class="pdi_h2" align="center" style="font-size:17px;font-weight:bold">&nbsp;仓&nbsp;库&nbsp;</h2></td>
-                                <td><h2 class="pdi_h2" align="center" style="font-size:17px;font-weight:bold">&nbsp;平&nbsp;台&nbsp;</h2></td>
-                            </tr>
-                            <tr>
-                                <!--协调-->
-                                <td>
-                                    <table>
-                                        <tr>
-                                            <td>
-                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;阅&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WYS"></span></b></p>
-                                            </td>
-                                            <td>
-                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未阅详情" onclick="SelectInstall('未阅')" />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;安&nbsp;排&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WAPS"></span></b></p>
-                                            </td>
-                                            <td>
-                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未安排详情" onclick="SelectInstall('未安排')" />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <p style="margin:20px;"><b>&nbsp;数&nbsp;量&nbsp;异&nbsp;常&nbsp;：&nbsp;&nbsp;&nbsp;<span id="SLYC"></span></b></p>
-                                            </td>
-                                            <td>
-                                                <input type="button" class="layui-btn layui-btn-normal" value="查看异常详情" onclick="SelectInstall('数量异常')" />
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
-                                <!--仓库-->
-                                <td>
-                                    <table>
-                                        <tr>
-                                            <td>
-                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;备&nbsp;货&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WBHS"></span></b></p>
-                                            </td>
-                                            <td>
-                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未备货详情" onclick="SelectStoreHouse('未备货')" />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;备&nbsp;齐&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WBQS"></span></b></p>
-                                            </td>
-                                            <td>
-                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未备齐详情" onclick="SelectStoreHouse('未备齐')" />
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
-                                <!--平台-->
-                                <td>
-                                    <table>
-                                        <tr>
-                                            <td>
-                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;上&nbsp;平&nbsp;台&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WSPTS"></span></b></p>
-                                            </td>
-                                            <td>
-                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未上平台详情" onclick="SelectPlatform('未上平台')" />
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <p style="margin:20px;"><b>&nbsp;未&nbsp;上&nbsp;货&nbsp;运&nbsp;数&nbsp;：&nbsp;&nbsp;&nbsp;<span id="WSHYS"></span></b></p>
-                                            </td>
-                                            <td>
-                                                <input type="button" class="layui-btn layui-btn-normal" value="查看未上货运数详情" onclick="SelectPlatform('未上货运')" />
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
-                            </tr>
-                        </table>
-
-                    </div>
-                </div>
+            <div class="sub-stats">
+                <div class="sub-stat">安装异常<span id="level1InstallAbnormal">0</span></div>
+                <div class="sub-stat">维护异常<span id="level1MaintainAbnormal">0</span></div>
+                <div class="sub-stat">未完成<span id="level1Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="level1NotDispatched">0</span></div>
             </div>
+        </div>
 
+        <!-- 二级预警 -->
+        <div class="stat-card level2" onclick="viewAbnormalWorkbench('2')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">二级预警</div>
+                    <div class="stat-value" id="level2Count">0</div>
+                    <div class="stat-trend">需尽快处理</div>
+                </div>
+                <div class="stat-icon"><i class="fa fa-warning"></i></div>
+            </div>
+            <div class="sub-stats">
+                <div class="sub-stat">安装异常<span id="level2InstallAbnormal">0</span></div>
+                <div class="sub-stat">维护异常<span id="level2MaintainAbnormal">0</span></div>
+                <div class="sub-stat">未完成<span id="level2Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="level2NotDispatched">0</span></div>
+            </div>
+        </div>
 
-            <div class="jqGrid_wrapper">
-                <table id="table_list"></table>
-                <div id="pager_list"></div>
+        <!-- 三级预警 -->
+        <div class="stat-card level3" onclick="viewAbnormalWorkbench('3')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">三级预警</div>
+                    <div class="stat-value" id="level3Count">0</div>
+                    <div class="stat-trend">关注处理</div>
+                </div>
+                <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
+            </div>
+            <div class="sub-stats">
+                <div class="sub-stat">安装异常<span id="level3InstallAbnormal">0</span></div>
+                <div class="sub-stat">维护异常<span id="level3MaintainAbnormal">0</span></div>
+                <div class="sub-stat">未完成<span id="level3Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="level3NotDispatched">0</span></div>
             </div>
         </div>
     </div>
+
+    <!-- 安装管理 -->
+    <div id="InstallModular_Div">
+        <div class="section-title"><i class="fa fa-truck"></i> 安装管理</div>
+        <div class="install-panel">
+            <!-- 协调 -->
+            <div class="install-card">
+                <h4>协调</h4>
+                <div class="item-row"><span>未阅: <b id="WYS">0</b></span> <button class="layui-btn layui-btn-xs layui-btn-normal" onclick="SelectInstall('未阅')">查看</button></div>
+                <div class="item-row"><span>未安排: <b id="WAPS">0</b></span> <button class="layui-btn layui-btn-xs layui-btn-normal" onclick="SelectInstall('未安排')">查看</button></div>
+                <div class="item-row"><span>数量异常: <b id="SLYC">0</b></span> <button class="layui-btn layui-btn-xs layui-btn-normal" onclick="SelectInstall('数量异常')">查看</button></div>
+            </div>
+            <!-- 仓库 -->
+            <div class="install-card">
+                <h4>仓库</h4>
+                <div class="item-row"><span>未备货: <b id="WBHS">0</b></span> <button class="layui-btn layui-btn-xs layui-btn-normal" onclick="SelectStoreHouse('未备货')">查看</button></div>
+                <div class="item-row"><span>未备齐: <b id="WBQS">0</b></span> <button class="layui-btn layui-btn-xs layui-btn-normal" onclick="SelectStoreHouse('未备齐')">查看</button></div>
+            </div>
+            <!-- 平台 -->
+            <div class="install-card">
+                <h4>平台</h4>
+                <div class="item-row"><span>未上平台: <b id="WSPTS">0</b></span> <button class="layui-btn layui-btn-xs layui-btn-normal" onclick="SelectPlatform('未上平台')">查看</button></div>
+                <div class="item-row"><span>未上货运: <b id="WSHYS">0</b></span> <button class="layui-btn layui-btn-xs layui-btn-normal" onclick="SelectPlatform('未上货运')">查看</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知模块 -->
+    <div class="section-title"><i class="fa fa-truck"></i> 通知消息<span id="notificationBadge" class="notification-badge" style="display:none;">0</span></div>
+    <div class="notification-panel">
+        <div class="notification-stats">
+            <div class="notification-stat-item">
+                <div class="notification-stat-label">未读通知</div>
+                <div class="notification-stat-value unread" id="homeUnreadCount">0</div>
+            </div>
+            <div class="notification-stat-item">
+                <div class="notification-stat-label">已读通知</div>
+                <div class="notification-stat-value read" id="homeReadCount">0</div>
+            </div>
+            <button class="layui-btn layui-btn-sm layui-btn-normal" onclick="viewNotifications()">查看全部</button>
+        </div>
+    </div>
 </div>
+
 @section scripts
-    {
-    <script src="~/js/plugins/select2/js/select2.js"></script>
-    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+{
     <script src="~/layui/layui.js" charset="utf-8"></script>
-    <environment names="Development">
-        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
-        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
-        <script src="~/js/jqgrid-list.js"></script>
-        <script src="~/js/json2.js"></script>
-        <script src="~/js/base.js"></script>
-    </environment>
-    <environment names="Staging,Production">
-        <script src="~/js/grid.min.js" asp-append-version="true"></script>
-    </environment>
     <script>
+        var installRight = '@(ViewBag.InstallModular ?? "False")';
 
-        GetInstallData();
-
-        var MaintainModular = $("#MaintainModular").val();
-        var InstallModular = $("#InstallModular").val();
-        console.log("维护模块权限" + MaintainModular);
-        console.log("安装模块权限" + InstallModular);
-        //未授权的用户无法看到此面板
-        if (InstallModular == "True") {
+        if (installRight === "True") {
             $("#InstallModular_Div").show();
         } else {
             $("#InstallModular_Div").hide();
         }
 
-        //注意：折叠面板 依赖 element 模块，否则无法进行功能性操作
-        layui.use('element', function () {
-            var element = layui.element;
-
-            //…
-        });
-
-        function SelectInstall(value) {
-            //alert(value);
-            parent.layer.open({
-                title: "【" + value + "】安装数据",
-                offset: 'auto',
-                skin: 'demo-class',
-                type: 2,
-                content: ['/HomeDataKB/Home_InstallKB?Value=' + value],
-                area: ['80%', '90%'],
-                //关闭了后执行我
-                end: function () {
-                    //alert("关闭了后执行我！");//单独刷新文本框
-                    //$("#table_list").trigger("reloadGrid");
-                    GetInstallData();
-                }
-            });
-        }
-
-        function SelectStoreHouse(value) {
-            //alert(value);
-            parent.layer.open({
-                title: "【" + value + "】仓库数据",
-                offset: 'auto',
-                skin: 'demo-class',
-                type: 2,
-                content: ['/HomeDataKB/Home_StoreHouseKB?Value=' + value],
-                area: ['80%', '90%'],
-                //关闭了后执行我
-                end: function () {
-                    //alert("关闭了后执行我！");//单独刷新文本框
-                    //$("#table_list").trigger("reloadGrid");
-                    GetInstallData();
-                }
-            });
-        }
-
-        function SelectPlatform(value) {
-            //alert(value);
-            parent.layer.open({
-                title: "【" + value + "】平台数据",
-                offset: 'auto',
-                skin: 'demo-class',
-                type: 2,
-                content: ['/HomeDataKB/Home_PlatformKB?Value=' + value],
-                area: ['80%', '90%'],
-                //关闭了后执行我
-                end: function () {
-                    //alert("关闭了后执行我！");//单独刷新文本框
-                    //$("#table_list").trigger("reloadGrid");
-                    GetInstallData();
-                }
-            });
-        }
-
-
-        //加载通知汇总
-        function loadNotificationSummary() {
-            $.ajax({
-                url: "/NotificationLog/GetSummary",
-                dataType: "json",
-                async: true,
-                type: "GET",
-                success: function (result) {
-                    if (result) {
-                        var unreadCount = result.unreadCount || 0;
-                        var readCount = result.readCount || 0;
-                        
-                        $("#homeUnreadCount").text(unreadCount);
-                        $("#homeReadCount").text(readCount);
-                        
-                        if (unreadCount > 0) {
-                            $("#notificationBadge").text(unreadCount).show();
-                        } else {
-                            $("#notificationBadge").hide();
-                        }
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.log("加载通知汇总失败:", error);
-                    console.log("响应:", xhr.responseText);
-                }
-            });
-        }
-
-        //查看通知
-        function viewNotifications() {
-            parent.layer.open({
-                title: "我的通知",
-                offset: 'auto',
-                skin: 'demo-class',
-                type: 2,
-                content: ['/NotificationLog/Index'],
-                area: ['90%', '90%'],
-                end: function () {
-                    loadNotificationSummary();
-                }
-            });
-        }
-
-        //页面加载时获取通知汇总
         $(document).ready(function() {
-           // 加载一次顶部未读消息汇总（后续由 SignalR 推送 + 兜底轮询统一刷新）
+            var now = new Date();
+            var weekdays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+            $("#currentDate").text(now.getFullYear()+'年'+String(now.getMonth()+1).padStart(2,'0')+'月'+String(now.getDate()).padStart(2,'0')+'日 '+weekdays[now.getDay()]);
+
+            loadStatistics();
+            loadInstallData();
             loadNotificationSummary();
+
+            setInterval(function(){
+                loadStatistics();
+                loadInstallData();
+            }, 300000);
         });
 
-        //巡检时间数据来源
-        $.ajax({
-            url: "/XJData/GetCount_Overdue",    //请求的url地址
-            dataType: "json",   //返回格式为json
-            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
-            //data: { "id": "value" },    //参数值
-            type: "GET",   //请求方式
-            success: function (req) {
-                //请求成功时处理
-                console.log("返回的数据：" + req);
-                $("#cqMotorcadeNum").text(req);
-            },
-        });
-
-        //PS：获取安装数据
-        function GetInstallData() {
+        function loadStatistics(){
             $.ajax({
-                url: "/Home/GetInstallData",    //请求的url地址
-                dataType: "json",   //返回格式为json
-                async: false,//请求是否异步，默认为异步，这也是ajax重要特性
-                //data: { "id": "value" },    //参数值
-                type: "Post",   //请求方式
-                success: function (req) {
-                    //请求成功时处理
-                    console.log("返回的数据：" + req);
-                    //协调
-                    var ValueData = req;
-                    var FGA = ValueData[0].split("|");
-                    console.log("分割A" + FGA[0]);
-                    console.log("分割A" + FGA[1]);
-                    console.log("分割A" + FGA[2]);
-                    $("#WYS").text(FGA[0]);
-                    $("#WAPS").text(FGA[1]);
-                    $("#SLYC").text(FGA[2]);
-                    //仓库
-                    var FGB = ValueData[1].split("|");
-                    console.log("分割B" + FGB[0]);
-                    console.log("分割B" + FGB[1]);
-                    $("#WBHS").text(FGB[0]);
-                    $("#WBQS").text(FGB[1]);
-                    //平台
-                    var FGC = ValueData[2].split("|");
-                    console.log("分割C" + FGC[0]);
-                    console.log("分割C" + FGC[1]);
-                    $("#WSPTS").text(FGC[0]);
-                    $("#WSHYS").text(FGC[1]);
-                },
+                url: "/AbnormalPool/GetStatistics",
+                type: "POST",
+                dataType: "json",
+                success: function(res){
+                    $("#totalCount").text(res.totalCount||0);
+                    $("#totalInstallAbnormal").text(res.totalInstallAbnormal||0);
+                    $("#totalMaintainAbnormal").text(res.totalMaintainAbnormal||0);
+                    $("#totalDispatched").text(res.totalDispatched||0);
+                    $("#totalNotDispatched").text(res.totalNotDispatched||0);
+
+                    $("#level1Count").text(res.level1Count||0);
+                    $("#level1InstallAbnormal").text(res.level1InstallAbnormal||0);
+                    $("#level1MaintainAbnormal").text(res.level1MaintainAbnormal||0);
+                    $("#level1Dispatched").text(res.level1Dispatched||0);
+                    $("#level1NotDispatched").text(res.level1NotDispatched||0);
+
+                    $("#level2Count").text(res.level2Count||0);
+                    $("#level2InstallAbnormal").text(res.level2InstallAbnormal||0);
+                    $("#level2MaintainAbnormal").text(res.level2MaintainAbnormal||0);
+                    $("#level2Dispatched").text(res.level2Dispatched||0);
+                    $("#level2NotDispatched").text(res.level2NotDispatched||0);
+
+                    $("#level3Count").text(res.level3Count||0);
+                    $("#level3InstallAbnormal").text(res.level3InstallAbnormal||0);
+                    $("#level3MaintainAbnormal").text(res.level3MaintainAbnormal||0);
+                    $("#level3Dispatched").text(res.level3Dispatched||0);
+                    $("#level3NotDispatched").text(res.level3NotDispatched||0);
+                }
             });
         }
-        
 
+        function loadInstallData(){
+            if (installRight !== "True") {
+                return;
+            }
+
+            $.ajax({
+                url: "/Home/GetInstallData",
+                type:"POST",
+                dataType:"json",
+                success:function(result){
+                    if(!result || result.length<3) return;
+                    var a = (result[0]||"").split('|');
+                    var b = (result[1]||"").split('|');
+                    var c = (result[2]||"").split('|');
+
+                    $("#WYS").text(a[0]||0); $("#WAPS").text(a[1]||0); $("#SLYC").text(a[2]||0);
+                    $("#WBHS").text(b[0]||0); $("#WBQS").text(b[1]||0);
+                    $("#WSPTS").text(c[0]||0); $("#WSHYS").text(c[1]||0);
+                }
+            });
+        }
+
+        function loadNotificationSummary(){
+            $.ajax({
+                url:"/NotificationLog/GetSummary",
+                type:"GET",
+                dataType:"json",
+                success:function(res){
+                    var u = res.unreadCount||0, r = res.readCount||0;
+                    $("#homeUnreadCount").text(u);
+                    $("#homeReadCount").text(r);
+                    if(u>0) $("#notificationBadge").text(u).show();
+                    else $("#notificationBadge").hide();
+                }
+            });
+        }
+
+        function viewAbnormalWorkbench(level){ 
+            var url='/AbnormalPool/Index';
+            if(level) url+='?warningLevel='+level;
+            parent.layer.open({title:"异常工作台",type:2,content:[url],area:['95%','95%'],maxmin:true});
+        }
+
+        function viewNotifications(){ 
+            parent.layer.open({title:"我的通知",type:2,content:["/NotificationLog/Index"],area:['90%','90%'],end:function(){loadNotificationSummary();}});
+        }
+
+        function SelectInstall(type){ 
+            var url="/Install/Index"; 
+            if(type=="未阅") url+="?YNConsult=未阅"; 
+            else if(type=="未安排") url+="?isdistributeLeaflets=否"; 
+            else if(type=="数量异常") url+="?NumberYNAbnormal=数量异常"; 
+            parent.layer.open({title:"安装模块-"+type,type:2,content:[url],area:['95%','95%'],maxmin:true}); 
+        }
+        function SelectStoreHouse(type){ 
+            var url="/Install/Index"; 
+            if(type=="未备货") url+="?isStock=未备货"; 
+            else if(type=="未备齐") url+="?isStock=未备齐"; 
+            parent.layer.open({title:"仓库-"+type,type:2,content:[url],area:['95%','95%'],maxmin:true}); 
+        }
+        function SelectPlatform(type){ 
+            var url="/Platform/Index"; 
+            if(type=="未上平台") url+="?isPlatform=未上平台"; 
+            else if(type=="未上货运") url+="?isPlatform=未上货运"; 
+            parent.layer.open({title:"平台-"+type,type:2,content:[url],area:['95%','95%'],maxmin:true}); 
+        }
     </script>
 }

@@ -34,6 +34,8 @@ using JC.Core.Data.Entity.Prove;
 using JC.Core.Models.OtherTasks;
 using JC.Core.Data.Entity.Notifications;
 using JC.Core.Models.Notifications;
+using JC.Core.Data.Entity.AbnormalDaily;
+using JC.Core.Models.AbnormalDaily;
 
 namespace JC.CoreServices
 {
@@ -410,6 +412,16 @@ namespace JC.CoreServices
             config.CreateMap<NotificationConfigEntity, NotificationConfigUpdateDto>().ReverseMap();
             config.CreateMap<NotificationConfigDto, NotificationConfigUpdateDto>().ReverseMap();
             config.CreateMap<NotificationConfigUserEntity, NotificationConfigUserDto>().ReverseMap();
+
+            //异常池映射
+            config.CreateMap<AbnormalPoolEntity, AbnormalPoolDto>().ReverseMap();
+            config.CreateMap<AbnormalPoolEntity, AbnormalPoolDetailDto>().ReverseMap();
+            config.CreateMap<AbnormalRemarkEntity, AbnormalRemarkDto>().ReverseMap();
+
+            //预警规则映射
+            config.CreateMap<WarningRuleEntity, WarningRuleDto>().ReverseMap();
+            config.CreateMap<WarningRuleEntity, WarningRuleAddDto>().ReverseMap();
+            config.CreateMap<WarningRuleEntity, WarningRuleUpdateDto>().ReverseMap();
         }
     }
 }

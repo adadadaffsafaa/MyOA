@@ -238,71 +238,19 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
         /// <returns></returns>
         public async Task<bool> DistributeLeaflets(CKSIMInfoUpdateDto dto)
         {
-            //获取当前操作人（当前登录用户）
-            //var UserID = dto.UserID;
-            //var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
 
-            //根据逗号分隔字符串,判断是更新单个还是多个
-            if (dto.Id.IndexOf(',') != -1)
+            //根据逗号分隔字符串
+            List<String> strArr = dto.Id.Split(',').ToList();
+
+            var entityList = await _context.CKSIMInfo.Where(u => strArr.Contains(u.Id)).ToListAsync();
+            var installId = entityList.Select(x => x.InstallID).FirstOrDefault();
+            var entity_Install = await _context.Install.FirstOrDefaultAsync(u => u.Id == installId);
+
+            //循环遍历根据id查询                                           
+            foreach (var entity in entityList)
             {
-                //根据逗号分隔字符串
-                List<String> strArr = dto.Id.Split(',').ToList();
-                //循环遍历根据id查询                                           
-                foreach (var item in strArr)
-                {
-                    var entity = await _context.CKSIMInfo.FirstOrDefaultAsync(u => u.Id == item);
-                    var entity_Install = await _context.Install.FirstOrDefaultAsync(u => u.Id == entity.InstallID);
-                    entity.XMPerson = dto.XMPerson;
-                    entity.TechnicalServiceID = dto.TechnicalServiceID;//技服id
-                    entity.TechnicalService = dto.TechnicalService;//技服名称
-                    entity.installLevelRegion = dto.installLevelRegion;
-                    entity.installLevel = dto.installLevel;
-                    entity.InstallAddress = dto.InstallAddress;
-                    entity.installTime = dto.installTime;
-                    entity.VehicleUserPhone = dto.VehicleUserPhone;
-                    entity.XTDistributeLeafletsTime = DateTime.Now;
-                    entity.JFSFWCAZ = "未完成";
-                    entity.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
-                    if (entity.XMPerson != null)
-                        entity.PdCoordinate = dto.PdCoordinate;
-                    if (entity.XMPerson != null)
-                    {
-                        entity.XTYNDistributeLeaflets = "是";
-                    }
-                    else
-                    {
-                        entity.XTYNDistributeLeaflets = "否";
-                    }
-
-                    if (entity_Install != null)
-                    {
-                        if (entity_Install.StartInstallationTime == null)
-                        {
-                            entity_Install.StartInstallationTime = DateTime.Now;
-                        }
-                        else
-                        {
-                            if (entity_Install.StartInstallationTime > dto.installTime)
-                            {
-                                entity_Install.StartInstallationTime = dto.installTime;
-                            }
-                        }
-
-                        entity_Install.IsdistributeLeaflets = "是";
-
-                    }
-
-
-
-
-                }
-            }
-            else
-            {
-                var entity = await _context.CKSIMInfo.FirstOrDefaultAsync(u => u.Id == dto.Id);
-                var entity_Install = await _context.Install.FirstOrDefaultAsync(u => u.Id == entity.InstallID);
                 entity.XMPerson = dto.XMPerson;
-                entity.TechnicalServiceID = dto.TechnicalServiceID;
+                entity.TechnicalServiceID = dto.TechnicalServiceID;//技服id
                 entity.TechnicalService = dto.TechnicalService;//技服名称
                 entity.installLevelRegion = dto.installLevelRegion;
                 entity.installLevel = dto.installLevel;
@@ -310,9 +258,10 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 entity.installTime = dto.installTime;
                 entity.VehicleUserPhone = dto.VehicleUserPhone;
                 entity.XTDistributeLeafletsTime = DateTime.Now;
-                entity.PdCoordinate = dto.PdCoordinate;
                 entity.JFSFWCAZ = "未完成";
                 entity.TechnicalServiceSmsNoticeTelephone = dto.TechnicalServiceSmsNoticeTelephone;
+                if (entity.XMPerson != null)
+                    entity.PdCoordinate = dto.PdCoordinate;
                 if (entity.XMPerson != null)
                 {
                     entity.XTYNDistributeLeaflets = "是";
@@ -320,26 +269,35 @@ namespace JC.Core.Services.AppServices.CKSIMInfo
                 else
                 {
                     entity.XTYNDistributeLeaflets = "否";
-                }
-                if (entity_Install != null)
+                }     
+            }
+
+            if (entity_Install != null)
+            {
+                if (entity_Install.StartInstallationTime == null)
                 {
-                    if (entity_Install.StartInstallationTime == null)
+                    entity_Install.StartInstallationTime = DateTime.Now;
+                }
+                else
+                {
+                    if (entity_Install.StartInstallationTime > dto.installTime)
                     {
-                        entity_Install.StartInstallationTime = DateTime.Now;
+                        entity_Install.StartInstallationTime = dto.installTime;
                     }
-                    else
-                    {
-                        if (entity_Install.StartInstallationTime > dto.installTime)
-                        {
-                            entity_Install.StartInstallationTime = dto.installTime;
-                        }
-                    }
-                    entity_Install.IsdistributeLeaflets = "是";
+                }
+
+                entity_Install.IsdistributeLeaflets = "是";
+                var abnormalPool = await _context.AbnormalPool.FirstOrDefaultAsync(x => !x.IsClosed && x.BizId == entity_Install.Id);
+                if (abnormalPool != null && abnormalPool.DispatchStatus != "Assigned")
+                {
+                    abnormalPool.DispatchStatus = "Assigned";
                 }
             }
 
             //大于0返回true，否则返回false
-            return await _context.SaveChangesAsync() > 0;
+            var result = await _context.SaveChangesAsync() > 0;
+
+            return result;
         }
 
         /// <summary>

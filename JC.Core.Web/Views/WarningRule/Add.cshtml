@@ -1,0 +1,184 @@
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model JC.Core.Models.AbnormalDaily.WarningRuleAddDto
+
+@{
+    ViewBag.Title = "添加预警规则";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<style>
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+    #loading img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 80px;
+        height: 80px;
+        margin-top: -50px;
+        margin-left: -50px;
+    }
+</style>
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>添加预警规则</h5>
+            <div class="ibox-tools">
+                <a class="collapse-link">
+                    <i class="fa fa-chevron-up"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <form id="warningRuleForm" class="form-horizontal">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">业务类型：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <select id="BizType" name="BizType" class="form-control" required>
+                            <option value="">请选择</option>
+                            <option value="Install">安装</option>
+                            <option value="Maintain">维护</option>
+                        </select>
+                        <span class="field-validation-valid" data-valmsg-for="BizType" data-valmsg-replace="true"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">派单状态：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <select id="DispatchStatus" name="DispatchStatus" class="form-control" required>
+                            <option value="">请选择</option>
+                            <option value="Unassigned">未派单</option>
+                            <option value="Assigned">已派单</option>
+                        </select>
+                        <span class="field-validation-valid" data-valmsg-for="DispatchStatus" data-valmsg-replace="true"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">超期天数阈值：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <input type="number" id="OverdueDays" name="OverdueDays" class="form-control" placeholder="请输入超期天数" min="0" required />
+                        <span class="field-validation-valid" data-valmsg-for="OverdueDays" data-valmsg-replace="true"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">预警级别：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <select id="WarningLevel" name="WarningLevel" class="form-control" required>
+                            <option value="">请选择</option>
+                            <option value="1">一级预警（最高）</option>
+                            <option value="2">二级预警</option>
+                            <option value="3">三级预警</option>
+                        </select>
+                        <span class="field-validation-valid" data-valmsg-for="WarningLevel" data-valmsg-replace="true"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">规则优先级：</label>
+                    <div class="col-sm-8">
+                        <input type="number" id="Priority" name="Priority" class="form-control" placeholder="数值越大越优先，默认0" value="0" min="0" />
+                        <small class="help-block">数值越大，规则优先级越高</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">是否启用：</label>
+                    <div class="col-sm-8">
+                        <label class="checkbox-inline">
+                            <input type="checkbox" id="IsEnabled" name="IsEnabled" checked /> 启用此规则
+                        </label>
+                    </div>
+                </div>
+
+                <div id="loading">
+                    <img src="~/img/loading.gif">
+                </div>
+
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-8">
+                        <button id="TJ-box" class="btn btn-info" type="button">保存</button>
+                        <button class="btn btn-white" type="button" id="btnBack">返回</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script src="~/js/base.js"></script>
+    <script>
+        $(function () {
+            $('#loading').hide();
+        });
+
+        $("#btnBack").bind("click", function(e) {
+            XPage.GoTo(e.target, "@Url.Action("Index")");
+        });
+
+        $("#TJ-box").click(function () {
+            // 验证必填项
+            if (!$("#BizType").val()) {
+                layer.msg("请选择业务类型");
+                $("#BizType").focus();
+                return false;
+            }
+            if (!$("#DispatchStatus").val()) {
+                layer.msg("请选择派单状态");
+                $("#DispatchStatus").focus();
+                return false;
+            }
+            if (!$("#OverdueDays").val() || parseInt($("#OverdueDays").val()) < 0) {
+                layer.msg("请输入有效的超期天数（大于等于0）");
+                $("#OverdueDays").focus();
+                return false;
+            }
+            if (!$("#WarningLevel").val()) {
+                layer.msg("请选择预警级别");
+                $("#WarningLevel").focus();
+                return false;
+            }
+
+            var data = {
+                bizType: $("#BizType").val(),
+                dispatchStatus: $("#DispatchStatus").val(),
+                overdueDays: parseInt($("#OverdueDays").val()),
+                warningLevel: parseInt($("#WarningLevel").val()),
+                priority: parseInt($("#Priority").val() || 0),
+                isEnabled: $("#IsEnabled").is(":checked")
+            };
+
+            $('#loading').show();
+
+            $.ajax({
+                url: '/WarningRule/Add',
+                type: 'POST',
+                dataType: 'json',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (result) {
+                    $('#loading').hide();
+                     if (result.success) {
+                        layer.msg("添加成功", { icon: 1 })
+                        window.location.href = '@Url.Action("Index")';
+                    } else {
+                        layer.msg(result.message || "添加失败", { icon: 2 });
+                    }
+                },
+                error: function () {
+                    $('#loading').hide();
+                    $("#TJ-box").button("reset");
+                    layer.msg("添加失败，请重试");
+                }
+            });
+        });
+    </script>
+}
+

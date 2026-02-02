@@ -20,6 +20,7 @@ using JC.Core.Interfaces.Sys;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using JC.Core.Data.Entity.XJData;
+using JC.Core.Models.Sys;
 //using Senparc.Weixin.MP.Sample.CommonService;
 
 namespace JC.Core.Web.Controllers
@@ -527,12 +528,12 @@ namespace JC.Core.Web.Controllers
         /// <param name="ids"></param>
         /// <returns></returns>
         [Description("维护跟进-删除")]
-        public async Task<IActionResult> BtnDel([FromBody] List<string> ids)
+        public async Task<IActionResult> BtnDel([FromBody] MaintainDataDeleteRequest request)
         {
             var result = new JsonResultModel<bool>();
-            if (ids.AnyOne())
+            if (request != null && request.Ids.AnyOne() && !string.IsNullOrWhiteSpace(request.DeleteReason))
             {
-                result.flag = await _maintaindataService.DeleteAsync(ids, User.Identity.Name).ConfigureAwait(false);
+                result.flag = await _maintaindataService.DeleteAsync(request.Ids, User.Identity.Name, request.DeleteReason).ConfigureAwait(false);
             }
             return Json(result);
         }

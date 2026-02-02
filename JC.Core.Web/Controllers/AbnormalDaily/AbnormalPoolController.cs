@@ -1,0 +1,237 @@
+using System;
+using System.ComponentModel;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using JC.Core.Interfaces.AbnormalDaily;
+using JC.Core.Models;
+using JC.Core.Models.AbnormalDaily;
+using JC.Core.Models.Filters.AbnormalDaily;
+using JC.Core.Web.Filters;
+using JC.Core.Web;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using JC.CoreInterfaces;
+using JC.Core.Interfaces;
+using JC.Core.Models.Filters;
+
+namespace JC.Core.Web.Controllers.AbnormalDaily
+{
+    /// <summary>
+    /// 异常池控制器
+    /// </summary>
+    [IgnoreRightFilter]
+    public class AbnormalPoolController : Controller
+    {
+        private readonly IAbnormalPoolService _abnormalPoolService;
+        private readonly IUserService _userService;
+        private readonly IRoleService _roleService;
+        private readonly IUsersGroupRelationService _usersGroupRelationService;
+
+        public AbnormalPoolController(IAbnormalPoolService abnormalPoolService, IUserService userSvc, IUsersGroupRelationService usersGroupRelationService, IRoleService roleService)
+        {
+            _abnormalPoolService = abnormalPoolService;
+            _userService = userSvc;
+            _roleService = roleService;
+            _usersGroupRelationService = usersGroupRelationService;
+        }
+
+        /// <summary>
+        /// 获取当前用户ID
+        /// </summary>
+        private string GetCurrentUserId()
+        {
+            return User?.Identity?.GetLoginUserId() ?? "";
+        }
+
+        /// <summary>
+        /// 获取当前用户姓名
+        /// </summary>
+        private string GetCurrentUserName()
+        {
+            return User?.Identity?.GetLoginUserName() ?? "";
+        }
+
+        /// <summary>
+        /// 异常工作台页面
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Description("异常工作台")]
+        public IActionResult Index()
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            //安装派单按钮
+            var installDistributeLeaflets = _userService.HasRightAsync(userid, "/Install/DistributeLeafletsdistributeLeaflets").Result;
+            @ViewBag.InstallDistributeLeaflets = installDistributeLeaflets;
+
+            //维护派单按钮
+            var maintainDistributeLeaflets = _userService.HasRightAsync(userid, "/MaintainData/Process").Result;
+            @ViewBag.MaintainDistributeLeaflets = maintainDistributeLeaflets;
+
+            //协调说明按钮
+            var managerRemark = _userService.HasRightAsync(userid, "/AbnormalPool/ManagerRemark").Result;
+            @ViewBag.ManagerRemark = managerRemark;
+
+            //业务说明按钮
+            var businessRemark = _userService.HasRightAsync(userid, "/AbnormalPool/BusinessRemark").Result;
+            @ViewBag.BusinessRemark = businessRemark;
+
+            return View();
+        }
+
+        /// <summary>
+        /// 异常详情页面
+        /// </summary>
+        /// <param name="id">异常池ID</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Description("异常详情")]
+        public IActionResult Detail(string id)
+        {
+            ViewBag.Id = id;
+            return View();
+        }
+
+        /// <summary>
+        /// 异常说明填写页面
+        /// </summary>
+        /// <param name="id">异常池ID</param>
+        [HttpGet]
+        [Description("异常说明填写")]
+        public IActionResult Explain(string id)
+        {
+            ViewBag.Id = id;
+            return View();
+        }
+
+        /// <summary>
+        /// 获取异常工作台数据
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("获取异常工作台数据")]
+        public async Task<IActionResult> GetListWithPager(AbnormalPoolFilters filters)
+        {
+            filters.UserId = GetCurrentUserId();
+            await InitFilters(filters).ConfigureAwait(false);
+            var result = await _abnormalPoolService.GetAbnormalWorkbenchAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取异常统计（预警级别数量）
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("获取异常统计")]
+        public async Task<IActionResult> GetStatistics()
+        {
+            AbnormalPoolFilters filters = new();
+            filters.UserId = GetCurrentUserId();
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var result = await _abnormalPoolService.GetAbnormalStatisticsAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取首页异常汇总（业务类型、派单状态）
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("获取异常统计")]
+        public async Task<IActionResult> GetSummary()
+        {
+            AbnormalPoolFilters filters = new();
+            filters.UserId = GetCurrentUserId();
+            await InitFilters(filters).ConfigureAwait(false);
+
+            var result = await _abnormalPoolService.GetAbnormalSummaryAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取异常详情
+        /// </summary>
+        /// <param name="id">异常池ID</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("获取异常详情")]
+        public async Task<IActionResult> GetDetail(string id)
+        {
+            var userId = GetCurrentUserId();
+            var result = await _abnormalPoolService.GetAbnormalDetailAsync(id, userId);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 添加异常说明
+        /// </summary>
+        /// <param name="dto">说明信息</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("添加异常说明")]
+        public async Task<IActionResult> AddRemark([FromBody] AbnormalRemarkAddDto dto)
+        {
+            var userName = GetCurrentUserName();
+            var result = await _abnormalPoolService.AddAbnormalRemarkAsync(dto, userName);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 批量添加异常说明
+        /// </summary>
+        /// <param name="dto">说明信息</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("批量添加异常说明")]
+        public async Task<IActionResult> BatchAddRemark([FromBody] AbnormalRemarkBatchAddDto dto)
+        {
+            var userId = GetCurrentUserId();
+            var result = await _abnormalPoolService.BatchAddAbnormalRemarkAsync(dto, userId);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 手动关闭异常
+        /// </summary>
+        /// <param name="id">异常池ID</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("手动关闭异常")]
+        public async Task<IActionResult> CloseAbnormal(string id)
+        {
+            var userId = GetCurrentUserId();
+            var result = await _abnormalPoolService.CloseAbnormalAsync(id, userId);
+            return Json(result);
+        }
+
+        private async Task InitFilters(AbnormalPoolFilters filters)
+        {
+            string userId = filters.UserId;
+            string[] groupId = await _usersGroupRelationService.FindGroupIdByUserId(userId).ConfigureAwait(false);
+            string[] businessIdArray = System.Array.Empty<string>();
+            if (groupId == null)
+            {
+                string[] userIdArr = new string[1];
+                userIdArr[0] = userId;
+                businessIdArray = userIdArr;
+            }
+            else
+            {
+                businessIdArray = await _userService.FindGroupUsersByUserId(userId).ConfigureAwait(false);
+            }
+
+            filters.UserIdIdArray = businessIdArray;
+        }
+    }
+}
+
