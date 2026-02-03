@@ -69,77 +69,136 @@
         <div class="welcome-subtitle">今天是 <span id="currentDate"></span>，祝您工作顺利！</div>
     </div>
 
-    <!-- 异常/预警/派单状态 -->
-    <div class="section-title"><i class="fa fa-chart-line"></i> 安装维护单异常与预警</div>
+    <!-- 安装单异常与预警 -->
+    <div class="section-title"><i class="fa fa-chart-line"></i> 安装单异常与预警</div>
     <div class="stats-grid">
         <!-- 总异常 -->
-        <div class="stat-card total" onclick="viewAbnormalWorkbench('')">
+        <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Install')">
             <div class="stat-header">
                 <div class="stat-info">
                     <div class="stat-label">总异常数</div>
-                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-value" id="installTotalCount">0</div>
                 </div>
                 <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
             </div>
             <div class="sub-stats">
-                <div class="sub-stat">安装异常<span id="totalInstallAbnormal">0</span></div>
-                <div class="sub-stat">维护异常<span id="totalMaintainAbnormal">0</span></div>
-                <div class="sub-stat">已派单<span id="totalDispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="totalNotDispatched">0</span></div>
+                <div class="sub-stat">已派单<span id="installTotalDispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="installTotalNotDispatched">0</span></div>
             </div>
         </div>
 
         <!-- 一级预警 -->
-        <div class="stat-card level1" onclick="viewAbnormalWorkbench('1')">
+        <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Install')">
             <div class="stat-header">
                 <div class="stat-info">
                     <div class="stat-label">一级预警</div>
-                    <div class="stat-value" id="level1Count">0</div>
+                    <div class="stat-value" id="installLevel1Count">0</div>
                     <div class="stat-trend">需立即处理</div>
                 </div>
                 <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
             </div>
             <div class="sub-stats">
-                <div class="sub-stat">安装异常<span id="level1InstallAbnormal">0</span></div>
-                <div class="sub-stat">维护异常<span id="level1MaintainAbnormal">0</span></div>
-                <div class="sub-stat">未完成<span id="level1Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="level1NotDispatched">0</span></div>
+                <div class="sub-stat">已派单<span id="installLevel1Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="installLevel1NotDispatched">0</span></div>
             </div>
         </div>
 
         <!-- 二级预警 -->
-        <div class="stat-card level2" onclick="viewAbnormalWorkbench('2')">
+        <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Install')">
             <div class="stat-header">
                 <div class="stat-info">
                     <div class="stat-label">二级预警</div>
-                    <div class="stat-value" id="level2Count">0</div>
+                    <div class="stat-value" id="installLevel2Count">0</div>
                     <div class="stat-trend">需尽快处理</div>
                 </div>
                 <div class="stat-icon"><i class="fa fa-warning"></i></div>
             </div>
             <div class="sub-stats">
-                <div class="sub-stat">安装异常<span id="level2InstallAbnormal">0</span></div>
-                <div class="sub-stat">维护异常<span id="level2MaintainAbnormal">0</span></div>
-                <div class="sub-stat">未完成<span id="level2Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="level2NotDispatched">0</span></div>
+                <div class="sub-stat">已派单<span id="installLevel2Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="installLevel2NotDispatched">0</span></div>
             </div>
         </div>
 
         <!-- 三级预警 -->
-        <div class="stat-card level3" onclick="viewAbnormalWorkbench('3')">
+        <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Install')">
             <div class="stat-header">
                 <div class="stat-info">
                     <div class="stat-label">三级预警</div>
-                    <div class="stat-value" id="level3Count">0</div>
+                    <div class="stat-value" id="installLevel3Count">0</div>
                     <div class="stat-trend">关注处理</div>
                 </div>
                 <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
             </div>
             <div class="sub-stats">
-                <div class="sub-stat">安装异常<span id="level3InstallAbnormal">0</span></div>
-                <div class="sub-stat">维护异常<span id="level3MaintainAbnormal">0</span></div>
-                <div class="sub-stat">未完成<span id="level3Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="level3NotDispatched">0</span></div>
+                <div class="sub-stat">已派单<span id="installLevel3Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="installLevel3NotDispatched">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 维护单异常与预警 -->
+    <div class="section-title"><i class="fa fa-chart-line"></i> 维护单异常与预警</div>
+    <div class="stats-grid">
+        <!-- 总异常 -->
+        <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Maintain')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">总异常数</div>
+                    <div class="stat-value" id="maintainTotalCount">0</div>
+                </div>
+                <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
+            </div>
+            <div class="sub-stats">
+                <div class="sub-stat">已派单<span id="maintainTotalDispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="maintainTotalNotDispatched">0</span></div>
+            </div>
+        </div>
+
+        <!-- 一级预警 -->
+        <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Maintain')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">一级预警</div>
+                    <div class="stat-value" id="maintainLevel1Count">0</div>
+                    <div class="stat-trend">需立即处理</div>
+                </div>
+                <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
+            </div>
+            <div class="sub-stats">
+                <div class="sub-stat">已派单<span id="maintainLevel1Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="maintainLevel1NotDispatched">0</span></div>
+            </div>
+        </div>
+
+        <!-- 二级预警 -->
+        <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Maintain')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">二级预警</div>
+                    <div class="stat-value" id="maintainLevel2Count">0</div>
+                    <div class="stat-trend">需尽快处理</div>
+                </div>
+                <div class="stat-icon"><i class="fa fa-warning"></i></div>
+            </div>
+            <div class="sub-stats">
+                <div class="sub-stat">已派单<span id="maintainLevel2Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="maintainLevel2NotDispatched">0</span></div>
+            </div>
+        </div>
+
+        <!-- 三级预警 -->
+        <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Maintain')">
+            <div class="stat-header">
+                <div class="stat-info">
+                    <div class="stat-label">三级预警</div>
+                    <div class="stat-value" id="maintainLevel3Count">0</div>
+                    <div class="stat-trend">关注处理</div>
+                </div>
+                <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
+            </div>
+            <div class="sub-stats">
+                <div class="sub-stat">已派单<span id="maintainLevel3Dispatched">0</span></div>
+                <div class="sub-stat">未派单<span id="maintainLevel3NotDispatched">0</span></div>
             </div>
         </div>
     </div>
@@ -220,29 +279,33 @@
                 type: "POST",
                 dataType: "json",
                 success: function(res){
-                    $("#totalCount").text(res.totalCount||0);
-                    $("#totalInstallAbnormal").text(res.totalInstallAbnormal||0);
-                    $("#totalMaintainAbnormal").text(res.totalMaintainAbnormal||0);
-                    $("#totalDispatched").text(res.totalDispatched||0);
-                    $("#totalNotDispatched").text(res.totalNotDispatched||0);
+                    // 安装单异常与预警
+                    $("#installTotalCount").text(res.totalInstallAbnormal||0);
+                    $("#installTotalDispatched").text(res.totalInstallDispatched||0);
+                    $("#installTotalNotDispatched").text(res.totalInstallNotDispatched||0);
+                    $("#installLevel1Count").text(res.level1InstallAbnormal||0);
+                    $("#installLevel1Dispatched").text(res.level1InstallDispatched||0);
+                    $("#installLevel1NotDispatched").text(res.level1InstallNotDispatched||0);
+                    $("#installLevel2Count").text(res.level2InstallAbnormal||0);
+                    $("#installLevel2Dispatched").text(res.level2InstallDispatched||0);
+                    $("#installLevel2NotDispatched").text(res.level2InstallNotDispatched||0);
+                    $("#installLevel3Count").text(res.level3InstallAbnormal||0);
+                    $("#installLevel3Dispatched").text(res.level3InstallDispatched||0);
+                    $("#installLevel3NotDispatched").text(res.level3InstallNotDispatched||0);
 
-                    $("#level1Count").text(res.level1Count||0);
-                    $("#level1InstallAbnormal").text(res.level1InstallAbnormal||0);
-                    $("#level1MaintainAbnormal").text(res.level1MaintainAbnormal||0);
-                    $("#level1Dispatched").text(res.level1Dispatched||0);
-                    $("#level1NotDispatched").text(res.level1NotDispatched||0);
-
-                    $("#level2Count").text(res.level2Count||0);
-                    $("#level2InstallAbnormal").text(res.level2InstallAbnormal||0);
-                    $("#level2MaintainAbnormal").text(res.level2MaintainAbnormal||0);
-                    $("#level2Dispatched").text(res.level2Dispatched||0);
-                    $("#level2NotDispatched").text(res.level2NotDispatched||0);
-
-                    $("#level3Count").text(res.level3Count||0);
-                    $("#level3InstallAbnormal").text(res.level3InstallAbnormal||0);
-                    $("#level3MaintainAbnormal").text(res.level3MaintainAbnormal||0);
-                    $("#level3Dispatched").text(res.level3Dispatched||0);
-                    $("#level3NotDispatched").text(res.level3NotDispatched||0);
+                    // 维护单异常与预警
+                    $("#maintainTotalCount").text(res.totalMaintainAbnormal||0);
+                    $("#maintainTotalDispatched").text(res.totalMaintainDispatched||0);
+                    $("#maintainTotalNotDispatched").text(res.totalMaintainNotDispatched||0);
+                    $("#maintainLevel1Count").text(res.level1MaintainAbnormal||0);
+                    $("#maintainLevel1Dispatched").text(res.level1MaintainDispatched||0);
+                    $("#maintainLevel1NotDispatched").text(res.level1MaintainNotDispatched||0);
+                    $("#maintainLevel2Count").text(res.level2MaintainAbnormal||0);
+                    $("#maintainLevel2Dispatched").text(res.level2MaintainDispatched||0);
+                    $("#maintainLevel2NotDispatched").text(res.level2MaintainNotDispatched||0);
+                    $("#maintainLevel3Count").text(res.level3MaintainAbnormal||0);
+                    $("#maintainLevel3Dispatched").text(res.level3MaintainDispatched||0);
+                    $("#maintainLevel3NotDispatched").text(res.level3MaintainNotDispatched||0);
                 }
             });
         }
@@ -284,10 +347,26 @@
             });
         }
 
-        function viewAbnormalWorkbench(level){ 
-            var url='/AbnormalPool/Index';
-            if(level) url+='?warningLevel='+level;
-            parent.layer.open({title:"异常工作台",type:2,content:[url],area:['95%','95%'],maxmin:true});
+        function viewAbnormalWorkbench(level, bizType){ 
+            var url;
+            var title;
+            var params = [];
+            
+            if(bizType === 'Install') {
+                url = '/AbnormalPool/InstallIndex';
+                title = '安装单异常工作台';
+            } else if(bizType === 'Maintain') {
+                url = '/AbnormalPool/MaintainIndex';
+                title = '维护单异常工作台';
+            } else {
+                url = '/AbnormalPool/Index';
+                title = '异常工作台';
+            }
+            
+            if(level) params.push('warningLevel='+level);
+            if(params.length > 0) url+='?'+params.join('&');
+            
+            parent.layer.open({title:title,type:2,content:[url],area:['95%','95%'],maxmin:true});
         }
 
         function viewNotifications(){ 

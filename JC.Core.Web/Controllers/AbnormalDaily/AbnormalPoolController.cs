@@ -81,6 +81,56 @@ namespace JC.Core.Web.Controllers.AbnormalDaily
         }
 
         /// <summary>
+        /// 安装单异常工作台页面
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Description("安装单异常工作台")]
+        public IActionResult InstallIndex()
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            //安装派单按钮
+            var installDistributeLeaflets = _userService.HasRightAsync(userid, "/Install/DistributeLeafletsdistributeLeaflets").Result;
+            @ViewBag.InstallDistributeLeaflets = installDistributeLeaflets;
+
+            //协调说明按钮
+            var managerRemark = _userService.HasRightAsync(userid, "/AbnormalPool/ManagerRemark").Result;
+            @ViewBag.ManagerRemark = managerRemark;
+
+            //业务说明按钮
+            var businessRemark = _userService.HasRightAsync(userid, "/AbnormalPool/BusinessRemark").Result;
+            @ViewBag.BusinessRemark = businessRemark;
+
+            return View();
+        }
+
+        /// <summary>
+        /// 维护单异常工作台页面
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Description("维护单异常工作台")]
+        public IActionResult MaintainIndex()
+        {
+            var userid = User.Identity.GetLoginUserId();
+
+            //维护派单按钮
+            var maintainDistributeLeaflets = _userService.HasRightAsync(userid, "/MaintainData/Process").Result;
+            @ViewBag.MaintainDistributeLeaflets = maintainDistributeLeaflets;
+
+            //协调说明按钮
+            var managerRemark = _userService.HasRightAsync(userid, "/AbnormalPool/ManagerRemark").Result;
+            @ViewBag.ManagerRemark = managerRemark;
+
+            //业务说明按钮
+            var businessRemark = _userService.HasRightAsync(userid, "/AbnormalPool/BusinessRemark").Result;
+            @ViewBag.BusinessRemark = businessRemark;
+
+            return View();
+        }
+
+        /// <summary>
         /// 异常详情页面
         /// </summary>
         /// <param name="id">异常池ID</param>
@@ -117,6 +167,36 @@ namespace JC.Core.Web.Controllers.AbnormalDaily
             filters.UserId = GetCurrentUserId();
             await InitFilters(filters).ConfigureAwait(false);
             var result = await _abnormalPoolService.GetAbnormalWorkbenchAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取维护单异常工作台数据
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("获取维护单异常工作台数据")]
+        public async Task<IActionResult> GetMaintainListWithPager(AbnormalPoolFilters filters)
+        {
+            filters.UserId = GetCurrentUserId();
+            await InitFilters(filters).ConfigureAwait(false);
+            var result = await _abnormalPoolService.GetMaintainAbnormalWorkbenchAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 获取安装单异常工作台数据
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        [IgnoreRightFilter]
+        [Description("获取安装单异常工作台数据")]
+        public async Task<IActionResult> GetInstallListWithPager(AbnormalPoolFilters filters)
+        {
+            filters.UserId = GetCurrentUserId();
+            await InitFilters(filters).ConfigureAwait(false);
+            var result = await _abnormalPoolService.GetInstallAbnormalWorkbenchAsync(filters);
             return Json(result);
         }
 

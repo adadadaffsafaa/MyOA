@@ -1,0 +1,485 @@
+@{
+    ViewBag.Title = "维护单异常工作台";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+    <link href="~/css/module.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/pages.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/grid.min.css" rel="stylesheet">
+    <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+
+<style type="text/css">
+    .ui-jqgrid-bdiv { overflow: auto !important; }
+    .ui-jqgrid-hbox th { text-align: center; }
+    .ui-pg-input { text-align: center; }
+    .ui-helper-hidden-accessible { display: none; }
+    .layui-layer-btn { margin-right: 45%; }
+    .statistics-panel {
+        margin: 15px 0;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 4px;
+    }
+    .stat-item {
+        display: inline-block;
+        margin-right: 30px;
+        padding: 10px 20px;
+        background: #fff;
+        border-radius: 4px;
+        border-left: 4px solid #337ab7;
+    }
+    .stat-item.level1 { border-left-color: #f56c6c; }
+    .stat-item.level2 { border-left-color: #e6a23c; }
+    .stat-item.level3 { border-left-color: #409eff; }
+    .stat-label { font-size: 14px; color: #666; }
+    .stat-value { font-size: 24px; font-weight: bold; color: #333; margin-top: 5px; }
+</style>
+
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox-content">
+        <!-- 统计面板 -->
+        <div class="statistics-panel">
+            <div class="stat-item">
+                <div class="stat-label">总异常数</div>
+                <div class="stat-value" id="totalCount">0</div>
+            </div>
+            <div class="stat-item level1">
+                <div class="stat-label">一级预警</div>
+                <div class="stat-value" id="level1Count">0</div>
+            </div>
+            <div class="stat-item level2">
+                <div class="stat-label">二级预警</div>
+                <div class="stat-value" id="level2Count">0</div>
+            </div>
+            <div class="stat-item level3">
+                <div class="stat-label">三级预警</div>
+                <div class="stat-value" id="level3Count">0</div>
+            </div>
+        </div>
+
+         <div class="tool-div">
+             <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+             <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+         </div>
+
+        <div id="SelectDiv" style="display: none;">
+            <table>
+                <tr>
+                    <td align="right">派单状态：</td>
+                    <td>
+                        <select id="dispatchStatus" name="dispatchStatus" class="form-control">
+                            <option value="">全部</option>
+                            <option value="Unassigned">未派单</option>
+                            <option value="Assigned">已派单</option>
+                        </select>
+                    </td>
+                     <td align="right">状态：</td>
+                    <td>
+                        <select id="currentStatus" name="currentStatus" class="form-control">
+                            <option value="">全部</option>
+                            <option value="未安装完">未安装完</option>
+                            <option value="未完成">未完成</option>
+                            <option value="未结单">未结单</option>
+                        </select>
+                    </td>
+                    <td align="right">预警级别：</td>
+                    <td>
+                        <select id="warningLevel" name="warningLevel" class="form-control">
+                            <option value="">全部</option>
+                            <option value="1">一级预警</option>
+                            <option value="2">二级预警</option>
+                            <option value="3">三级预警</option>
+                        </select>
+                    </td>
+                    <td align="right">区域：</td>
+                    <td>
+                        <select id="areaCode" style="width:150px" name="areaCode" class="form-control" placeholder=""></select>
+                    
+                    </td>
+                </tr>
+                <tr>
+                    <td align="right">说明状态：</td>
+                    <td>
+                        <select id="explainStatus" name="explainStatus" class="form-control">
+                            <option value="">全部</option>
+                            <option value="PendingExplain">待说明</option>
+                            <option value="PendingBusinessExplain">待业务说明</option>
+                            <option value="Explained">已说明</option>
+                        </select>
+                    </td>
+                    <td align="right">信息</td>
+                    <td>
+                        <input id="bizInfo" style="width:150px" name="bizInfo" type="text" class="input form-control" placeholder="" />
+                    </td>
+                    
+                    <td align="right">
+                        业务员
+                    </td>
+                    <td>
+                        <select id="businessId" style="width:150px" name="businessId" class="form-control" placeholder=""></select>
+                    </td>
+                    <td colspan="8" style="text-align:center;padding-top:10px;">
+                        <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="jqGrid_wrapper">
+            <table id="table_list"></table>
+            <div id="pager_list"></div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script src="~/js/plugins/jquery-ui/jquery-ui.min.js"></script>
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+
+         // 加载统计数据（只显示维护单）
+        function loadStatistics() {
+            $.ajax({
+                url: "/AbnormalPool/GetStatistics",
+                type: "POST",
+                dataType: "json",
+                success: function (result) {
+                    if (result) {
+                        $("#totalCount").text(result.totalMaintainAbnormal || 0);
+                        $("#level1Count").text(result.level1MaintainAbnormal || 0);
+                        $("#level2Count").text(result.level2MaintainAbnormal || 0);
+                        $("#level3Count").text(result.level3MaintainAbnormal || 0);
+                    }
+                }
+            });
+        }
+
+        $('#areaCode').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '@Url.Action("GetDistributionArea", "TypeGroup")',
+                dataType: 'json'
+            }
+        });
+
+        $('#businessId').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '/TypeGroup/GetTypes_UserExt',
+                dataType: 'json'
+            }
+        });
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function () {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        // 查看详情
+        function viewDetail(id) {
+            if (id != null) {
+                parent.layer.open({
+                    title: "异常详情",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/AbnormalPool/Detail?id=' + id],
+                    area: ['90%', '95%'],
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                        loadStatistics();
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        // 手动关闭异常
+        function closeAbnormal(id) {
+            if (id != null) {
+                parent.layer.confirm("确认要关闭此异常吗？", function () {
+                    $.ajax({
+                        url: '/AbnormalPool/CloseAbnormal?id=' + id,
+                        type: 'POST',
+                        dataType: 'json',
+                        success: function (res) {
+                            if (res.success) {
+                                parent.layer.msg("操作成功");
+                                $("#table_list").trigger("reloadGrid");
+                                loadStatistics();
+                            } else {
+                                parent.layer.msg("操作失败：" + (res.message || ""));
+                            }
+                        }
+                    });
+                });
+            } else {
+                alert("请选择要关闭的数据！");
+            }
+        }
+
+        function searchData() {
+           var json = {
+               bizType: "Maintain", // 固定为维护单
+               dispatchStatus: $("#dispatchStatus").val(),
+               currentStatus: $("#currentStatus").val(),
+               explainStatus: $("#explainStatus").val(),
+               warningLevel: $("#warningLevel").val() ? parseInt($("#warningLevel").val()) : null,
+               bizId: $("#bizId").val(),
+               bizInfo: $("#bizInfo").val(),
+               businessId: $("#businessId").val(),
+               areaCode: $("#areaCode").val()
+           };
+           XPage.Search(json);
+        }
+
+        function getQueryParam(name) {
+            var match = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+            return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+        }
+
+        //查看详情操作方法
+        function selectModel(id) {
+            parent.layer.open({
+                title: "查看详情",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/AbnormalPool/Detail?id=' + id],
+                area: ['50%', '80%'],
+                closeBtn: 1,
+                end: function () {
+                    $("#table_list").trigger("reloadGrid");
+                }
+            });
+        }
+
+        // 填写说明
+        function explainModel(id) {
+            parent.layer.open({
+                title: "填写说明",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/AbnormalPool/Explain?id=' + id],
+                area: ['50%', '80%'],
+                closeBtn: 1,
+                end: function () {
+                    $("#table_list").trigger("reloadGrid");
+                    loadStatistics();
+                }
+            });
+        }
+         //处理
+        function maintainDistributeLeafletsModel(Id) {
+            if (Id != null) {
+                parent.layer.open({
+                    title: "处理维护数据",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/MaintainData/Process?id=' + Id],
+                    area: ['90%', '95%'],
+                    end: function () {
+                        $.ajax({
+                            url: '/MaintainData/GetMaintainDta_ID?id=' + Id,    //请求的url地址
+                            dataType: "json",   //返回格式为json
+                            async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                            type: "GET",   //请求方式
+                            success: function (req) {
+                                //请求成功时处理
+                                console.log("返回值：" + req);
+                                //alert(req);
+                                if (req == "是") {
+                                    //当已经状态为已经结单时，将此条数据删除
+                                    $.ajax({
+                                        url: '/MaintainData/Delete?id=' + Id,    //请求的url地址
+                                        dataType: "json",   //返回格式为json
+                                        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                                        type: "GET",   //请求方式
+                                        success: function (req) {
+                                            //请求成功时处理
+                                            console.log("返回值：" + req);
+                                            if (req == true) {
+                                                layer.msg('此条维护数据成功结单！');
+                                              $("#table_list").trigger("reloadGrid");
+                                            }
+                                            else {  $("#table_list").trigger("reloadGrid");}
+                                        },
+                                        error: function (msg) {//ajax请求失败后触发的方法
+                                                    alert("维护跟进删除失败");
+                                        }
+                                    });
+                                }
+                            },
+                        });
+                        $("#table_list").trigger("reloadGrid");
+
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        function selectMaintainModel(Id) {
+            if (Id != null) {
+                parent.layer.open({
+                    title: "查看维护数据",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/MaintainData/Select?id=' + Id],
+                    area: ['90%', '95%'],
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        $(document).ready(function () {
+            loadStatistics();
+
+            var initWarningLevel = getQueryParam('warningLevel');
+            var initDispatchStatus = getQueryParam('dispatchStatus');
+
+            if (initWarningLevel) {
+                $("#warningLevel").val(initWarningLevel);
+            }
+            if (initDispatchStatus) {
+                $("#dispatchStatus").val(initDispatchStatus);
+            }
+
+           var config = {
+               title: '维护单异常工作台列表',
+               shrinkToFit: false,//当为ture时，调整列宽度不会改变表格的宽度。当shrinkToFit 为false时，此属性会被忽略
+               autowidth: true,//如果为ture时，则当表格在首次被创建时会根据父元素比例重新调整表格宽度
+               autoScroll: false,
+               frozen: true,
+               url: '@Url.Action("GetMaintainListWithPager")',
+               colNames: ['主键', '业务id', '操作', '预警级别', '超期天数', '客户名称', '车牌号', '异常类型', '状态', '派单状态', '说明状态', '客户类型', '客户级别', '业务员', '下单时间', '区域', '协调', '故障描述', '维护跟进情况'],
+               colModel: [
+                   { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                   { name: 'bizId', index: 'bizId', width: 60,hidden: true },
+                   { name: 'auditAction', index: 'auditAction', width: 220, frozen: false, sortable: false },
+                   {
+                       name: 'warningLevel', index: 'warningLevel', width: 80,
+                       formatter: function (value) {
+                           if (value == 1) return '<span class="label label-danger">一级</span>';
+                           if (value == 2) return '<span class="label label-warning">二级</span>';
+                           if (value == 3) return '<span class="label label-info">三级</span>';
+                           return '';
+                       }
+                   },
+                   { name: 'overdueDays', index: 'overdueDays', width: 80 },
+                   { name: 'costomerName', index: 'costomerName', width: 150 },
+                   { name: 'carNum', index: 'carNum', width: 100 },
+                   { name: 'abnormalType', index: 'abnormalType', width: 120 },
+                   { name: 'currentStatus', index: 'currentStatus', width: 120 },
+                   { name: 'dispatchStatus', index: 'dispatchStatus', width: 150 },
+                   {
+                       name: 'explainStatus', index: 'explainStatus', width: 90,
+                       formatter: function (value) {
+                           if (value == "PendingExplain") return '待说明';
+                           if (value == "PendingBusinessExplain") return '待业务说明';
+                           if (value == "Explained") return '已说明';
+                           return value || '';
+                       }
+                   },
+                   { name: 'costomerType', index: 'costomerType', width: 120 },
+                   { name: 'costomerLevel', index: 'costomerLevel', width: 120 },
+                   { name: 'userName', index: 'userName', width: 80 },
+                   { name: 'createTime', index: 'createTime', width: 150 },
+                   { name: 'area', index: 'area', width: 80 },
+                   { name: 'coordinate', index: 'coordinate', width: 80 },
+                   { name: 'troubleMess', index: 'troubleMess', width: 100 },
+                   { name: 'maintainMess', index: 'maintainMess', width: 400 },
+               ],
+               gridComplete: function () {
+                   const $grid = $("#table_list");
+                   const rows = $grid.jqGrid("getRowData");
+                   const canHandleMaintain = '@ViewBag.MaintainDistributeLeaflets' === "True";
+                   const businessRemark = '@ViewBag.BusinessRemark' === "True";
+                   const managerRemark = '@ViewBag.ManagerRemark' === "True";
+
+                   rows.forEach(row => {
+                       const id = row.id || row.Id; // 防止大小写差异
+                       const btns = [];
+                   
+                       // 查看
+                       btns.push(`<a onclick="selectModel('${id}')" style="color:#337ab7">查看</a>`);
+                       btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="selectMaintainModel('${ row.bizId}')" style="color:#337ab7">维护详情</a>`);
+                   
+                       // 说明按钮
+                       if(businessRemark && row.explainStatus === "待业务说明"){
+                           btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="explainModel('${id}')" style="color:#67c23a">说明</a>`);
+                       }
+                       if(managerRemark && row.explainStatus === "待说明"){
+                           btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="explainModel('${id}')" style="color:#67c23a">说明</a>`);
+                       }
+
+                        // 处理按钮
+                       if (canHandleMaintain) {
+                           btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="maintainDistributeLeafletsModel('${ row.bizId}')" style="color:#67c23a">处理</a>`);
+                       }
+                   
+                       $grid.jqGrid("setRowData", id, {
+                           auditAction: `<div style="text-align:center;">${btns.join("")}</div>`
+                       });
+                   
+                       // 行高只设置一次
+                       $grid.setRowData(id, false, { height: 55 });
+                   });
+               },
+           };
+
+            // 固定业务类型为维护单
+            config.postData = {
+                bizType: 'Maintain',
+                dispatchStatus: initDispatchStatus || '',
+                warningLevel: initWarningLevel ? parseInt(initWarningLevel) : null
+            };
+
+           JucheapGrid.Load(config);
+
+           $("#btnSearch").bind("click", searchData);
+           $("#table_list").setGridHeight($(window).height() * 0.7);
+           //冻结列
+           $("#table_list").jqGrid('setFrozenColumns');
+           $(".frozen-div").css("top", "0px");
+           $(".frozen-bdiv").css("top", "38.5px");
+        });
+    </script>
+}
+

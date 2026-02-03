@@ -104,6 +104,97 @@ namespace JC.Core.Models.AbnormalDaily
         /// </summary>
         [Display(Name = "业务信息")]
         public string BizInfo { get; set; }
+
+        /// <summary>
+        /// 客户名称
+        /// </summary>
+        [Display(Name = "客户名称")]
+        public string CostomerName { get; set; }
+
+        /// <summary>
+        /// 车牌号
+        /// </summary>
+        [Display(Name = "车牌号")]
+        public string CarNum { get; set; }
+
+        /// <summary>
+        /// 异常类型
+        /// </summary>
+        [Display(Name = "异常类型")]
+        public string AbnormalType { get; set; }
+
+        /// <summary>
+        /// 下单时间
+        /// </summary>
+        [Display(Name = "下单时间")]
+        public DateTime? CreateTime { get; set; }
+
+        /// <summary>
+        /// 客户级别
+        /// </summary>
+        [Display(Name = "客户级别")]
+        public string CostomerLevel { get; set; }
+
+        /// <summary>
+        /// 客户类型 
+        /// </summary>
+        [Display(Name = "客户类型")]
+        public string CostomerType { get; set; }
+
+        /// <summary>
+        /// 故障描述
+        /// </summary>
+        [Display(Name = "故障描述")]
+        public string TroubleMess { get; set; }
+
+        /// <summary>
+        /// 维护跟进情况
+        /// </summary>
+        [Display(Name = "维护跟进情况")]
+        public string MaintainMess { get; set; }
+
+        /// <summary>
+        /// 技服
+        /// </summary>
+        [Display(Name = "技服")]
+        public string DutyMan { get; set; }
+
+        /// <summary>
+        /// 协调
+        /// </summary>
+        [Display(Name = "协调")]
+        public string Coordinate { get; set; }
+
+        /// <summary>
+        /// 备货情况
+        /// </summary>
+        [Display(Name = "备货情况")]
+        public string IsStock { get; set; }
+
+        /// <summary>
+        /// 历史跟进情况
+        /// </summary>
+        [Display(Name = "历史跟进情况")]
+        public string Historicalfollowup { get; set; }
+
+        /// <summary>
+        /// 未安装数量
+        /// </summary>
+        [Display(Name = "未安装数量")]
+        public int NotYetInstalledQuantity { get; set; }
+
+        /// <summary>
+        /// 已安装数量
+        /// </summary>
+        [Display(Name = "已安装数量")]
+        public int AlreadyInstalledQuantity { get; set; }
+
+        /// <summary>
+        /// 预计安装数量
+        /// </summary>
+        [Display(Name = "预计安装数量")]
+        public int PlanInstalledQuantity { get; set; }
+
     }
 }
 

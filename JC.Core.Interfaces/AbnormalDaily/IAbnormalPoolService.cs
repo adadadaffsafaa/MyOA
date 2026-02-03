@@ -51,6 +51,20 @@ namespace JC.Core.Interfaces.AbnormalDaily
         Task<PagedResult<AbnormalPoolDto>> GetAbnormalWorkbenchAsync(AbnormalPoolFilters filters);
 
         /// <summary>
+        /// 获取维护单异常工作台数据（带权限过滤）
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        Task<PagedResult<AbnormalPoolDto>> GetMaintainAbnormalWorkbenchAsync(AbnormalPoolFilters filters);
+
+        /// <summary>
+        /// 获取安装单异常工作台数据（带权限过滤）
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        Task<PagedResult<AbnormalPoolDto>> GetInstallAbnormalWorkbenchAsync(AbnormalPoolFilters filters);
+
+        /// <summary>
         /// 获取异常统计（预警级别数量）
         /// </summary>
         /// <param name="filters">查询条件</param>

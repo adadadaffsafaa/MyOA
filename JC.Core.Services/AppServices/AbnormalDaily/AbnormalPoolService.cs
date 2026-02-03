@@ -389,6 +389,177 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         }
 
         /// <summary>
+        /// 获取维护异常工作台数据（带权限过滤）
+        /// </summary>
+        public async Task<PagedResult<AbnormalPoolDto>> GetMaintainAbnormalWorkbenchAsync(AbnormalPoolFilters filters)
+        {
+            var baseQuery = await BuildFilteredQueryAsync(filters);
+           
+            var query =
+                from a in baseQuery
+                join m in _context.MaintainData on a.BizId equals m.Id
+                where !m.IsDeleted
+                select new AbnormalPoolDto
+                {
+                    Id = a.Id,
+                    BizId = a.BizId,
+                    BizType = a.BizType,
+                    CurrentStatus = a.CurrentStatus,
+                    DispatchStatus = a.DispatchStatus,
+                    ExplainStatus = a.ExplainStatus,
+                    WarningLevel = a.WarningLevel,
+                    OverdueDays = a.OverdueDays,
+                    FirstAbnormalTime = a.FirstAbnormalTime,
+                    LastScanTime = a.LastScanTime,
+                    IsClosed = a.IsClosed,
+                    CloseReason = a.CloseReason,
+                    Area = string.IsNullOrWhiteSpace(m.Area) ? a.Area : m.Area,
+                    UserId = a.UserId,
+                    UserName = a.UserName,
+                    CarNum = m.CarNum,
+                    AbnormalType = m.AbnormalType,
+                    CostomerName = m.CostomerName,
+                    CostomerType = m.CostomerType,
+                    CostomerLevel = m.CostomerLevel,
+                    TroubleMess = m.troubleMess,
+                    CreateTime = m.CreateDateTime,
+                    MaintainMess = m.maintainMess,
+                    DutyMan = m.DutyMan,
+                };
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            var queryList = query.OrderByDescending(a => a.WarningLevel).ThenByDescending(a => a.OverdueDays).Skip(skip).Take(filters.rows).ToList();
+
+            var areaList = queryList.GroupBy(x => x.Area).Select(x => x.Key).ToList();
+            var distributionAreaList = await _context.DistributionArea
+                              .Where(x => !x.IsDeleted && areaList.Contains(x.AreaName)).ToListAsync();
+            var distAreas = distributionAreaList.GroupBy(x => x.XJAreaName).Select(x => x.Key).ToList();
+            var userListRaw = await _context.Users
+                              .Where(x => !x.IsDeleted && x.NotificationArea != null)
+                              .ToListAsync();
+
+            foreach (var item in queryList)
+            {
+                if (item.MaintainMess != null && item.MaintainMess != "")
+                {
+                    string[] strArr_FollowUp = item.MaintainMess.Split("\r\n");
+                    var strArray = strArr_FollowUp.Where(s => !string.IsNullOrEmpty(s)).ToArray();//去掉最后一个空元素
+                    int length = strArray.Length;
+                    string str = strArray[length - 1];
+                    item.MaintainMess = str;
+                }
+                item.DispatchStatus = item.DispatchStatus == "Assigned" ? "已派单" : (item.DispatchStatus == "Unassigned" ? "未派单" : item.DispatchStatus);
+                if (item.DutyMan.IsNotBlank())
+                {
+                    item.DispatchStatus = item.DispatchStatus + "/" + item.DutyMan;
+                }
+
+                var distArea = distributionAreaList.FirstOrDefault(x => x.AreaName == item.Area);
+                var user = userListRaw.FirstOrDefault(u =>
+                    u.NotificationArea
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Any(a => a.Trim() == distArea?.XJAreaName));
+
+                item.Coordinate = user?.RealName;
+            }
+
+            return new PagedResult<AbnormalPoolDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
+        /// 获取安装异常工作台数据（带权限过滤）
+        /// </summary>
+        public async Task<PagedResult<AbnormalPoolDto>> GetInstallAbnormalWorkbenchAsync(AbnormalPoolFilters filters)
+        {
+            var baseQuery = await BuildFilteredQueryAsync(filters);
+
+            var query =
+                from a in baseQuery
+                join i in _context.Install on a.BizId equals i.Id
+                where !i.IsDeleted
+                select new AbnormalPoolDto
+                {
+                    Id = a.Id,
+                    BizId = a.BizId,
+                    BizType = a.BizType,
+                    CurrentStatus = a.CurrentStatus,
+                    DispatchStatus = a.DispatchStatus,
+                    ExplainStatus = a.ExplainStatus,
+                    WarningLevel = a.WarningLevel,
+                    OverdueDays = a.OverdueDays,
+                    FirstAbnormalTime = a.FirstAbnormalTime,
+                    LastScanTime = a.LastScanTime,
+                    IsClosed = a.IsClosed,
+                    CloseReason = a.CloseReason,
+                    Area = string.IsNullOrWhiteSpace(i.InstallArea) ? a.Area : i.InstallArea,
+                    UserId = a.UserId,
+                    UserName = a.UserName,
+                    CostomerName = i.Costomerunit,
+                    CostomerType = i.CostomerType,
+                    IsStock = i.IsStock,
+                    Historicalfollowup = i.Historicalfollowup,
+                    CreateTime = i.CreateDateTime,
+                    PlanInstalledQuantity = i.PlanInstalledQuantity,
+                };
+
+            var skip = Math.Max((filters.page - 1) * filters.rows, 0);
+            var queryList = query.OrderByDescending(a => a.WarningLevel).ThenByDescending(a => a.OverdueDays).Skip(skip).Take(filters.rows).ToList();
+
+            var areaList = queryList.GroupBy(x => x.Area).Select(x => x.Key).ToList();
+            var distributionAreaList = await _context.DistributionArea
+                              .Where(x => !x.IsDeleted && areaList.Contains(x.AreaName)).ToListAsync();
+            var distAreas = distributionAreaList.GroupBy(x => x.XJAreaName).Select(x => x.Key).ToList();
+            var userListRaw = await _context.Users
+                              .Where(x => !x.IsDeleted && x.NotificationArea != null)
+                              .ToListAsync();
+
+            var installIdList = queryList.Select(x => x.BizId).ToList();
+            var cKSIMInfoCountDict = await _context.CKSIMInfo
+                                     .Where(x => !x.IsDeleted && installIdList.Contains(x.InstallID) && x.JSYNComplete == "已结单")
+                                     .GroupBy(x => x.InstallID)
+                                     .Select(g => new { InstallID = g.Key, Count = g.Count() })
+                                     .ToDictionaryAsync(g => g.InstallID, g => g.Count);
+
+            foreach (var item in queryList)
+            {
+                if (item.Historicalfollowup != null && item.Historicalfollowup != "")
+                {
+                    string[] strArr_FollowUp = item.Historicalfollowup.Split("\r\n");
+                    var strArray = strArr_FollowUp.Where(s => !string.IsNullOrEmpty(s)).ToArray();//去掉最后一个空元素
+                    int length = strArray.Length;
+                    string str = strArray[length - 1];
+                    item.Historicalfollowup = str;
+                }
+
+                var distArea = distributionAreaList.FirstOrDefault(x => x.AreaName == item.Area);
+                var user = userListRaw.FirstOrDefault(u =>
+                    u.NotificationArea
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Any(a => a.Trim() == distArea?.XJAreaName));
+
+                item.Coordinate = user?.RealName;
+
+                cKSIMInfoCountDict.TryGetValue(item.BizId, out int alreadyInstalled);
+                item.AlreadyInstalledQuantity = alreadyInstalled;
+                item.NotYetInstalledQuantity = item.PlanInstalledQuantity - alreadyInstalled;
+            }
+
+            return new PagedResult<AbnormalPoolDto>
+            {
+                rows = queryList.ToList(),
+                records = query.Count(),
+                page = filters.page,
+                pagesize = filters.rows,
+            };
+        }
+
+        /// <summary>
         /// 构建权限过滤后的查询
         /// </summary>
         private async Task<IQueryable<AbnormalPoolEntity>> BuildFilteredQueryAsync(AbnormalPoolFilters filters)
@@ -478,7 +649,11 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     InstallCount = g.Count(a => a.BizType == "Install"),
                     MaintainCount = g.Count(a => a.BizType == "Maintain"),
                     DispatchedCount = g.Count(a => a.DispatchStatus == "Unassigned"),
-                    NotDispatchedCount = g.Count(a => a.DispatchStatus == "Assigned")
+                    NotDispatchedCount = g.Count(a => a.DispatchStatus == "Assigned"),
+                    InstallDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Assigned"),
+                    InstallNotDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Unassigned"),
+                    MaintainDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Assigned"),
+                    MaintainNotDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Unassigned")
                 })
                 .ToListAsync();
 
@@ -491,9 +666,13 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     InstallCount = g.Count(a => a.BizType == "Install"),
                     MaintainCount = g.Count(a => a.BizType == "Maintain"),
                     DispatchedCount = g.Count(a => a.DispatchStatus == "Unassigned"),
-                    NotDispatchedCount = g.Count(a => a.DispatchStatus == "Assigned")
+                    NotDispatchedCount = g.Count(a => a.DispatchStatus == "Assigned"),
+                    InstallDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Assigned"),
+                    InstallNotDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Unassigned"),
+                    MaintainDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Assigned"),
+                    MaintainNotDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Unassigned")
                 })
-                .FirstOrDefaultAsync() ?? new { Count = 0, InstallCount = 0, MaintainCount = 0, DispatchedCount = 0, NotDispatchedCount = 0 };
+                .FirstOrDefaultAsync() ?? new { Count = 0, InstallCount = 0, MaintainCount = 0, DispatchedCount = 0, NotDispatchedCount = 0, InstallDispatchedCount = 0, InstallNotDispatchedCount = 0, MaintainDispatchedCount = 0, MaintainNotDispatchedCount = 0 };
 
             AbnormalStatisticsDto stats = new()
             {
@@ -502,24 +681,40 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 TotalMaintainAbnormal = totalStats.MaintainCount,
                 TotalDispatched = totalStats.DispatchedCount,
                 TotalNotDispatched = totalStats.NotDispatchedCount,
+                TotalInstallDispatched = totalStats.InstallDispatchedCount,
+                TotalInstallNotDispatched = totalStats.InstallNotDispatchedCount,
+                TotalMaintainDispatched = totalStats.MaintainDispatchedCount,
+                TotalMaintainNotDispatched = totalStats.MaintainNotDispatchedCount,
 
                 Level1Count = groupedStats.FirstOrDefault(x => x.Level == 1)?.Count ?? 0,
                 Level1InstallAbnormal = groupedStats.FirstOrDefault(x => x.Level == 1)?.InstallCount ?? 0,
                 Level1MaintainAbnormal = groupedStats.FirstOrDefault(x => x.Level == 1)?.MaintainCount ?? 0,
                 Level1Dispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.DispatchedCount ?? 0,
                 Level1NotDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.NotDispatchedCount ?? 0,
+                Level1InstallDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.InstallDispatchedCount ?? 0,
+                Level1InstallNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.InstallNotDispatchedCount ?? 0,
+                Level1MaintainDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.MaintainDispatchedCount ?? 0,
+                Level1MaintainNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.MaintainNotDispatchedCount ?? 0,
 
                 Level2Count = groupedStats.FirstOrDefault(x => x.Level == 2)?.Count ?? 0,
                 Level2InstallAbnormal = groupedStats.FirstOrDefault(x => x.Level == 2)?.InstallCount ?? 0,
                 Level2MaintainAbnormal = groupedStats.FirstOrDefault(x => x.Level == 2)?.MaintainCount ?? 0,
                 Level2Dispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.DispatchedCount ?? 0,
                 Level2NotDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.NotDispatchedCount ?? 0,
+                Level2InstallDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.InstallDispatchedCount ?? 0,
+                Level2InstallNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.InstallNotDispatchedCount ?? 0,
+                Level2MaintainDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.MaintainDispatchedCount ?? 0,
+                Level2MaintainNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.MaintainNotDispatchedCount ?? 0,
 
                 Level3Count = groupedStats.FirstOrDefault(x => x.Level == 3)?.Count ?? 0,
                 Level3InstallAbnormal = groupedStats.FirstOrDefault(x => x.Level == 3)?.InstallCount ?? 0,
                 Level3MaintainAbnormal = groupedStats.FirstOrDefault(x => x.Level == 3)?.MaintainCount ?? 0,
                 Level3Dispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.DispatchedCount ?? 0,
                 Level3NotDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.NotDispatchedCount ?? 0,
+                Level3InstallDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.InstallDispatchedCount ?? 0,
+                Level3InstallNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.InstallNotDispatchedCount ?? 0,
+                Level3MaintainDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.MaintainDispatchedCount ?? 0,
+                Level3MaintainNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.MaintainNotDispatchedCount ?? 0,
             };
 
             return stats;

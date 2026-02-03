@@ -39,6 +39,30 @@ namespace JC.Core.Models.AbnormalDaily
         public int TotalNotDispatched { get; set; }
 
         /// <summary>
+        /// 总安装已派单未完成异常数
+        /// </summary>
+        [Display(Name = "总安装已派单未完成异常数")]
+        public int TotalInstallDispatched { get; set; }
+
+        /// <summary>
+        /// 总安装未派单异常数
+        /// </summary>
+        [Display(Name = "总安装未派单异常数")]
+        public int TotalInstallNotDispatched { get; set; }
+
+        /// <summary>
+        /// 总维护已派单未完成异常数
+        /// </summary>
+        [Display(Name = "总维护已派单未完成异常数")]
+        public int TotalMaintainDispatched { get; set; }
+
+        /// <summary>
+        /// 总维护未派单异常数
+        /// </summary>
+        [Display(Name = "总维护未派单异常数")]
+        public int TotalMaintainNotDispatched { get; set; }
+
+        /// <summary>
         /// 预警级别1数量
         /// </summary>
         [Display(Name = "预警级别1数量")]
@@ -67,6 +91,30 @@ namespace JC.Core.Models.AbnormalDaily
         /// </summary>
         [Display(Name = " 预警级别1未派单异常数")]
         public int Level1NotDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别1安装已派单未完成异常数
+        /// </summary>
+        [Display(Name = "预警级别1安装已派单未完成异常数")]
+        public int Level1InstallDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别1安装未派单异常数
+        /// </summary>
+        [Display(Name = "预警级别1安装未派单异常数")]
+        public int Level1InstallNotDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别1维护已派单未完成异常数
+        /// </summary>
+        [Display(Name = "预警级别1维护已派单未完成异常数")]
+        public int Level1MaintainDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别1维护未派单异常数
+        /// </summary>
+        [Display(Name = "预警级别1维护未派单异常数")]
+        public int Level1MaintainNotDispatched { get; set; }
 
         /// <summary>
         /// 预警级别2数量
@@ -99,6 +147,30 @@ namespace JC.Core.Models.AbnormalDaily
         public int Level2NotDispatched { get; set; }
 
         /// <summary>
+        /// 预警级别2安装已派单未完成异常数
+        /// </summary>
+        [Display(Name = "预警级别2安装已派单未完成异常数")]
+        public int Level2InstallDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别2安装未派单异常数
+        /// </summary>
+        [Display(Name = "预警级别2安装未派单异常数")]
+        public int Level2InstallNotDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别2维护已派单未完成异常数
+        /// </summary>
+        [Display(Name = "预警级别2维护已派单未完成异常数")]
+        public int Level2MaintainDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别2维护未派单异常数
+        /// </summary>
+        [Display(Name = "预警级别2维护未派单异常数")]
+        public int Level2MaintainNotDispatched { get; set; }
+
+        /// <summary>
         /// 预警级别3数量
         /// </summary>
         [Display(Name = "预警级别3数量")]
@@ -127,6 +199,30 @@ namespace JC.Core.Models.AbnormalDaily
         /// </summary>
         [Display(Name = "预警级别3未派单异常数")]
         public int Level3NotDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别3安装已派单未完成异常数
+        /// </summary>
+        [Display(Name = "预警级别3安装已派单未完成异常数")]
+        public int Level3InstallDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别3安装未派单异常数
+        /// </summary>
+        [Display(Name = "预警级别3安装未派单异常数")]
+        public int Level3InstallNotDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别3维护已派单未完成异常数
+        /// </summary>
+        [Display(Name = "预警级别3维护已派单未完成异常数")]
+        public int Level3MaintainDispatched { get; set; }
+
+        /// <summary>
+        /// 预警级别3维护未派单异常数
+        /// </summary>
+        [Display(Name = "预警级别3维护未派单异常数")]
+        public int Level3MaintainNotDispatched { get; set; }
     }
 }
 
