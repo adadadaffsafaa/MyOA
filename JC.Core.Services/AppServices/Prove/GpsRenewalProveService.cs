@@ -226,7 +226,7 @@ namespace JC.Core.Services.AppServices.Prove
             var idArray = queryList.Select(x => x.Id).ToArray();
             var carNumArray = queryList.Select(x => x.CarNum).ToArray();
 
-            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && idArray.Contains(x.BasicInformationId)).ToListAsync();
+            var queryGpsRenewalProveList = await _context.GpsRenewalProve.Where(x => !x.IsDeleted && !x.IsInvalidated && idArray.Contains(x.BasicInformationId)).ToListAsync();
 
 
             CXCarFilter cXCarFilter = new();
