@@ -2353,6 +2353,13 @@ namespace JC.CoreServices.AppServices
                 item.DeleteReason = deleteReason;
             });
 
+            var abnormalPools = await _context.AbnormalPool.Where(x => !x.IsClosed && ids.Contains(x.BizId)).ToListAsync();
+            abnormalPools.ForEach(item =>
+            {
+                item.IsClosed = true;
+                item.CloseReason = DateTime.Now + updater + "已手动删除维护数据";
+            });
+
             return await _context.SaveChangesAsync() > 0;
         }
 

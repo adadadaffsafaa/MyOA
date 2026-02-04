@@ -2929,7 +2929,7 @@ namespace JC.Core.Services.AppServices.Install
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        public async Task<bool> DeleteAsync(IEnumerable<string> ids)
+        public async Task<bool> DeleteAsync(IEnumerable<string> ids, string userName)
         {
             var boolFlag = false;
             using (var transaction = _context.Database.BeginTransaction())
@@ -2943,6 +2943,14 @@ namespace JC.Core.Services.AppServices.Install
                     iaEntities.ForEach(item => item.IsDeleted = true);
                     boolFlag = await _context.SaveChangesAsync() > 0;
                 }
+
+                var abnormalPools = await _context.AbnormalPool.Where(x => !x.IsClosed && ids.Contains(x.BizId)).ToListAsync();
+                abnormalPools.ForEach(item =>
+                {
+                    item.IsClosed = true;
+                    item.CloseReason = DateTime.Now + userName + "已手动删除安装数据";
+                });
+
                 transaction.Commit();
             }
 

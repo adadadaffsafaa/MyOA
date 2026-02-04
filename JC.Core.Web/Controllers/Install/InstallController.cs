@@ -881,7 +881,8 @@ namespace JC.Core.Web.Controllers
             var result = new JsonResultModel<bool>();
             if (ids.AnyOne())
             {
-                result.flag = await _InstallService.DeleteAsync(ids).ConfigureAwait(false);
+                var userName = User.Identity.GetLoginUserName();
+                result.flag = await _InstallService.DeleteAsync(ids, userName).ConfigureAwait(false);
             }
             return Json(result);
         }

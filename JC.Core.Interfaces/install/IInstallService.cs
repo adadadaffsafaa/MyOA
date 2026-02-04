@@ -83,7 +83,7 @@ namespace JC.Core.Interfaces.Install
         /// </summary>
         /// <param name="ids">主键ID集合</param>
         /// <returns></returns>
-        Task<bool> DeleteAsync(IEnumerable<string> ids);
+        Task<bool> DeleteAsync(IEnumerable<string> ids, string userName);
 
         /// <summary>
         /// 分页搜索
