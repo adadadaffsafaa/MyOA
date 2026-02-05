@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Hangfire;
 using JC.Core.Data;
+using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.AbnormalDaily;
 using JC.Core.Data.Entity.Sys;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
+using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.AbnormalDaily;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Models;
@@ -29,50 +32,38 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private readonly IRoleService _roleService;
-        private readonly IUserService _userService;
         private readonly ILogger<AbnormalPoolService> _logger;
 
         public AbnormalPoolService(
             MySQLContext context,
             IMapper mapper,
             IRoleService roleService,
-            IUserService userService,
             ILogger<AbnormalPoolService> logger)
         {
             _context = context;
             _mapper = mapper;
             _roleService = roleService;
-            _userService = userService;
             _logger = logger;
         }
 
         /// <summary>
         /// 扫描异常（定时任务调用）
         /// </summary>
+        [DisableConcurrentExecution(2400)]
         public async Task<StatusDto> ScanAbnormalAsync()
         {
-            try
-            {
-                var now = DateTime.Now;
-                var enabledRules = await _context.WarningRule
-                    .Where(r => r.IsEnabled)
-                    .OrderByDescending(r => r.Priority)
-                    .ThenBy(r => r.WarningLevel)
-                    .ToListAsync();
+            var now = DateTime.Now;
 
-                // 扫描安装单
-                await ScanInstallAbnormalAsync(now, enabledRules);
+            var rules = await _context.WarningRule
+                .Where(r => r.IsEnabled)
+                .OrderByDescending(r => r.Priority)
+                .ThenBy(r => r.WarningLevel)
+                .ToListAsync();
 
-                // 扫描维护单
-                await ScanMaintainAbnormalAsync(now, enabledRules);
+            await ScanInstallAbnormalAsync(now, rules);
+            await ScanMaintainAbnormalAsync(now, rules);
 
-                return new StatusDto { Success = true };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "扫描异常失败");
-                return new StatusDto { Success = false, Message = ex.Message };
-            }
+            return new StatusDto { Success = true };
         }
 
         /// <summary>
@@ -84,8 +75,16 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 .Where(i => !i.IsDeleted && i.Iscomplete != "是" && i.YNTechnologyScene)
                 .ToListAsync();
 
+            var bizIds = installs.Select(x => x.Id).ToList();
+            var abnormalDict = await _context.AbnormalPool
+                .Where(a => bizIds.Contains(a.BizId) && a.BizType == "Install")
+                .ToDictionaryAsync(a => a.BizId);
+
             var installIdList = installs.Select(x => x.Id).ToList();
             var cKSIMInfos = await _context.CKSIMInfo.Where(x => !x.IsDeleted && installIdList.Contains(x.InstallID) && x.JSYNComplete == "已结单").ToListAsync();
+            var installFinishCountDict = cKSIMInfos
+                                         .GroupBy(x => x.InstallID)
+                                         .ToDictionary(g => g.Key, g => g.Count());
 
             var bussinessList = installs.GroupBy(x => x.Bussiness).Select(x => x.Key).ToList();
             var userList = await _context.Users.Where(x=>!x.IsDeleted && bussinessList.Contains(x.RealName)).ToListAsync();
@@ -95,46 +94,49 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 var user = userList.FirstOrDefault(x => x.RealName == install.Bussiness);
                 var businessId = user?.Id;
 
-                var cKSIMInfoCount = cKSIMInfos.Where(x => x.InstallID == install.Id).Count();
+                installFinishCountDict.TryGetValue(install.Id, out var cKSIMInfoCount);
 
                 var bizId = install.Id;
-                var dispatchStatus = install.IsdistributeLeaflets == "是" ? "Assigned" : "Unassigned";
-                var overdueDays = CalculateOverdueDays(install.CreateDateTime, now);
-                var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueDays);
-                var currentStatus = cKSIMInfoCount >= install.PlanInstalledQuantity ? "未结单" : "未安装完"; 
-                var abnormal = await _context.AbnormalPool
-                    .FirstOrDefaultAsync(a => a.BizId == bizId);
+                var dispatchStatus = GetDispatchStatusForInstall(install);
+                var overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
+                var customerLevel = install.installLevel;
+                var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, customerLevel);
+                var currentStatus = cKSIMInfoCount >= install.PlanInstalledQuantity ? "未结单" : "未安装完";
+                abnormalDict.TryGetValue(bizId, out var abnormal);
 
                 if (abnormal == null)
                 {
-                    // 场景A：业务未完成 + 不存在异常 - 新增
-                    abnormal = new AbnormalPoolEntity
+                    if (warningLevel != null)
                     {
-                        Id = Guid.NewGuid().ToString("N"),
-                        BizId = bizId,
-                        BizType = "Install",
-                        WarningLevel = warningLevel,
-                        OverdueDays = overdueDays,
-                        CurrentStatus = currentStatus,
-                        DispatchStatus = dispatchStatus,
-                        ExplainStatus = "PendingExplain",
-                        FirstAbnormalTime = now,
-                        LastScanTime = now,
-                        IsClosed = false,
-                        Area = install.InstallArea,
-                        UserId = businessId,
-                        UserName = install.Bussiness,
-                        BizInfo = install.Costomerunit, // 客户名称
-                        CreatedTime = now,
-                        UpdatedTime = now
-                    };
-                    await _context.AbnormalPool.AddAsync(abnormal);
+                        // 场景A：业务未完成 + 不存在异常 - 新增
+                        abnormal = new AbnormalPoolEntity
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            BizId = bizId,
+                            BizType = "Install",
+                            WarningLevel = warningLevel,
+                            OverdueHours = overdueHours,
+                            CurrentStatus = currentStatus,
+                            DispatchStatus = dispatchStatus,
+                            ExplainStatus = "PendingExplain",
+                            FirstAbnormalTime = now,
+                            LastScanTime = now,
+                            IsClosed = false,
+                            Area = install.InstallArea,
+                            UserId = businessId,
+                            UserName = install.Bussiness,
+                            BizInfo = install.Costomerunit, // 客户名称
+                            CreatedTime = now,
+                            UpdatedTime = now
+                        };
+                        await _context.AbnormalPool.AddAsync(abnormal);
+                    }
                 }
                 else if (!abnormal.IsClosed)
                 {
                     // 场景B：异常存在 + 业务未完成 - 仅Update
                     abnormal.WarningLevel = warningLevel;
-                    abnormal.OverdueDays = overdueDays;
+                    abnormal.OverdueHours = overdueHours;
                     abnormal.CurrentStatus = currentStatus;
                     abnormal.DispatchStatus = dispatchStatus;
                     abnormal.LastScanTime = now;
@@ -160,24 +162,26 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 .Where(m => !m.IsDeleted)
                 .ToListAsync();
 
-            var maintainIds = maintains.Select(x => x.Id).ToList();
-            var abnormals = await _context.AbnormalPool
-                    .Where(a => maintainIds.Contains(a.BizId)).ToListAsync();
+            var bizIds = maintains.Select(x => x.Id).ToList();
+            var abnormalDict = await _context.AbnormalPool
+                .Where(a => bizIds.Contains(a.BizId) && a.BizType == "Maintain")
+                .ToDictionaryAsync(a => a.BizId);
 
             var bussinessList = maintains.GroupBy(x => x.Creator).Select(x => x.Key).ToList();
             var userList = await _context.Users.Where(x => !x.IsDeleted && bussinessList.Contains(x.RealName)).ToListAsync();
-
+                
             foreach (var maintain in maintains)
             {
                 var user = userList.FirstOrDefault(x => x.RealName == maintain.Creator);
                 var businessId = user?.Id;
 
                 var bizId = maintain.Id;
-                var dispatchStatus = maintain.IsMaintain == "已安排" ? "Assigned" : "Unassigned";
-                var overdueDays = CalculateOverdueDays(maintain.CreateDateTime, now);
-                var warningLevel = MatchWarningLevel(rules, "Maintain", dispatchStatus, overdueDays);
+                var dispatchStatus = maintain.IsMaintain == "已安排" ? "Assigned" : "Unassigned"; ;
+                var overdueHours = CalculateOverdueHours(maintain.CreateDateTime, now);
+                var customerLevel = maintain.CostomerLevel;
+                var warningLevel = MatchWarningLevel(rules, "Maintain", dispatchStatus, overdueHours, customerLevel);
                 var currentStatus = maintain.IsOver == "已完成" ? "未结单" : "未完成";
-                var abnormal = abnormals.FirstOrDefault(a => a.BizId == bizId);
+                abnormalDict.TryGetValue(bizId, out var abnormal);
 
                 if (abnormal == null)
                 {
@@ -190,7 +194,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                             BizId = bizId,
                             BizType = "Maintain",
                             WarningLevel = warningLevel,
-                            OverdueDays = overdueDays,
+                            OverdueHours = overdueHours,
                             CurrentStatus = currentStatus,
                             DispatchStatus = dispatchStatus,
                             ExplainStatus = "PendingExplain",
@@ -211,7 +215,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 {
                     // 场景B：异常存在 + 业务未完成 - 仅Update
                     abnormal.WarningLevel = warningLevel;
-                    abnormal.OverdueDays = overdueDays;
+                    abnormal.OverdueHours = overdueHours;
                     abnormal.DispatchStatus = dispatchStatus;
                     abnormal.CurrentStatus = currentStatus;
                     abnormal.LastScanTime = now;
@@ -228,45 +232,426 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
             await _context.SaveChangesAsync();
         }
 
+
         /// <summary>
-        /// 计算超期天数
+        /// 批量新增维护单异常数据
         /// </summary>
-        private int CalculateOverdueDays(DateTime? startTime, DateTime now)
+        /// <param name="newMaintains">新增维护单列表</param>
+        /// <param name="rules">预警规则列表</param>
+        public async Task BatchScanMaintainNewAbnormalAsync(List<MaintainDataEntity> newMaintains)
+        {
+            var rules = await GetEnabledRulesAsync("Maintain");
+            await BatchScanMaintainNewAbnormalAsync(newMaintains, rules);
+        }
+
+        private async Task BatchScanMaintainNewAbnormalAsync(List<MaintainDataEntity> newMaintains, List<WarningRuleEntity> rules)
+        {
+            if (newMaintains == null || newMaintains.Count == 0)
+                return;
+
+            var now = DateTime.Now;
+
+            // 获取新增维护单的 BizId 列表
+            var maintainIds = newMaintains.Select(x => x.Id).ToList();
+
+            // 查询已有异常，避免重复新增
+            var existingAbnormals = await _context.AbnormalPool
+                .Where(a => maintainIds.Contains(a.BizId) && a.BizType == "Maintain")
+                .ToListAsync();
+
+            // 获取创建人对应的用户信息
+            var creatorList = newMaintains.Select(x => x.Creator).Distinct().ToList();
+            var userList = await _context.Users
+                .Where(u => !u.IsDeleted && creatorList.Contains(u.RealName))
+                .ToListAsync();
+
+            foreach (var maintain in newMaintains)
+            {
+                // 如果异常已经存在，跳过
+                if (existingAbnormals.Any(a => a.BizId == maintain.Id))
+                    continue;
+
+                var user = userList.FirstOrDefault(u => u.RealName == maintain.Creator);
+                var businessId = user?.Id;
+
+                var dispatchStatus = maintain.IsMaintain == "已安排" ? "Assigned" : "Unassigned";
+                var overdueHours = CalculateOverdueHours(maintain.CreateDateTime, now);
+                var customerLevel = maintain.CostomerLevel;
+
+                // 匹配预警规则
+                var warningLevel = MatchWarningLevel(rules, "Maintain", dispatchStatus, overdueHours, customerLevel);
+
+                // 业务当前状态
+                var currentStatus = maintain.IsOver == "已完成" ? "未结单" : "未完成";
+
+                // 如果匹配到规则，则新增异常
+                if (warningLevel != null)
+                {
+                    var abnormal = new AbnormalPoolEntity
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        BizId = maintain.Id,
+                        BizType = "Maintain",
+                        WarningLevel = warningLevel,
+                        OverdueHours = overdueHours,
+                        CurrentStatus = currentStatus,
+                        DispatchStatus = dispatchStatus,
+                        ExplainStatus = "PendingExplain",
+                        FirstAbnormalTime = now,
+                        LastScanTime = now,
+                        IsClosed = false,
+                        Area = maintain.Area,
+                        UserId = businessId,
+                        UserName = maintain.Creator,
+                        BizInfo = maintain.CarNum,
+                        CreatedTime = now,
+                        UpdatedTime = now
+                    };
+
+                    await _context.AbnormalPool.AddAsync(abnormal);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// 新增维护单异常数据
+        /// </summary>
+        /// <param name="maintain">新增维护单实体</param>
+        /// <param name="rules">预警规则列表</param>
+        public async Task ScanMaintainNewAbnormalAsync(MaintainDataEntity maintain)
+        {
+            var rules = await GetEnabledRulesAsync("Maintain");
+            await ScanMaintainNewAbnormalAsync(maintain, rules);
+        }
+
+        private async Task ScanMaintainNewAbnormalAsync(MaintainDataEntity maintain, List<WarningRuleEntity> rules)
+        {
+            if (maintain == null)
+                return;
+
+            var now = DateTime.Now;
+
+            // 判断该维护单是否已经存在异常
+            var existingAbnormal = await _context.AbnormalPool
+                .FirstOrDefaultAsync(a => a.BizId == maintain.Id && a.BizType == "Maintain");
+
+            if (existingAbnormal != null)
+                return; // 已存在异常，跳过
+
+            // 获取创建人对应的用户信息
+            var user = await _context.Users
+                .Where(u => !u.IsDeleted && u.RealName == maintain.Creator)
+                .FirstOrDefaultAsync();
+            var businessId = user?.Id;
+
+            var dispatchStatus = maintain.IsMaintain == "已安排" ? "Assigned" : "Unassigned";
+            var overdueHours = CalculateOverdueHours(maintain.CreateDateTime, now);
+            var customerLevel = maintain.CostomerLevel;
+
+            // 匹配预警规则（可扩展客户类型/区域/分钟级 SLA）
+            var warningLevel = MatchWarningLevel(rules, "Maintain", dispatchStatus, overdueHours, customerLevel);
+
+            // 业务当前状态
+            var currentStatus = maintain.IsOver == "已完成" ? "未结单" : "未完成";
+
+            if (warningLevel != null)
+            {
+                var abnormal = new AbnormalPoolEntity
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    BizId = maintain.Id,
+                    BizType = "Maintain",
+                    WarningLevel = warningLevel,
+                    OverdueHours = overdueHours,
+                    CurrentStatus = currentStatus,
+                    DispatchStatus = dispatchStatus,
+                    ExplainStatus = "PendingExplain",
+                    FirstAbnormalTime = now,
+                    LastScanTime = now,
+                    IsClosed = false,
+                    Area = maintain.Area,
+                    UserId = businessId,
+                    UserName = maintain.Creator,
+                    BizInfo = maintain.CarNum,
+                    CreatedTime = now,
+                    UpdatedTime = now
+                };
+
+                await _context.AbnormalPool.AddAsync(abnormal);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        /// <summary>
+        /// 批量新增安装单异常数据
+        /// </summary>
+        /// <param name="newInstalls">新增安装单列表</param>
+        /// <param name="rules">预警规则列表</param>
+        public async Task BatchScanInstallNewAbnormalAsync(List<InstallEntity> newInstalls)
+        {
+            var rules = await GetEnabledRulesAsync("Install");
+            await BatchScanInstallNewAbnormalAsync(newInstalls, rules);
+        }
+
+        private async Task BatchScanInstallNewAbnormalAsync(List<InstallEntity> newInstalls, List<WarningRuleEntity> rules)
+        {
+            if (newInstalls == null || newInstalls.Count == 0)
+                return;
+
+            var now = DateTime.Now;
+            var installIds = newInstalls.Select(i => i.Id).ToList();
+
+            // 查询已存在异常，避免重复新增
+            var existingAbnormals = await _context.AbnormalPool
+                .Where(a => installIds.Contains(a.BizId) && a.BizType == "Install")
+                .ToListAsync();
+
+            // 获取业务用户信息
+            var bussinessList = newInstalls.Select(i => i.Bussiness).Distinct().ToList();
+            var userList = await _context.Users
+                .Where(u => !u.IsDeleted && bussinessList.Contains(u.RealName))
+                .ToListAsync();
+
+            // 获取结单信息
+            var cKSIMInfos = await _context.CKSIMInfo
+                .Where(x => !x.IsDeleted && installIds.Contains(x.InstallID) && x.JSYNComplete == "已结单")
+                .ToListAsync();
+
+            foreach (var install in newInstalls)
+            {
+                // 如果异常已存在，跳过
+                if (existingAbnormals.Any(a => a.BizId == install.Id))
+                    continue;
+
+                var user = userList.FirstOrDefault(u => u.RealName == install.Bussiness);
+                var businessId = user?.Id;
+
+                var dispatchStatus = GetDispatchStatusForInstall(install);
+                var cKSIMCount = cKSIMInfos.Count(x => x.InstallID == install.Id);
+                var overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
+                var customerLevel = install.installLevel;
+                var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, customerLevel);
+                var currentStatus = cKSIMCount >= install.PlanInstalledQuantity ? "未结单" : "未安装完";
+
+                if (warningLevel != null)
+                {
+                    var abnormal = new AbnormalPoolEntity
+                    {
+                        Id = Guid.NewGuid().ToString("N"),
+                        BizId = install.Id,
+                        BizType = "Install",
+                        WarningLevel = warningLevel,
+                        OverdueHours = overdueHours,
+                        CurrentStatus = currentStatus,
+                        DispatchStatus = dispatchStatus,
+                        ExplainStatus = "PendingExplain",
+                        FirstAbnormalTime = now,
+                        LastScanTime = now,
+                        IsClosed = false,
+                        Area = install.InstallArea,
+                        UserId = businessId,
+                        UserName = install.Bussiness,
+                        BizInfo = install.Costomerunit, // 客户名称
+                        CreatedTime = now,
+                        UpdatedTime = now
+                    };
+
+                    await _context.AbnormalPool.AddAsync(abnormal);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// 新增安装单异常数据
+        /// </summary>
+        /// <param name="install">新增安装单实体</param>
+        /// <param name="rules">预警规则列表</param>
+        public async Task ScanInstallNewAbnormalAsync(InstallEntity install)
+        {
+            var rules = await GetEnabledRulesAsync("Install");
+            await ScanInstallNewAbnormalAsync(install, rules);
+        }
+
+        private async Task ScanInstallNewAbnormalAsync(InstallEntity install, List<WarningRuleEntity> rules)
+        {
+            if (install == null)
+                return;
+
+            var now = DateTime.Now;
+
+            // 判断异常是否已存在
+            var existingAbnormal = await _context.AbnormalPool
+                .FirstOrDefaultAsync(a => a.BizId == install.Id && a.BizType == "Install");
+
+            if (existingAbnormal != null)
+                return;
+
+            // 获取业务用户信息
+            var user = await _context.Users
+                .Where(u => !u.IsDeleted && u.RealName == install.Bussiness)
+                .FirstOrDefaultAsync();
+            var businessId = user?.Id;
+
+            // 获取结单数量
+            var cKSIMCount = await _context.CKSIMInfo
+                .CountAsync(x => !x.IsDeleted && x.InstallID == install.Id && x.JSYNComplete == "已结单");
+
+            var dispatchStatus = GetDispatchStatusForInstall(install);
+            var overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
+            var customerLevel = install.installLevel;
+            var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, customerLevel);
+            var currentStatus = cKSIMCount >= install.PlanInstalledQuantity ? "未结单" : "未安装完";
+
+            if (warningLevel != null)
+            {
+                var abnormal = new AbnormalPoolEntity
+                {
+                    Id = Guid.NewGuid().ToString("N"),
+                    BizId = install.Id,
+                    BizType = "Install",
+                    WarningLevel = warningLevel,
+                    OverdueHours = overdueHours,
+                    CurrentStatus = currentStatus,
+                    DispatchStatus = dispatchStatus,
+                    ExplainStatus = "PendingExplain",
+                    FirstAbnormalTime = now,
+                    LastScanTime = now,
+                    IsClosed = false,
+                    Area = install.InstallArea,
+                    UserId = businessId,
+                    UserName = install.Bussiness,
+                    BizInfo = install.Costomerunit, // 客户名称
+                    CreatedTime = now,
+                    UpdatedTime = now
+                };
+
+                await _context.AbnormalPool.AddAsync(abnormal);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        /// <summary>
+        /// 计算超期小时数（精确到时分）
+        /// </summary>
+        private double CalculateOverdueHours(DateTime? startTime, DateTime now)
         {
             if (!startTime.HasValue)
                 return 0;
 
-            return (int)(now - startTime.Value).TotalDays;
+            return (now - startTime.Value).TotalHours;
+        }
+
+        private async Task<List<WarningRuleEntity>> GetEnabledRulesAsync(string bizType)
+        {
+            return await _context.WarningRule
+                .Where(r => r.IsEnabled && r.BizType == bizType)
+                .OrderByDescending(r => r.Priority)
+                .ThenBy(r => r.WarningLevel)
+                .ToListAsync();
         }
 
         /// <summary>
-        /// 计算超期天数（从字符串时间）
+        /// 计算超期小时数（从字符串时间，精确到时分）
         /// </summary>
-        private int CalculateOverdueDays(string timeStr, DateTime now)
+        private double CalculateOverdueHours(string timeStr, DateTime now)
         {
             if (string.IsNullOrWhiteSpace(timeStr))
                 return 0;
 
             if (DateTime.TryParse(timeStr, out var time))
-                return (int)(now - time).TotalDays;
+                return (now - time).TotalHours;
 
             return 0;
         }
 
         /// <summary>
-        /// 匹配预警级别
+        /// 匹配预警级别（支持客户级别多选匹配，支持精确到时分）
         /// </summary>
-        private int? MatchWarningLevel(List<WarningRuleEntity> rules, string bizType, string dispatchStatus, int overdueDays)
+        private int? MatchWarningLevel(
+            List<WarningRuleEntity> rules,
+            string bizType,
+            string dispatchStatus,
+            double overdueHours,
+            string customerLevel = null)
         {
-            var matchedRule = rules
-                .Where(r => r.BizType == bizType 
-                    && r.DispatchStatus == dispatchStatus 
-                    && r.OverdueDays <= overdueDays)
-                .OrderByDescending(r => r.Priority)
-                .ThenBy(r => r.WarningLevel)
-                .FirstOrDefault();
+            // 公共基础条件
+            var baseQuery = rules.Where(r =>
+                r.BizType == bizType
+                && r.DispatchStatus == dispatchStatus
+                && r.OverdueHours.HasValue
+                && r.OverdueHours.Value <= overdueHours
+            );
+
+            WarningRuleEntity matchedRule = null;
+
+            // ① 业务有客户级别 → 先匹配【规则有客户级别】
+            if (!string.IsNullOrWhiteSpace(customerLevel))
+            {
+                matchedRule = baseQuery
+                    .Where(r => !string.IsNullOrWhiteSpace(r.CustomerLevel)
+                                && MatchCustomerLevel(r.CustomerLevel, customerLevel))
+                    .OrderByDescending(r => r.Priority)
+                    .ThenBy(r => r.WarningLevel)
+                    .FirstOrDefault();
+            }
+
+            // ② 如果没命中 → 再匹配【规则客户级别为空】
+            if (matchedRule == null)
+            {
+                matchedRule = baseQuery
+                    .Where(r => string.IsNullOrWhiteSpace(r.CustomerLevel))
+                    .OrderByDescending(r => r.Priority)
+                    .ThenBy(r => r.WarningLevel)
+                    .FirstOrDefault();
+            }
 
             return matchedRule?.WarningLevel;
+        }
+
+
+        /// <summary>
+        /// 匹配客户级别（支持多选值校验）
+        /// </summary>
+        private bool MatchCustomerLevel(string ruleCustomerLevel, string businessCustomerLevel)
+        {
+            // 规则为空，匹配所有客户级别
+            if (string.IsNullOrWhiteSpace(ruleCustomerLevel))
+                return true;
+
+            // 业务客户级别为空，不匹配（规则有值但业务没有）
+            if (string.IsNullOrWhiteSpace(businessCustomerLevel))
+                return false;
+
+            // 规则中的多个客户级别（逗号分隔）
+            var ruleLevels = ruleCustomerLevel.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(t => t.Trim())
+                .ToList();
+
+            // 业务客户级别（单个值）
+            var businessLevel = businessCustomerLevel.Trim();
+
+            // 判断业务客户级别是否在规则的多个值中
+            return ruleLevels.Any(rt => rt.Equals(businessLevel, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// 安装单派单状态三态：未派单 / 已派单 / 未响应
+        /// </summary>
+        private string GetDispatchStatusForInstall(InstallEntity install)
+        {
+            // 只要已派单，直接认为已分配
+            if (string.Equals(install.IsdistributeLeaflets, "是", StringComparison.OrdinalIgnoreCase))
+                return "Assigned";
+
+            // 未派单才关心是否有响应
+            if (install.Historicalfollowup.IsBlank())
+                return "NoResponse";
+
+            return "Unassigned";
         }
 
         /// <summary>
@@ -290,9 +675,31 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     .ThenBy(r => r.WarningLevel)
                     .ToListAsync();
 
+                // 获取业务数据以获取客户级别
+                string customerLevel = null;
+                double overdueHours = 0;
+                if (bizType == "Install")
+                {
+                    var install = await _context.Install.FirstOrDefaultAsync(i => i.Id == bizId);
+                    if (install != null)
+                    {
+                        customerLevel = install.installLevel;
+                        overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
+                    }
+                }
+                else if (bizType == "Maintain")
+                {
+                    var maintain = await _context.MaintainData.FirstOrDefaultAsync(m => m.Id == bizId);
+                    if (maintain != null)
+                    {
+                        customerLevel = maintain.CostomerLevel;
+                        overdueHours = CalculateOverdueHours(maintain.CreateDateTime, now);
+                    }
+                }
+                
                 abnormal.DispatchStatus = "Assigned";
                 abnormal.CurrentStatus = "Assigned";
-                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Assigned", abnormal.OverdueDays);
+                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Assigned", overdueHours, customerLevel);
                 abnormal.LastScanTime = now;
                 abnormal.UpdatedTime = now;
 
@@ -358,8 +765,30 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     .ThenBy(r => r.WarningLevel)
                     .ToListAsync();
 
+                // 获取业务数据以获取客户级别
+                string customerLevel = null;
+                double overdueHours = 0;
+                if (bizType == "Install")
+                {
+                    var install = await _context.Install.FirstOrDefaultAsync(i => i.Id == bizId);
+                    if (install != null)
+                    {
+                        customerLevel = install.installLevel;
+                        overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
+                    }
+                }
+                else if (bizType == "Maintain")
+                {
+                    var maintain = await _context.MaintainData.FirstOrDefaultAsync(m => m.Id == bizId);
+                    if (maintain != null)
+                    {
+                        customerLevel = maintain.CostomerLevel;
+                        overdueHours = CalculateOverdueHours(maintain.CreateDateTime, now);
+                    }
+                }
+                
                 abnormal.DispatchStatus = "Unassigned";
-                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Unassigned", abnormal.OverdueDays);
+                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Unassigned", overdueHours, customerLevel);
                 abnormal.LastScanTime = now;
                 abnormal.UpdatedTime = now;
 
@@ -383,7 +812,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
             var query = await BuildFilteredQueryAsync(filters);
             return await query
                    .OrderByDescending(a => a.WarningLevel)
-                   .ThenByDescending(a => a.OverdueDays)
+                   .ThenByDescending(a => a.OverdueHours)
                    .Select(a => _mapper.Map<AbnormalPoolDto>(a))
                    .PagingAsync(filters.page, filters.rows);
         }
@@ -408,7 +837,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     DispatchStatus = a.DispatchStatus,
                     ExplainStatus = a.ExplainStatus,
                     WarningLevel = a.WarningLevel,
-                    OverdueDays = a.OverdueDays,
+                    OverdueHours = a.OverdueHours,
                     FirstAbnormalTime = a.FirstAbnormalTime,
                     LastScanTime = a.LastScanTime,
                     IsClosed = a.IsClosed,
@@ -425,10 +854,48 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     CreateTime = m.CreateDateTime,
                     MaintainMess = m.maintainMess,
                     DutyMan = m.DutyMan,
+                    AbnormalTime = m.AbnormalTime,
                 };
 
+            if (!string.IsNullOrWhiteSpace(filters.CostomerType))
+                query = query.Where(a => a.CostomerType == filters.CostomerType);
+
+            if (!string.IsNullOrWhiteSpace(filters.CostomerLevel))
+                query = query.Where(a => a.CostomerLevel == filters.CostomerLevel);
+
+            if (!string.IsNullOrWhiteSpace(filters.CostomerName))
+                query = query.Where(a => a.CostomerName.Contains(filters.CostomerName));
+
+            if (!string.IsNullOrWhiteSpace(filters.CarNum))
+                query = query.Where(a => a.CarNum.Contains(filters.CarNum));
+
+            if (!string.IsNullOrWhiteSpace(filters.AbnormalType))
+                query = query.Where(a => a.AbnormalType == filters.AbnormalType);
+
+            if (filters.RecorderTimeStart != null && filters.RecorderTimeStart == null)
+                query = query.Where(a=> a.CreateTime >= filters.RecorderTimeStart);
+
+            if (filters.RecorderTimeEnd != null && filters.RecorderTimeEnd == null)
+                query = query.Where(a => a.CreateTime <= filters.RecorderTimeEnd);
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                query = query.OrderByDescending(a => a.WarningLevel).ThenByDescending(a => a.OverdueHours);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    query = QueryableExtensions.ApplySorting(query, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                }
+                else
+                {
+                    query = QueryableExtensions.ApplySorting(query, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                }
+            }
+
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-            var queryList = query.OrderByDescending(a => a.WarningLevel).ThenByDescending(a => a.OverdueDays).Skip(skip).Take(filters.rows).ToList();
+            var queryList = query.Skip(skip).Take(filters.rows).ToList();
 
             var areaList = queryList.GroupBy(x => x.Area).Select(x => x.Key).ToList();
             var distributionAreaList = await _context.DistributionArea
@@ -440,27 +907,11 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
 
             foreach (var item in queryList)
             {
-                if (item.MaintainMess != null && item.MaintainMess != "")
-                {
-                    string[] strArr_FollowUp = item.MaintainMess.Split("\r\n");
-                    var strArray = strArr_FollowUp.Where(s => !string.IsNullOrEmpty(s)).ToArray();//去掉最后一个空元素
-                    int length = strArray.Length;
-                    string str = strArray[length - 1];
-                    item.MaintainMess = str;
-                }
-                item.DispatchStatus = item.DispatchStatus == "Assigned" ? "已派单" : (item.DispatchStatus == "Unassigned" ? "未派单" : item.DispatchStatus);
-                if (item.DutyMan.IsNotBlank())
-                {
-                    item.DispatchStatus = item.DispatchStatus + "/" + item.DutyMan;
-                }
-
-                var distArea = distributionAreaList.FirstOrDefault(x => x.AreaName == item.Area);
-                var user = userListRaw.FirstOrDefault(u =>
-                    u.NotificationArea
-                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                        .Any(a => a.Trim() == distArea?.XJAreaName));
-
-                item.Coordinate = user?.RealName;
+                NormalizeMaintainAbnormalDto(
+                    item,
+                    distributionAreaList,
+                    userListRaw
+                );
             }
 
             return new PagedResult<AbnormalPoolDto>
@@ -492,7 +943,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     DispatchStatus = a.DispatchStatus,
                     ExplainStatus = a.ExplainStatus,
                     WarningLevel = a.WarningLevel,
-                    OverdueDays = a.OverdueDays,
+                    OverdueHours = a.OverdueHours,
                     FirstAbnormalTime = a.FirstAbnormalTime,
                     LastScanTime = a.LastScanTime,
                     IsClosed = a.IsClosed,
@@ -508,8 +959,36 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     PlanInstalledQuantity = i.PlanInstalledQuantity,
                 };
 
+            if (!string.IsNullOrWhiteSpace(filters.CostomerType))
+                query = query.Where(a => a.CostomerType == filters.CostomerType);
+
+            if (!string.IsNullOrWhiteSpace(filters.CostomerName))
+                query = query.Where(a => a.CostomerName.Contains(filters.CostomerName));
+
+            if (filters.RecorderTimeStart != null && filters.RecorderTimeStart == null)
+                query = query.Where(a => a.CreateTime >= filters.RecorderTimeStart);
+
+            if (filters.RecorderTimeEnd != null && filters.RecorderTimeEnd == null)
+                query = query.Where(a => a.CreateTime <= filters.RecorderTimeEnd);
+
+            if (String.IsNullOrEmpty(filters.sidx))
+            {
+                query = query.OrderByDescending(a => a.WarningLevel).ThenByDescending(a => a.OverdueHours);
+            }
+            else
+            {
+                if (filters.sord.Equals("asc"))
+                {
+                    query = QueryableExtensions.ApplySorting(query, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], false);
+                }
+                else
+                {
+                    query = QueryableExtensions.ApplySorting(query, filters.sidx.Substring(0, 1).ToUpper() + filters.sidx[1..], true);
+                }
+            }
+
             var skip = Math.Max((filters.page - 1) * filters.rows, 0);
-            var queryList = query.OrderByDescending(a => a.WarningLevel).ThenByDescending(a => a.OverdueDays).Skip(skip).Take(filters.rows).ToList();
+            var queryList = query.Skip(skip).Take(filters.rows).ToList();
 
             var areaList = queryList.GroupBy(x => x.Area).Select(x => x.Key).ToList();
             var distributionAreaList = await _context.DistributionArea
@@ -528,26 +1007,12 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
 
             foreach (var item in queryList)
             {
-                if (item.Historicalfollowup != null && item.Historicalfollowup != "")
-                {
-                    string[] strArr_FollowUp = item.Historicalfollowup.Split("\r\n");
-                    var strArray = strArr_FollowUp.Where(s => !string.IsNullOrEmpty(s)).ToArray();//去掉最后一个空元素
-                    int length = strArray.Length;
-                    string str = strArray[length - 1];
-                    item.Historicalfollowup = str;
-                }
-
-                var distArea = distributionAreaList.FirstOrDefault(x => x.AreaName == item.Area);
-                var user = userListRaw.FirstOrDefault(u =>
-                    u.NotificationArea
-                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                        .Any(a => a.Trim() == distArea?.XJAreaName));
-
-                item.Coordinate = user?.RealName;
-
-                cKSIMInfoCountDict.TryGetValue(item.BizId, out int alreadyInstalled);
-                item.AlreadyInstalledQuantity = alreadyInstalled;
-                item.NotYetInstalledQuantity = item.PlanInstalledQuantity - alreadyInstalled;
+                NormalizeInstallAbnormalDto(
+                    item,
+                    distributionAreaList,
+                    userListRaw,
+                    cKSIMInfoCountDict
+                );
             }
 
             return new PagedResult<AbnormalPoolDto>
@@ -558,6 +1023,158 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 pagesize = filters.rows,
             };
         }
+
+        private void NormalizeMaintainAbnormalDto(
+            AbnormalPoolDto item,
+            List<DistributionAreaEntity> distributionAreas,
+            List<UserEntity> users)
+        {
+            item.AbnormalTimeString = item.AbnormalTime?.ToString("yyyy-MM-dd");
+            item.WarningLevelText = GetWarningLevelText(item.WarningLevel);
+            item.OverdueTimeText = FormatOverdueTime(item.OverdueHours);
+            item.ExplainStatusText = GetExplainStatusText(item.ExplainStatus);
+
+            item.DispatchStatusText = GetMaintainDispatchStatusText(
+                item.DispatchStatus,
+                item.DutyMan
+            );
+
+            item.MaintainMess = GetLastFollowup(item.MaintainMess);
+            item.Coordinate = ResolveCoordinate(item.Area, distributionAreas, users);
+        }
+
+        private void NormalizeInstallAbnormalDto(
+            AbnormalPoolDto item,
+            List<DistributionAreaEntity> distributionAreaList,
+            List<UserEntity> userListRaw,
+            Dictionary<string, int> installedCountDict)
+        {
+            // ① 预警级别文本
+            item.WarningLevelText = GetWarningLevelText(item.WarningLevel);
+
+            // ② 超期时间文本
+            item.OverdueTimeText = FormatOverdueTime(item.OverdueHours);
+
+            // ③ 派单状态文本
+            item.DispatchStatusText = GetDispatchStatusText(item.DispatchStatus);
+
+            // ④ 说明状态文本
+            item.ExplainStatusText = GetExplainStatusText(item.ExplainStatus);
+
+            // ⑤ 历史跟进（只取最后一条）
+            item.Historicalfollowup = GetLastFollowup(item.Historicalfollowup);
+
+            // ⑥ 协调人 / 坐标人
+            item.Coordinate = ResolveCoordinate(
+                item.Area,
+                distributionAreaList,
+                userListRaw
+            );
+
+            // ⑦ 安装数量计算
+            installedCountDict.TryGetValue(item.BizId, out int alreadyInstalled);
+            item.AlreadyInstalledQuantity = alreadyInstalled;
+            item.NotYetInstalledQuantity = item.PlanInstalledQuantity - alreadyInstalled;
+        }
+
+        private static string GetMaintainDispatchStatusText(string status, string dutyMan)
+        {
+            var text = status switch
+            {
+                "Assigned" => "已派单",
+                "Unassigned" => "未派单",
+                _ => status ?? ""
+            };
+
+            if (!string.IsNullOrWhiteSpace(dutyMan))
+            {
+                text += "/" + dutyMan;
+            }
+
+            return text;
+        }
+
+        private static string FormatOverdueTime(double? overdueHours)
+        {
+            if (!overdueHours.HasValue || overdueHours <= 0)
+                return "0分钟";
+
+            var totalMinutes = (int)Math.Round(overdueHours.Value * 60);
+            var days = totalMinutes / (24 * 60);
+            var hours = (totalMinutes % (24 * 60)) / 60;
+            var minutes = totalMinutes % 60;
+
+            var parts = new List<string>();
+            if (days > 0) parts.Add($"{days}天");
+            if (hours > 0) parts.Add($"{hours}小时");
+            if (minutes > 0) parts.Add($"{minutes}分钟");
+
+            return parts.Count > 0 ? string.Join("", parts) : "0分钟";
+        }
+
+        private static string GetWarningLevelText(int? level)
+        {
+            return level switch
+            {
+                1 => "一级",
+                2 => "二级",
+                3 => "三级",
+                _ => ""
+            };
+        }
+        private static string GetDispatchStatusText(string status)
+        {
+            return status switch
+            {
+                "Assigned" => "已派单",
+                "Unassigned" => "未派单",
+                "NoResponse" => "未响应",
+                _ => status ?? ""
+            };
+        }
+
+        private static string GetExplainStatusText(string status)
+        {
+            return status switch
+            {
+                "PendingExplain" => "待说明",
+                "PendingBusinessExplain" => "待业务说明",
+                "Explained" => "已说明",
+                _ => ""
+            };
+        }
+
+        private static string GetLastFollowup(string followup)
+        {
+            if (string.IsNullOrWhiteSpace(followup))
+                return "";
+
+            return followup
+                .Split("\r\n", StringSplitOptions.RemoveEmptyEntries)
+                .LastOrDefault() ?? "";
+        }
+
+        private static string ResolveCoordinate(
+            string area,
+            List<DistributionAreaEntity> distributionAreas,
+            List<UserEntity> users)
+        {
+            if (string.IsNullOrWhiteSpace(area))
+                return "";
+
+            var distArea = distributionAreas.FirstOrDefault(x => x.AreaName == area);
+            if (distArea == null)
+                return "";
+
+            var user = users.FirstOrDefault(u =>
+                !string.IsNullOrWhiteSpace(u.NotificationArea) &&
+                u.NotificationArea
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Any(a => a.Trim() == distArea.XJAreaName));
+
+            return user?.RealName ?? "";
+        }
+
 
         /// <summary>
         /// 构建权限过滤后的查询
@@ -652,6 +1269,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     NotDispatchedCount = g.Count(a => a.DispatchStatus == "Assigned"),
                     InstallDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Assigned"),
                     InstallNotDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Unassigned"),
+                    InstallNoResponseCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "NoResponse"),
                     MaintainDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Assigned"),
                     MaintainNotDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Unassigned")
                 })
@@ -669,10 +1287,11 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     NotDispatchedCount = g.Count(a => a.DispatchStatus == "Assigned"),
                     InstallDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Assigned"),
                     InstallNotDispatchedCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "Unassigned"),
+                    InstallNoResponseCount = g.Count(a => a.BizType == "Install" && a.DispatchStatus == "NoResponse"),
                     MaintainDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Assigned"),
                     MaintainNotDispatchedCount = g.Count(a => a.BizType == "Maintain" && a.DispatchStatus == "Unassigned")
                 })
-                .FirstOrDefaultAsync() ?? new { Count = 0, InstallCount = 0, MaintainCount = 0, DispatchedCount = 0, NotDispatchedCount = 0, InstallDispatchedCount = 0, InstallNotDispatchedCount = 0, MaintainDispatchedCount = 0, MaintainNotDispatchedCount = 0 };
+                .FirstOrDefaultAsync() ?? new { Count = 0, InstallCount = 0, MaintainCount = 0, DispatchedCount = 0, NotDispatchedCount = 0, InstallDispatchedCount = 0, InstallNotDispatchedCount = 0, InstallNoResponseCount = 0, MaintainDispatchedCount = 0, MaintainNotDispatchedCount = 0 };
 
             AbnormalStatisticsDto stats = new()
             {
@@ -683,6 +1302,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 TotalNotDispatched = totalStats.NotDispatchedCount,
                 TotalInstallDispatched = totalStats.InstallDispatchedCount,
                 TotalInstallNotDispatched = totalStats.InstallNotDispatchedCount,
+                TotalInstallNoResponse = totalStats.InstallNoResponseCount,
                 TotalMaintainDispatched = totalStats.MaintainDispatchedCount,
                 TotalMaintainNotDispatched = totalStats.MaintainNotDispatchedCount,
 
@@ -693,6 +1313,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 Level1NotDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.NotDispatchedCount ?? 0,
                 Level1InstallDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.InstallDispatchedCount ?? 0,
                 Level1InstallNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.InstallNotDispatchedCount ?? 0,
+                Level1InstallNoResponse = groupedStats.FirstOrDefault(x => x.Level == 1)?.InstallNoResponseCount ?? 0,
                 Level1MaintainDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.MaintainDispatchedCount ?? 0,
                 Level1MaintainNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 1)?.MaintainNotDispatchedCount ?? 0,
 
@@ -703,6 +1324,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 Level2NotDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.NotDispatchedCount ?? 0,
                 Level2InstallDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.InstallDispatchedCount ?? 0,
                 Level2InstallNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.InstallNotDispatchedCount ?? 0,
+                Level2InstallNoResponse = groupedStats.FirstOrDefault(x => x.Level == 2)?.InstallNoResponseCount ?? 0,
                 Level2MaintainDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.MaintainDispatchedCount ?? 0,
                 Level2MaintainNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 2)?.MaintainNotDispatchedCount ?? 0,
 
@@ -713,6 +1335,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 Level3NotDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.NotDispatchedCount ?? 0,
                 Level3InstallDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.InstallDispatchedCount ?? 0,
                 Level3InstallNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.InstallNotDispatchedCount ?? 0,
+                Level3InstallNoResponse = groupedStats.FirstOrDefault(x => x.Level == 3)?.InstallNoResponseCount ?? 0,
                 Level3MaintainDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.MaintainDispatchedCount ?? 0,
                 Level3MaintainNotDispatched = groupedStats.FirstOrDefault(x => x.Level == 3)?.MaintainNotDispatchedCount ?? 0,
             };

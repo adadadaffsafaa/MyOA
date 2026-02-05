@@ -58,7 +58,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
             // 排序：优先级降序，预警级别升序
             query = query.OrderByDescending(r => r.Priority)
                         .ThenBy(r => r.WarningLevel)
-                        .ThenBy(r => r.OverdueDays);
+                        .ThenBy(r => r.OverdueHours ?? 0);
 
             return await query
                 .Select(r => _mapper.Map<WarningRuleDto>(r))
@@ -86,18 +86,19 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         {
             try
             {
-                // 检查是否已存在相同的规则
+                // 检查是否已存在相同的规则（业务类型、派单状态、客户级别、超期时间相同）
                 var exists = await _context.WarningRule
                     .AnyAsync(r => r.BizType == dto.BizType
                         && r.DispatchStatus == dto.DispatchStatus
-                        && r.OverdueDays == dto.OverdueDays);
+                        && r.CustomerLevel == dto.CustomerLevel
+                        && r.OverdueHours == dto.OverdueHours);
 
                 if (exists)
                 {
                     return new StatusDto
                     {
                         Success = false,
-                        Message = "已存在相同的预警规则（业务类型、派单状态、超期天数相同）"
+                        Message = "已存在相同的预警规则（业务类型、派单状态、客户级别、超期时间相同）"
                     };
                 }
 
@@ -106,7 +107,8 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     Id = Guid.NewGuid().ToString("N"),
                     BizType = dto.BizType,
                     DispatchStatus = dto.DispatchStatus,
-                    OverdueDays = dto.OverdueDays,
+                    CustomerLevel = dto.CustomerLevel,
+                    OverdueHours = dto.OverdueHours,
                     WarningLevel = dto.WarningLevel,
                     Priority = dto.Priority,
                     IsEnabled = dto.IsEnabled,
@@ -150,20 +152,22 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     .AnyAsync(r => r.Id != dto.Id
                         && r.BizType == dto.BizType
                         && r.DispatchStatus == dto.DispatchStatus
-                        && r.OverdueDays == dto.OverdueDays);
+                        && r.CustomerLevel == dto.CustomerLevel
+                        && r.OverdueHours == dto.OverdueHours);
 
                 if (exists)
                 {
                     return new StatusDto
                     {
                         Success = false,
-                        Message = "已存在相同的预警规则（业务类型、派单状态、超期天数相同）"
+                        Message = "已存在相同的预警规则（业务类型、派单状态、客户级别、超期时间相同）"
                     };
                 }
 
                 entity.BizType = dto.BizType;
                 entity.DispatchStatus = dto.DispatchStatus;
-                entity.OverdueDays = dto.OverdueDays;
+                entity.CustomerLevel = dto.CustomerLevel;
+                entity.OverdueHours = dto.OverdueHours;
                 entity.WarningLevel = dto.WarningLevel;
                 entity.Priority = dto.Priority;
                 entity.IsEnabled = dto.IsEnabled;
@@ -254,5 +258,6 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         }
     }
 }
+
 
 

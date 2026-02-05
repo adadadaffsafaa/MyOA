@@ -69,6 +69,9 @@
 
          <div class="tool-div">
              <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+             <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                <i class="fa fa-dedent"></i><span class="bold">删除</span>
+            </button>
              <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
          </div>
 
@@ -79,6 +82,7 @@
                     <td>
                         <select id="dispatchStatus" name="dispatchStatus" class="form-control">
                             <option value="">全部</option>
+                            <option value="NoResponse">未响应</option>
                             <option value="Unassigned">未派单</option>
                             <option value="Assigned">已派单</option>
                         </select>
@@ -101,13 +105,6 @@
                             <option value="3">三级预警</option>
                         </select>
                     </td>
-                    <td align="right">区域：</td>
-                    <td>
-                        <select id="areaCode" style="width:150px" name="areaCode" class="form-control" placeholder=""></select>
-                    
-                    </td>
-                </tr>
-                <tr>
                     <td align="right">说明状态：</td>
                     <td>
                         <select id="explainStatus" name="explainStatus" class="form-control">
@@ -117,17 +114,34 @@
                             <option value="Explained">已说明</option>
                         </select>
                     </td>
-                    <td align="right">信息</td>
+                    <td align="right">安装区域：</td>
                     <td>
-                        <input id="bizInfo" style="width:150px" name="bizInfo" type="text" class="input form-control" placeholder="" />
+                        <select id="areaCode" style="width:150px" name="areaCode" class="form-control" placeholder=""></select>
+                    
                     </td>
+                </tr>
+                <tr>
+                    <td align="right">客户单位</td>
+                    <td>
+                        <input id="costomerunit" style="width:150px" name="costomerunit" type="text" class="input form-control" placeholder="" />
+                    </td>
+                    <td align="right"> 客户类型：</td>
+                    <td>
+                        <select id="costomerType" style="width:130px" name="costomerLevel" class="form-control" placeholder=""></select>
+                    </td>
+                    <td>下单时间</td>
+                    <td>
+                        <input id="recorderTimeStart" type="text" style="width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="recorderTimeEnd" type="text" style="width:150px" class="input form-control" /></td>
                     <td align="right">
                         业务员
                     </td>
                     <td>
                         <select id="businessId" style="width:150px" name="businessId" class="form-control" placeholder=""></select>
                     </td>
-                    <td colspan="8" style="text-align:center;padding-top:10px;">
+                    <td>
                         <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                     </td>
                 </tr>
@@ -156,8 +170,15 @@
         <script src="~/js/grid.min.js" asp-append-version="true"></script>
     </environment>
     <script>
+        const rights = [
+            { btnId: "#btnDel", right: '@(ViewBag.DelRight ?? "False")' },
+        ];
+        
+        rights.forEach(item => {
+            $(item.btnId).toggle(item.right === "True");
+        });
 
-         // 加载统计数据（只显示安装单）
+        // 加载统计数据（只显示安装单）
         function loadStatistics() {
             $.ajax({
                 url: "/AbnormalPool/GetStatistics",
@@ -190,6 +211,41 @@
                 url: '/TypeGroup/GetTypes_UserExt',
                 dataType: 'json'
             }
+        });
+
+        $('#costomerType').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '@Url.Action("GetTypes", "TypeGroup",new { q = "客户类型" })',
+                dataType: 'json'
+            }
+        });
+
+        //下单日期-开始
+        $('#recorderTimeStart').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //下单日期-截止
+        $('#recorderTimeEnd').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
         });
 
         //搜索栏隐藏/显示事件
@@ -256,9 +312,13 @@
                explainStatus: $("#explainStatus").val(),
                warningLevel: $("#warningLevel").val() ? parseInt($("#warningLevel").val()) : null,
                bizId: $("#bizId").val(),
-               bizInfo: $("#bizInfo").val(),
+               costomerunit: $("#costomerunit").val(),
                businessId: $("#businessId").val(),
-               areaCode: $("#areaCode").val()
+               areaCode: $("#areaCode").val(),
+               costomerType: $("#costomerType").val(),
+               costomerName: $("#costomerName").val(),
+               recorderTimeStart: $("#recorderTimeStart").val(),//起始日期-下单
+               recorderTimeEnd: $("#recorderTimeEnd").val(),//终止日期-下单
            };
            XPage.Search(json);
         }
@@ -339,6 +399,57 @@
             }
         }
 
+        function delData() { //删除
+            if ('@ViewBag.DelRight' === "False") {
+                parent.layer.msg("没有操作权限,需要请联系管理员！", { icon: 2 });
+                return;
+            }
+
+            var delDatas = JucheapGrid.GetDataTableDeleteData();
+            if (!delDatas || delDatas.Len <= 0) {
+                parent.layer.msg("请选择需要批量处理的数据！", { icon: 2 });
+                return;
+            }
+
+            // 新增：id -> bizId
+            const $grid = $("#table_list");
+            const bizIds = delDatas.Data.map(rowId => {
+                const row = $grid.jqGrid('getRowData', rowId);
+                return row.bizId || row.BizId;
+            });
+
+            parent.layer.confirm("确认要操作这" + delDatas.Len + "条数据？", function (index) {
+                parent.layer.close(index); // 先关确认框
+            
+                var loadIndex = parent.layer.load(2, {
+                    shade: [0.4, '#000'] // 半透明遮罩
+                });
+            
+                $.ajax({
+                    url: "/Install/Delete",
+                    type: "POST",
+                    dataType: "json",
+                    data: JSON.stringify(bizIds),
+                    contentType: "application/json, charset=utf-8",
+                    success: function (res) {
+                        parent.layer.close(loadIndex);
+            
+                        if (res.flag) {
+                            parent.layer.msg("操作成功", { icon: 1 });
+                            $("#table_list").trigger("reloadGrid");
+                        } else {
+                            parent.layer.msg("操作失败：" + res.msg, { icon: 2 });
+                        }
+                    },
+                    error: function () {
+                        parent.layer.close(loadIndex);
+                        parent.layer.msg("请求失败", { icon: 2 });
+                    }
+                });
+            });
+
+        }
+
         $(document).ready(function () {
             loadStatistics();
 
@@ -359,45 +470,25 @@
                autoScroll: false,
                frozen: true,
                url: '@Url.Action("GetInstallListWithPager")',
-               colNames: ['主键', '业务id', '操作', '预警级别', '超期天数', '客户名称', '备货情况', '状态', '派单状态', '说明状态', '预计安装数量', '已安装数量', '未安装数量', '下单时间', '业务员', '区域', '历史跟进情况'],
+               colNames: ['主键', '业务id', '操作', '预警级别', '超期时间', '客户名称', '备货情况', '状态', '派单状态', '说明状态', '预计安装数量', '已安装数量', '未安装数量', '下单时间', '业务员', '区域', '协调', '最后跟进情况'],
                colModel: [
                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                    { name: 'bizId', index: 'bizId', width: 60,hidden: true },
                    { name: 'auditAction', index: 'auditAction', width: 220, frozen: false, sortable: false },
-                   {
-                       name: 'warningLevel', index: 'warningLevel', width: 80,
-                       formatter: function (value) {
-                           if (value == 1) return '<span class="label label-danger">一级</span>';
-                           if (value == 2) return '<span class="label label-warning">二级</span>';
-                           if (value == 3) return '<span class="label label-info">三级</span>';
-                           return '';
-                       }
-                   },
-                   { name: 'overdueDays', index: 'overdueDays', width: 80 },
+                   { name: 'warningLevelText', width: 80 },
+                   { name: 'overdueTimeText', width: 120 },
                    { name: 'costomerName', index: 'costomerName', width: 150,  },
                    { name: 'isStock', index: 'isStock', width: 80, },
                    { name: 'currentStatus', index: 'currentStatus', width: 120 },
-                   {
-                       name: 'dispatchStatus', index: 'dispatchStatus', width: 80,
-                       formatter: function (value) {
-                           return value == "Assigned" ? "已派单" : (value == "Unassigned" ? "未派单" : value);
-                       }
-                   },
-                  {
-                       name: 'explainStatus', index: 'explainStatus', width: 90,
-                       formatter: function (value) {
-                           if (value == "PendingExplain") return '待说明';
-                           if (value == "PendingBusinessExplain") return '待业务说明';
-                           if (value == "Explained") return '已说明';
-                           return value || '';
-                       }
-                   },
+                   { name: 'dispatchStatusText', width: 80 },
+                   { name: 'explainStatusText', width: 90 },
                    { name: 'planInstalledQuantity', index: 'planInstalledQuantity', width: 120 },
                    { name: 'alreadyInstalledQuantity', index: 'alreadyInstalledQuantity', width: 120 },
                    { name: 'notYetInstalledQuantity', index: 'notYetInstalledQuantity', width: 120 },
                    { name: 'createTime', index: 'createTime', width: 150 },
                    { name: 'userName', index: 'userName', width: 80 },
                    { name: 'area', index: 'area', width: 80 },
+                   { name: 'coordinate', index: 'coordinate', width: 80 },
                    { name: 'historicalfollowup', index: 'historicalfollowup', width: 120,  },
                ],
                gridComplete: function () {
@@ -416,10 +507,10 @@
                        btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="selectInstallModel('${ row.bizId}')" style="color:#337ab7">安装详情</a>`);
                    
                        // 说明按钮
-                       if(businessRemark && row.explainStatus === "待业务说明"){
+                       if (businessRemark && row.explainStatusText === "待业务说明") {
                            btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="explainModel('${id}')" style="color:#67c23a">说明</a>`);
                        }
-                       if(managerRemark && row.explainStatus === "待说明"){
+                       if (managerRemark && row.explainStatusText === "待说明") {
                            btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="explainModel('${id}')" style="color:#67c23a">说明</a>`);
                        }
 

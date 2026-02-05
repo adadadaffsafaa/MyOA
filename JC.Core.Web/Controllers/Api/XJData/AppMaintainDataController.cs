@@ -28,6 +28,8 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Interfaces.DailySummary;
+using JC.Core.Interfaces.AbnormalDaily;
+using JC.Core.Data.Entity.AbnormalDaily;
 using Microsoft.Extensions.Options;
 
 namespace JC.Core.Web.Controllers.Api
@@ -45,6 +47,7 @@ namespace JC.Core.Web.Controllers.Api
         private readonly IDingTalkService _dingTalkService;
         private readonly INotificationConfigService _notificationConfigService;
         private readonly IDailySummaryService _dailySummaryService;
+        private readonly IAbnormalPoolService _abnormalPoolService;
         private readonly DingTalkSetting _dingTalkSetting;
 
         public AppMaintainDataController(
@@ -58,6 +61,7 @@ namespace JC.Core.Web.Controllers.Api
             IDingTalkService dingTalkService,
             INotificationConfigService notificationConfigService,
             IDailySummaryService dailySummaryService,
+            IAbnormalPoolService abnormalPoolService,
             IOptionsSnapshot<DingTalkSetting> opt)
         {
             _maintaindataService = maintaindataService;
@@ -70,6 +74,7 @@ namespace JC.Core.Web.Controllers.Api
             _dingTalkService = dingTalkService;
             _notificationConfigService = notificationConfigService;
             _dailySummaryService = dailySummaryService;
+            _abnormalPoolService = abnormalPoolService;
             _dingTalkSetting = opt.Value;
         }
 
@@ -2384,13 +2389,75 @@ namespace JC.Core.Web.Controllers.Api
                 var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == dto.bussiness).ConfigureAwait(false);
                 if (null != user)
                     businessid = user.Id;
-                if (!string.IsNullOrEmpty(dto.id) && dto.id != "0")
+                var isNew = string.IsNullOrEmpty(dto.id) || dto.id == "0";
+                if (!isNew)
                     maintainEntity = await EditMaintainEntity(dto, creator, businessid);
                 else
                     maintainEntity = await AddMaintainEntity(dto, creator, businessid);
                 id = maintainEntity.Id;
                 
-                id = await _context.SaveChangesAsync() > 0 ? id : string.Empty;
+                var saveSuccess = await _context.SaveChangesAsync() > 0;
+                id = saveSuccess ? id : string.Empty;
+
+                if (saveSuccess && isNew)
+                {
+                    // 扫描维护单异常（仅新增时）
+                    try
+                    {
+                        await _abnormalPoolService.ScanMaintainNewAbnormalAsync(maintainEntity);
+                    }
+                    catch (Exception ex)
+                    {
+                        // 记录异常但不影响主流程
+                    }
+
+                    if (maintainEntity.IsMaintain != "已安排")
+                    {
+                        string notificationType = "MaintainAdd";
+                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                        if (config != null && config.Users != null && config.Users.Any())
+                        {
+                            string xJAreaName = null;
+                            if (!string.IsNullOrWhiteSpace(maintainEntity.Area))
+                            {
+                                var distArea = await _context.DistributionArea
+                                    .FirstOrDefaultAsync(x => !x.IsDeleted && maintainEntity.Area.Contains(x.AreaName));
+                                xJAreaName = distArea?.XJAreaName;
+                            }
+
+                            if (!string.IsNullOrWhiteSpace(xJAreaName))
+                            {
+                                var userIds = config.Users.Select(u => u.UserId).ToArray();
+                                var users = await _context.Users
+                                    .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                    .ToListAsync();
+
+                                var matchedUserIds = users
+                                    .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                    .Select(u => u.Id)
+                                    .ToHashSet();
+
+                                config.Users = config.Users
+                                    .Where(u => matchedUserIds.Contains(u.UserId))
+                                    .ToList();
+                            }
+                        }
+
+                        if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                        {
+                            await _notificationConfigService.SendNotificationError(config, notificationType);
+                        }
+                        else
+                        {
+                            var message = config.MessageTemplate?
+                                        .Replace("{Bussiness}", maintainEntity.Bussiness ?? "")
+                                        .Replace("{Costomerunit}", maintainEntity.CostomerName ?? "")
+                                        .Replace("{Area}", maintainEntity.Area ?? "");
+                            await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                        }
+                    }
+                }
 
                 transaction.Commit();
             }

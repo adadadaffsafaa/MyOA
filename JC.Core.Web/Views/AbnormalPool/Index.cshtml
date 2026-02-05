@@ -434,7 +434,7 @@
            var config = {
                 title: '异常工作台列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '业务id', '操作', '业务类型', '信息', '状态', '派单状态', '说明状态', '预警级别', '超期天数', '业务员', '区域'],
+                colNames: ['主键', '业务id', '操作', '业务类型', '信息', '状态', '派单状态', '说明状态', '预警级别', '超期时间', '业务员', '区域'],
                colModel: [
                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                    { name: 'bizId', index: 'bizId', width: 60,hidden: true },
@@ -471,7 +471,23 @@
                            return '';
                        }
                    },
-                   { name: 'overdueDays', index: 'overdueDays', width: 80 },
+                   { 
+                       name: 'overdueHours', index: 'overdueHours', width: 120,
+                       formatter: function (value) {
+                           if (value != null && value != undefined) {
+                               var totalHours = parseFloat(value);
+                               var days = Math.floor(totalHours / 24);
+                               var hours = Math.floor(totalHours % 24);
+                               var minutes = Math.round((totalHours % 1) * 60);
+                               var parts = [];
+                               if (days > 0) parts.push(days + '天');
+                               if (hours > 0) parts.push(hours + '小时');
+                               if (minutes > 0) parts.push(minutes + '分钟');
+                               return parts.length > 0 ? parts.join('') : '0分钟';
+                           }
+                           return '<span class="text-muted">-</span>';
+                       }
+                   },
                    { name: 'userName', index: 'userName', width: 80 },
                    { name: 'area', index: 'area', width: 80 },
                ],

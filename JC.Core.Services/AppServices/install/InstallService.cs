@@ -16,6 +16,7 @@ using JC.Core.Data.Entity.XJData;
 using JC.Core.Models;
 using JC.Core.Models.parts;
 using JC.Core.Data.Entity.Install;
+using JC.Core.Data.Entity.AbnormalDaily;
 using JC.Core.Models.CKSIMInfo;
 using log4net;
 using JC.Core.Infrastructure.Utilities;
@@ -29,6 +30,7 @@ using Newtonsoft.Json;
 using JC.Core.Models.SMS;
 using JC.Core.Interfaces.SMS;
 using JC.Core.Interfaces.Notifications;
+using JC.Core.Interfaces.AbnormalDaily;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -39,18 +41,20 @@ namespace JC.Core.Services.AppServices.Install
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
         private readonly ISMSDataService _smsDataService;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly IAbnormalPoolService _abnormalPoolService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public InstallService(MySQLContext context, IMapper mapper, ISMSDataService smsDataService, INotificationConfigService notificationConfigService)
+        public InstallService(MySQLContext context, IMapper mapper, ISMSDataService smsDataService, INotificationConfigService notificationConfigService, IAbnormalPoolService abnormalPoolService)
         {
             _mapper = mapper;
             _context = context;
             _smsDataService = smsDataService;
             _notificationConfigService = notificationConfigService;
+            _abnormalPoolService = abnormalPoolService;
         }
 
         /// <summary>
@@ -333,6 +337,16 @@ namespace JC.Core.Services.AppServices.Install
 
                 if (boolFlag)
                 {
+                    // 扫描安装单异常
+                    try
+                    {
+                        await _abnormalPoolService.ScanInstallNewAbnormalAsync(entity);
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("扫描安装单异常失败", ex);
+                    }
+
                     string notificationType = "InstallAdd";
                     var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
 

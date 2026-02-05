@@ -17,7 +17,9 @@ using JC.Core.Data.Entity.XJData;
 using JC.Core.Models;
 using JC.Core.Models.parts;
 using JC.Core.Data.Entity.Install;
+using JC.Core.Data.Entity.AbnormalDaily;
 using JC.Core.Infrastructure.Enums;
+using JC.Core.Interfaces.AbnormalDaily;
 
 namespace JC.Core.Services.AppServices.Install
 {
@@ -27,18 +29,20 @@ namespace JC.Core.Services.AppServices.Install
         private readonly IMapper _mapper;
         private readonly IpartsService _partsService;
         private readonly IInstallService _install;
+        private readonly IAbnormalPoolService _abnormalPoolService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public StoreHouseService(MySQLContext context, IMapper mapper, IpartsService partsSvc, IInstallService install)
+        public StoreHouseService(MySQLContext context, IMapper mapper, IpartsService partsSvc, IInstallService install, IAbnormalPoolService abnormalPoolService)
         {
             _mapper = mapper;
             _context = context;
             _partsService = partsSvc;
             _install = install;
+            _abnormalPoolService = abnormalPoolService;
         }
 
         /// <summary>
@@ -265,7 +269,23 @@ namespace JC.Core.Services.AppServices.Install
             entity.DataSource = DataSourceType.PC;
 
             _context.Install.Add(entity);
-            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+            var saveSuccess = await _context.SaveChangesAsync() > 0;
+            var result = saveSuccess ? entity.Id : string.Empty;
+
+            if (saveSuccess)
+            {
+                // 扫描安装单异常
+                try
+                {
+                    await _abnormalPoolService.ScanInstallNewAbnormalAsync(entity);
+                }
+                catch (Exception ex)
+                {
+                    // 记录异常但不影响主流程
+                }
+            }
+
+            return result;
         }
 
         /// <summary>

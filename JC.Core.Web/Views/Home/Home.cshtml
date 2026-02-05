@@ -8,203 +8,516 @@
     <link href="~/layui/css/layui.css" rel="stylesheet" media="all">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
-        body { background: #f5f7fa; color: #333; font-family: "Microsoft YaHei", sans-serif; }
-        .home-container { padding: 20px; }
-
-        .section-title { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: #1f3c88; }
-
-        /* 欢迎卡片 */
-        .welcome-card { background: #fff; border-radius: 12px; padding: 10px 30px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s ease; }
-        .welcome-card:hover { transform: translateY(-3px); }
-        .welcome-title { font-size: 28px; font-weight: 700; color: #1f3c88; margin-bottom: 8px; }
-        .welcome-subtitle { font-size: 14px; color: #666; }
-
-        /* 异常/预警卡片 */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 25px; }
-        .stat-card { background: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.08); cursor: pointer; transition: all 0.3s ease; }
-        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
-        .stat-header { display:flex; justify-content: space-between; align-items: center; }
-        .stat-info { display: flex; flex-direction: column; }
-        .stat-label { font-size: 14px; color: #888; margin-bottom: 4px; }
-        .stat-value { font-size: 32px; font-weight: 700; color: #333; }
-        .stat-trend { font-size: 12px; color: #27ae60; margin-top: 3px; }
-
-        .stat-icon { font-size: 30px; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; }
+        body {
+            background: #f5f7fa;
+            color: #333;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        .home-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        /* ===============================
+           顶部：欢迎 + 通知 合并卡片
+        ================================ */
+        .top-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px 28px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+        
+        .top-left {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .top-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f3c88;
+        }
+        
+        .top-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .top-notification {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        
+        .top-notice-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .top-notice-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .top-notice-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .top-notice-value.unread {
+            color: #ff4b5c;
+        }
+        
+        .top-notice-value.read {
+            color: #27ae60;
+        }
+        
+        /* ===============================
+           左右面板
+        ================================ */
+        .left-panel,
+        .right-panel {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* ===============================
+           公共模块容器
+        ================================ */
+        .module-box {
+            background: #fff;
+            border: 1px solid #dcdcdc;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #1f3c88;
+        }
+        
+        /* ===============================
+           异常 / 预警卡片
+        ================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .stat-label-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        
+        .stat-trend-inline {
+            font-size: 12px;
+            color: #27ae60;
+        }
+        
+        .stat-icon {
+            font-size: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        
         .level1 .stat-icon { background: #ff4b5c; }
         .level2 .stat-icon { background: #f4a261; }
         .level3 .stat-icon { background: #6fcf97; }
-        .total .stat-icon { background: #1f3c88; }
+        .total  .stat-icon { background: #1f3c88; }
 
-        .sub-stats { margin-top: 10px; display:flex; justify-content: space-between; font-size: 12px; color:#555; flex-wrap: wrap; gap:5px; }
-        .sub-stat { display:flex; flex-direction:column; align-items:center; }
-        .sub-stat span { font-weight:700; font-size: 14px; }
+        .level1 .stat-value { color: #ff4b5c; }
+        .level2 .stat-value { color: #f4a261; }
+        .level3 .stat-value { color: #27ae60; }
+        .total .stat-value { color: #1f3c88; }
+        
+        .sub-stats {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #555;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .sub-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .sub-stat span {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        /* ===============================
+           安装管理
+        ================================ */
+        .install-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .install-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .install-card h4 {
+            font-size: 16px;
+            color: #1f3c88;
+            margin-bottom: 10px;
+        }
+        
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        
+        .item-row span {
+            font-weight: 500;
+        }
 
-        /* 安装管理 */
-        .install-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 25px; }
-        .install-card { background: #fff; border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s ease; cursor: pointer; }
-        .install-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
-        .install-card h4 { font-size: 16px; color: #1f3c88; margin-bottom: 10px; }
-        .item-row { display:flex; justify-content: space-between; margin-bottom:6px; }
-        .item-row span { font-weight:500; }
+        /* ===============================
+           顶部刷新按钮（科技感）
+        ================================ */
+        .refresh-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .refresh-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1f3c88, #4facfe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(31,60,136,0.35);
+            transition: all 0.35s ease;
+        }
+        
+        .refresh-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 26px rgba(31,60,136,0.55);
+        }
+        
+        .refresh-btn.loading {
+            background: linear-gradient(135deg, #999, #bbb);
+            cursor: not-allowed;
+        }
+        
+        .refresh-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+        
+        .refresh-btn.error {
+            background: linear-gradient(135deg, #ff4b5c, #ff7b7b);
+        }
+        
+        .refresh-time {
+            font-size: 11px;
+            font-weight: 600;
+            color: #27ae60;
+            white-space: nowrap;
+        }
+        
+        @@keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
 
-        /* 通知模块 */
-        .notification-panel { background: #fff; border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.08); margin-bottom:25px; }
-        .notification-title { font-size:16px; color:#1f3c88; display:flex; align-items:center; gap:8px; }
-        .notification-badge { background: #ff4b5c; padding: 3px 10px; border-radius:20px; font-size:12px; color:#fff; }
-        .notification-stats { display:flex; gap:30px; margin-top:15px; }
-        .notification-stat-item { display:flex; flex-direction:column; }
-        .notification-stat-label { font-size:13px; color:#888; margin-bottom:5px; }
-        .notification-stat-value { font-size:20px; font-weight:700; }
-        .notification-stat-value.unread { color:#ff4b5c; }
-        .notification-stat-value.read { color:#27ae60; }
-
-        @@media (max-width:768px){ .stats-grid,.install-panel{grid-template-columns:1fr;} .notification-stats{flex-direction:column;gap:10px;} }
+        /* ===============================
+           响应式
+        ================================ */
+        @@media (max-width: 1024px) {
+            .home-container {
+                flex-direction: column;
+            }
+        
+            .left-panel,
+            .right-panel {
+                width: 100%;
+            }
+        }
+        
+        @@media (max-width: 768px) {
+            .top-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        
+            .top-notification {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
     </style>
 }
 
 <div class="home-container">
-    <!-- 欢迎 -->
-    <div class="welcome-card">
-        <div class="welcome-title">欢迎回来</div>
-        <div class="welcome-subtitle">今天是 <span id="currentDate"></span>，祝您工作顺利！</div>
-    </div>
-
-    <!-- 安装单异常与预警 -->
-    <div class="section-title"><i class="fa fa-chart-line"></i> 安装单异常与预警</div>
-    <div class="stats-grid">
-        <!-- 总异常 -->
-        <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Install')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">总异常数</div>
-                    <div class="stat-value" id="installTotalCount">0</div>
-                </div>
-                <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="installTotalDispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="installTotalNotDispatched">0</span></div>
+    <div class="top-card">
+        <!-- 左侧：欢迎 -->
+        <div class="top-left">
+            <div class="top-title">欢迎回来</div>
+            <div class="top-subtitle">
+                今天是 <span id="currentDate"></span>，祝您工作顺利！
             </div>
         </div>
-
-        <!-- 一级预警 -->
-        <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Install')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">一级预警</div>
-                    <div class="stat-value" id="installLevel1Count">0</div>
-                    <div class="stat-trend">需立即处理</div>
+    
+        <!-- 右侧：通知 -->
+        <div class="top-notification">
+            <div class="top-notice-item" onclick="viewNotifications()">
+                <div class="top-notice-label">未读通知</div>
+                <div class="top-notice-value unread" id="homeUnreadCount">0</div>
+            </div>
+            <div class="top-notice-item" onclick="viewNotifications()">
+                <div class="top-notice-label">已读通知</div>
+                <div class="top-notice-value read" id="homeReadCount">0</div>
+            </div>
+            <div class="refresh-wrapper">
+                <div class="refresh-btn" onclick="manualRefresh()" title="刷新数据">
+                    <i class="fa fa-rotate-right"></i>
                 </div>
-                <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="installLevel1Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="installLevel1NotDispatched">0</span></div>
-            </div>
-        </div>
-
-        <!-- 二级预警 -->
-        <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Install')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">二级预警</div>
-                    <div class="stat-value" id="installLevel2Count">0</div>
-                    <div class="stat-trend">需尽快处理</div>
+                <div class="refresh-time" id="lastRefreshTime">
+                    刚刚
                 </div>
-                <div class="stat-icon"><i class="fa fa-warning"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="installLevel2Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="installLevel2NotDispatched">0</span></div>
-            </div>
-        </div>
-
-        <!-- 三级预警 -->
-        <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Install')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">三级预警</div>
-                    <div class="stat-value" id="installLevel3Count">0</div>
-                    <div class="stat-trend">关注处理</div>
-                </div>
-                <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="installLevel3Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="installLevel3NotDispatched">0</span></div>
             </div>
         </div>
     </div>
 
-    <!-- 维护单异常与预警 -->
-    <div class="section-title"><i class="fa fa-chart-line"></i> 维护单异常与预警</div>
-    <div class="stats-grid">
-        <!-- 总异常 -->
-        <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Maintain')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">总异常数</div>
-                    <div class="stat-value" id="maintainTotalCount">0</div>
+
+    <div class="left-panel">
+        <!-- 安装单异常 -->
+        <div class="module-box">
+            <div class="section-title"><i class="fa fa-chart-line"></i> 安装单异常与预警</div>
+            <div class="stats-grid">
+                <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Install')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label">总异常数</div>
+                            <div class="stat-value" id="installTotalCount">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="installTotalDispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="installTotalNotDispatched">0</span></div>
+                        <div class="sub-stat">未响应<span id="installTotalNoResponse">0</span></div>
+                    </div>
                 </div>
-                <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="maintainTotalDispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="maintainTotalNotDispatched">0</span></div>
+
+                <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Install')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label-line">
+                                <span>一级预警</span>
+                                <span class="stat-trend-inline">需立即处理</span>
+                            </div>
+                            <div class="stat-value" id="installLevel1Count">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="installLevel1Dispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="installLevel1NotDispatched">0</span></div>
+                        <div class="sub-stat">未响应<span id="installLevel1NoResponse">0</span></div>
+                    </div>
+                </div>
+
+                <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Install')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label-line">
+                                <span>二级预警</span>
+                                <span class="stat-trend-inline">需尽快处理</span>
+                            </div>
+                            <div class="stat-value" id="installLevel2Count">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-warning"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="installLevel2Dispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="installLevel2NotDispatched">0</span></div>
+                        <div class="sub-stat">未响应<span id="installLevel2NoResponse">0</span></div>
+                    </div>
+                </div>
+
+                <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Install')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label-line">
+                                <span>三级预警</span>
+                                <span class="stat-trend-inline">关注处理</span>
+                            </div>
+                            <div class="stat-value" id="installLevel3Count">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="installLevel3Dispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="installLevel3NotDispatched">0</span></div>
+                        <div class="sub-stat">未响应<span id="installLevel3NoResponse">0</span></div>
+                    </div>
+                </div>
             </div>
         </div>
+    </div>
 
-        <!-- 一级预警 -->
-        <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Maintain')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">一级预警</div>
-                    <div class="stat-value" id="maintainLevel1Count">0</div>
-                    <div class="stat-trend">需立即处理</div>
+    <div class="right-panel">
+        <!-- 维护单异常 -->
+        <div class="module-box">
+            <div class="section-title"><i class="fa fa-chart-line"></i> 维护单异常与预警</div>
+            <div class="stats-grid">
+                <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Maintain')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label">总异常数</div>
+                            <div class="stat-value" id="maintainTotalCount">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="maintainTotalDispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="maintainTotalNotDispatched">0</span></div>
+                    </div>
                 </div>
-                <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="maintainLevel1Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="maintainLevel1NotDispatched">0</span></div>
-            </div>
-        </div>
 
-        <!-- 二级预警 -->
-        <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Maintain')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">二级预警</div>
-                    <div class="stat-value" id="maintainLevel2Count">0</div>
-                    <div class="stat-trend">需尽快处理</div>
+                <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Maintain')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label-line">
+                                <span>一级预警</span>
+                                <span class="stat-trend-inline">需立即处理</span>
+                            </div>
+                            <div class="stat-value" id="maintainLevel1Count">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="maintainLevel1Dispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="maintainLevel1NotDispatched">0</span></div>
+                    </div>
                 </div>
-                <div class="stat-icon"><i class="fa fa-warning"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="maintainLevel2Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="maintainLevel2NotDispatched">0</span></div>
-            </div>
-        </div>
 
-        <!-- 三级预警 -->
-        <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Maintain')">
-            <div class="stat-header">
-                <div class="stat-info">
-                    <div class="stat-label">三级预警</div>
-                    <div class="stat-value" id="maintainLevel3Count">0</div>
-                    <div class="stat-trend">关注处理</div>
+                <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Maintain')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label-line">
+                                <span>二级预警</span>
+                                <span class="stat-trend-inline">需尽快处理</span>
+                            </div>
+                            <div class="stat-value" id="maintainLevel2Count">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-warning"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="maintainLevel2Dispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="maintainLevel2NotDispatched">0</span></div>
+                    </div>
                 </div>
-                <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
-            </div>
-            <div class="sub-stats">
-                <div class="sub-stat">已派单<span id="maintainLevel3Dispatched">0</span></div>
-                <div class="sub-stat">未派单<span id="maintainLevel3NotDispatched">0</span></div>
+
+                <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Maintain')">
+                    <div class="stat-header">
+                        <div class="stat-info">
+                            <div class="stat-label-line">
+                                <span>三级预警</span>
+                                <span class="stat-trend-inline">关注处理</span>
+                            </div>
+                            <div class="stat-value" id="maintainLevel3Count">0</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
+                    </div>
+                    <div class="sub-stats">
+                        <div class="sub-stat">已派单<span id="maintainLevel3Dispatched">0</span></div>
+                        <div class="sub-stat">未派单<span id="maintainLevel3NotDispatched">0</span></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- 安装管理 -->
-    <div id="InstallModular_Div">
+    <div class="module-box" style="width:100%;" id="InstallModular_Div">
         <div class="section-title"><i class="fa fa-truck"></i> 安装管理</div>
         <div class="install-panel">
             <!-- 协调 -->
@@ -228,22 +541,6 @@
             </div>
         </div>
     </div>
-
-    <!-- 通知模块 -->
-    <div class="section-title"><i class="fa fa-truck"></i> 通知消息<span id="notificationBadge" class="notification-badge" style="display:none;">0</span></div>
-    <div class="notification-panel">
-        <div class="notification-stats">
-            <div class="notification-stat-item">
-                <div class="notification-stat-label">未读通知</div>
-                <div class="notification-stat-value unread" id="homeUnreadCount">0</div>
-            </div>
-            <div class="notification-stat-item">
-                <div class="notification-stat-label">已读通知</div>
-                <div class="notification-stat-value read" id="homeReadCount">0</div>
-            </div>
-            <button class="layui-btn layui-btn-sm layui-btn-normal" onclick="viewNotifications()">查看全部</button>
-        </div>
-    </div>
 </div>
 
 @section scripts
@@ -258,20 +555,113 @@
             $("#InstallModular_Div").hide();
         }
 
-        $(document).ready(function() {
+        var refreshState = {
+            loading: false,
+            lastTime: null
+        };
+
+        $(document).ready(function () {
+            renderCurrentDate();
+        
+            refreshAllData(false);
+        
+            setInterval(function () {
+                refreshAllData(false);
+            }, 300000);
+        
+            $(window).resize(alignAllHeights);
+        });
+
+        function renderCurrentDate() {
             var now = new Date();
             var weekdays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
-            $("#currentDate").text(now.getFullYear()+'年'+String(now.getMonth()+1).padStart(2,'0')+'月'+String(now.getDate()).padStart(2,'0')+'日 '+weekdays[now.getDay()]);
+            $("#currentDate").text(
+                now.getFullYear() + '年' +
+                String(now.getMonth()+1).padStart(2,'0') + '月' +
+                String(now.getDate()).padStart(2,'0') + '日 ' +
+                weekdays[now.getDay()]
+            );
+        }
 
+        function manualRefresh() {
+            refreshAllData(true);
+        }
+
+        function refreshAllData(showTip) {
+            if (refreshState.loading) return;
+        
+            refreshState.loading = true;
+            $(".refresh-btn").removeClass("error").addClass("loading");
+        
             loadStatistics();
             loadInstallData();
             loadNotificationSummary();
+        
+            refreshState.lastTime = new Date();
+            updateLastRefreshTime();
+        
+            if (showTip) {
+                layer.msg("数据刷新成功", { icon: 1, time: 1200 });
+            }
+        
+            setTimeout(function () {
+                refreshState.loading = false;
+                $(".refresh-btn").removeClass("loading");
+            }, 800);
+        }
 
-            setInterval(function(){
-                loadStatistics();
-                loadInstallData();
-            }, 300000);
-        });
+        function updateLastRefreshTime() {
+            if (!refreshState.lastTime) return;
+        
+            var t = refreshState.lastTime;
+            $("#lastRefreshTime").text(
+                String(t.getHours()).padStart(2,'0') + ':' +
+                String(t.getMinutes()).padStart(2,'0')
+            );
+        }
+
+        function alignAllHeights(){
+            alignStatCardHeights();
+            alignGridHeights("#installPanel");
+        }
+
+        function alignHeights(){
+            // 异常卡片行高
+            var leftCards = $("#installStatsGrid .stat-card");
+            var rightCards = $("#maintainStatsGrid .stat-card");
+            leftCards.each(function(i){
+                var maxH = Math.max($(this).outerHeight(), $(rightCards[i]).outerHeight());
+                $(this).height(maxH);
+                $(rightCards[i]).height(maxH);
+            });
+
+            // 安装管理与维护异常对应行
+            var installPanelCards = $("#installPanel .install-card");
+            for(var i=0;i<installPanelCards.length;i++){
+                var maxH = $(installPanelCards[i]).outerHeight();
+                if(rightCards[i]) maxH = Math.max(maxH, $(rightCards[i]).outerHeight());
+                $(installPanelCards[i]).height(maxH);
+                if(rightCards[i]) $(rightCards[i]).height(maxH);
+            }
+        }
+
+        function alignGridHeights(gridSelector){
+            var $cards = $(gridSelector).children();
+            if($cards.length === 0) return;
+
+            var columnCount = Math.floor($(gridSelector).width() / $cards.first().outerWidth(true));
+            if(columnCount < 1) columnCount = 1;
+
+            for(var i=0; i<$cards.length; i+=columnCount){
+                var maxH = 0;
+                for(var j=0; j<columnCount && (i+j)<$cards.length; j++){
+                    maxH = Math.max(maxH, $($cards[i+j]).outerHeight());
+                }
+                for(var j=0; j<columnCount && (i+j)<$cards.length; j++){
+                    $($cards[i+j]).height(maxH);
+                }
+            }
+        }
 
         function loadStatistics(){
             $.ajax({
@@ -283,15 +673,19 @@
                     $("#installTotalCount").text(res.totalInstallAbnormal||0);
                     $("#installTotalDispatched").text(res.totalInstallDispatched||0);
                     $("#installTotalNotDispatched").text(res.totalInstallNotDispatched||0);
+                    $("#installTotalNoResponse").text(res.totalInstallNoResponse||0);
                     $("#installLevel1Count").text(res.level1InstallAbnormal||0);
                     $("#installLevel1Dispatched").text(res.level1InstallDispatched||0);
                     $("#installLevel1NotDispatched").text(res.level1InstallNotDispatched||0);
+                    $("#installLevel1NoResponse").text(res.level1InstallNoResponse||0);
                     $("#installLevel2Count").text(res.level2InstallAbnormal||0);
                     $("#installLevel2Dispatched").text(res.level2InstallDispatched||0);
                     $("#installLevel2NotDispatched").text(res.level2InstallNotDispatched||0);
+                    $("#installLevel2NoResponse").text(res.level2InstallNoResponse||0);
                     $("#installLevel3Count").text(res.level3InstallAbnormal||0);
                     $("#installLevel3Dispatched").text(res.level3InstallDispatched||0);
                     $("#installLevel3NotDispatched").text(res.level3InstallNotDispatched||0);
+                    $("#installLevel3NoResponse").text(res.level3InstallNoResponse||0);
 
                     // 维护单异常与预警
                     $("#maintainTotalCount").text(res.totalMaintainAbnormal||0);

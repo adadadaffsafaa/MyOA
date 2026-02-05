@@ -5,12 +5,14 @@ using JC.Core.Data.Entity.Install;
 using JC.Core.Data.Entity.OtherTasks;
 using JC.Core.Data.Entity.TechnicalServiceCommission;
 using JC.Core.Data.Entity.XJData;
+using JC.Core.Data.Entity.AbnormalDaily;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Api.InstallManage;
 using JC.Core.Interfaces.Notifications;
+using JC.Core.Interfaces.AbnormalDaily;
 using JC.Core.Models;
 using JC.Core.Models.AppDto;
 using JC.Core.Models.Enum;
@@ -30,12 +32,14 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
     {
         private readonly MySQLContext _context;
         private readonly INotificationConfigService _notificationConfigService;
+        private readonly IAbnormalPoolService _abnormalPoolService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public InstallManageService(MySQLContext context, INotificationConfigService notificationConfigService)
+        public InstallManageService(MySQLContext context, INotificationConfigService notificationConfigService, IAbnormalPoolService abnormalPoolService)
         {
             _context = context;
             _notificationConfigService = notificationConfigService;
+            _abnormalPoolService = abnormalPoolService;
         }
 
         /// <summary>
@@ -1094,6 +1098,16 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (boolFlag)
             {
+                // 扫描安装单异常
+                try
+                {
+                    await _abnormalPoolService.ScanInstallNewAbnormalAsync(installEntity);
+                }
+                catch (Exception ex)
+                {
+                    log.Error("扫描安装单异常失败", ex);
+                }
+
                 string notificationType = "InstallAdd";
                 var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
 
@@ -1835,6 +1849,16 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
                 if (statusDto.Success)
                 {
+                    // 扫描维护单异常
+                    try
+                    {
+                        await _abnormalPoolService.BatchScanMaintainNewAbnormalAsync(list);
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("扫描维护单异常失败", ex);
+                    }
+
                     string notificationType = "MaintainAdd";
                     var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
 

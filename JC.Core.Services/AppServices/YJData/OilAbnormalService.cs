@@ -25,6 +25,9 @@ using JC.Core.Infrastructure.Utilities;
 using JC.Core.Models.Enum;
 using Microsoft.Extensions.DependencyInjection;
 using JC.Core.Models.ReverseGeocoding;
+using JC.Core.Interfaces.AbnormalDaily;
+using JC.Core.Data.Entity.AbnormalDaily;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.YJData
 {
@@ -35,19 +38,23 @@ namespace JC.Core.Services.AppServices.YJData
         private readonly IMapper _mapper;
         private readonly IReverseGeocodingService _reverseGeocodingService;
         private readonly ICoordinateConvertService _coordinateConvertService;
+        private readonly IAbnormalPoolService _abnormalPoolService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
         /// <param name="mapper"></param>
-        public OilAbnormalService(MySQLContext context, IMapper mapper, ISysService sysService, IReverseGeocodingService reverseGeocodingService, ICoordinateConvertService coordinateConvertService)
+        public OilAbnormalService(MySQLContext context, IMapper mapper, ISysService sysService, IReverseGeocodingService reverseGeocodingService, ICoordinateConvertService coordinateConvertService, IAbnormalPoolService abnormalPoolService, INotificationConfigService notificationConfigService)
         {
             _mapper = mapper;
             _context = context;
             _sysService = sysService;
             _reverseGeocodingService = reverseGeocodingService;
             _coordinateConvertService = coordinateConvertService;
+            _abnormalPoolService = abnormalPoolService;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -271,6 +278,7 @@ namespace JC.Core.Services.AppServices.YJData
             var UserID = dto.UserID;
             var entity_User = await _context.Users.FirstOrDefaultAsync(u => u.Id == UserID);
             DateTime Dqsj = DateTime.Now;
+            MaintainDataEntity newMaintainDataEntity = null;
             if (dto.IscarAbnormal == 1)
             {
                 //根据id查出相应的数据
@@ -406,14 +414,14 @@ namespace JC.Core.Services.AppServices.YJData
                                     thisDriverTel = dto.thisDriverTel,//联系人电话
                                     Bussiness = entity.Business,
                                 };
-                                var entity_MaintainDataDto = _mapper.Map<MaintainDataAddDto, MaintainDataEntity>(MaintainDataDto);
-                                entity_MaintainDataDto.Init();
+                                newMaintainDataEntity = _mapper.Map<MaintainDataAddDto, MaintainDataEntity>(MaintainDataDto);
+                                newMaintainDataEntity.Init();
                                 if (entity_User != null)
                                 {
-                                    entity_MaintainDataDto.Creator = entity_User.RealName;
-                                    entity_MaintainDataDto.Recorder = entity_User.RealName;
+                                    newMaintainDataEntity.Creator = entity_User.RealName;
+                                    newMaintainDataEntity.Recorder = entity_User.RealName;
                                 }
-                            _context.MaintainData.Add(entity_MaintainDataDto);
+                            _context.MaintainData.Add(newMaintainDataEntity);
                             }
                             else
                             {
@@ -481,7 +489,69 @@ namespace JC.Core.Services.AppServices.YJData
 
 
             //大于0返回true，否则返回false
-            return await _context.SaveChangesAsync() > 0;
+            var saveSuccess = await _context.SaveChangesAsync() > 0;
+
+            if (saveSuccess && newMaintainDataEntity != null)
+            {
+                // 扫描维护单异常
+                try
+                {
+                    await _abnormalPoolService.ScanMaintainNewAbnormalAsync(newMaintainDataEntity);
+                }
+                catch (Exception ex)
+                {
+                    // 记录异常但不影响主流程
+                }
+
+                if (newMaintainDataEntity.IsMaintain != "已安排")
+                {
+                    string notificationType = "MaintainAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(newMaintainDataEntity.Area))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && newMaintainDataEntity.Area.Contains(x.AreaName));
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", newMaintainDataEntity.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", newMaintainDataEntity.CostomerName ?? "")
+                                    .Replace("{Area}", newMaintainDataEntity.Area ?? "");
+                        await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    }
+                }
+            }
+
+            return saveSuccess;
         }
 
         /// <summary>

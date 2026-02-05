@@ -31,6 +31,8 @@ using JC.Core.Interfaces.Api.DingTalk;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Interfaces.DailySummary;
+using JC.Core.Interfaces.AbnormalDaily;
+using JC.Core.Data.Entity.AbnormalDaily;
 using Microsoft.Extensions.Options;
 
 namespace JC.CoreServices.AppServices
@@ -48,6 +50,7 @@ namespace JC.CoreServices.AppServices
         private readonly ITypeService _typeService;
         private readonly INotificationConfigService _notificationConfigService;
         private readonly IDailySummaryService _dailySummaryService;
+        private readonly IAbnormalPoolService _abnormalPoolService;
         private readonly DingTalkSetting _dingTalkSetting;
         StatusDto Fail(string msg) => new() { Success = false, Message = msg };
 
@@ -58,7 +61,7 @@ namespace JC.CoreServices.AppServices
         /// <param name="mapper"></param>
         /// <param name="pathCodeService"></param>
         public MaintainDataService(MySQLContext context,
-            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService, IDailySummaryService dailySummaryService, IOptionsSnapshot<DingTalkSetting> opt)
+            IMapper mapper, ISysService sysService,ITypeService typeService, ISMSDataService smsDataService, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService, IDailySummaryService dailySummaryService, IAbnormalPoolService abnormalPoolService, IOptionsSnapshot<DingTalkSetting> opt)
         {
             _mapper = mapper;
             _context = context;
@@ -68,6 +71,7 @@ namespace JC.CoreServices.AppServices
             _dingTalkService = dingTalkService;
             _notificationConfigService = notificationConfigService;
             _dailySummaryService = dailySummaryService;
+            _abnormalPoolService = abnormalPoolService;
             _dingTalkSetting = opt.Value;
         }
 
@@ -1356,7 +1360,70 @@ namespace JC.CoreServices.AppServices
             }
             _context.MaintainData.Add(entity);
 
-            return await _context.SaveChangesAsync() > 0 ? entity.Id : string.Empty;
+            var saveSuccess = await _context.SaveChangesAsync() > 0;
+            var result = saveSuccess ? entity.Id : string.Empty;
+
+            if (saveSuccess && dto.ISNYStatement != "是")
+            {
+                // 扫描维护单异常
+                try
+                {
+                    await _abnormalPoolService.ScanMaintainNewAbnormalAsync(entity);
+                }
+                catch (Exception ex)
+                {
+                    // 记录异常但不影响主流程
+                }
+
+                if (entity.IsMaintain != "已安排")
+                {
+                    string notificationType = "MaintainAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(entity.Area))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && entity.Area.Contains(x.AreaName));
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", entity.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", entity.CostomerName ?? "")
+                                    .Replace("{Area}", entity.Area ?? "");
+                        await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    }
+                }
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -1430,8 +1497,37 @@ namespace JC.CoreServices.AppServices
                 var carNumArray = StringExtension.GetArraySubString(dtoCarNum, notString);
 
                 List<MaintainDataEntity> list = new();
+
+                var carAbnormalList = await _context.CarAbnormal.Where(u => carNumArray.Contains(u.CarNum)).ToListAsync();
+
+                var motorCadeInfoIds = carAbnormalList.Select(x => x.MotorCadeInfoId).Distinct().ToList();
+
+                var motorCadeInfoList = await _context.MotorCadeInfo.Where(u => motorCadeInfoIds.Contains(u.Id)).ToListAsync();
+
+                var xjUserIds = motorCadeInfoList.Select(x => x.XJUserId).Distinct().ToList();
+
+                var xjUserList = await _context.XJUser.Where(u => xjUserIds.Contains(u.Id)).ToListAsync();
+
+                var carAbnormalDict = carAbnormalList.GroupBy(x => x.CarNum).ToDictionary(x => x.Key, x => x.First());
+
+                var motorCadeDict = motorCadeInfoList.ToDictionary(x => x.Id);
+
+                var xjUserDict = xjUserList.ToDictionary(x => x.Id);
+
+
                 foreach (var item in carNumArray)
                 {
+                    carAbnormalDict.TryGetValue(item, out var carAbnormal);
+
+                    MotorCadeInfoEntity motorCadeInfo = null;
+                    XJUserEntity xjUser = null;
+
+                    if (carAbnormal != null &&
+                        motorCadeDict.TryGetValue(carAbnormal.MotorCadeInfoId, out motorCadeInfo))
+                    {
+                        xjUserDict.TryGetValue(motorCadeInfo.XJUserId, out xjUser);
+                    }
+
                     MaintainDataEntity maintainDataEntity = new()
                     {
                         Creator = dto.UserName,
@@ -1451,6 +1547,16 @@ namespace JC.CoreServices.AppServices
                     };
                     maintainDataEntity.Init();
 
+                    if (xjUser != null)
+                    {
+                        if (xjUser.UserType.IsNotBlank())
+                            maintainDataEntity.CostomerType = xjUser.UserType;
+
+                        if (xjUser.CostomerTypeName.IsNotBlank())
+                            maintainDataEntity.CostomerLevel = xjUser.CostomerTypeName;
+                    }
+
+
                     list.Add(maintainDataEntity);
                 }
 
@@ -1460,6 +1566,16 @@ namespace JC.CoreServices.AppServices
 
                 if (statusDto.Success)
                 {
+                    // 扫描维护单异常
+                    try
+                    {
+                        await _abnormalPoolService.BatchScanMaintainNewAbnormalAsync(list);
+                    }
+                    catch (Exception ex)
+                    {
+                        // 记录异常但不影响主流程
+                    }
+
                     // 从配置中获取通知设置
                     string notificationType = "MaintainAdd";
                     var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
@@ -1558,6 +1674,19 @@ namespace JC.CoreServices.AppServices
 
                 await _context.MaintainData.AddAsync(maintainDataEntity);
                 statusDto.Success = await _context.SaveChangesAsync() > 0;
+
+                if (statusDto.Success)
+                {
+                    // 扫描维护单异常
+                    try
+                    {
+                        await _abnormalPoolService.ScanMaintainNewAbnormalAsync(maintainDataEntity);
+                    }
+                    catch (Exception ex)
+                    {
+                        // 记录异常但不影响主流程
+                    }
+                }
             }
             catch (Exception e)
             {

@@ -59,10 +59,10 @@ namespace JC.Core.Models.AbnormalDaily
         public int? WarningLevel { get; set; }
 
         /// <summary>
-        /// 当前超期天数
+        /// 当前超期小时数（精确到分钟，支持小数，如26.5小时表示1天2小时30分钟）
         /// </summary>
-        [Display(Name = "当前超期天数")]
-        public int OverdueDays { get; set; }
+        [Display(Name = "当前超期小时数")]
+        public double OverdueHours { get; set; }
 
         /// <summary>
         /// 首次入池时间

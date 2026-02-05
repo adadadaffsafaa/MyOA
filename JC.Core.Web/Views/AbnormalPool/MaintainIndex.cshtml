@@ -69,6 +69,11 @@
 
          <div class="tool-div">
              <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+             <button id="btnBatchSendOrders" type="button" class="btn btn-info" onclick="batchSendOrders()"><img src="~/images/tianjia.png">批量派单</button>
+             <button id="btnBatchStatement" type="button" class="btn btn-info" onclick="batchStatement()"><img src="~/images/tianjia.png">批量结单</button>
+             <button id="btnDel" type="button" class="btn btn-info " onclick="delData()">
+                <i class="fa fa-dedent"></i><span class="bold">删除</span>
+            </button>
              <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
          </div>
 
@@ -101,10 +106,14 @@
                             <option value="3">三级预警</option>
                         </select>
                     </td>
-                    <td align="right">区域：</td>
+                    <td align="right">维护区域：</td>
                     <td>
                         <select id="areaCode" style="width:150px" name="areaCode" class="form-control" placeholder=""></select>
                     
+                    </td>
+                    <td align="right"> 客户类型：</td>
+                    <td>
+                        <select id="costomerType" style="width:150px" name="costomerType" class="form-control" placeholder=""></select>
                     </td>
                 </tr>
                 <tr>
@@ -117,10 +126,10 @@
                             <option value="Explained">已说明</option>
                         </select>
                     </td>
-                    <td align="right">信息</td>
-                    <td>
-                        <input id="bizInfo" style="width:150px" name="bizInfo" type="text" class="input form-control" placeholder="" />
-                    </td>
+                    <td align="right"> 客户名称：</td>
+                    <td><input style="width:150px;" id="costomerName" name="costomerName" type="text" class="input form-control" placeholder="" /></td>
+                    <td align="right"> 车牌号：</td>
+                    <td><input style="width:150px;" id="carNum" name="carNum" type="text" class="input form-control" placeholder="" /></td>
                     
                     <td align="right">
                         业务员
@@ -128,7 +137,23 @@
                     <td>
                         <select id="businessId" style="width:150px" name="businessId" class="form-control" placeholder=""></select>
                     </td>
-                    <td colspan="8" style="text-align:center;padding-top:10px;">
+                    <td>异常类型</td>
+                    <td>
+                        <select id="abnormalType" style="width:150px" name="abnormalType" class="form-control" placeholder=""></select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>下单时间</td>
+                    <td>
+                        <input id="recorderTimeStart" type="text" style="width:150px" class="input form-control" />
+                    </td>
+                    <td style="text-align:center"> 至</td>
+                    <td><input id="recorderTimeEnd" type="text" style="width:150px" class="input form-control" /></td>
+                    <td align="right"> 客户级别：</td>
+                    <td>
+                        <select id="costomerLevel" style="width:150px" name="costomerLevel" class="form-control" placeholder=""></select>
+                    </td>
+                    <td>
                         <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
                     </td>
                 </tr>
@@ -157,6 +182,15 @@
         <script src="~/js/grid.min.js" asp-append-version="true"></script>
     </environment>
     <script>
+        const rights = [
+            { btnId: "#btnBatchSendOrders", right: '@(ViewBag.BatchSendOrders ?? "False")' },
+            { btnId: "#btnDel", right: '@(ViewBag.DelRight ?? "False")' },
+            { btnId: "#btnBatchStatement", right: '@(ViewBag.BatchStatement ?? "False")' }
+        ];
+        
+        rights.forEach(item => {
+            $(item.btnId).toggle(item.right === "True");
+        });
 
          // 加载统计数据（只显示维护单）
         function loadStatistics() {
@@ -191,6 +225,59 @@
                 url: '/TypeGroup/GetTypes_UserExt',
                 dataType: 'json'
             }
+        });
+
+        $('#costomerType').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '@Url.Action("GetTypes", "TypeGroup",new { q = "客户类型" })',
+                dataType: 'json'
+            }
+        });
+
+        $('#abnormalType').select2({
+            placeholder: "异常类型",
+            allowClear: true,
+            ajax: {
+                url: '@Url.Action("GetAbnormalType", "XJData")',
+                dataType: 'json'
+            }
+        });
+
+        $('#costomerLevel').select2({
+           placeholder: "客户级别",
+           allowClear: true,
+           ajax: {
+                url: '@Url.Action("GetcostomerLevel", "XJData")',
+               dataType: 'json'
+           }
+        });
+
+        //下单日期-开始
+        $('#recorderTimeStart').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //下单日期-截止
+        $('#recorderTimeEnd').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
         });
 
         //搜索栏隐藏/显示事件
@@ -259,7 +346,14 @@
                bizId: $("#bizId").val(),
                bizInfo: $("#bizInfo").val(),
                businessId: $("#businessId").val(),
-               areaCode: $("#areaCode").val()
+               areaCode: $("#areaCode").val(),
+               costomerType: $("#costomerType").val(),
+               costomerName: $("#costomerName").val(),
+               carNum: $("#carNum").val(),
+               abnormalType: $("#abnormalType").val(),
+               costomerLevel: $("#costomerLevel").val(),
+               recorderTimeStart: $("#recorderTimeStart").val(),//起始日期-下单
+               recorderTimeEnd: $("#recorderTimeEnd").val(),//终止日期-下单
            };
            XPage.Search(json);
         }
@@ -368,6 +462,227 @@
             }
         }
 
+        // 批量派单
+        function batchSendOrders() {
+            if ('@ViewBag.BatchSendOrders' === "False") {
+                layer.msg("没有操作权限,需要请联系管理员！");
+                return false;
+            }
+        
+            const $grid = $('#table_list');
+            const selectedRowIds = $grid.jqGrid('getGridParam', 'selarrrow');
+        
+            if (!selectedRowIds || selectedRowIds.length === 0) {
+                layer.msg("请选择需要批量处理的数据！");
+                return;
+            }
+        
+            // 关键：id → bizId
+            const bizIds = selectedRowIds.map(rowId => {
+                const rowData = $grid.jqGrid('getRowData', rowId);
+                return rowData.bizId || rowData.BizId;
+            });
+        
+            parent.layer.open({
+                title: "批量派单",
+                offset: 'auto',
+                skin: 'demo-class',
+                type: 2,
+                content: ['/MaintainData/BatchSendOrders?id=' + bizIds.join(',')],
+                area: ['70%', '80%'],
+                success: function (layero, index) {
+                    layer.iframeAuto(index);
+                },
+                end: function () {
+                    $grid.trigger("reloadGrid");
+                }
+            });
+        }
+
+        function delData() {
+            if ('@ViewBag.DelRight' === "False") {
+                parent.layer.msg("没有操作权限,需要请联系管理员！", { icon: 2 });
+                return;
+            }
+        
+            var delDatas = JucheapGrid.GetDataTableDeleteData();
+            if (!delDatas || delDatas.Len <= 0) {
+                parent.layer.msg("请选择需要批量处理的数据！", { icon: 2 });
+                return;
+            }
+
+            // 新增：id -> bizId
+            const $grid = $("#table_list");
+            const bizIds = delDatas.Data.map(rowId => {
+                const row = $grid.jqGrid('getRowData', rowId);
+                return row.bizId || row.BizId;
+            });
+        
+            parent.layer.open({
+                type: 1,
+                title: "删除维护单",
+                area: ['420px', '360px'],
+                shade: 0.4,
+                zIndex: parent.layer.zIndex,
+                content:
+                    '<div style="padding:15px;">' +
+                        '<div style="margin-bottom:10px;">确认要操作这 ' + delDatas.Len + ' 条数据？</div>' +
+                        '<div style="margin-bottom:5px;color:#f00;">删除原因（必填）：</div>' +
+                        '<textarea id="txtDeleteReason" ' +
+                            'style="width:100%;height:80px;" ' +
+                            'class="form-control" ' +
+                            'placeholder="请输入删除原因"></textarea>' +
+                    '</div>',
+                btn: ['确认删除', '取消'],
+                yes: function (index, layero) {
+            
+                    // 1️⃣ 取值（这里你写得已经是最正确的方式）
+                    var reason = layero.find('#txtDeleteReason').val();
+            
+                    if (!reason || reason.trim() === "") {
+                        parent.layer.msg("请输入删除原因", {
+                            icon: 2,
+                            zIndex: parent.layer.zIndex + 1
+                        });
+                        return;
+                    }
+            
+                    // 2️⃣ 先关当前弹窗（非常关键）
+                    parent.layer.close(index);
+            
+                    // 3️⃣ 打开 loading（顶层，带遮罩）
+                    var loadIndex = parent.layer.load(2, {
+                        shade: [0.4, '#000'],
+                        zIndex: parent.layer.zIndex + 1
+                    });
+            
+                    var payload = {
+                        ids: bizIds,
+                        deleteReason: reason.trim()
+                    };
+            
+                    $.ajax({
+                        url: '/MaintainData/BtnDel',
+                        type: 'POST',
+                        dataType: 'json',
+                        contentType: 'application/json; charset=utf-8',
+                        data: JSON.stringify(payload),
+                        success: function (res) {
+                            parent.layer.close(loadIndex);
+            
+                            if (res.flag) {
+                                parent.layer.msg("操作成功", {
+                                    icon: 1,
+                                    zIndex: parent.layer.zIndex + 1
+                                });
+                                $("#table_list").trigger("reloadGrid");
+                            } else {
+                                parent.layer.msg(res.msg || "操作失败", {
+                                    icon: 2,
+                                    zIndex: parent.layer.zIndex + 1
+                                });
+                            }
+                        },
+                        error: function () {
+                            parent.layer.close(loadIndex);
+                            parent.layer.msg("请求失败，请稍后重试", {
+                                icon: 2,
+                                zIndex: parent.layer.zIndex + 1
+                            });
+                        }
+                    });
+                }
+            });
+
+        }
+
+        // 批量结单
+        function batchStatement() {
+            if ('@ViewBag.BatchStatement' == "False") {
+                layer.msg("没有操作权限,需要请联系管理员！");
+                return false;
+            }
+
+            const $grid = $('#table_list');
+            const selectedRowIds = $grid.jqGrid('getGridParam', 'selarrrow');
+        
+            if (!selectedRowIds || selectedRowIds.length === 0) {
+                layer.msg("请选择需要批量处理的数据！");
+                return;
+            }
+        
+            const ids = selectedRowIds.map(rowId => {
+                const rowData = $grid.jqGrid('getRowData', rowId);
+                return rowData.bizId || rowData.BizId;
+            });
+
+            if (ids != null) {
+                $.ajax({
+                    url: "/MaintainData/IsOverExists?id=" + ids,
+                    type: "POST",
+                    dataType: "json",
+                    data: JSON.stringify(ids),
+                    contentType: "application/json, charset=utf-8",
+                    success: function (res) {
+                        if (res != "ok" && res != "no") {
+                            parent.layer.msg("操作失败：" + res, { icon: 2 });
+                        } else {
+                            parent.layer.open({
+                                title: "批量结单",
+                                offset: 'auto',
+                                skin: 'demo-class',
+                                type: 2,
+                                content: ['/MaintainData/BatchStatement?id=' + ids],
+                                area: ['60%', '55%'],
+                                success: function (layero, index) {
+                                    layer.iframeAuto(index);
+                                }, end: function () {
+
+                                    $.ajax({
+                                        url: '/MaintainData/GetMaintainDta_IDs?ids=' + ids,    //请求的url地址
+                                        dataType: "json",   //返回格式为json
+                                        async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                                        type: "GET",   //请求方式
+                                        success: function (req) {
+                                            //请求成功时处理
+                                            console.log("返回值：" + req);
+                                            //alert(req);
+                                            if (req == "是") {
+                                                //当已经状态为已经结单时，将此条数据删除
+                                                $.ajax({
+                                                    url: '/MaintainData/DeleteIds?ids=' + ids,    //请求的url地址
+                                                    dataType: "json",   //返回格式为json
+                                                    async: true,//请求是否异步，默认为异步，这也是ajax重要特性
+                                                    type: "GET",   //请求方式
+                                                    success: function (req) {
+                                                        //请求成功时处理
+                                                        console.log("返回值：" + req);
+                                                        if (req == true) {
+                                                            layer.msg('所选维护数据成功结单！');
+                                                            $("#table_list").trigger("reloadGrid");
+                                                        }
+                                                        else { $("#table_list").trigger("reloadGrid"); }
+                                                    },
+                                                    error: function (msg) {//ajax请求失败后触发的方法
+                                                        alert("维护跟进删除失败");
+                                                    }
+                                                });
+                                            }
+                                        },
+                                    });
+                                    jQuery("#table_list").trigger("reloadGrid");
+                                }
+                            });
+                        }
+                    }
+                });
+
+
+            } else {
+                layer.msg("请选择需要批量处理的数据！");
+            }
+        }
+
         $(document).ready(function () {
             loadStatistics();
 
@@ -388,37 +703,22 @@
                autoScroll: false,
                frozen: true,
                url: '@Url.Action("GetMaintainListWithPager")',
-               colNames: ['主键', '业务id', '操作', '预警级别', '超期天数', '客户名称', '车牌号', '异常类型', '状态', '派单状态', '说明状态', '客户类型', '客户级别', '业务员', '下单时间', '区域', '协调', '故障描述', '维护跟进情况'],
+               colNames: ['主键', '业务id', '操作', '预警级别', '超期时间', '客户名称', '车牌号', '异常类型', '状态', '派单状态', '说明状态', '客户类型', '客户级别', '异常时间', '业务员', '下单时间', '区域', '协调', '故障描述', '最后跟进情况'],
                colModel: [
                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                    { name: 'bizId', index: 'bizId', width: 60,hidden: true },
                    { name: 'auditAction', index: 'auditAction', width: 220, frozen: false, sortable: false },
-                   {
-                       name: 'warningLevel', index: 'warningLevel', width: 80,
-                       formatter: function (value) {
-                           if (value == 1) return '<span class="label label-danger">一级</span>';
-                           if (value == 2) return '<span class="label label-warning">二级</span>';
-                           if (value == 3) return '<span class="label label-info">三级</span>';
-                           return '';
-                       }
-                   },
-                   { name: 'overdueDays', index: 'overdueDays', width: 80 },
+                   { name: 'warningLevelText', width: 80 },
+                   { name: 'overdueTimeText', width: 120 },
                    { name: 'costomerName', index: 'costomerName', width: 150 },
                    { name: 'carNum', index: 'carNum', width: 100 },
                    { name: 'abnormalType', index: 'abnormalType', width: 120 },
                    { name: 'currentStatus', index: 'currentStatus', width: 120 },
-                   { name: 'dispatchStatus', index: 'dispatchStatus', width: 150 },
-                   {
-                       name: 'explainStatus', index: 'explainStatus', width: 90,
-                       formatter: function (value) {
-                           if (value == "PendingExplain") return '待说明';
-                           if (value == "PendingBusinessExplain") return '待业务说明';
-                           if (value == "Explained") return '已说明';
-                           return value || '';
-                       }
-                   },
+                   { name: 'dispatchStatusText', index: 'dispatchStatusText', width: 150 },
+                   { name: 'explainStatusText', width: 90 },
                    { name: 'costomerType', index: 'costomerType', width: 120 },
                    { name: 'costomerLevel', index: 'costomerLevel', width: 120 },
+                   { name: 'abnormalTimeString', index: 'abnormalTimeString', width: 120 },
                    { name: 'userName', index: 'userName', width: 80 },
                    { name: 'createTime', index: 'createTime', width: 150 },
                    { name: 'area', index: 'area', width: 80 },
@@ -442,10 +742,10 @@
                        btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="selectMaintainModel('${ row.bizId}')" style="color:#337ab7">维护详情</a>`);
                    
                        // 说明按钮
-                       if(businessRemark && row.explainStatus === "待业务说明"){
+                       if (businessRemark && row.explainStatusText === "待业务说明") {
                            btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="explainModel('${id}')" style="color:#67c23a">说明</a>`);
                        }
-                       if(managerRemark && row.explainStatus === "待说明"){
+                       if (managerRemark && row.explainStatusText === "待说明") {
                            btns.push(`&nbsp;&nbsp;|&nbsp;&nbsp;<a onclick="explainModel('${id}')" style="color:#67c23a">说明</a>`);
                        }
 

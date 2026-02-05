@@ -2697,6 +2697,25 @@ namespace JC.Core.Web.Controllers
         }
 
         /// <summary>
+        /// 客户级别（bsSuggest数据源）
+        /// </summary>
+        [HttpGet, IgnoreRightFilter]
+        public async Task<ActionResult> GetcostomerLevelSuggest(string q)
+        {
+            var filter = new BaseFilter
+            {
+                page = 1,
+                rows = 1000,
+            };
+
+            var result = await _xjdataService.SearchcostomerLevel(filter, q);
+            return Json(new
+            {
+                value = result.Select(x => new { id = x.Id, text = x.CostomerType })
+            });
+        }
+
+        /// <summary>
         /// 异常类型
         /// </summary>
         /// <param name="q"></param>

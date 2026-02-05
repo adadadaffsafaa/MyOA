@@ -1,9 +1,12 @@
+using JC.Core.Data.Entity.AbnormalDaily;
+using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
 using JC.Core.Models;
 using JC.Core.Models.AbnormalDaily;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.AbnormalDaily;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace JC.Core.Interfaces.AbnormalDaily
@@ -109,6 +112,30 @@ namespace JC.Core.Interfaces.AbnormalDaily
         /// <param name="userId">当前用户ID</param>
         /// <returns></returns>
         Task<StatusDto> CloseAbnormalAsync(string id, string userId);
+
+        /// <summary>
+        /// 批量新增维护单异常数据
+        /// </summary>
+        /// <param name="newMaintains">新增维护单列表</param>
+        Task BatchScanMaintainNewAbnormalAsync(List<MaintainDataEntity> newMaintains);
+
+        /// <summary>
+        /// 新增维护单异常数据
+        /// </summary>
+        /// <param name="maintain">新增维护单实体</param>
+        Task ScanMaintainNewAbnormalAsync(MaintainDataEntity maintain);
+
+        /// <summary>
+        /// 批量新增安装单异常数据
+        /// </summary>
+        /// <param name="newInstalls">新增安装单列表</param>
+        Task BatchScanInstallNewAbnormalAsync(List<InstallEntity> newInstalls);
+
+        /// <summary>
+        /// 新增安装单异常数据
+        /// </summary>
+        /// <param name="install">新增安装单实体</param>
+        Task ScanInstallNewAbnormalAsync(InstallEntity install);
 
     }
 }

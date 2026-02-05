@@ -19,7 +19,7 @@ namespace JC.Core.Data.Configurations.AbnormalDaily
             builder.Property(e => e.DispatchStatus).HasMaxLength(50).IsRequired();
             builder.Property(e => e.ExplainStatus).HasMaxLength(50).IsRequired().HasDefaultValue("PendingExplain");
             builder.Property(e => e.WarningLevel);
-            builder.Property(e => e.OverdueDays).IsRequired().HasDefaultValue(0);
+            builder.Property(e => e.OverdueHours).IsRequired().HasDefaultValue(0.0).HasColumnType("double");
             builder.Property(e => e.FirstAbnormalTime).IsRequired();
             builder.Property(e => e.LastScanTime).IsRequired();
             builder.Property(e => e.IsClosed).IsRequired().HasDefaultValue(false);

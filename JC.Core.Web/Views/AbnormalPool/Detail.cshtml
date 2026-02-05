@@ -95,7 +95,17 @@
             else if (data.warningLevel == 2) html += '<span class="label label-warning">二级预警</span>';
             else if (data.warningLevel == 3) html += '<span class="label label-info">三级预警</span>';
             html += '</span></div>';
-            html += '<div class="detail-row"><span class="detail-label">超期天数：</span><span class="detail-value">' + (data.overdueDays || 0) + ' 天</span></div>';
+            // 格式化超期时间显示
+            var overdueHours = parseFloat(data.overdueHours || 0);
+            var days = Math.floor(overdueHours / 24);
+            var hours = Math.floor(overdueHours % 24);
+            var minutes = Math.round((overdueHours % 1) * 60);
+            var overdueParts = [];
+            if (days > 0) overdueParts.push(days + '天');
+            if (hours > 0) overdueParts.push(hours + '小时');
+            if (minutes > 0) overdueParts.push(minutes + '分钟');
+            var overdueDisplay = overdueParts.length > 0 ? overdueParts.join('') : '0分钟';
+            html += '<div class="detail-row"><span class="detail-label">超期时间：</span><span class="detail-value">' + overdueDisplay + '</span></div>';
             html += '<div class="detail-row"><span class="detail-label">当前状态：</span><span class="detail-value">' + (data.currentStatus || '') + '</span></div>';
             html += '<div class="detail-row"><span class="detail-label">首次异常时间：</span><span class="detail-value">' + (data.firstAbnormalTime || '') + '</span></div>';
             html += '<div class="detail-row"><span class="detail-label">最后扫描时间：</span><span class="detail-value">' + (data.lastScanTime || '') + '</span></div>';

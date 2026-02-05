@@ -28,10 +28,16 @@ namespace JC.Core.Models.AbnormalDaily
         public string DispatchStatus { get; set; }
 
         /// <summary>
-        /// 超期天数阈值
+        /// 超期小时数阈值（精确到分钟，支持小数，如26.5小时表示1天2小时30分钟）
         /// </summary>
-        [Display(Name = "超期天数阈值")]
-        public int OverdueDays { get; set; }
+        [Display(Name = "超期小时数阈值")]
+        public double? OverdueHours { get; set; }
+
+        /// <summary>
+        /// 客户级别（为空表示所有客户级别）
+        /// </summary>
+        [Display(Name = "客户级别")]
+        public string CustomerLevel { get; set; }
 
         /// <summary>
         /// 预警级别（1/2/3，1最高）
@@ -64,5 +70,6 @@ namespace JC.Core.Models.AbnormalDaily
         public DateTime UpdatedTime { get; set; }
     }
 }
+
 
 

@@ -38,24 +38,28 @@ namespace JC.Core.Models.AbnormalDaily
         /// </summary>
         [Display(Name = "派单状态")]
         public string DispatchStatus { get; set; }
+        public string DispatchStatusText { get; set; }
 
         /// <summary>
         /// 说明状态（PendingExplain / PendingBusinessExplain / Explained）
         /// </summary>
         [Display(Name = "说明状态")]
         public string ExplainStatus { get; set; }
+        public string ExplainStatusText { get; set; }
 
         /// <summary>
         /// 当前预警级别
         /// </summary>
         [Display(Name = "当前预警级别")]
         public int? WarningLevel { get; set; }
+        public string WarningLevelText { get; set; }
 
         /// <summary>
-        /// 当前超期天数
+        /// 当前超期小时数（精确到分钟，支持小数，如26.5小时表示1天2小时30分钟）
         /// </summary>
-        [Display(Name = "当前超期天数")]
-        public int OverdueDays { get; set; }
+        [Display(Name = "当前超期小时数")]
+        public double OverdueHours { get; set; }
+        public string OverdueTimeText { get; set; }
 
         /// <summary>
         /// 首次入池时间
@@ -128,6 +132,13 @@ namespace JC.Core.Models.AbnormalDaily
         /// </summary>
         [Display(Name = "下单时间")]
         public DateTime? CreateTime { get; set; }
+
+        /// <summary>
+        /// 异常时间
+        /// </summary>
+        [Display(Name = "异常时间")]
+        public DateTime? AbnormalTime { get; set; }
+        public string AbnormalTimeString { get; set; }
 
         /// <summary>
         /// 客户级别

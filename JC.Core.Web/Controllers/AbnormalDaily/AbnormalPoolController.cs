@@ -102,6 +102,9 @@ namespace JC.Core.Web.Controllers.AbnormalDaily
             var businessRemark = _userService.HasRightAsync(userid, "/AbnormalPool/BusinessRemark").Result;
             @ViewBag.BusinessRemark = businessRemark;
 
+            var delRight = _userService.HasRightAsync(userid, "/Install/Delete").Result;
+            @ViewBag.DelRight = delRight;
+
             return View();
         }
 
@@ -118,6 +121,18 @@ namespace JC.Core.Web.Controllers.AbnormalDaily
             //维护派单按钮
             var maintainDistributeLeaflets = _userService.HasRightAsync(userid, "/MaintainData/Process").Result;
             @ViewBag.MaintainDistributeLeaflets = maintainDistributeLeaflets;
+
+            //维护批量派单
+            var batchSendOrders = _userService.HasRightAsync(userid, "/MaintainData/btnBatchSendOrders").Result;
+            @ViewBag.BatchSendOrders = batchSendOrders;
+
+            //维护批量结单
+            var batchStatement = _userService.HasRightAsync(userid, "/MaintainData/btnBatchStatement").Result;
+            @ViewBag.BatchStatement = batchStatement;
+
+            //维护删除
+            var del = _userService.HasRightAsync(userid, "/MaintainData/btnDel").Result;
+            @ViewBag.DelRight = del;
 
             //协调说明按钮
             var managerRemark = _userService.HasRightAsync(userid, "/AbnormalPool/ManagerRemark").Result;

@@ -4,6 +4,7 @@ using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.Install;
 using JC.Core.Data.Entity.XJData;
+using JC.Core.Data.Entity.AbnormalDaily;
 using JC.Core.Infrastructure.Enums;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
@@ -13,6 +14,7 @@ using JC.Core.Interfaces.Install;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Interfaces.DailySummary;
+using JC.Core.Interfaces.AbnormalDaily;
 using JC.Core.Models;
 using JC.Core.Models.CKSIMInfo;
 using JC.Core.Models.Filters;
@@ -52,6 +54,7 @@ namespace JC.Core.Web.Controllers.Api
         private readonly IDingTalkService _dingTalkService;
         private readonly INotificationConfigService _notificationConfigService;
         private readonly IDailySummaryService _dailySummaryService;
+        private readonly IAbnormalPoolService _abnormalPoolService;
         private readonly DingTalkSetting _dingTalkSetting;
 
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
@@ -70,6 +73,7 @@ namespace JC.Core.Web.Controllers.Api
             IUserService userService,
             INotificationConfigService notificationConfigService,
             IDailySummaryService dailySummaryService,
+            IAbnormalPoolService abnormalPoolService,
             IOptionsSnapshot<DingTalkSetting> opt)
         {
             _dingTalkService = dingTalkService;
@@ -85,6 +89,7 @@ namespace JC.Core.Web.Controllers.Api
             _userService = userService;
             _notificationConfigService = notificationConfigService;
             _dailySummaryService = dailySummaryService;
+            _abnormalPoolService = abnormalPoolService;
             _dingTalkSetting = opt.Value;
 
         }
@@ -5311,7 +5316,8 @@ namespace JC.Core.Web.Controllers.Api
                 var user = await _context.Users.FirstOrDefaultAsync(x => !x.IsDeleted && x.RealName == dto.bussiness).ConfigureAwait(false);
                 if (null != user)
                     businessid = user.Id;
-                if (!string.IsNullOrEmpty(dto.id) && dto.id != "0")
+                var isNew = string.IsNullOrEmpty(dto.id) || dto.id == "0";
+                if (!isNew)
                     installEntity = await EditInstallEntity(dto, creator, businessid);
                 else
                     installEntity = await AddInstallEntity(dto, creator, businessid);
@@ -5335,7 +5341,65 @@ namespace JC.Core.Web.Controllers.Api
                 {
                     AddOrUpdateCKSIMInfoEntity(dto, creator, cksiminfoList, installEntity);
                 }
-                id = await _context.SaveChangesAsync() > 0 ? id : string.Empty;
+                var saveSuccess = await _context.SaveChangesAsync() > 0;
+                id = saveSuccess ? id : string.Empty;
+
+                if (saveSuccess && isNew)
+                {
+                    // 扫描安装单异常（仅新增时）
+                    try
+                    {
+                        await _abnormalPoolService.ScanInstallNewAbnormalAsync(installEntity);
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("扫描安装单异常失败", ex);
+                    }
+
+                    string notificationType = "InstallAdd";
+                    var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                    if (config != null && config.Users != null && config.Users.Any())
+                    {
+                        string xJAreaName = null;
+                        if (!string.IsNullOrWhiteSpace(installEntity.InstallArea))
+                        {
+                            var distArea = await _context.DistributionArea
+                                .FirstOrDefaultAsync(x => !x.IsDeleted && installEntity.InstallArea.Contains(x.AreaName));
+                            xJAreaName = distArea?.XJAreaName;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(xJAreaName))
+                        {
+                            var userIds = config.Users.Select(u => u.UserId).ToArray();
+                            var users = await _context.Users
+                                .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                .ToListAsync();
+
+                            var matchedUserIds = users
+                                .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                .Select(u => u.Id)
+                                .ToHashSet();
+
+                            config.Users = config.Users
+                                .Where(u => matchedUserIds.Contains(u.UserId))
+                                .ToList();
+                        }
+                    }
+                    if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                    {
+                        await _notificationConfigService.SendNotificationError(config, notificationType);
+                    }
+                    else
+                    {
+                        var message = config.MessageTemplate?
+                                    .Replace("{Bussiness}", installEntity.Bussiness ?? "")
+                                    .Replace("{Costomerunit}", installEntity.Costomerunit ?? "")
+                                    .Replace("{InstallArea}", installEntity.InstallArea ?? "")
+                                    .Replace("{PlannedInstallationTime}", installEntity.PlannedInstallationTime?.ToString("yyyy-MM-dd") ?? "");
+                        await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    }
+                }
 
                 transaction.Commit();
             }

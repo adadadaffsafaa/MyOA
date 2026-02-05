@@ -8,6 +8,28 @@
 }
 
 <style>
+    .overdue-time-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .overdue-time-item {
+        display: flex;
+        align-items: center;
+    }
+    
+    .overdue-time-item input {
+        width: 90px;
+        text-align: center;
+    }
+    
+    .overdue-time-unit {
+        margin-left: 6px;
+        color: #666;
+        white-space: nowrap;
+    }
+
     #loading {
         position: fixed;
         top: 0;
@@ -58,17 +80,67 @@
                             <option value="">请选择</option>
                             <option value="Unassigned">未派单</option>
                             <option value="Assigned">已派单</option>
+                            <option value="NoResponse">未响应</option>
                         </select>
                         <span class="field-validation-valid" data-valmsg-for="DispatchStatus" data-valmsg-replace="true"></span>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="col-sm-3 control-label">超期天数阈值：<span class="red">*</span></label>
+                    <label class="col-sm-3 control-label">客户级别：</label>
                     <div class="col-sm-8">
-                        <input type="number" id="OverdueDays" name="OverdueDays" class="form-control" placeholder="请输入超期天数" min="0" required />
-                        <span class="field-validation-valid" data-valmsg-for="OverdueDays" data-valmsg-replace="true"></span>
+                        <div class="input-group">
+                            <input id="CustomerLevel" name="CustomerLevel" class="form-control" placeholder="请搜索并选择客户级别" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                        <div id="selectedCustomerTypesList" style="margin-top: 10px;">
+                            <label style="font-weight:bold;">
+                                <i class="fa fa-check-circle"></i>
+                                已选择的客户级别
+                                <span id="selectedCustomerTypesCount" style="margin-left:10px;color:#5cb85c;">(0个)</span>
+                            </label>
+                            <div id="customerTypesContainer" style="min-height:40px;padding:10px;border:2px solid #ddd;border-radius:4px;background:#f9f9f9;margin-top:8px;">
+                                <div style="color:#999;text-align:center;">暂无选择的客户级别（不选表示所有）</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">超期时间阈值：</label>
+                    <div class="col-sm-8">
+                        <div class="overdue-time-row">
+                            <div class="overdue-time-item">
+                                <input type="number" id="OverdueDays" name="OverdueDays"
+                                       class="form-control"
+                                       placeholder="0" min="0" value="0" />
+                                <span class="overdue-time-unit">天</span>
+                            </div>
+                
+                            <div class="overdue-time-item">
+                                <input type="number" id="OverdueHours" name="OverdueHours"
+                                       class="form-control"
+                                       placeholder="0" min="0" max="23" value="0" />
+                                <span class="overdue-time-unit">小时</span>
+                            </div>
+                
+                            <div class="overdue-time-item">
+                                <input type="number" id="OverdueMinutes" name="OverdueMinutes"
+                                       class="form-control"
+                                       placeholder="0" min="0" max="59" value="0" />
+                                <span class="overdue-time-unit">分钟</span>
+                            </div>
+                        </div>
+                
+                        <small class="help-block">
+                            精确到分钟，例如：1天2小时30分钟 = 26.5小时。设置为0表示刚添加的单立即进入异常池。
+                        </small>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label class="col-sm-3 control-label">预警级别：<span class="red">*</span></label>
                     <div class="col-sm-8">
@@ -114,9 +186,74 @@
 
 @section scripts{
     <script src="~/js/base.js"></script>
+    <script src="~/js/plugins/suggest/bootstrap-suggest.js"></script>
     <script>
+        // 全局变量和函数（供onclick调用）
+        var customerLevelValues = [];
+        
+        function removeCustomerLevel(levelName) {
+            customerLevelValues = customerLevelValues.filter(function (v) { return v !== levelName; });
+            updateCustomerLevelsDisplay();
+        }
+        
+        function updateCustomerLevelsDisplay() {
+            updateCustomerLevelValue();
+            var count = customerLevelValues.length;
+            $("#selectedCustomerTypesCount").text("(" + count + "个)");
+            var html = '';
+            if (count === 0) {
+                html = '<div style="color:#999;text-align:center;">暂无选择的客户级别（不选表示所有）</div>';
+            } else {
+                customerLevelValues.forEach(function (levelName) {
+                    html += '<div style="display:inline-block;margin:5px;padding:8px 12px;background:#fff;border:1px solid #ddd;border-radius:4px;">';
+                    html += '<span style="margin-right:8px;">' + levelName + '</span>';
+                    html += '<a href="javascript:void(0)" onclick="removeCustomerLevel(\'' + levelName.replace(/'/g, "\\'") + '\')" style="color:#d9534f;margin-left:5px;"><i class="fa fa-times"></i></a>';
+                    html += '</div>';
+                });
+            }
+            $("#customerTypesContainer").html(html);
+        }
+        
+        function updateCustomerLevelValue() {
+            var $input = $("#CustomerLevel");
+            var actualValue = customerLevelValues.join(",");
+            $input.val(actualValue);
+        }
+        
         $(function () {
             $('#loading').hide();
+            
+            // 客户级别多选
+            $("#CustomerLevel").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: false,
+                showHeader: true,
+                effectiveFieldsAlias: { text: "客户级别" },
+                effectiveFields: ["text"],
+                getDataMethod: "url",
+                url: '@Url.Action("GetcostomerLevelSuggest", "XJData")',
+                idField: "id",
+                keyField: "text"
+            }).on('onSetSelectValue', function (e, data) {
+                var selectedValue = data.key;
+                if (customerLevelValues.indexOf(selectedValue) === -1) {
+                    customerLevelValues.push(selectedValue);
+                    updateCustomerLevelsDisplay();
+                } else {
+                    layer.msg("该客户级别已添加");
+                }
+                setTimeout(function() {
+                    $("#CustomerLevel").val("");
+                    $("#CustomerLevel").trigger('input');
+                }, 50);
+            });
+            
+            $("#CustomerLevel").on('focus', function() {
+                var currentValue = $(this).val();
+                if (currentValue && currentValue.indexOf(',') !== -1) {
+                    $(this).val("");
+                }
+            });
         });
 
         $("#btnBack").bind("click", function(e) {
@@ -135,21 +272,42 @@
                 $("#DispatchStatus").focus();
                 return false;
             }
-            if (!$("#OverdueDays").val() || parseInt($("#OverdueDays").val()) < 0) {
-                layer.msg("请输入有效的超期天数（大于等于0）");
-                $("#OverdueDays").focus();
+            // 验证超期时间（允许为0，用于刚添加的单立即进入异常池）
+            var overdueDays = parseInt($("#OverdueDays").val() || 0);
+            var overdueHours = parseInt($("#OverdueHours").val() || 0);
+            var overdueMinutes = parseInt($("#OverdueMinutes").val() || 0);
+            
+            if (overdueDays < 0 || overdueHours < 0 || overdueMinutes < 0) {
+                layer.msg("超期时间不能为负数");
                 return false;
             }
+            if (overdueHours > 23) {
+                layer.msg("小时数不能超过23");
+                $("#OverdueHours").focus();
+                return false;
+            }
+            if (overdueMinutes > 59) {
+                layer.msg("分钟数不能超过59");
+                $("#OverdueMinutes").focus();
+                return false;
+            }
+            
+            // 计算总小时数（天*24 + 小时 + 分钟/60），允许为0
+            var totalHours = overdueDays * 24 + overdueHours + overdueMinutes / 60.0;
             if (!$("#WarningLevel").val()) {
                 layer.msg("请选择预警级别");
                 $("#WarningLevel").focus();
                 return false;
             }
 
+            // 获取多选的值（逗号分隔字符串）
+            var customerLevel = customerLevelValues && customerLevelValues.length > 0 ? customerLevelValues.join(',') : null;
+            
             var data = {
                 bizType: $("#BizType").val(),
                 dispatchStatus: $("#DispatchStatus").val(),
-                overdueDays: parseInt($("#OverdueDays").val()),
+                customerLevel: customerLevel,
+                overdueHours: totalHours >= 0 ? totalHours : null,
                 warningLevel: parseInt($("#WarningLevel").val()),
                 priority: parseInt($("#Priority").val() || 0),
                 isEnabled: $("#IsEnabled").is(":checked")

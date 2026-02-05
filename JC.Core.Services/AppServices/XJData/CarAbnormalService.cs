@@ -18,8 +18,11 @@ using System.Text;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using JC.Core.Interfaces.Sys;
+using JC.Core.Interfaces.AbnormalDaily;
+using JC.Core.Data.Entity.AbnormalDaily;
 using Newtonsoft.Json.Linq;
 using JctsSafe.Core.Infrastructure.Utilities;
+using JC.Core.Interfaces.Notifications;
 
 namespace JC.Core.Services.AppServices.XJData
 {
@@ -32,6 +35,8 @@ namespace JC.Core.Services.AppServices.XJData
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private readonly ISysService _SysService;//车百路接口调用
+        private readonly IAbnormalPoolService _abnormalPoolService;
+        private readonly INotificationConfigService _notificationConfigService;
 
         /// <summary>
         /// ctor
@@ -42,12 +47,16 @@ namespace JC.Core.Services.AppServices.XJData
         public CarAbnormalService(IUserService userSvc,
             MySQLContext context,
             ISysService SysService,
-            IMapper mapper)
+            IMapper mapper,
+            IAbnormalPoolService abnormalPoolService,
+            INotificationConfigService notificationConfigService)
         {
             _userService = userSvc;
             _mapper = mapper;
             _context = context;
             _SysService = SysService;
+            _abnormalPoolService = abnormalPoolService;
+            _notificationConfigService = notificationConfigService;
         }
 
         /// <summary>
@@ -1016,7 +1025,82 @@ namespace JC.Core.Services.AppServices.XJData
             }
 
             //大于0返回true，否则返回false
-            return await _context.SaveChangesAsync() > 0;
+            var addedMaintainData = _context.ChangeTracker.Entries<MaintainDataEntity>()
+                .Where(e => e.State == Microsoft.EntityFrameworkCore.EntityState.Added)
+                .Select(e => e.Entity)
+                .ToList();
+
+            var saveSuccess = await _context.SaveChangesAsync() > 0;
+
+            if (saveSuccess && addedMaintainData.Any())
+            {
+                // 扫描维护单异常（收集所有新添加的维护单）
+                try
+                {
+                    if (addedMaintainData.Count == 1)
+                    {
+                        var addedMaintainDataFirst = addedMaintainData.First();
+                        await _abnormalPoolService.ScanMaintainNewAbnormalAsync(addedMaintainDataFirst);
+
+                        if (dto.IsMaintain != "已安排")
+                        {
+                            string notificationType = "MaintainAdd";
+                            var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                            if (config != null && config.Users != null && config.Users.Any())
+                            {
+                                string xJAreaName = null;
+                                if (!string.IsNullOrWhiteSpace(addedMaintainDataFirst.Area))
+                                {
+                                    var distArea = await _context.DistributionArea
+                                        .FirstOrDefaultAsync(x => !x.IsDeleted && addedMaintainDataFirst.Area.Contains(x.AreaName));
+                                    xJAreaName = distArea?.XJAreaName;
+                                }
+
+                                if (!string.IsNullOrWhiteSpace(xJAreaName))
+                                {
+                                    var userIds = config.Users.Select(u => u.UserId).ToArray();
+                                    var users = await _context.Users
+                                        .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                        .ToListAsync();
+
+                                    var matchedUserIds = users
+                                        .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                        .Select(u => u.Id)
+                                        .ToHashSet();
+
+                                    config.Users = config.Users
+                                        .Where(u => matchedUserIds.Contains(u.UserId))
+                                        .ToList();
+                                }
+                            }
+
+                            if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                            {
+                                await _notificationConfigService.SendNotificationError(config, notificationType);
+                            }
+                            else
+                            {
+                                var message = config.MessageTemplate?
+                                            .Replace("{Bussiness}", addedMaintainDataFirst.Bussiness ?? "")
+                                            .Replace("{Costomerunit}", addedMaintainDataFirst.CostomerName ?? "")
+                                            .Replace("{Area}", addedMaintainDataFirst.Area ?? "");
+                                await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        await _abnormalPoolService.BatchScanMaintainNewAbnormalAsync(addedMaintainData);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // 记录异常但不影响主流程
+                }
+            }
+
+            return saveSuccess;
         }
 
         /// 根据多个id主键查询模型（批量处理）
@@ -1738,7 +1822,82 @@ namespace JC.Core.Services.AppServices.XJData
                 }
             }
             //大于0返回true，否则返回false
-            return await _context.SaveChangesAsync() > 0;
+            var addedMaintainData3 = _context.ChangeTracker.Entries<MaintainDataEntity>()
+                .Where(e => e.State == Microsoft.EntityFrameworkCore.EntityState.Added)
+                .Select(e => e.Entity)
+                .ToList();
+
+            var saveSuccess3 = await _context.SaveChangesAsync() > 0;
+
+            if (saveSuccess3 && addedMaintainData3.Any())
+            {
+                // 扫描维护单异常（收集所有新添加的维护单）
+                try
+                {
+                    if (addedMaintainData3.Count == 1)
+                    {
+                        var addedMaintainDataFirst = addedMaintainData3.First();
+                        await _abnormalPoolService.ScanMaintainNewAbnormalAsync(addedMaintainDataFirst);
+
+                        if (dto.IsMaintain != "已安排")
+                        {
+                            string notificationType = "MaintainAdd";
+                            var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                            if (config != null && config.Users != null && config.Users.Any())
+                            {
+                                string xJAreaName = null;
+                                if (!string.IsNullOrWhiteSpace(addedMaintainDataFirst.Area))
+                                {
+                                    var distArea = await _context.DistributionArea
+                                        .FirstOrDefaultAsync(x => !x.IsDeleted && addedMaintainDataFirst.Area.Contains(x.AreaName));
+                                    xJAreaName = distArea?.XJAreaName;
+                                }
+
+                                if (!string.IsNullOrWhiteSpace(xJAreaName))
+                                {
+                                    var userIds = config.Users.Select(u => u.UserId).ToArray();
+                                    var users = await _context.Users
+                                        .Where(u => !u.IsDeleted && userIds.Contains(u.Id))
+                                        .ToListAsync();
+
+                                    var matchedUserIds = users
+                                        .Where(u => !string.IsNullOrWhiteSpace(u.NotificationArea) && u.NotificationArea.Contains(xJAreaName))
+                                        .Select(u => u.Id)
+                                        .ToHashSet();
+
+                                    config.Users = config.Users
+                                        .Where(u => matchedUserIds.Contains(u.UserId))
+                                        .ToList();
+                                }
+                            }
+
+                            if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                            {
+                                await _notificationConfigService.SendNotificationError(config, notificationType);
+                            }
+                            else
+                            {
+                                var message = config.MessageTemplate?
+                                            .Replace("{Bussiness}", addedMaintainDataFirst.Bussiness ?? "")
+                                            .Replace("{Costomerunit}", addedMaintainDataFirst.CostomerName ?? "")
+                                            .Replace("{Area}", addedMaintainDataFirst.Area ?? "");
+                                await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        await _abnormalPoolService.BatchScanMaintainNewAbnormalAsync(addedMaintainData3);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // 记录异常但不影响主流程
+                }
+            }
+
+            return saveSuccess3;
         }
 
         /// <summary>
