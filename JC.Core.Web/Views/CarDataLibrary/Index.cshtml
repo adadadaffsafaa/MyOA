@@ -65,6 +65,7 @@
                 <button id="btnAdd" type="button" class="btn btn-info" onclick="addModel()"><img src="/images/tianjia.png">&nbsp;添加</button>
                 <button id="btnBatchUpload" type="button" class="btn btn-warning" onclick="batchUploadModel()"><img src="/images/tianjia.png">&nbsp;批量上传</button>
                 <button id="btnBatchDownload" type="button" class="btn btn-success" onclick="batchDownload()"><img src="/images/tianjia.png">&nbsp;批量下载</button>
+                <button id="btnPdfToolDownload" type="button" class="btn btn-info" onclick="downloadPdfTool()"><i class="fa fa-download"></i>&nbsp;PDF批量转图片工具下载</button>
             </div>
             <div id="SelectDiv" style="display: none;">
                 <table>
@@ -122,6 +123,12 @@
         <script src="~/js/page/CarDataLibrary/CarDataLibraryIndex.min.js" asp-append-version="true"></script>
     </environment>
     <script type="text/javascript">
+        // PDF批量转图片工具下载
+        function downloadPdfTool() {
+            // 直接访问服务器上的工具文件，触发浏览器下载
+            window.location.href = '@Url.Content("~/UploadFile/pdftransformation/PDFTurnJPG.exe")';
+        }
+
         function openDingpanQuery() {
             parent.layer.open({
                 title: "钉盘资料查询",
