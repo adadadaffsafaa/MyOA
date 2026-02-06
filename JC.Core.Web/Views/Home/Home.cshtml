@@ -300,7 +300,7 @@
             color: #27ae60;
             white-space: nowrap;
         }
-        
+
         @@keyframes spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -557,18 +557,17 @@
 
         var refreshState = {
             loading: false,
-            lastTime: null
+            lastTime: null,
+            timer: null,       // 自动刷新定时器
+            countdownTimer: null // 倒计时显示定时器
         };
+
+        var REFRESH_INTERVAL = 300;
 
         $(document).ready(function () {
             renderCurrentDate();
-        
+            startAutoRefresh(); // 启动自动刷新
             refreshAllData(false);
-        
-            setInterval(function () {
-                refreshAllData(false);
-            }, 300000);
-        
             $(window).resize(alignAllHeights);
         });
 
@@ -584,7 +583,39 @@
         }
 
         function manualRefresh() {
-            refreshAllData(true);
+            refreshAllData(true); // 手动刷新
+            refreshState.lastTime = new Date();
+            startAutoRefresh();   // 重置定时器和倒计时
+        }
+
+        function startAutoRefresh() {
+            // 清除已有定时器
+            if(refreshState.timer) clearTimeout(refreshState.timer);
+            if(refreshState.countdownTimer) clearInterval(refreshState.countdownTimer);
+        
+            // 更新 lastTime
+            if(!refreshState.lastTime) refreshState.lastTime = new Date();
+        
+            // 启动倒计时显示
+            startCountdownDisplay();
+        
+            // 设置自动刷新
+            refreshState.timer = setTimeout(function(){
+                refreshAllData(false); // 自动刷新，不提示
+                startAutoRefresh(); // 重置下一轮计时
+            }, REFRESH_INTERVAL * 1000);
+        }
+
+        function startCountdownDisplay() {
+            var remaining = REFRESH_INTERVAL;
+        
+            updateLastRefreshTime(remaining);
+        
+            refreshState.countdownTimer = setInterval(function(){
+                remaining--;
+                if(remaining < 0) remaining = 0;
+                updateLastRefreshTime(remaining);
+            }, 1000);
         }
 
         function refreshAllData(showTip) {
@@ -610,14 +641,17 @@
             }, 800);
         }
 
-        function updateLastRefreshTime() {
-            if (!refreshState.lastTime) return;
-        
-            var t = refreshState.lastTime;
-            $("#lastRefreshTime").text(
-                String(t.getHours()).padStart(2,'0') + ':' +
-                String(t.getMinutes()).padStart(2,'0')
-            );
+        function updateLastRefreshTime(secondsLeft) {
+            if(typeof secondsLeft === 'number') {
+                // 倒计时显示
+                var min = Math.floor(secondsLeft / 60);
+                var sec = secondsLeft % 60;
+                $("#lastRefreshTime").html(`<span style="color:red">下次刷新：${min}:${sec.toString().padStart(2,'0')}</span>`);
+            } else if(refreshState.lastTime) {
+                // 刷新时间显示
+                var t = refreshState.lastTime;
+                $("#lastRefreshTime").html(`<span style="color:red">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span>`);
+            }
         }
 
         function alignAllHeights(){
