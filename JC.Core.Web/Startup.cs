@@ -880,6 +880,9 @@ namespace JC.Core.Web
             //任务类型角色配置
             services.AddScoped<ITaskTypeRoleConfigService, TaskTypeRoleConfigService>();
 
+            //任务汇总
+            services.AddScoped<ITaskSummaryService, TaskSummaryService>();
+
             //入网证明设备信息
             services.AddScoped<INetworkAccessProveEquipmentMessageService, NetworkAccessProveEquipmentMessageService>();
 

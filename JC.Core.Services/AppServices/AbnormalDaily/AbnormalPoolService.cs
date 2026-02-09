@@ -579,7 +579,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
             string customerLevel = null,
             string customerType = null)
         {
-            // 公共基础条件
+            // 公共基础条件：只判断“是否有资格”
             var baseQuery = rules.Where(r =>
                 r.BizType == bizType
                 && r.DispatchStatus == dispatchStatus
@@ -589,59 +589,45 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
 
             WarningRuleEntity matchedRule = null;
 
-            // 根据业务类型使用不同的匹配字段
             if (bizType == "Maintain")
             {
-                // 维护单：使用客户级别匹配
-                // ① 业务有客户级别 → 先匹配【规则有客户级别】
-                if (!string.IsNullOrWhiteSpace(customerLevel))
-                {
-                    matchedRule = baseQuery
-                        .Where(r => !string.IsNullOrWhiteSpace(r.CustomerLevel)
-                                    && MatchCustomerLevel(r.CustomerLevel, customerLevel))
-                        .OrderByDescending(r => r.Priority)
-                        .ThenBy(r => r.WarningLevel)
-                        .FirstOrDefault();
-                }
-
-                // ② 如果没命中 → 再匹配【规则客户级别为空】
-                if (matchedRule == null)
-                {
-                    matchedRule = baseQuery
-                        .Where(r => string.IsNullOrWhiteSpace(r.CustomerLevel))
-                        .OrderByDescending(r => r.Priority)
-                        .ThenBy(r => r.WarningLevel)
-                        .FirstOrDefault();
-                }
+                matchedRule = baseQuery
+                    .Select(r => new
+                    {
+                        Rule = r,
+                        CustomerMatched =
+                            !string.IsNullOrWhiteSpace(customerLevel)
+                            && !string.IsNullOrWhiteSpace(r.CustomerLevel)
+                            && MatchCustomerLevel(r.CustomerLevel, customerLevel)
+                    })
+                    .OrderByDescending(x => x.Rule.OverdueHours)   // ① 超期越严重越优先
+                    .ThenBy(x => x.Rule.WarningLevel)              // ② 级别越高越优先（1最严重）
+                    .ThenByDescending(x => x.CustomerMatched)      // ③ 精确客户级别优先
+                    .ThenByDescending(x => x.Rule.Priority)        // ④ 人工优先级
+                    .Select(x => x.Rule)
+                    .FirstOrDefault();
             }
             else if (bizType == "Install")
             {
-                // 安装单：使用客户类型匹配
-                // ① 业务有客户类型 → 先匹配【规则有客户类型】
-                if (!string.IsNullOrWhiteSpace(customerType))
-                {
-                    matchedRule = baseQuery
-                        .Where(r => !string.IsNullOrWhiteSpace(r.CustomerType)
-                                    && MatchCustomerType(r.CustomerType, customerType))
-                        .OrderByDescending(r => r.Priority)
-                        .ThenBy(r => r.WarningLevel)
-                        .FirstOrDefault();
-                }
-
-                // ② 如果没命中 → 再匹配【规则客户类型为空】
-                if (matchedRule == null)
-                {
-                    matchedRule = baseQuery
-                        .Where(r => string.IsNullOrWhiteSpace(r.CustomerType))
-                        .OrderByDescending(r => r.Priority)
-                        .ThenBy(r => r.WarningLevel)
-                        .FirstOrDefault();
-                }
+                matchedRule = baseQuery
+                    .Select(r => new
+                    {
+                        Rule = r,
+                        CustomerMatched =
+                            !string.IsNullOrWhiteSpace(customerType)
+                            && !string.IsNullOrWhiteSpace(r.CustomerType)
+                            && MatchCustomerType(r.CustomerType, customerType)
+                    })
+                    .OrderByDescending(x => x.Rule.OverdueHours)   // ① 超期越严重越优先
+                    .ThenBy(x => x.Rule.WarningLevel)              // ② 级别越高越优先
+                    .ThenByDescending(x => x.CustomerMatched)      // ③ 精确客户类型优先
+                    .ThenByDescending(x => x.Rule.Priority)        // ④ 人工优先级
+                    .Select(x => x.Rule)
+                    .FirstOrDefault();
             }
 
             return matchedRule?.WarningLevel;
         }
-
 
         /// <summary>
         /// 匹配客户级别（支持多选值校验）

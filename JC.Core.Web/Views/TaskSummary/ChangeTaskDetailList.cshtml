@@ -1,0 +1,412 @@
+@{
+    ViewBag.Title = "变更任务详情列表";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+<environment names="Development">
+    <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+</environment>
+<environment names="Staging,Production">
+    <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+</environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+
+    .ui-pg-input {
+        text-align: center;
+    }
+
+    /*冻结列头文字居中*/
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    /*冻结列文字内容居中*/
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+
+    #loading {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 15000;
+    }
+
+        #loading img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: -50px;
+            margin-left: -50px;
+        }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info">查询</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right">
+                            客户名称
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="CostomerUnit" name="CostomerUnit" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            客户类型
+                        </td>
+                        <td>
+                            <select id="CostomerType" style="width: 160px" name="CostomerType" class="form-control" placeholder=""></select>
+                            <input id="CostomerTypeName" name="CostomerTypeName" type="hidden" value="">
+                        </td>
+                        <td>
+                            下单时间从
+                        </td>
+                        <td>
+                            <input id="StartCreateDateTime" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center">
+                            至
+                        </td>
+                        <td>
+                            <input id="EndCreateDateTime" type="text" style="width: 160px" class="input form-control" />
+                        </td>
+                        <td align="right">处理状态</td>
+                        <td>
+                            <select style="width: 160px;" id="HandleState" name="HandleState" class="form-control">
+                                <option value="全部">全部</option>
+                                <option value="待处理" selected="selected">待处理</option>
+                                <option value="已处理">已处理</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            车牌号
+                        </td>
+                        <td>
+                            <input id="CarNum" style="width: 160px " name="CarNum" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            车载号
+                        </td>
+                        <td>
+                            <input id="TerminalID" style="width: 160px " name="TerminalID" type="text" class="input form-control" placeholder="" />
+                        </td>
+                        <td align="right">
+                            任务类型
+                        </td>
+                        <td>
+                            <input style="width: 160px;" id="TaskType" name="TaskType" type="text" class="input form-control" value="@ViewBag.TaskType" readonly />
+                            <input id="TaskTypeName" name="TaskTypeName" type="hidden" value="@ViewBag.TaskType">
+                        </td>
+                        <td align="right">
+                            所属人
+                        </td>
+                        <td>
+                            <select id="BelongingBusinessId" style="width: 160px " name="BelongingBusinessId" class="form-control" placeholder=""></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right">
+                            下单人
+                        </td>
+                        <td>
+                            <select id="CreatorId" style="width: 160px " name="CreatorId" class="form-control" placeholder=""></select>
+                        </td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                        <td style="display: none;">
+                            <input id="HandleRight" name="HandleRight" hidden="hidden" value="'@ViewBag.HandleRight'" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+            <div id="loading" style="display:none">
+                <img src="~/img/loading.gif">
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts
+{
+<environment names="Development">
+    <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+    <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+    <script src="~/js/jqgrid-list.js"></script>
+    <script src="~/js/json2.js"></script>
+    <script src="~/js/base.js" asp-append-version="true"></script>
+</environment>
+<environment names="Staging,Production">
+    <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    <script src="~/js/base.min.js" asp-append-version="true"></script>
+</environment>
+<script>
+    var taskType = '@ViewBag.TaskType';
+    var roleId = '@ViewBag.RoleId';
+    var handleRight = $("#HandleRight").val();
+
+    $("#Select").click(function (e) {
+        if ($("#SelectDiv").attr("style") == "display: none;") {
+            $("#table_list").setGridHeight($(window).height() * 0.7 - $("#SelectDiv").height());
+        } else {
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        }
+        $("#SelectDiv").toggle();
+    });
+
+    $('#StartCreateDateTime').datetimepicker({
+        format: 'yyyy-mm-dd',
+        language: 'zh-CN',
+        weekStart: 1,
+        todayBtn: 1,
+        autoclose: 1,
+        todayHighlight: 1,
+        startView: 2,
+        minView: 2,
+        forceParse: 0
+    });
+
+    $('#EndCreateDateTime').datetimepicker({
+        format: 'yyyy-mm-dd',
+        language: 'zh-CN',
+        weekStart: 1,
+        todayBtn: 1,
+        autoclose: 1,
+        todayHighlight: 1,
+        startView: 2,
+        minView: 2,
+        forceParse: 0
+    });
+
+    $('#CostomerType').select2({
+        placeholder: "",
+        allowClear: true,
+        ajax: {
+            url: '/TypeGroup/GetTypes?q=客户类型',
+            dataType: 'json'
+        }
+    });
+
+    $("#CostomerType").on("change", function (e) {
+        var costomerType = $(this).val();
+        if (costomerType != "" && costomerType != null) {
+            $("#CostomerTypeName").val($("#CostomerType").select2("data")[0].text);
+        }
+        else {
+            $("#CostomerTypeName").val("");
+        }
+    });
+
+    $('#BelongingBusinessId').select2({
+        placeholder: "",
+        allowClear: true,
+        ajax: {
+            url: '/TypeGroup/GetTypes_User',
+            dataType: 'json'
+        }
+    });
+
+    $('#CreatorId').select2({
+        placeholder: "",
+        allowClear: true,
+        ajax: {
+            url: '/TypeGroup/GetTypes_User',
+            dataType: 'json'
+        }
+    });
+
+    function handleModel(batchPlaceOrderId, taskType) {
+        var url = "";
+        if (taskType == "退网") {
+            url = "/ExitWebTask/ExitWebTaskDetailsHandle";
+        } else if (taskType == "报停") {
+            url = "/ExitWebTask/TimeOutTaskDetailsHandle";
+        } else if (taskType == "恢复使用") {
+            url = "/ExitWebTask/RecoverUseTaskDetailsHandle";
+        } else if (taskType == "变更车牌") {
+            url = "/ExitWebTask/ChangeCarNumTaskDetailsHandle";
+        } else if (taskType == "变更客户名称") {
+            url = "/ExitWebTask/ChangeCustomerTaskDetailsHandle";
+        } else if (taskType == "个人车转行业车") {
+            url = "/ExitWebTask/PrivateShiftIndustryTaskDetailsHandle";
+        } else if (taskType == "行业车转个人车") {
+            url = "/ExitWebTask/IndustryShiftPrivateTaskDetailsHandle";
+        }
+
+        parent.layer.open({
+            title: "处理" + taskType + "任务单",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: [url + '?batchPlaceOrderId=' + batchPlaceOrderId],
+            area: ['90%', '85%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    }
+
+    function bouncedModel(batchPlaceOrderId, taskType) {
+        $.ajax({
+            type: 'POST',
+            traditional: true,
+            url: '/ExitWebTask/IsVerifyExitWebTask',
+            data: { batchPlaceOrderId: batchPlaceOrderId, taskType: taskType },
+            success: function (data) {
+                if (data.success) {
+                    parent.layer.open({
+                        title: taskType + "退回",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/ExitWebTask/Bounced?batchPlaceOrderId=' + batchPlaceOrderId + "&taskType=" + taskType],
+                        area: ['35%', '50%'],
+                        closeBtn: 1,
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        },
+                    });
+                } else {
+                    parent.layer.alert(data.message);
+                }
+            }
+        });
+    }
+
+    function selectModel(batchPlaceOrderId, taskType) {
+        var url = "";
+        if (taskType == "退网" || taskType == "报停") {
+            url = "/ExitWebTask/Select";
+        } else if (taskType == "恢复使用") {
+            url = "/ExitWebTask/SelectRecoverUse";
+        } else if (taskType == "变更车牌") {
+            url = "/ExitWebTask/SelectChangeCarNum";
+        } else if (taskType == "变更客户名称" || taskType == "个人车转行业车" || taskType == "行业车转个人车") {
+            url = "/ExitWebTask/SelectChangeCustomer";
+        }
+
+        parent.layer.open({
+            title: taskType + "单详情",
+            offset: 'auto',
+            skin: 'demo-class',
+            type: 2,
+            content: [url+'?batchPlaceOrderId=' + batchPlaceOrderId],
+            area: ['90%', '85%'],
+            closeBtn: 1,
+            end: function () {
+                $("#table_list").trigger("reloadGrid");
+            }
+        });
+    }
+
+    function searchData() {
+        var json = {
+            taskType: taskType,
+            roleId: roleId,
+            CarNum: $("#CarNum").val(),
+            TerminalID: $("#TerminalID").val(),
+            CostomerUnit: $("#CostomerUnit").val(),
+            CostomerType: $("#CostomerTypeName").val(),
+            EndCreateDateTime: $("#EndCreateDateTime").val(),
+            StartCreateDateTime: $("#StartCreateDateTime").val(),
+            HandleState: $("#HandleState").val(),
+            BelongingBusinessId: $("#BelongingBusinessId").val(),
+            CreatorId: $("#CreatorId").val(),
+        };
+        XPage.Search(json);
+        document.getElementById("Select").click();
+    }
+
+    $(document).ready(function () {
+        var config = {
+            title: '变更任务详情列表 - ' + taskType,
+            shrinkToFit: false,
+            autowidth: true,
+            autoScroll: false,
+            frozen: true,
+            rownumbers: true,
+            rownumWidth: 60,
+            url: '@Url.Action("GetChangeTaskDetailList")',
+            colNames: ['操作', '任务类型', "客户名称", '客户类型', '所属业务员', '下单人', '下单时间', '车辆数', '处理状态', '批量下单id'],
+            colModel: [
+                { name: 'auditAction', index: 'auditAction', width: 150, frozen: false, sortable: false },
+                { name: 'taskType', index: 'taskType', width: 120 },
+                { name: 'costomerUnit', index: 'costomerUnit', width: 250 },
+                { name: 'costomerType', index: 'costomerType', width: 150 },
+                { name: 'bussiness', index: 'bussiness', width: 70 },
+                { name: 'creator', index: 'creator', width: 70 },
+                {
+                    name: 'createDateTime',
+                    index: 'createDateTime',
+                    width: 100,
+                    formatter: "date",
+                    formatoptions: { srcformat: 'Y-m-d', newformat: 'Y-m-d' }
+                },
+                { name: 'carCount', index: 'carCount', width: 70 },
+                { name: 'handleState', index: 'handleState', width: 100 },
+                { name: 'id', index: 'id', width: 350, hidden: true },
+            ],
+            postData: {
+                roleId: roleId,
+                taskType: taskType
+            },
+            gridComplete: function () {
+                var dataIDs = jQuery("#table_list").jqGrid('getDataIDs');
+                var allRowsInGrid = jQuery('#table_list').jqGrid('getRowData');
+                for (var i = 0; i < dataIDs.length; i++) {
+                    var batchPlaceOrderId = allRowsInGrid[i].id;
+                    var taskType = allRowsInGrid[i].taskType;
+                    var handleState = allRowsInGrid[i].handleState;
+
+                    var auditAction = "";
+                    auditAction += "<div style='text-align: center;'>";
+
+                    auditAction += "<a onclick=\"selectModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#337ab7'>查看</a>";
+
+                    if (handleRight == "'True'" && handleState == "待处理") {
+                        auditAction += "<a onclick=\"handleModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#337ab7;margin-left:25px'>处理</a>";
+                        auditAction += "<a onclick=\"bouncedModel('" + batchPlaceOrderId + "','" + taskType + "')\" style='color:#ed5565;margin-left:25px'>退回</a>";
+                    }
+
+                    auditAction += "</div>";
+
+                    jQuery("#table_list").jqGrid('setRowData', dataIDs[i], { auditAction: auditAction });
+                    jQuery("#table_list").setRowData(dataIDs[i], false, { height: 55 });
+                }
+            },
+        };
+        JucheapGrid.Load(config);
+
+        $("#btnSearch").bind("click", searchData);
+        $("#table_list").setGridHeight($(window).height() * 0.7);
+        //冻结列
+        $("#table_list").jqGrid('setFrozenColumns');
+        $(".frozen-div").css("top", "0px");
+        $(".frozen-bdiv").css("top", "38.5px");
+    });
+</script>
+}

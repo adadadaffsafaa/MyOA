@@ -331,6 +331,100 @@
                 justify-content: space-between;
             }
         }
+
+        /* ===============================
+           任务汇总 · 外包模块
+        =============================== */
+        
+        .task-summary-wrapper {
+            width: 100%;
+        }
+        
+        .task-summary-grid {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            gap: 16px;
+        }
+
+        /* ===============================
+           任务汇总 · 单行紧凑版
+        =============================== */
+        
+        .task-summary-row {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+        
+        .task-summary-row::-webkit-scrollbar {
+            height: 6px;
+        }
+        .task-summary-row::-webkit-scrollbar-thumb {
+            background: #cfd8e3;
+            border-radius: 3px;
+        }
+        
+        .task-role-panel {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .task-role-header {
+            padding: 10px 14px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #1f3c88;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .task-type-list {
+            padding: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .task-type-badge {
+            height: 28px;
+            min-width: 96px;
+            padding: 0 12px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        
+            font-size: 12px;
+            font-weight: 500;
+            background: #f4f6fb;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .2s ease;
+        }
+        
+        .task-type-badge:hover {
+            background: #e9edfa;
+            transform: translateY(-1px);
+        }
+        
+        .task-type-count {
+            font-weight: 700;
+            color: #ff4b5c;
+        }
+        
+        .task-category-routine {
+            color: #1ab394;
+        }
+        
+        .task-category-change {
+            color: #f8ac59;
+        }
     </style>
 }
 
@@ -516,6 +610,30 @@
         </div>
     </div>
 
+    <!-- 常规待处理任务 -->
+    <div class="module-box task-summary-wrapper">
+        <div class="section-title">
+            <i class="fa fa-tasks"></i>
+            常规待处理任务
+        </div>
+    
+        <div id="routineTaskSummaryContainer" class="task-summary-grid">
+            <div style="padding:40px;text-align:center;color:#999;">正在加载...</div>
+        </div>
+    </div>
+
+    <!-- 变更待处理任务 -->
+    <div class="module-box task-summary-wrapper">
+        <div class="section-title">
+            <i class="fa fa-tasks"></i>
+            变更待处理任务
+        </div>
+    
+        <div id="changeTaskSummaryContainer" class="task-summary-grid">
+            <div style="padding:40px;text-align:center;color:#999;">正在加载...</div>
+        </div>
+    </div>
+
     <!-- 安装管理 -->
     <div class="module-box" style="width:100%;" id="InstallModular_Div">
         <div class="section-title"><i class="fa fa-truck"></i> 安装管理</div>
@@ -568,6 +686,7 @@
             renderCurrentDate();
             startAutoRefresh(); // 启动自动刷新
             refreshAllData(false);
+            loadTaskSummary(); // 加载任务汇总
             $(window).resize(alignAllHeights);
         });
 
@@ -627,6 +746,7 @@
             loadStatistics();
             loadInstallData();
             loadNotificationSummary();
+            loadTaskSummary(); // 刷新任务汇总
         
             refreshState.lastTime = new Date();
             updateLastRefreshTime();
@@ -819,6 +939,134 @@
             if(type=="未上平台") url+="?isPlatform=未上平台"; 
             else if(type=="未上货运") url+="?isPlatform=未上货运"; 
             parent.layer.open({title:"平台-"+type,type:2,content:[url],area:['95%','95%'],maxmin:true}); 
+        }
+
+        // 任务汇总相关函数
+        function loadTaskSummary() {
+            $.ajax({
+                url: '/TaskSummary/GetTaskSummaryByRole',
+                type: 'GET',
+                success: function(data) {
+                    if (data && data.length > 0) {
+                        renderTaskSummary(data);
+                    } else {
+                        $("#routineTaskSummaryContainer").html('<div style="text-align: center; padding: 40px; color: #999;">暂无常规任务汇总数据</div>');
+                        $("#changeTaskSummaryContainer").html('<div style="text-align: center; padding: 40px; color: #999;">暂无变更任务汇总数据</div>');
+                    }
+                },
+                error: function() {
+                    $("#routineTaskSummaryContainer").html('<div style="text-align: center; padding: 40px; color: #ff4b5c;">加载失败，请刷新重试</div>');
+                    $("#changeTaskSummaryContainer").html('<div style="text-align: center; padding: 40px; color: #ff4b5c;">加载失败，请刷新重试</div>');
+                }
+            });
+        }
+
+        function renderTaskSummary(data) {
+            var routineHtml = '';
+            var changeHtml = '';
+        
+            data.forEach(function (roleData) {
+                // 分离常规任务和变更任务
+                var routineTasks = [];
+                var changeTasks = [];
+                
+                if (roleData.taskTypeSummaries?.length) {
+                    roleData.taskTypeSummaries.forEach(function (item) {
+                        if (item.taskCategory === 'RoutineTask') {
+                            routineTasks.push(item);
+                        } else if (item.taskCategory === 'ChangeTask') {
+                            changeTasks.push(item);
+                        }
+                    });
+                }
+        
+                // 渲染常规任务板块
+                if (routineTasks.length > 0) {
+                    routineHtml += `<div class="task-role-panel">
+                            <div class="task-role-header">
+                                ${roleData.roleName || '未命名角色'}
+                            </div>
+                            <div class="task-type-list">`;
+        
+                    routineTasks.forEach(function (item) {
+                        // 转义单引号，避免在 onclick 中出错
+                        var escapedTaskType = item.taskType.replace(/'/g, "\\'");
+                        routineHtml += `
+                            <div class="task-type-badge task-category-routine"
+                                 onclick="goToTaskDetailList(
+                                     '${roleData.roleId}',
+                                     '${item.taskCategory}',
+                                     '${escapedTaskType}'
+                                 )">
+                                <span>${item.taskType}</span>
+                                <span class="task-type-count">${item.pendingCount}</span>
+                            </div>`;
+                    });
+        
+                    routineHtml += '</div></div>';
+                }
+        
+                // 渲染变更任务板块
+                if (changeTasks.length > 0) {
+                    changeHtml += `<div class="task-role-panel">
+                            <div class="task-role-header">
+                                ${roleData.roleName || '未命名角色'}
+                            </div>
+                            <div class="task-type-list">`;
+        
+                    changeTasks.forEach(function (item) {
+                        // 转义单引号，避免在 onclick 中出错
+                        var escapedTaskType = item.taskType.replace(/'/g, "\\'");
+                        changeHtml += `
+                            <div class="task-type-badge task-category-routine"
+                                 onclick="goToTaskDetailList(
+                                     '${roleData.roleId}',
+                                     '${item.taskCategory}',
+                                     '${escapedTaskType}'
+                                 )">
+                                <span>${item.taskType}</span>
+                                <span class="task-type-count">${item.pendingCount}</span>
+                            </div>`;
+                    });
+        
+                    changeHtml += '</div></div>';
+                }
+            });
+        
+            // 如果没有任何数据，显示提示
+            if (routineHtml === '') {
+                routineHtml = '<div style="text-align: center; padding: 40px; color: #999;">暂无常规待处理任务</div>';
+            }
+            if (changeHtml === '') {
+                changeHtml = '<div style="text-align: center; padding: 40px; color: #999;">暂无变更待处理任务</div>';
+            }
+        
+            $("#routineTaskSummaryContainer").html(routineHtml);
+            $("#changeTaskSummaryContainer").html(changeHtml);
+        }
+
+        function goToTaskDetailList(roleId, taskCategory, taskType) {
+            if (taskCategory === 'RoutineTask') {
+                var url = '/TaskSummary/RoutineTaskDetailList?roleId=' + encodeURIComponent(roleId) + 
+                          '&taskType=' + encodeURIComponent(taskType);
+                parent.layer.open({
+                    title: '常规任务详情列表',
+                    type: 2,
+                    content: [url],
+                    area: ['95%', '95%'],
+                    maxmin: true
+                });
+            } else {
+                var url = '/TaskSummary/ChangeTaskDetailList?roleId=' + encodeURIComponent(roleId) + 
+                          '&taskType=' + encodeURIComponent(taskType);
+                parent.layer.open({
+                    title: '变更任务详情列表',
+                    type: 2,
+                    content: [url],
+                    area: ['95%', '95%'],
+                    maxmin: true
+                });
+            }
         }
     </script>
 }

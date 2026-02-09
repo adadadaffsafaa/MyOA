@@ -149,21 +149,32 @@
                 <div class="form-group">
                     <label class="col-sm-3 control-label">超期时间阈值：</label>
                     <div class="col-sm-8">
-                        <div class="row">
-                            <div class="col-sm-4">
-                                <input type="number" id="OverdueDays" name="OverdueDays" class="form-control" placeholder="天数" min="0" value="0" />
-                                <small class="help-block text-center">天</small>
+                        <div class="overdue-time-row">
+                            <div class="overdue-time-item">
+                                <input type="number" id="OverdueDays" name="OverdueDays"
+                                       class="form-control"
+                                       placeholder="0" min="0" value="0" />
+                                <span class="overdue-time-unit">天</span>
                             </div>
-                            <div class="col-sm-4">
-                                <input type="number" id="OverdueHours" name="OverdueHours" class="form-control" placeholder="小时" min="0" max="23" value="0" />
-                                <small class="help-block text-center">小时</small>
+                
+                            <div class="overdue-time-item">
+                                <input type="number" id="OverdueHours" name="OverdueHours"
+                                       class="form-control"
+                                       placeholder="0" min="0" max="23" value="0" />
+                                <span class="overdue-time-unit">小时</span>
                             </div>
-                            <div class="col-sm-4">
-                                <input type="number" id="OverdueMinutes" name="OverdueMinutes" class="form-control" placeholder="分钟" min="0" max="59" value="0" />
-                                <small class="help-block text-center">分钟</small>
+                
+                            <div class="overdue-time-item">
+                                <input type="number" id="OverdueMinutes" name="OverdueMinutes"
+                                       class="form-control"
+                                       placeholder="0" min="0" max="59" value="0" />
+                                <span class="overdue-time-unit">分钟</span>
                             </div>
                         </div>
-                        <small class="help-block">精确到分钟，优先级高于旧规则（仅天数）。例如：1天2小时30分钟 = 26.5小时。设置为0表示刚添加的单立即进入异常池。</small>
+                
+                        <small class="help-block">
+                            精确到分钟，例如：1天2小时30分钟 = 26.5小时。设置为0表示刚添加的单立即进入异常池。
+                        </small>
                     </div>
                 </div>
                

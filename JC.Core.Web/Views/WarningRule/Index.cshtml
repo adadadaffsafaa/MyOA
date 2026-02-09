@@ -184,7 +184,7 @@
             var config = {
                 title: '预警规则列表',
                 url: '@Url.Action("GetListWithPager")',
-                colNames: ['主键', '业务类型', '派单状态', '客户级别', '超期时间', '预警级别', '优先级', '是否启用', '创建时间', '更新时间'],
+                colNames: ['主键', '业务类型', '派单状态', '客户级别', '客户类型', '超期时间', '预警级别', '优先级', '是否启用', '创建时间', '更新时间'],
                 colModel: [
                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                    { 
@@ -204,6 +204,12 @@
                    },
                    { 
                        name: 'customerLevel', index: 'customerLevel', width: 120,
+                       formatter: function (value) {
+                           return value || '<span class="text-muted">全部</span>';
+                       }
+                   },
+                   { 
+                       name: 'customerType', index: 'customerType', width: 120,
                        formatter: function (value) {
                            return value || '<span class="text-muted">全部</span>';
                        }

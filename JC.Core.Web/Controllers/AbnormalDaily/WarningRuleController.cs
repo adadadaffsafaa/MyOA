@@ -69,6 +69,7 @@ namespace JC.Core.Web.Controllers.AbnormalDaily
                 BizType = dto.BizType,
                 DispatchStatus = dto.DispatchStatus,
                 CustomerLevel = dto.CustomerLevel,
+                CustomerType = dto.CustomerType,
                 OverdueHours = dto.OverdueHours,
                 WarningLevel = dto.WarningLevel,
                 Priority = dto.Priority,

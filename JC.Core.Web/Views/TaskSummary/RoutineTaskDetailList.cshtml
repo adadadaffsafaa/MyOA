@@ -1,0 +1,290 @@
+@{
+    ViewBag.Title = "常规任务详情列表";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+}
+<style type="text/css">
+    .ui-jqgrid-bdiv {
+        overflow-x: auto !important;
+    }
+    .ui-jqgrid-hbox th {
+        text-align: center;
+    }
+    .ui-pg-input {
+        text-align: center;
+    }
+    .table > thead:first-child > tr:first-child > th {
+        text-align: center;
+    }
+    .ui-jqgrid tr.jqgrow {
+        text-align: center;
+    }
+</style>
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="tool-div">
+                <button id="Select" type="button" class="btn btn-info"><img src="~/images/icon_cakan.png">查询</button>
+                <button id="btnProcess" type="button" class="btn btn-info" onclick="processTask()"><i class="fa fa-check"></i>&nbsp;处理</button>
+                <button class="btn btn-info" type="button" onClick="document.location.reload();"><img src="~/images/icon_sx.png">刷新</button>
+            </div>
+            <div id="SelectDiv" style="display: none;">
+                <table>
+                    <tr>
+                        <td align="right"> 客户单位：</td>
+                        <td><input style="width:150px;" id="costomerunit" name="costomerunit" type="text" class="input form-control" placeholder="" /></td>
+                        <td align="right"> 客户姓名：</td>
+                        <td><input style="width:150px;" id="costomerName" name="costomerName" type="text" class="input form-control" placeholder="" /></td>
+                        <td align="right"> 客户类型：</td>
+                        <td>
+                            <select id="costomerType" style="width:150px" name="costomerType" class="form-control" placeholder=""></select>
+                        </td>
+                        <td align="right"> 客服处理状态：</td>
+                        <td>
+                            <select style="width:150px" id="customerHandleState" name="customerHandleState" class="form-control">
+                                <option value="" selected="selected">全部</option>
+                                <option value="未处理">未处理</option>
+                                <option value="跟进">跟进</option>
+                                <option value="流转">流转</option>
+                                <option value="已处理">已处理</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="right"> 下单人：</td>
+                        <td><input style="width:150px;" id="creator" name="creator" type="text" class="input form-control" placeholder="" /></td>
+                        <td>下单时间</td>
+                        <td>
+                            <input id="ordertimeStart" type="text" style="width:150px" class="input form-control" />
+                        </td>
+                        <td style="text-align:center"> 至</td>
+                        <td><input id="ordertimeEnd" type="text" style="width:150px" class="input form-control" /></td>
+                        <td align="right"> 任务描述：</td>
+                        <td><input style="width:150px;" id="taskDescribe" name="taskDescribe" type="text" class="input form-control" placeholder="任务描述" /></td>
+                        <td>
+                            <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜 索</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="mb15"></div>
+            <input id="Department" name="Department" hidden="hidden" value="@ViewBag.Department" />
+            <input id="ProcessRight" name="ProcessRight" hidden="hidden" value="'@ViewBag.Process'" />
+            <input id="SelectRight" name="SelectRight" hidden="hidden" value="'@ViewBag.SelectRight'" />
+            <input id="EditRight" name="EditRight" hidden="hidden" value="'@ViewBag.EditRight'" />
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        var taskType = '@ViewBag.TaskType';
+        var roleId = '@ViewBag.RoleId';
+
+        //搜索栏隐藏/显示事件
+        $(function () {
+            $("#Select").click(function (e) {
+                if ($("#SelectDiv").attr("style") == "display: none;") {
+                    $("#table_list").setGridHeight($(window).height() * 0.72 - $("#SelectDiv").height());//高度控制
+                } else {
+                    $("#table_list").setGridHeight($(window).height() * 0.74);//高度控制
+                }
+                $("#SelectDiv").toggle();
+            });
+        });
+
+        //客户类型
+        $('#costomerType').select2({
+            placeholder: "",
+            allowClear: true,
+            ajax: {
+                url: '@Url.Action("GetTypes", "TypeGroup",new { q = "客户类型" })',
+                dataType: 'json'
+            }
+        });
+
+        //下单日期
+        $('#ordertimeStart').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        //下单日期-截止
+        $('#ordertimeEnd').datetimepicker({
+            format: 'yyyy-mm-dd',
+            language: 'zh-CN',
+            weekStart: 1,
+            todayBtn: 1,
+            autoclose: 1,
+            todayHighlight: 1,
+            startView: 2,
+            minView: 2,
+            forceParse: 0
+        });
+
+        function searchData() { //搜索
+            var json = {
+                taskType: taskType,
+                roleId: roleId,
+                costomerunit: $("#costomerunit").val(),
+                costomerName: $("#costomerName").val(),
+                costomerType: $("#costomerType").val(),
+                bussiness: $("#bussiness").val(),
+                creator: $("#creator").val(),
+                customerHandleState: $("#customerHandleState").val(),
+                ordertimeStart: $("#ordertimeStart").val(),
+                ordertimeEnd: $("#ordertimeEnd").val(),
+                taskDescribe: $("#taskDescribe").val(),
+            };
+            XPage.Search(json);
+        }
+
+        //处理
+        function processModel(ID) {
+            if (ID != null) {
+                var rowData = $("#table_list").jqGrid('getRowData', ID);
+                var customerHandleState = rowData["customerHandleState"];
+                var department = $("#Department").val();
+                if (customerHandleState == "已处理") {
+                    layer.msg("已处理,不能再处理!");
+                } else {
+                    parent.layer.open({
+                        title: "处理",
+                        offset: 'auto',
+                        skin: 'demo-class',
+                        type: 2,
+                        content: ['/RoutineTask/Process?id=' + ID],
+                        area: ['90%', '95%'],
+                        end: function () {
+                            $("#table_list").trigger("reloadGrid");
+                        }
+                    });
+                }
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        //查看
+        function selectModel(ID) {
+            if (ID != null) {
+                parent.layer.open({
+                    title: "查看常规单",
+                    offset: 'auto',
+                    skin: 'demo-class',
+                    type: 2,
+                    content: ['/RoutineTask/Select?id=' + ID],
+                    area: ['95%', '95%'],
+                    end: function () {
+                        $("#table_list").trigger("reloadGrid");
+                    }
+                });
+            } else {
+                alert("请选择查看的数据！");
+            }
+        }
+
+        function processTask() {
+            var row = JucheapGrid.GetData();
+            if (row != null) {
+                processModel(row.id);
+            } else {
+                layer.alert("请选择要处理的任务");
+            }
+        }
+
+        var processRight = $("#ProcessRight").val();
+        if (processRight == "'False'") {
+            $("#btnProcess").hide();
+        } else {
+            $("#btnProcess").show();
+        }
+
+        $(document).ready(function() {
+            var config = {
+                title: '常规任务详情列表 - ' + taskType,
+                url: '@Url.Action("GetRoutineTaskDetailList")',
+                colNames: ['主键', '查看', '处理', '任务类型', '客服处理状态', '客户单位', '客户姓名', '客户类型', '业务负责人', '任务描述', '下单时间', '下单人'],
+                colModel: [
+                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                    { name: 'Select', index: 'Select', width: 50, sortable: false, frozen: true },
+                    { name: 'Process', index: 'Process', width: 50, sortable: false, frozen: true },
+                    { name: 'taskType', index: 'taskType', width: 80 },
+                    { name: 'customerHandleState', index: 'customerHandleState', width: 80 },
+                    { name: 'costomerUnit', index: 'costomerUnit', width: 100 },
+                    { name: 'costomerName', index: 'costomerName', width: 100 },
+                    { name: 'costomerType', index: 'costomerType', width: 100 },
+                    { name: 'bussiness', index: 'bussiness', width: 100 },
+                    { name: 'taskDescribe', index: 'taskDescribe', width: 160 },
+                    { name: 'createDateTime', index: 'createDateTime', width: 160, formatter: 'date', formatoptions: { srcformat: 'Y-m-d H:i:s', newformat: 'Y-m-d H:i:s' } },
+                    { name: 'creator', index: 'creator', width: 100 },
+                ],
+                postData: {
+                    roleId: roleId,
+                    taskType: taskType
+                },
+                gridComplete: function () {
+                    var ids = jQuery("#table_list").jqGrid('getDataIDs');
+                    for (var i = 0; i < ids.length; i++) {
+                        var id = ids[i];
+                        var select = "";
+                        var process = "";
+
+                        var selectRight = $("#SelectRight").val();
+                        if (selectRight == "'True'") {
+                            select = "<div class=\"btnPrice\" onclick=\"selectModel('" + id + "')\"></div>";
+                        }
+
+                        var processRight = $("#ProcessRight").val();
+                        if (processRight == "'True'") {
+                            var rowData = $("#table_list").jqGrid("getRowData", id);
+                            var customerHandleState = rowData["customerHandleState"];
+                            var department = $("#Department").val();
+                            
+                            if (customerHandleState != "已处理") {
+                                process = "<div class=\"btnexit\" onclick=\"processModel('" + id + "')\"></div>";
+                            }
+                        }
+
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Select: select });
+                        jQuery("#table_list").jqGrid('setRowData', ids[i], { Process: process });
+                        jQuery("#table_list").setRowData(ids[i], false, { height: 55 });
+                    }
+                },
+            };
+            JucheapGrid.Load(config);
+            $("#btnSearch").bind("click", searchData);
+            $("#table_list").setGridHeight($(window).height() * 0.7);
+        });
+    </script>
+}
