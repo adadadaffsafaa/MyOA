@@ -470,7 +470,7 @@
                autoScroll: false,
                frozen: true,
                url: '@Url.Action("GetInstallListWithPager")',
-               colNames: ['主键', '业务id', '操作', '预警级别', '超期时间', '客户名称', '备货情况', '状态', '派单状态', '说明状态', '预计安装数量', '已安装数量', '未安装数量', '下单时间', '业务员', '区域', '协调', '最后跟进情况'],
+               colNames: ['主键', '业务id', '操作', '预警级别', '超期时间', '客户名称', '客户类型', '备货情况', '状态', '派单状态', '说明状态', '预计安装数量', '已安装数量', '未安装数量', '下单时间', '业务员', '区域', '协调', '最后跟进情况'],
                colModel: [
                    { name: 'id', index: 'id', width: 60, key: true, hidden: true },
                    { name: 'bizId', index: 'bizId', width: 60,hidden: true },
@@ -478,6 +478,7 @@
                    { name: 'warningLevelText', width: 80 },
                    { name: 'overdueTimeText', width: 120 },
                    { name: 'costomerName', index: 'costomerName', width: 150,  },
+                   { name: 'costomerType', index: 'costomerType', width: 120 },
                    { name: 'isStock', index: 'isStock', width: 80, },
                    { name: 'currentStatus', index: 'currentStatus', width: 120 },
                    { name: 'dispatchStatusText', width: 80 },

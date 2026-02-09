@@ -901,10 +901,16 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 };
 
             if (!string.IsNullOrWhiteSpace(filters.CostomerType))
-                query = query.Where(a => a.CostomerType == filters.CostomerType);
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.CostomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
+            }
 
             if (!string.IsNullOrWhiteSpace(filters.CostomerLevel))
-                query = query.Where(a => a.CostomerLevel == filters.CostomerLevel);
+            {
+                var type_costomerLevel = await _context.CostomerType.FirstOrDefaultAsync(m => m.Id == filters.CostomerLevel);
+                query = query.Where(x => x.CostomerLevel.Contains(type_costomerLevel.CostomerType));
+            }
 
             if (!string.IsNullOrWhiteSpace(filters.CostomerName))
                 query = query.Where(a => a.CostomerName.Contains(filters.CostomerName));
@@ -913,7 +919,10 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 query = query.Where(a => a.CarNum.Contains(filters.CarNum));
 
             if (!string.IsNullOrWhiteSpace(filters.AbnormalType))
-                query = query.Where(a => a.AbnormalType == filters.AbnormalType);
+            {
+                var type_AbnormalType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.AbnormalType);
+                query = query.Where(x => x.AbnormalType.Contains(type_AbnormalType.TypeName));
+            }
 
             if (filters.RecorderTimeStart != null && filters.RecorderTimeStart == null)
                 query = query.Where(a=> a.CreateTime >= filters.RecorderTimeStart);
@@ -1003,7 +1012,10 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 };
 
             if (!string.IsNullOrWhiteSpace(filters.CostomerType))
-                query = query.Where(a => a.CostomerType == filters.CostomerType);
+            {
+                var type_costomerType = await _context.Type.FirstOrDefaultAsync(m => m.Id == filters.CostomerType);
+                query = query.Where(x => x.CostomerType.Contains(type_costomerType.TypeName));
+            }
 
             if (!string.IsNullOrWhiteSpace(filters.CostomerName))
                 query = query.Where(a => a.CostomerName.Contains(filters.CostomerName));
