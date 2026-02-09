@@ -99,8 +99,8 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 var bizId = install.Id;
                 var dispatchStatus = GetDispatchStatusForInstall(install);
                 var overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
-                var customerLevel = install.installLevel;
-                var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, customerLevel);
+                var customerType = install.CostomerType;
+                var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, null, customerType);
                 var currentStatus = cKSIMInfoCount >= install.PlanInstalledQuantity ? "未结单" : "未安装完";
                 abnormalDict.TryGetValue(bizId, out var abnormal);
 
@@ -431,8 +431,8 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 var dispatchStatus = GetDispatchStatusForInstall(install);
                 var cKSIMCount = cKSIMInfos.Count(x => x.InstallID == install.Id);
                 var overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
-                var customerLevel = install.installLevel;
-                var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, customerLevel);
+                var customerType = install.CostomerType;
+                var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, null, customerType);
                 var currentStatus = cKSIMCount >= install.PlanInstalledQuantity ? "未结单" : "未安装完";
 
                 if (warningLevel != null)
@@ -502,8 +502,8 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
 
             var dispatchStatus = GetDispatchStatusForInstall(install);
             var overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
-            var customerLevel = install.installLevel;
-            var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, customerLevel);
+            var customerType = install.CostomerType;
+            var warningLevel = MatchWarningLevel(rules, "Install", dispatchStatus, overdueHours, null, customerType);
             var currentStatus = cKSIMCount >= install.PlanInstalledQuantity ? "未结单" : "未安装完";
 
             if (warningLevel != null)
@@ -569,14 +569,15 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         }
 
         /// <summary>
-        /// 匹配预警级别（支持客户级别多选匹配，支持精确到时分）
+        /// 匹配预警级别（维护单根据客户级别，安装单根据客户类型）
         /// </summary>
         private int? MatchWarningLevel(
             List<WarningRuleEntity> rules,
             string bizType,
             string dispatchStatus,
             double overdueHours,
-            string customerLevel = null)
+            string customerLevel = null,
+            string customerType = null)
         {
             // 公共基础条件
             var baseQuery = rules.Where(r =>
@@ -588,25 +589,54 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
 
             WarningRuleEntity matchedRule = null;
 
-            // ① 业务有客户级别 → 先匹配【规则有客户级别】
-            if (!string.IsNullOrWhiteSpace(customerLevel))
+            // 根据业务类型使用不同的匹配字段
+            if (bizType == "Maintain")
             {
-                matchedRule = baseQuery
-                    .Where(r => !string.IsNullOrWhiteSpace(r.CustomerLevel)
-                                && MatchCustomerLevel(r.CustomerLevel, customerLevel))
-                    .OrderByDescending(r => r.Priority)
-                    .ThenBy(r => r.WarningLevel)
-                    .FirstOrDefault();
-            }
+                // 维护单：使用客户级别匹配
+                // ① 业务有客户级别 → 先匹配【规则有客户级别】
+                if (!string.IsNullOrWhiteSpace(customerLevel))
+                {
+                    matchedRule = baseQuery
+                        .Where(r => !string.IsNullOrWhiteSpace(r.CustomerLevel)
+                                    && MatchCustomerLevel(r.CustomerLevel, customerLevel))
+                        .OrderByDescending(r => r.Priority)
+                        .ThenBy(r => r.WarningLevel)
+                        .FirstOrDefault();
+                }
 
-            // ② 如果没命中 → 再匹配【规则客户级别为空】
-            if (matchedRule == null)
+                // ② 如果没命中 → 再匹配【规则客户级别为空】
+                if (matchedRule == null)
+                {
+                    matchedRule = baseQuery
+                        .Where(r => string.IsNullOrWhiteSpace(r.CustomerLevel))
+                        .OrderByDescending(r => r.Priority)
+                        .ThenBy(r => r.WarningLevel)
+                        .FirstOrDefault();
+                }
+            }
+            else if (bizType == "Install")
             {
-                matchedRule = baseQuery
-                    .Where(r => string.IsNullOrWhiteSpace(r.CustomerLevel))
-                    .OrderByDescending(r => r.Priority)
-                    .ThenBy(r => r.WarningLevel)
-                    .FirstOrDefault();
+                // 安装单：使用客户类型匹配
+                // ① 业务有客户类型 → 先匹配【规则有客户类型】
+                if (!string.IsNullOrWhiteSpace(customerType))
+                {
+                    matchedRule = baseQuery
+                        .Where(r => !string.IsNullOrWhiteSpace(r.CustomerType)
+                                    && MatchCustomerType(r.CustomerType, customerType))
+                        .OrderByDescending(r => r.Priority)
+                        .ThenBy(r => r.WarningLevel)
+                        .FirstOrDefault();
+                }
+
+                // ② 如果没命中 → 再匹配【规则客户类型为空】
+                if (matchedRule == null)
+                {
+                    matchedRule = baseQuery
+                        .Where(r => string.IsNullOrWhiteSpace(r.CustomerType))
+                        .OrderByDescending(r => r.Priority)
+                        .ThenBy(r => r.WarningLevel)
+                        .FirstOrDefault();
+                }
             }
 
             return matchedRule?.WarningLevel;
@@ -636,6 +666,31 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
 
             // 判断业务客户级别是否在规则的多个值中
             return ruleLevels.Any(rt => rt.Equals(businessLevel, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// 匹配客户类型（支持多选值校验）
+        /// </summary>
+        private bool MatchCustomerType(string ruleCustomerType, string businessCustomerType)
+        {
+            // 规则为空，匹配所有客户类型
+            if (string.IsNullOrWhiteSpace(ruleCustomerType))
+                return true;
+
+            // 业务客户类型为空，不匹配（规则有值但业务没有）
+            if (string.IsNullOrWhiteSpace(businessCustomerType))
+                return false;
+
+            // 规则中的多个客户类型（逗号分隔）
+            var ruleTypes = ruleCustomerType.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(t => t.Trim())
+                .ToList();
+
+            // 业务客户类型（单个值）
+            var businessType = businessCustomerType.Trim();
+
+            // 判断业务客户类型是否在规则的多个值中
+            return ruleTypes.Any(rt => rt.Equals(businessType, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>
@@ -675,15 +730,16 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     .ThenBy(r => r.WarningLevel)
                     .ToListAsync();
 
-                // 获取业务数据以获取客户级别
+                // 获取业务数据以获取客户级别或客户类型
                 string customerLevel = null;
+                string customerType = null;
                 double overdueHours = 0;
                 if (bizType == "Install")
                 {
                     var install = await _context.Install.FirstOrDefaultAsync(i => i.Id == bizId);
                     if (install != null)
                     {
-                        customerLevel = install.installLevel;
+                        customerType = install.CostomerType;
                         overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
                     }
                 }
@@ -699,7 +755,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 
                 abnormal.DispatchStatus = "Assigned";
                 abnormal.CurrentStatus = "Assigned";
-                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Assigned", overdueHours, customerLevel);
+                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Assigned", overdueHours, customerLevel, customerType);
                 abnormal.LastScanTime = now;
                 abnormal.UpdatedTime = now;
 
@@ -765,15 +821,16 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     .ThenBy(r => r.WarningLevel)
                     .ToListAsync();
 
-                // 获取业务数据以获取客户级别
+                // 获取业务数据以获取客户级别或客户类型
                 string customerLevel = null;
+                string customerType = null;
                 double overdueHours = 0;
                 if (bizType == "Install")
                 {
                     var install = await _context.Install.FirstOrDefaultAsync(i => i.Id == bizId);
                     if (install != null)
                     {
-                        customerLevel = install.installLevel;
+                        customerType = install.CostomerType;
                         overdueHours = CalculateOverdueHours(install.CreateDateTime, now);
                     }
                 }
@@ -788,7 +845,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 }
                 
                 abnormal.DispatchStatus = "Unassigned";
-                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Unassigned", overdueHours, customerLevel);
+                abnormal.WarningLevel = MatchWarningLevel(rules, bizType, "Unassigned", overdueHours, customerLevel, customerType);
                 abnormal.LastScanTime = now;
                 abnormal.UpdatedTime = now;
 

@@ -85,7 +85,7 @@
                         <span class="field-validation-valid" data-valmsg-for="DispatchStatus" data-valmsg-replace="true"></span>
                     </div>
                 </div>
-                <div class="form-group">
+                <div class="form-group" id="customerLevelGroup" style="display:none;">
                     <label class="col-sm-3 control-label">客户级别：</label>
                     <div class="col-sm-8">
                         <div class="input-group">
@@ -97,14 +97,38 @@
                                 <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
                             </div>
                         </div>
-                        <div id="selectedCustomerTypesList" style="margin-top: 10px;">
+                        <div id="selectedCustomerLevelsList" style="margin-top: 10px;">
                             <label style="font-weight:bold;">
                                 <i class="fa fa-check-circle"></i>
                                 已选择的客户级别
+                                <span id="selectedCustomerLevelsCount" style="margin-left:10px;color:#5cb85c;">(0个)</span>
+                            </label>
+                            <div id="customerLevelsContainer" style="min-height:40px;padding:10px;border:2px solid #ddd;border-radius:4px;background:#f9f9f9;margin-top:8px;">
+                                <div style="color:#999;text-align:center;">暂无选择的客户级别（不选表示所有）</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" id="customerTypeGroup" style="display:none;">
+                    <label class="col-sm-3 control-label">客户类型：</label>
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <input id="CustomerType" name="CustomerType" class="form-control" placeholder="请搜索并选择客户类型" />
+                            <div class="input-group-btn">
+                                <button type="button" class="btn btn-white dropdown-toggle" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu"></ul>
+                            </div>
+                        </div>
+                        <div id="selectedCustomerTypesList" style="margin-top: 10px;">
+                            <label style="font-weight:bold;">
+                                <i class="fa fa-check-circle"></i>
+                                已选择的客户类型
                                 <span id="selectedCustomerTypesCount" style="margin-left:10px;color:#5cb85c;">(0个)</span>
                             </label>
                             <div id="customerTypesContainer" style="min-height:40px;padding:10px;border:2px solid #ddd;border-radius:4px;background:#f9f9f9;margin-top:8px;">
-                                <div style="color:#999;text-align:center;">暂无选择的客户级别（不选表示所有）</div>
+                                <div style="color:#999;text-align:center;">暂无选择的客户类型（不选表示所有）</div>
                             </div>
                         </div>
                     </div>
@@ -190,16 +214,22 @@
     <script>
         // 全局变量和函数（供onclick调用）
         var customerLevelValues = [];
+        var customerTypeValues = [];
         
         function removeCustomerLevel(levelName) {
             customerLevelValues = customerLevelValues.filter(function (v) { return v !== levelName; });
             updateCustomerLevelsDisplay();
         }
         
+        function removeCustomerType(typeName) {
+            customerTypeValues = customerTypeValues.filter(function (v) { return v !== typeName; });
+            updateCustomerTypesDisplay();
+        }
+        
         function updateCustomerLevelsDisplay() {
             updateCustomerLevelValue();
             var count = customerLevelValues.length;
-            $("#selectedCustomerTypesCount").text("(" + count + "个)");
+            $("#selectedCustomerLevelsCount").text("(" + count + "个)");
             var html = '';
             if (count === 0) {
                 html = '<div style="color:#999;text-align:center;">暂无选择的客户级别（不选表示所有）</div>';
@@ -208,6 +238,24 @@
                     html += '<div style="display:inline-block;margin:5px;padding:8px 12px;background:#fff;border:1px solid #ddd;border-radius:4px;">';
                     html += '<span style="margin-right:8px;">' + levelName + '</span>';
                     html += '<a href="javascript:void(0)" onclick="removeCustomerLevel(\'' + levelName.replace(/'/g, "\\'") + '\')" style="color:#d9534f;margin-left:5px;"><i class="fa fa-times"></i></a>';
+                    html += '</div>';
+                });
+            }
+            $("#customerLevelsContainer").html(html);
+        }
+        
+        function updateCustomerTypesDisplay() {
+            updateCustomerTypeValue();
+            var count = customerTypeValues.length;
+            $("#selectedCustomerTypesCount").text("(" + count + "个)");
+            var html = '';
+            if (count === 0) {
+                html = '<div style="color:#999;text-align:center;">暂无选择的客户类型（不选表示所有）</div>';
+            } else {
+                customerTypeValues.forEach(function (typeName) {
+                    html += '<div style="display:inline-block;margin:5px;padding:8px 12px;background:#fff;border:1px solid #ddd;border-radius:4px;">';
+                    html += '<span style="margin-right:8px;">' + typeName + '</span>';
+                    html += '<a href="javascript:void(0)" onclick="removeCustomerType(\'' + typeName.replace(/'/g, "\\'") + '\')" style="color:#d9534f;margin-left:5px;"><i class="fa fa-times"></i></a>';
                     html += '</div>';
                 });
             }
@@ -220,8 +268,33 @@
             $input.val(actualValue);
         }
         
+        function updateCustomerTypeValue() {
+            var $input = $("#CustomerType");
+            var actualValue = customerTypeValues.join(",");
+            $input.val(actualValue);
+        }
+        
+        function toggleCustomerField() {
+            var bizType = $("#BizType").val();
+            if (bizType === "Maintain") {
+                $("#customerLevelGroup").show();
+                $("#customerTypeGroup").hide();
+            } else if (bizType === "Install") {
+                $("#customerLevelGroup").hide();
+                $("#customerTypeGroup").show();
+            } else {
+                $("#customerLevelGroup").hide();
+                $("#customerTypeGroup").hide();
+            }
+        }
+        
         $(function () {
             $('#loading').hide();
+            
+            // 业务类型变化时切换显示字段
+            $("#BizType").on('change', function() {
+                toggleCustomerField();
+            });
             
             // 客户级别多选
             $("#CustomerLevel").bsSuggest({
@@ -249,6 +322,38 @@
             });
             
             $("#CustomerLevel").on('focus', function() {
+                var currentValue = $(this).val();
+                if (currentValue && currentValue.indexOf(',') !== -1) {
+                    $(this).val("");
+                }
+            });
+            
+            // 客户类型多选
+            $("#CustomerType").bsSuggest({
+                allowNoKeyword: true,
+                multiWord: false,
+                showHeader: true,
+                effectiveFieldsAlias: { typeName: "客户类型" },
+                effectiveFields: ["typeName"],
+                getDataMethod: "url",
+                url: '/Type/GetTypeListWithTypeCode?typeGroupCode=UserType&typeGroupName=',
+                idField: "typeCode",
+                keyField: "typeName"
+            }).on('onSetSelectValue', function (e, data) {
+                var selectedValue = data.key;
+                if (customerTypeValues.indexOf(selectedValue) === -1) {
+                    customerTypeValues.push(selectedValue);
+                    updateCustomerTypesDisplay();
+                } else {
+                    layer.msg("该客户类型已添加");
+                }
+                setTimeout(function() {
+                    $("#CustomerType").val("");
+                    $("#CustomerType").trigger('input');
+                }, 50);
+            });
+            
+            $("#CustomerType").on('focus', function() {
                 var currentValue = $(this).val();
                 if (currentValue && currentValue.indexOf(',') !== -1) {
                     $(this).val("");
@@ -302,11 +407,13 @@
 
             // 获取多选的值（逗号分隔字符串）
             var customerLevel = customerLevelValues && customerLevelValues.length > 0 ? customerLevelValues.join(',') : null;
+            var customerType = customerTypeValues && customerTypeValues.length > 0 ? customerTypeValues.join(',') : null;
             
             var data = {
                 bizType: $("#BizType").val(),
                 dispatchStatus: $("#DispatchStatus").val(),
                 customerLevel: customerLevel,
+                customerType: customerType,
                 overdueHours: totalHours >= 0 ? totalHours : null,
                 warningLevel: parseInt($("#WarningLevel").val()),
                 priority: parseInt($("#Priority").val() || 0),

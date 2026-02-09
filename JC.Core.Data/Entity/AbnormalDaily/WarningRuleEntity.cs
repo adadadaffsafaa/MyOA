@@ -34,10 +34,16 @@ namespace JC.Core.Data.Entity.AbnormalDaily
         public double? OverdueHours { get; set; }
 
         /// <summary>
-        /// 客户级别（为空表示所有客户级别）
+        /// 客户级别（为空表示所有客户级别，用于维护单）
         /// </summary>
         [Description("客户级别")]
         public string CustomerLevel { get; set; }
+
+        /// <summary>
+        /// 客户类型（为空表示所有客户类型，用于安装单）
+        /// </summary>
+        [Description("客户类型")]
+        public string CustomerType { get; set; }
 
         /// <summary>
         /// 预警级别（1/2/3，1最高）

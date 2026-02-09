@@ -84,13 +84,29 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         /// </summary>
         public async Task<StatusDto> AddAsync(WarningRuleAddDto dto)
         {
+            // 统一清洗客户级别/客户类型：安装只用客户类型，维护只用客户级别
+            var normalizedCustomerLevel = string.IsNullOrWhiteSpace(dto.CustomerLevel) ? null : dto.CustomerLevel;
+            var normalizedCustomerType = string.IsNullOrWhiteSpace(dto.CustomerType) ? null : dto.CustomerType;
+
+            if (dto.BizType == "Install")
+            {
+                // 安装单只使用客户类型，强制清空客户级别
+                normalizedCustomerLevel = null;
+            }
+            else if (dto.BizType == "Maintain")
+            {
+                // 维护单只使用客户级别，强制清空客户类型
+                normalizedCustomerType = null;
+            }
+
             try
             {
-                // 检查是否已存在相同的规则（业务类型、派单状态、客户级别、超期时间相同）
+                // 检查是否已存在相同的规则（业务类型、派单状态、客户级别/客户类型、超期时间相同）
                 var exists = await _context.WarningRule
                     .AnyAsync(r => r.BizType == dto.BizType
                         && r.DispatchStatus == dto.DispatchStatus
-                        && r.CustomerLevel == dto.CustomerLevel
+                        && r.CustomerLevel == normalizedCustomerLevel
+                        && r.CustomerType == normalizedCustomerType
                         && r.OverdueHours == dto.OverdueHours);
 
                 if (exists)
@@ -98,7 +114,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     return new StatusDto
                     {
                         Success = false,
-                        Message = "已存在相同的预警规则（业务类型、派单状态、客户级别、超期时间相同）"
+                        Message = "已存在相同的预警规则（业务类型、派单状态、客户级别/客户类型、超期时间相同）"
                     };
                 }
 
@@ -107,7 +123,8 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     Id = Guid.NewGuid().ToString("N"),
                     BizType = dto.BizType,
                     DispatchStatus = dto.DispatchStatus,
-                    CustomerLevel = dto.CustomerLevel,
+                    CustomerLevel = normalizedCustomerLevel,
+                    CustomerType = normalizedCustomerType,
                     OverdueHours = dto.OverdueHours,
                     WarningLevel = dto.WarningLevel,
                     Priority = dto.Priority,
@@ -133,6 +150,21 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         /// </summary>
         public async Task<StatusDto> UpdateAsync(WarningRuleUpdateDto dto)
         {
+            // 统一清洗客户级别/客户类型：安装只用客户类型，维护只用客户级别
+            var normalizedCustomerLevel = string.IsNullOrWhiteSpace(dto.CustomerLevel) ? null : dto.CustomerLevel;
+            var normalizedCustomerType = string.IsNullOrWhiteSpace(dto.CustomerType) ? null : dto.CustomerType;
+
+            if (dto.BizType == "Install")
+            {
+                // 安装单只使用客户类型，强制清空客户级别
+                normalizedCustomerLevel = null;
+            }
+            else if (dto.BizType == "Maintain")
+            {
+                // 维护单只使用客户级别，强制清空客户类型
+                normalizedCustomerType = null;
+            }
+
             try
             {
                 var entity = await _context.WarningRule
@@ -152,7 +184,8 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     .AnyAsync(r => r.Id != dto.Id
                         && r.BizType == dto.BizType
                         && r.DispatchStatus == dto.DispatchStatus
-                        && r.CustomerLevel == dto.CustomerLevel
+                        && r.CustomerLevel == normalizedCustomerLevel
+                        && r.CustomerType == normalizedCustomerType
                         && r.OverdueHours == dto.OverdueHours);
 
                 if (exists)
@@ -160,13 +193,14 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     return new StatusDto
                     {
                         Success = false,
-                        Message = "已存在相同的预警规则（业务类型、派单状态、客户级别、超期时间相同）"
+                        Message = "已存在相同的预警规则（业务类型、派单状态、客户级别/客户类型、超期时间相同）"
                     };
                 }
 
                 entity.BizType = dto.BizType;
                 entity.DispatchStatus = dto.DispatchStatus;
-                entity.CustomerLevel = dto.CustomerLevel;
+                entity.CustomerLevel = normalizedCustomerLevel;
+                entity.CustomerType = normalizedCustomerType;
                 entity.OverdueHours = dto.OverdueHours;
                 entity.WarningLevel = dto.WarningLevel;
                 entity.Priority = dto.Priority;
