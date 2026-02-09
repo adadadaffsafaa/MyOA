@@ -205,14 +205,18 @@
         }
         
         .sub-stat {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
         }
         
         .sub-stat span {
             font-weight: 700;
             font-size: 14px;
+        }
+
+        .sub-stat:hover {
+            background: #f4f6fb;
         }
         
         /* ===============================
@@ -463,10 +467,10 @@
     <div class="left-panel">
         <!-- 安装单异常 -->
         <div class="module-box">
-            <div class="section-title"><i class="fa fa-chart-line"></i> 安装单异常与预警</div>
+            <div class="section-title"><i class="fa fa-chart-line"></i> 安装单异常预警</div>
             <div class="stats-grid">
-                <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Install')">
-                    <div class="stat-header">
+                <div class="stat-card total">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('','Install')">
                         <div class="stat-info">
                             <div class="stat-label">总异常数</div>
                             <div class="stat-value" id="installTotalCount">0</div>
@@ -474,14 +478,14 @@
                         <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="installTotalDispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="installTotalNotDispatched">0</span></div>
-                        <div class="sub-stat">未响应<span id="installTotalNoResponse">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','', 'Assigned')">已派单<span id="installTotalDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','', 'Unassigned')">未派单<span id="installTotalNotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','', 'NoResponse')">未响应<span id="installTotalNoResponse">0</span></div>
                     </div>
                 </div>
 
-                <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Install')">
-                    <div class="stat-header">
+                <div class="stat-card level1">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('1', 'Install')">
                         <div class="stat-info">
                             <div class="stat-label-line">
                                 <span>一级预警</span>
@@ -492,14 +496,14 @@
                         <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="installLevel1Dispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="installLevel1NotDispatched">0</span></div>
-                        <div class="sub-stat">未响应<span id="installLevel1NoResponse">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','1','Assigned')">已派单<span id="installLevel1Dispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','1','Unassigned')">未派单<span id="installLevel1NotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','1','NoResponse')">未响应<span id="installLevel1NoResponse">0</span></div>
                     </div>
                 </div>
 
-                <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Install')">
-                    <div class="stat-header">
+                <div class="stat-card level2">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('2', 'Install')">
                         <div class="stat-info">
                             <div class="stat-label-line">
                                 <span>二级预警</span>
@@ -510,14 +514,14 @@
                         <div class="stat-icon"><i class="fa fa-warning"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="installLevel2Dispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="installLevel2NotDispatched">0</span></div>
-                        <div class="sub-stat">未响应<span id="installLevel2NoResponse">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','2','Assigned')">已派单<span id="installLevel2Dispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','2','Unassigned')">未派单<span id="installLevel2NotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','2','NoResponse')">未响应<span id="installLevel2NoResponse">0</span></div>
                     </div>
                 </div>
 
-                <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Install')">
-                    <div class="stat-header">
+                <div class="stat-card level3">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('3', 'Install')">
                         <div class="stat-info">
                             <div class="stat-label-line">
                                 <span>三级预警</span>
@@ -528,9 +532,9 @@
                         <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="installLevel3Dispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="installLevel3NotDispatched">0</span></div>
-                        <div class="sub-stat">未响应<span id="installLevel3NoResponse">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','3','Assigned')">已派单<span id="installLevel3Dispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','3','Unassigned')">未派单<span id="installLevel3NotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Install','3','NoResponse')">未响应<span id="installLevel3NoResponse">0</span></div>
                     </div>
                 </div>
             </div>
@@ -540,10 +544,10 @@
     <div class="right-panel">
         <!-- 维护单异常 -->
         <div class="module-box">
-            <div class="section-title"><i class="fa fa-chart-line"></i> 维护单异常与预警</div>
+            <div class="section-title"><i class="fa fa-chart-line"></i> 维护单异常预警</div>
             <div class="stats-grid">
-                <div class="stat-card total" onclick="viewAbnormalWorkbench('', 'Maintain')">
-                    <div class="stat-header">
+                <div class="stat-card total">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('', 'Maintain')">
                         <div class="stat-info">
                             <div class="stat-label">总异常数</div>
                             <div class="stat-value" id="maintainTotalCount">0</div>
@@ -551,13 +555,13 @@
                         <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="maintainTotalDispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="maintainTotalNotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','', 'Assigned')">已派单<span id="maintainTotalDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','', 'Unassigned')">未派单<span id="maintainTotalNotDispatched">0</span></div>
                     </div>
                 </div>
 
-                <div class="stat-card level1" onclick="viewAbnormalWorkbench('1', 'Maintain')">
-                    <div class="stat-header">
+                <div class="stat-card level1">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('1', 'Maintain')">
                         <div class="stat-info">
                             <div class="stat-label-line">
                                 <span>一级预警</span>
@@ -568,13 +572,13 @@
                         <div class="stat-icon"><i class="fa fa-exclamation-circle"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="maintainLevel1Dispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="maintainLevel1NotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','1','Assigned')">已派单<span id="maintainLevel1Dispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','1','Unassigned')">未派单<span id="maintainLevel1NotDispatched">0</span></div>
                     </div>
                 </div>
 
-                <div class="stat-card level2" onclick="viewAbnormalWorkbench('2', 'Maintain')">
-                    <div class="stat-header">
+                <div class="stat-card level2">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('2', 'Maintain')">
                         <div class="stat-info">
                             <div class="stat-label-line">
                                 <span>二级预警</span>
@@ -585,13 +589,13 @@
                         <div class="stat-icon"><i class="fa fa-warning"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="maintainLevel2Dispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="maintainLevel2NotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','2','Assigned')">已派单<span id="maintainLevel2Dispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','2','Unassigned')">未派单<span id="maintainLevel2NotDispatched">0</span></div>
                     </div>
                 </div>
 
-                <div class="stat-card level3" onclick="viewAbnormalWorkbench('3', 'Maintain')">
-                    <div class="stat-header">
+                <div class="stat-card level3">
+                    <div class="stat-header" onclick="viewAbnormalWorkbench('3', 'Maintain')">
                         <div class="stat-info">
                             <div class="stat-label-line">
                                 <span>三级预警</span>
@@ -602,8 +606,8 @@
                         <div class="stat-icon"><i class="fa fa-info-circle"></i></div>
                     </div>
                     <div class="sub-stats">
-                        <div class="sub-stat">已派单<span id="maintainLevel3Dispatched">0</span></div>
-                        <div class="sub-stat">未派单<span id="maintainLevel3NotDispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','3','Assigned')">已派单<span id="maintainLevel3Dispatched">0</span></div>
+                        <div class="sub-stat" onclick="viewAbnormalByStatus(event,'Maintain','3','Unassigned')">未派单<span id="maintainLevel3NotDispatched">0</span></div>
                     </div>
                 </div>
             </div>
@@ -915,6 +919,40 @@
             if(params.length > 0) url+='?'+params.join('&');
             
             parent.layer.open({title:title,type:2,content:[url],area:['95%','95%'],maxmin:true});
+        }
+
+        function viewAbnormalByStatus(e, bizType, level, status) {
+            // 阻止冒泡，避免触发上层 level 跳转
+            if (e) e.stopPropagation();
+        
+            var url = '';
+            var title = '';
+        
+            if (bizType === 'Install') {
+                url = '/AbnormalPool/InstallIndex';
+                title = '安装单异常';
+            } else {
+                url = '/AbnormalPool/MaintainIndex';
+                title = '维护单异常';
+            }
+        
+            var params = [];
+            if (level) params.push('warningLevel=' + level);
+        
+            // 状态映射（和你后端字段保持一致）
+             params.push('dispatchStatus=' + status);
+        
+            if (params.length > 0) {
+                url += '?' + params.join('&');
+            }
+        
+            parent.layer.open({
+                title: title,
+                type: 2,
+                content: [url],
+                area: ['95%', '95%'],
+                maxmin: true
+            });
         }
 
         function viewNotifications(){ 
