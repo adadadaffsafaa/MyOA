@@ -104,6 +104,16 @@ namespace JC.Core.Interfaces.Notifications
         /// <param name="filters">搜索过滤器</param>
         /// <returns></returns>
         Task<PagedResult<NotificationConfigUserDto>> SearchActiveUsersAsync(UserSearchFilters filters);
+
+        /// <summary>
+        /// 根据任务类型配置的角色发送通知
+        /// </summary>
+        /// <param name="notificationType">通知类型</param>
+        /// <param name="taskCategory">任务类别（RoutineTask-常规任务, ChangeTask-变更任务）</param>
+        /// <param name="taskType">任务类型</param>
+        /// <param name="message">通知内容</param>
+        /// <returns></returns>
+        Task SendNotificationByTaskTypeAsync(string notificationType, string taskCategory, string taskType, string message);
     }
 }
 

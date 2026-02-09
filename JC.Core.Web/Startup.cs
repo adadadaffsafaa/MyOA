@@ -877,6 +877,9 @@ namespace JC.Core.Web
             //退网任务更新金额
             services.AddScoped<IExitWebTaskUpdateMoneyHandleService, ExitWebTaskUpdateMoneyHandleService>();
 
+            //任务类型角色配置
+            services.AddScoped<ITaskTypeRoleConfigService, TaskTypeRoleConfigService>();
+
             //入网证明设备信息
             services.AddScoped<INetworkAccessProveEquipmentMessageService, NetworkAccessProveEquipmentMessageService>();
 

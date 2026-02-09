@@ -67,7 +67,7 @@ namespace JC.Core.Services.AppServices.RoutineTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("RoutineTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "RoutineTaskAdd");
                 }
@@ -76,7 +76,8 @@ namespace JC.Core.Services.AppServices.RoutineTask
                     var message = config.MessageTemplate?
                                 .Replace("{Bussiness}", entity.Bussiness ?? "")
                                 .Replace("{TaskType}", entity.TaskType ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("RoutineTaskAdd", "RoutineTask", entity.TaskType ?? "", message ?? "");
                 }
             }
             return boolFlag ? entity.Id : string.Empty;

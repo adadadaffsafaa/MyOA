@@ -656,7 +656,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
                 }
@@ -666,7 +666,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", selectTaskType)
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("ExitWebTaskAdd", "ChangeTask", selectTaskType, message ?? "");
                 }
             }
 
@@ -710,7 +711,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
                 }
@@ -720,7 +721,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", selectTaskType)
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("ExitWebTaskAdd", "ChangeTask", selectTaskType, message ?? "");
                 }
             }
 
@@ -769,7 +771,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
                 }
@@ -779,7 +781,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "恢复使用")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", exitWebTaskDtoList.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("ExitWebTaskAdd", "ChangeTask", "恢复使用", message ?? "");
                 }
             }
 
@@ -830,7 +833,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
                 }
@@ -840,7 +843,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "变更车牌")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", exitWebTaskDtoList.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("ExitWebTaskAdd", "ChangeTask", "变更车牌", message ?? "");
                 }
             }
 
@@ -881,7 +885,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
                 }
@@ -891,7 +895,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "变更客户名称")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("ExitWebTaskAdd", "ChangeTask", "变更客户名称", message ?? "");
                 }
             }
 
@@ -931,7 +936,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
                 }
@@ -941,7 +946,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "个人车转行业车")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("ExitWebTaskAdd", "ChangeTask", "个人车转行业车", message ?? "");
                 }
             }
 
@@ -981,7 +987,7 @@ namespace JC.Core.Services.AppServices.ExitWebTask
             {
                 // 从配置中获取通知设置
                 var config = await _notificationConfigService.GetByNotificationTypeAsync("ExitWebTaskAdd");
-                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                if (config == null || !config.IsEnabled)
                 {
                     await _notificationConfigService.SendNotificationError(config, "ExitWebTaskAdd");
                 }
@@ -991,7 +997,8 @@ namespace JC.Core.Services.AppServices.ExitWebTask
                                 .Replace("{TaskType}", "行业车转个人车")
                                 .Replace("{Bussiness}", userName ?? "")
                                 .Replace("{CarSum}", query.Count.ToString() ?? "");
-                    await _notificationConfigService.SendNotificationByMessageAsync(config, message);
+                    // 根据任务类型配置的角色发送通知
+                    await _notificationConfigService.SendNotificationByTaskTypeAsync("ExitWebTaskAdd", "ChangeTask", "行业车转个人车", message ?? "");
                 }
             }
 

@@ -693,6 +693,11 @@ namespace JC.Core.Data
         public DbSet<RoutineTaskEntity> RoutineTask { get; set; }
 
         /// <summary>
+        /// 任务类型角色配置表
+        /// </summary>
+        public DbSet<TaskTypeRoleConfigEntity> TaskTypeRoleConfig { get; set; }
+
+        /// <summary>
         /// 入账数据记录表
         /// </summary>
         public DbSet<CustfinaRecordsEntity> CustfinaRecords { get; set; }

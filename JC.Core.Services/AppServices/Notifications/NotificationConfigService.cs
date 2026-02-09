@@ -6,6 +6,7 @@ using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.Notifications;
+using JC.Core.Interfaces.OtherTasks;
 using JC.Core.Models;
 using JC.Core.Models.Filters.Notifications;
 using JC.Core.Models.Notifications;
@@ -29,14 +30,16 @@ namespace JC.Core.Services.AppServices.Notifications
         private readonly IMapper _mapper;
         private readonly INotificationLogService _notificationLogService;
         private readonly INotificationService _notificationService;
+        private readonly ITaskTypeRoleConfigService _taskTypeRoleConfigService;
         private ILog log = LogManager.GetLogger(Constants.Log4net.RepositoryName, Constants.Log4net.LoggerName);
 
-        public NotificationConfigService(MySQLContext context, IMapper mapper, INotificationLogService notificationLogService, INotificationService notificationService)
+        public NotificationConfigService(MySQLContext context, IMapper mapper, INotificationLogService notificationLogService, INotificationService notificationService, ITaskTypeRoleConfigService taskTypeRoleConfigService)
         {
             _context = context;
             _mapper = mapper;
             _notificationLogService = notificationLogService;
             _notificationService = notificationService;
+            _taskTypeRoleConfigService = taskTypeRoleConfigService;
         }
 
         /// <summary>
@@ -508,6 +511,67 @@ namespace JC.Core.Services.AppServices.Notifications
                 page = filters.page,
                 pagesize = filters.rows,
             };
+        }
+
+        /// <summary>
+        /// 根据任务类型配置的角色发送通知
+        /// </summary>
+        public async Task SendNotificationByTaskTypeAsync(string notificationType, string taskCategory, string taskType, string message)
+        {
+            // 从配置中获取通知设置
+            var config = await GetByNotificationTypeAsync(notificationType);
+            if (config == null || !config.IsEnabled)
+            {
+                await SendNotificationError(config, notificationType);
+                return;
+            }
+
+            // 根据任务类别和任务类型获取配置的角色ID列表
+            var roleIds = await _taskTypeRoleConfigService.GetRoleIdsByTaskTypeAsync(taskCategory, taskType);
+            
+            if (roleIds == null || !roleIds.Any())
+            {
+                log.Warn($"任务类别 {taskCategory}、任务类型 {taskType} 未配置角色，跳过通知");
+                await SendNotificationError(config, notificationType);
+                return;
+            }
+
+            // 根据角色ID查找拥有这些角色的用户
+            var userIds = await _context.UserRoles
+                .Where(x => !x.IsDeleted && roleIds.Contains(x.RoleId))
+                .Select(x => x.UserId)
+                .Distinct()
+                .ToListAsync();
+
+            if (userIds == null || !userIds.Any())
+            {
+                log.Warn($"任务类别 {taskCategory}、任务类型 {taskType} 配置的角色下没有用户，跳过通知");
+                await SendNotificationError(config, notificationType);
+                return;
+            }
+
+            // 获取用户详细信息（仅在职用户）
+            var users = await _context.Users
+                .Where(x => !x.IsDeleted && x.UserState == "在职" && userIds.Contains(x.Id))
+                .Select(x => new { x.Id, x.RealName })
+                .ToListAsync();
+
+            if (users == null || !users.Any())
+            {
+                log.Warn($"任务类别 {taskCategory}、任务类型 {taskType} 配置的角色下没有在职用户，跳过通知");
+                await SendNotificationError(config, notificationType);
+                return;
+            }
+
+            // 向所有符合条件的用户发送通知
+            foreach (var user in users)
+            {
+                await SendToSingleUserAsync(
+                    config,
+                    message,
+                    user.Id,
+                    user.RealName);
+            }
         }
     }
 }

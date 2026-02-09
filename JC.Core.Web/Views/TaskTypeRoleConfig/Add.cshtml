@@ -1,0 +1,215 @@
+@model JC.Core.Models.OtherTasks.TaskTypeRoleConfigAddDto
+
+@{
+    ViewBag.Title = "添加任务类型角色配置";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+
+<div class="wrapper wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-title">
+            <h5>添加任务类型角色配置</h5>
+        </div>
+        <div class="ibox-content">
+            <form id="addForm" class="form-horizontal" method="POST">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">任务类别：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <select id="TaskCategory" name="TaskCategory" class="form-control" required>
+                            <option value="">请选择任务类别</option>
+                            <option value="RoutineTask">常规任务</option>
+                            <option value="ChangeTask">变更任务</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">任务类型：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <select id="TaskType" name="TaskType" class="form-control" style="width:100%;" required></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">角色：<span class="red">*</span></label>
+                    <div class="col-sm-8">
+                        <select id="RoleId" name="RoleId" class="form-control" style="width:100%;" required></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备注：</label>
+                    <div class="col-sm-8">
+                        <textarea id="Remark" name="Remark" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="box_btm_a">
+                    <button id="btnSave" class="btn btn-info" type="button"><i class="fa fa-floppy-o"></i>保 存</button>
+                    <button class="btn btn-info" type="button" id="btnBack"><i class="fa fa-reply"></i>返 回</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section styles{
+    <link href="~/js/plugins/select2/css/select2.css" rel="stylesheet" />
+}
+
+@section scripts{
+    <script src="~/js/plugins/select2/js/select2.js"></script>
+    <script>
+        // 变更任务的任务类型选项
+        var changeTaskTypes = [
+            { id: '退网', text: '退网' },
+            { id: '报停', text: '报停' },
+            { id: '恢复使用', text: '恢复使用' },
+            { id: '转卖', text: '转卖' },
+            { id: '变更车牌', text: '变更车牌' },
+            { id: '变更客户名称', text: '变更客户名称' },
+            { id: '个人车转行业车', text: '个人车转行业车' },
+            { id: '行业车转个人车', text: '行业车转个人车' }
+        ];
+
+        function initTaskTypeSelect2() {
+            if ($("#TaskType").data('select2')) {
+                $("#TaskType").off('select2:select').select2('destroy');
+            }
+
+            var taskCategory = $("#TaskCategory").val();
+            
+            if (taskCategory === 'RoutineTask') {
+                // 常规任务：从TypeGroup获取任务类型
+                $("#TaskType").select2({
+                    placeholder: "请选择任务类型",
+                    allowClear: true,
+                    width: '100%',
+                    ajax: {
+                        url: '@Url.Action("GetTypes", "TypeGroup")',
+                        dataType: 'json',
+                        delay: 250,
+                        data: function (params) {
+                            return { q: '任务类型' };
+                        },
+                        processResults: function (data) {
+                            if (!data || !data.results) return { results: [], pagination: { more: false } };
+                            return {
+                                results: data.results.map(function (item) {
+                                    return { 
+                                        id: item.text, 
+                                        text: item.text
+                                    };
+                                })
+                            };
+                        },
+                        cache: true
+                    },
+                    minimumInputLength: 0
+                });
+            } else if (taskCategory === 'ChangeTask') {
+                // 变更任务：使用固定选项
+                $("#TaskType").select2({
+                    placeholder: "请选择任务类型",
+                    allowClear: true,
+                    width: '100%',
+                    data: changeTaskTypes
+                });
+            } else {
+                // 未选择任务类别时，清空任务类型
+                $("#TaskType").select2({
+                    placeholder: "请先选择任务类别",
+                    allowClear: true,
+                    width: '100%',
+                    data: []
+                });
+            }
+        }
+
+        function initRoleSelect2() {
+            if ($("#RoleId").data('select2')) {
+                $("#RoleId").off('select2:select').select2('destroy');
+            }
+
+            $("#RoleId").select2({
+                placeholder: "请选择角色",
+                allowClear: true,
+                width: '100%',
+                ajax: {
+                    url: '@Url.Action("GetListWithPager", "Role")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { 
+                            page: 1,
+                            rows: 50,
+                            keywords: params.term || '' 
+                        };
+                    },
+                    processResults: function (data) {
+                        if (!data || !data.rows) return { results: [], pagination: { more: false } };
+                        return {
+                            results: data.rows.map(function (item) {
+                                return { 
+                                    id: item.id, 
+                                    text: item.name || item.id
+                                };
+                            })
+                        };
+                    },
+                    cache: true
+                },
+                minimumInputLength: 0
+            });
+        }
+
+        // 任务类别改变时，重新初始化任务类型下拉框
+        $("#TaskCategory").on('change', function() {
+            $("#TaskType").val(null).trigger('change');
+            initTaskTypeSelect2();
+        });
+
+        $("#btnSave").click(function() {
+            var dto = {
+                TaskCategory: $("#TaskCategory").val(),
+                TaskType: $("#TaskType").val(),
+                RoleId: $("#RoleId").val(),
+                Remark: $("#Remark").val()
+            };
+
+            if (!dto.TaskCategory || !dto.TaskType || !dto.RoleId) {
+                layer.msg("请填写必填项");
+                return;
+            }
+
+            $("#btnSave").button("loading");
+
+            $.ajax({
+                url: '@Url.Action("Add")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(dto),
+                success: function(result) {
+                    $("#btnSave").button("reset");
+                    if (result.success) {
+                        layer.msg("添加成功", { icon: 1 })
+                        window.location.href = '@Url.Action("Index")';
+                    } else {
+                        layer.msg(result.message || "添加失败", { icon: 2 });
+                    }
+                },
+                error: function() {
+                    $("#btnSave").button("reset");
+                    layer.msg("添加失败，请重试", { icon: 2 });
+                }
+            });
+        });
+
+        $("#btnBack").click(function() {
+            window.location.href = '@Url.Action("Index")';
+        });
+
+        // 页面加载时初始化
+        $(document).ready(function() {
+            initRoleSelect2();
+            initTaskTypeSelect2();
+        });
+    </script>
+}
+

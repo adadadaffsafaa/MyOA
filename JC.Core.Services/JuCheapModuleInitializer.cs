@@ -422,6 +422,12 @@ namespace JC.CoreServices
             config.CreateMap<WarningRuleEntity, WarningRuleDto>().ReverseMap();
             config.CreateMap<WarningRuleEntity, WarningRuleAddDto>().ReverseMap();
             config.CreateMap<WarningRuleEntity, WarningRuleUpdateDto>().ReverseMap();
+
+            //任务类型角色配置映射
+            config.CreateMap<TaskTypeRoleConfigEntity, TaskTypeRoleConfigDto>().ReverseMap();
+            config.CreateMap<TaskTypeRoleConfigEntity, TaskTypeRoleConfigAddDto>().ReverseMap();
+            config.CreateMap<TaskTypeRoleConfigEntity, TaskTypeRoleConfigUpdateDto>().ReverseMap();
+            config.CreateMap<TaskTypeRoleConfigDto, TaskTypeRoleConfigUpdateDto>().ReverseMap();
         }
     }
 }
