@@ -5346,14 +5346,17 @@ namespace JC.Core.Web.Controllers.Api
 
                 if (saveSuccess && isNew)
                 {
-                    // 扫描安装单异常（仅新增时）
-                    try
+                    if (installEntity.YNTechnologyScene)
                     {
-                        await _abnormalPoolService.ScanInstallNewAbnormalAsync(installEntity);
-                    }
-                    catch (Exception ex)
-                    {
-                        log.Error("扫描安装单异常失败", ex);
+                        // 扫描安装单异常（仅新增时）
+                        try
+                        {
+                            await _abnormalPoolService.ScanInstallNewAbnormalAsync(installEntity);
+                        }
+                        catch (Exception ex)
+                        {
+                            log.Error("扫描安装单异常失败", ex);
+                        }
                     }
 
                     string notificationType = "InstallAdd";

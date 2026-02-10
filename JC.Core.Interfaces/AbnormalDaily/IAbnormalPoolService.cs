@@ -137,6 +137,20 @@ namespace JC.Core.Interfaces.AbnormalDaily
         /// <param name="install">新增安装单实体</param>
         Task ScanInstallNewAbnormalAsync(InstallEntity install);
 
+        /// <summary>
+        /// 获取升级预警详情列表
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        Task<PagedResult<WarningUpgradeDto>> GetWarningUpgradeListAsync(WarningUpgradeFilters filters);
+
+        /// <summary>
+        /// 根据通知日志ID获取升级预警详情列表
+        /// </summary>
+        /// <param name="notificationLogId">通知日志ID</param>
+        /// <returns></returns>
+        Task<PagedResult<WarningUpgradeDto>> GetWarningUpgradeListByNotificationLogIdAsync(string notificationLogId);
+
     }
 }
 

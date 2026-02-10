@@ -272,7 +272,7 @@ namespace JC.Core.Services.AppServices.Install
             var saveSuccess = await _context.SaveChangesAsync() > 0;
             var result = saveSuccess ? entity.Id : string.Empty;
 
-            if (saveSuccess)
+            if (saveSuccess && entity.YNTechnologyScene)
             {
                 // 扫描安装单异常
                 try

@@ -337,14 +337,17 @@ namespace JC.Core.Services.AppServices.Install
 
                 if (boolFlag)
                 {
-                    // 扫描安装单异常
-                    try
+                    if (entity.YNTechnologyScene)
                     {
-                        await _abnormalPoolService.ScanInstallNewAbnormalAsync(entity);
-                    }
-                    catch (Exception ex)
-                    {
-                        log.Error("扫描安装单异常失败", ex);
+                        // 扫描安装单异常
+                        try
+                        {
+                            await _abnormalPoolService.ScanInstallNewAbnormalAsync(entity);
+                        }
+                        catch (Exception ex)
+                        {
+                            log.Error("扫描安装单异常失败", ex);
+                        }
                     }
 
                     string notificationType = "InstallAdd";

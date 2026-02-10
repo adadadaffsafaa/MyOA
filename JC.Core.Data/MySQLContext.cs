@@ -974,6 +974,11 @@ namespace JC.Core.Data
         /// </summary>
         public DbSet<AbnormalRemarkEntity> AbnormalRemark { get; set; }
 
+        /// <summary>
+        /// 升级预警表
+        /// </summary>
+        public DbSet<WarningUpgradeEntity> WarningUpgrade { get; set; }
+
         #endregion
     }
 }

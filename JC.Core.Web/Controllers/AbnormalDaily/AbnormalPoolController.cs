@@ -309,6 +309,52 @@ namespace JC.Core.Web.Controllers.AbnormalDaily
             return Json(result);
         }
 
+        /// <summary>
+        /// 升级预警详情页面
+        /// </summary>
+        /// <param name="notificationLogId">通知日志ID</param>
+        /// <param name="upgradeType">升级类型（3To2：三级升二级，2To1：二级升一级，兼容旧版本）</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Description("升级预警详情")]
+        public IActionResult WarningUpgradeDetail(string notificationLogId, string upgradeType)
+        {
+            ViewBag.NotificationLogId = notificationLogId;
+            ViewBag.UpgradeType = upgradeType; // 兼容旧版本
+            return View();
+        }
+
+        /// <summary>
+        /// 获取升级预警详情列表
+        /// </summary>
+        /// <param name="filters">查询条件</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("获取升级预警详情列表")]
+        public async Task<IActionResult> GetWarningUpgradeList([FromBody] WarningUpgradeFilters filters)
+        {
+            if (filters == null)
+                filters = new WarningUpgradeFilters();
+
+            var result = await _abnormalPoolService.GetWarningUpgradeListAsync(filters);
+            return Json(result);
+        }
+
+        /// <summary>
+        /// 根据通知日志ID获取升级预警详情列表
+        /// </summary>
+        /// <param name="notificationLogId">通知日志ID</param>
+        /// <returns></returns>
+        [HttpPost]
+        [IgnoreRightFilter]
+        [Description("根据通知日志ID获取升级预警详情列表")]
+        public async Task<IActionResult> GetWarningUpgradeListByNotificationLogId(string notificationLogId)
+        {
+            var result = await _abnormalPoolService.GetWarningUpgradeListByNotificationLogIdAsync(notificationLogId);
+            return Json(result);
+        }
+
         private async Task InitFilters(AbnormalPoolFilters filters)
         {
             string userId = filters.UserId;

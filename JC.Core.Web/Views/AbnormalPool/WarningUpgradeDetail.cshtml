@@ -1,0 +1,191 @@
+@{
+    ViewBag.Title = "升级预警详情";
+    Layout = "~/Views/Shared/_Layout_Content.cshtml";
+}
+@section styles
+{
+    <environment names="Development">
+        <link href="~/css/plugins/jqgrid/ui.jqgrid.css" rel="stylesheet" />
+    </environment>
+    <environment names="Staging,Production">
+        <link rel="stylesheet" href="~/css/grid.min.css" asp-append-version="true" />
+    </environment>
+    <style>
+        .upgrade-summary {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .summary-item {
+            display: inline-block;
+            margin-right: 30px;
+            font-size: 14px;
+        }
+        .summary-item strong {
+            color: #1ab394;
+            font-size: 18px;
+        }
+    </style>
+}
+<div class="clear"></div>
+<div class="wrapper-content">
+    <div class="ibox float-e-margins">
+        <div class="ibox-content">
+            <div class="upgrade-summary">
+                <div class="summary-item">
+                    <span>升级类型：</span><strong id="upgradeTypeText">-</strong>
+                </div>
+                <div class="summary-item">
+                    <span>总记录数：</span><strong id="totalCount">0</strong>
+                </div>
+            </div>
+            <div class="tool-div">
+                <select id="ddlBizType" class="form-control" style="width:150px;display:inline-block;">
+                    <option value="">全部类型</option>
+                    <option value="Install">安装</option>
+                    <option value="Maintain">维护</option>
+                </select>
+                <input style="width:300px;margin-left:10px;" id="txtSearchKey" type="text" class="input searchKey" placeholder="搜索客户信息" />
+                <button id="btnSearch" class="btn btn btn-info" type="button"> <i class="fa fa-search"></i> 搜索</button>
+            </div>
+            <div class="mb15"></div>
+
+            <div class="jqGrid_wrapper">
+                <table id="table_list"></table>
+                <div id="pager_list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <environment names="Development">
+        <script src="~/js/plugins/jqgrid/jquery.jqGrid.js"></script>
+        <script src="~/js/plugins/jqgrid/i18n/grid.locale-cn.js"></script>
+        <script src="~/js/jqgrid-list.js"></script>
+        <script src="~/js/json2.js"></script>
+        <script src="~/js/base.js"></script>
+    </environment>
+    <environment names="Staging,Production">
+        <script src="~/js/grid.min.js" asp-append-version="true"></script>
+    </environment>
+    <script>
+        var notificationLogId = '@ViewBag.NotificationLogId';
+        var upgradeType = '@ViewBag.UpgradeType'; // 兼容旧版本
+
+        function loadData() {
+            if (notificationLogId) {
+                // 根据通知日志ID加载数据
+                $.ajax({
+                    url: '@Url.Action("GetWarningUpgradeListByNotificationLogId")',
+                    type: 'POST',
+                    data: { notificationLogId: notificationLogId },
+                    dataType: 'json',
+                    success: function(result) {
+                        if (result && result.rows) {
+                            $("#totalCount").text(result.records || 0);
+                            // 判断升级类型
+                            if (result.rows.length > 0) {
+                                var firstItem = result.rows[0];
+                                var oldLevel = firstItem.oldWarningLevel;
+                                var newLevel = firstItem.newWarningLevel;
+                                if (oldLevel === 3 && newLevel === 2) {
+                                    $("#upgradeTypeText").text('三级升二级');
+                                } else if (oldLevel === 2 && newLevel === 1) {
+                                    $("#upgradeTypeText").text('二级升一级');
+                                }
+                            }
+                            // 加载数据到表格
+                            $("#table_list").jqGrid('clearGridData');
+                            $("#table_list").jqGrid('setGridParam', { data: result.rows }).trigger('reloadGrid');
+                        }
+                    },
+                    error: function() {
+                        parent.layer.alert("加载数据失败", { icon: 2 });
+                    }
+                });
+            } else if (upgradeType) {
+                // 兼容旧版本：根据升级类型加载数据
+                var upgradeTypeText = upgradeType === '3To2' ? '三级升二级' : (upgradeType === '2To1' ? '二级升一级' : '-');
+                $("#upgradeTypeText").text(upgradeTypeText);
+                searchData();
+            }
+        }
+
+        function searchData() {
+            var json = {
+                page: 1,
+                rows: 20,
+                upgradeType: upgradeType,
+                bizType: $("#ddlBizType").val() || null,
+                keywords: $("#txtSearchKey").val() || null
+            };
+            XPage.Search(json);
+        }
+
+        function viewAbnormalDetail(abnormalId) {
+            parent.layer.open({
+                title: '异常详情',
+                type: 2,
+                content: ['/AbnormalPool/Detail?id=' + abnormalId],
+                area: ['90%', '90%']
+            });
+        }
+
+        $(document).ready(function () {
+           var config = {
+               title: '升级预警详情列表',
+               shrinkToFit: false,
+               autowidth: true,
+               autoScroll: false,
+               frozen: true,
+               url: notificationLogId ? '' : '@Url.Action("GetWarningUpgradeList")',
+               datatype: notificationLogId ? 'local' : 'json',
+               colNames: ['主键', '业务类型', '客户信息', '旧预警级别', '新预警级别', '升级时间', '操作'],
+               colModel: [
+                   { name: 'id', index: 'id', width: 60, key: true, hidden: true },
+                   { name: 'bizTypeText', index: 'bizTypeText', width: 100 },
+                   { name: 'customerInfo', index: 'customerInfo', width: 200 },
+                   { name: 'oldWarningLevelText', index: 'oldWarningLevelText', width: 100 },
+                   { name: 'newWarningLevelText', index: 'newWarningLevelText', width: 100 },
+                   { name: 'createdTime', index: 'createdTime', width: 150, formatter: function(cellvalue) {
+                       if (!cellvalue) return '';
+                       var date = new Date(cellvalue);
+                       return date.getFullYear() + '-' + 
+                              String(date.getMonth() + 1).padStart(2, '0') + '-' + 
+                              String(date.getDate()).padStart(2, '0') + ' ' +
+                              String(date.getHours()).padStart(2, '0') + ':' + 
+                              String(date.getMinutes()).padStart(2, '0');
+                   }},
+                   { name: 'abnormalId', index: 'abnormalId', width: 100, formatter: function(cellvalue) {
+                       return '<a href="javascript:void(0)" onclick="viewAbnormalDetail(\'' + cellvalue + '\')" style="color:#337ab7;">查看详情</a>';
+                   }}
+               ],
+           };
+
+           JucheapGrid.Load(config);
+
+           if (!notificationLogId) {
+               $("#btnSearch").bind("click", searchData);
+               $("#ddlBizType").change(function() {
+                   searchData();
+               });
+           } else {
+               // 如果有notificationLogId，隐藏搜索条件
+               $(".tool-div").hide();
+           }
+
+           $("#table_list").setGridHeight($(window).height() * 0.7);
+           //冻结列
+           $("#table_list").jqGrid('setFrozenColumns');
+           $(".frozen-div").css("top", "0px");
+           $(".frozen-bdiv").css("top", "38.5px");
+
+           // 加载数据
+           loadData();
+        });
+    </script>
+}
+

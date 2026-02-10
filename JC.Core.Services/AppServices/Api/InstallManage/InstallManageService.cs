@@ -1098,14 +1098,17 @@ namespace JC.Core.Services.AppServices.Api.InstallManage
 
             if (boolFlag)
             {
-                // 扫描安装单异常
-                try
+                if (installEntity.YNTechnologyScene)
                 {
-                    await _abnormalPoolService.ScanInstallNewAbnormalAsync(installEntity);
-                }
-                catch (Exception ex)
-                {
-                    log.Error("扫描安装单异常失败", ex);
+                    // 扫描安装单异常
+                    try
+                    {
+                        await _abnormalPoolService.ScanInstallNewAbnormalAsync(installEntity);
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Error("扫描安装单异常失败", ex);
+                    }
                 }
 
                 string notificationType = "InstallAdd";

@@ -253,6 +253,16 @@
             });
         }
 
+        function viewWarningUpgradeDetail(notificationLogId) {
+            parent.layer.open({
+                title: '升级预警详情',
+                type: 2,
+                content: ['/AbnormalPool/WarningUpgradeDetail?notificationLogId=' + notificationLogId],
+                area: ['95%', '95%'],
+                maxmin: true
+            });
+        }
+
         function searchData() {
             var json = {
                 keywords: $("#txtSearchKey").val(),
@@ -278,6 +288,15 @@
                             // 转义单引号和反斜杠，避免 JavaScript 错误
                             content = content.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r');
                             return '<a href="javascript:void(0)" onclick="showContentDetail(\'' + rowObject.id + '\', \'' + content + '\')" style="color:#337ab7;">查看详情</a>';
+                        }
+                        // 升级预警通知类型
+                        if (rowObject.notificationType === 'WarningUpgradeLevel3To2' || rowObject.notificationType === 'WarningUpgradeLevel2To1') {
+                            var content = cellvalue || '';
+                            // 提取显示消息（去掉ID列表部分）
+                            if (content && content.indexOf('|UPGRADE_IDS:') > -1) {
+                                content = content.split('|UPGRADE_IDS:')[0];
+                            }
+                            return '<a href="javascript:void(0)" onclick="viewWarningUpgradeDetail(\'' + rowObject.id + '\')" style="color:#337ab7;margin-left:10px;">查看详情</a> ' + content;
                         }
                         return cellvalue || '';
                     }},

@@ -7,20 +7,24 @@ using Hangfire;
 using JC.Core.Data;
 using JC.Core.Data.Entity;
 using JC.Core.Data.Entity.AbnormalDaily;
+using JC.Core.Data.Entity.logging;
 using JC.Core.Data.Entity.Sys;
 using JC.Core.Data.Entity.XJData;
 using JC.Core.Infrastructure;
 using JC.Core.Infrastructure.Extentions;
 using JC.Core.Infrastructure.Utilities;
 using JC.Core.Interfaces.AbnormalDaily;
+using JC.Core.Interfaces.Notifications;
 using JC.Core.Interfaces.Sys;
 using JC.Core.Models;
 using JC.Core.Models.AbnormalDaily;
 using JC.Core.Models.Enum;
 using JC.Core.Models.Filters.AbnormalDaily;
+using JC.Core.Models.Notifications;
 using JC.CoreInterfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 
 namespace JC.Core.Services.AppServices.AbnormalDaily
 {
@@ -32,18 +36,24 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         private readonly MySQLContext _context;
         private readonly IMapper _mapper;
         private readonly IRoleService _roleService;
+        private readonly INotificationService _notificationService;
         private readonly ILogger<AbnormalPoolService> _logger;
+        private readonly INotificationConfigService _notificationConfigService;
 
         public AbnormalPoolService(
             MySQLContext context,
             IMapper mapper,
             IRoleService roleService,
-            ILogger<AbnormalPoolService> logger)
+            ILogger<AbnormalPoolService> logger,
+            INotificationConfigService notificationConfigService,
+            INotificationService notificationService)
         {
             _context = context;
             _mapper = mapper;
             _roleService = roleService;
             _logger = logger;
+            _notificationConfigService = notificationConfigService;
+            _notificationService = notificationService;
         }
 
         /// <summary>
@@ -53,6 +63,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         public async Task<StatusDto> ScanAbnormalAsync()
         {
             var now = DateTime.Now;
+            var scanStartTime = now;
 
             var rules = await _context.WarningRule
                 .Where(r => r.IsEnabled)
@@ -62,6 +73,9 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
 
             await ScanInstallAbnormalAsync(now, rules);
             await ScanMaintainAbnormalAsync(now, rules);
+
+            // 处理升级预警推送
+            await ProcessWarningUpgradeNotificationsAsync(scanStartTime);
 
             return new StatusDto { Success = true };
         }
@@ -135,6 +149,9 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 else if (!abnormal.IsClosed)
                 {
                     // 场景B：异常存在 + 业务未完成 - 仅Update
+                    var oldWarningLevel = abnormal.WarningLevel;
+                    var matchedRule = MatchWarningRule(rules, "Install", dispatchStatus, overdueHours, null, customerType);
+                    
                     abnormal.WarningLevel = warningLevel;
                     abnormal.OverdueHours = overdueHours;
                     abnormal.CurrentStatus = currentStatus;
@@ -147,6 +164,24 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     abnormal.UserName = install.Bussiness;
                     abnormal.BizInfo = install.Costomerunit; // 客户名称
                     _context.AbnormalPool.Update(abnormal);
+
+                    // 检测预警级别升级并记录
+                    if (oldWarningLevel.HasValue && warningLevel.HasValue && warningLevel.Value < oldWarningLevel.Value)
+                    {
+                        var upgrade = new WarningUpgradeEntity
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            AbnormalId = abnormal.Id,
+                            BizId = bizId,
+                            BizType = "Install",
+                            OldWarningLevel = oldWarningLevel.Value,
+                            NewWarningLevel = warningLevel.Value,
+                            WarningRuleId = matchedRule?.Id,
+                            CustomerInfo = install.Costomerunit,
+                            CreatedTime = now
+                        };
+                        await _context.WarningUpgrade.AddAsync(upgrade);
+                    }
                 }
             }
 
@@ -214,6 +249,9 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 else if (!abnormal.IsClosed)
                 {
                     // 场景B：异常存在 + 业务未完成 - 仅Update
+                    var oldWarningLevel = abnormal.WarningLevel;
+                    var matchedRule = MatchWarningRule(rules, "Maintain", dispatchStatus, overdueHours, customerLevel);
+                    
                     abnormal.WarningLevel = warningLevel;
                     abnormal.OverdueHours = overdueHours;
                     abnormal.DispatchStatus = dispatchStatus;
@@ -226,6 +264,24 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     abnormal.UserName = maintain.Creator;
                     abnormal.BizInfo = maintain.CarNum; // 车牌号
                     _context.AbnormalPool.Update(abnormal);
+
+                    // 检测预警级别升级并记录
+                    if (oldWarningLevel.HasValue && warningLevel.HasValue && warningLevel.Value < oldWarningLevel.Value)
+                    {
+                        var upgrade = new WarningUpgradeEntity
+                        {
+                            Id = Guid.NewGuid().ToString("N"),
+                            AbnormalId = abnormal.Id,
+                            BizId = bizId,
+                            BizType = "Maintain",
+                            OldWarningLevel = oldWarningLevel.Value,
+                            NewWarningLevel = warningLevel.Value,
+                            WarningRuleId = matchedRule?.Id,
+                            CustomerInfo = maintain.CarNum,
+                            CreatedTime = now
+                        };
+                        await _context.WarningUpgrade.AddAsync(upgrade);
+                    }
                 }
             }
 
@@ -579,7 +635,22 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
             string customerLevel = null,
             string customerType = null)
         {
-            // 公共基础条件：只判断“是否有资格”
+            var matchedRule = MatchWarningRule(rules, bizType, dispatchStatus, overdueHours, customerLevel, customerType);
+            return matchedRule?.WarningLevel;
+        }
+
+        /// <summary>
+        /// 匹配预警规则实体（维护单根据客户级别，安装单根据客户类型）
+        /// </summary>
+        private WarningRuleEntity MatchWarningRule(
+            List<WarningRuleEntity> rules,
+            string bizType,
+            string dispatchStatus,
+            double overdueHours,
+            string customerLevel = null,
+            string customerType = null)
+        {
+            // 公共基础条件：只判断"是否有资格"
             var baseQuery = rules.Where(r =>
                 r.BizType == bizType
                 && r.DispatchStatus == dispatchStatus
@@ -626,7 +697,7 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                     .FirstOrDefault();
             }
 
-            return matchedRule?.WarningLevel;
+            return matchedRule;
         }
 
         /// <summary>
@@ -1550,6 +1621,347 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 _logger.LogError(ex, "手动关闭异常失败");
                 return new StatusDto { Success = false, Message = ex.Message };
             }
+        }
+
+        /// <summary>
+        /// 处理升级预警推送
+        /// </summary>
+        private async Task ProcessWarningUpgradeNotificationsAsync(DateTime scanStartTime)
+        {
+            try
+            {
+                // 查询未推送的升级预警
+                var upgrades = await _context.WarningUpgrade
+                    .Where(u => !u.IsPushed)
+                    .ToListAsync();
+
+                if (!upgrades.Any())
+                    return;
+
+                // 按升级类型和业务类型分组统计
+                // 三级升二级：OldWarningLevel=3, NewWarningLevel=2
+                // 二级升一级：OldWarningLevel=2, NewWarningLevel=1
+                var level3To2 = upgrades.Where(u => u.OldWarningLevel == 3 && u.NewWarningLevel == 2).ToList();
+                var level2To1 = upgrades.Where(u => u.OldWarningLevel == 2 && u.NewWarningLevel == 1).ToList();
+
+                var now = DateTime.Now;
+
+                // 处理三级升二级的推送（安装和维护分开推送）
+                if (level3To2.Any())
+                {
+                    var install3To2 = level3To2.Where(u => u.BizType == "Install").ToList();
+                    var maintain3To2 = level3To2.Where(u => u.BizType == "Maintain").ToList();
+
+                    if (install3To2.Any())
+                    {
+                        await SendUpgradeNotificationAsync("WarningUpgradeLevel3To2", install3To2, now);
+                    }
+
+                    if (maintain3To2.Any())
+                    {
+                        await SendUpgradeNotificationAsync("WarningUpgradeLevel3To2", maintain3To2, now);
+                    }
+                }
+
+                // 处理二级升一级的推送（安装和维护分开推送）
+                if (level2To1.Any())
+                {
+                    var install2To1 = level2To1.Where(u => u.BizType == "Install").ToList();
+                    var maintain2To1 = level2To1.Where(u => u.BizType == "Maintain").ToList();
+
+                    if (install2To1.Any())
+                    {
+                        await SendUpgradeNotificationAsync("WarningUpgradeLevel2To1", install2To1, now);
+                    }
+
+                    if (maintain2To1.Any())
+                    {
+                        await SendUpgradeNotificationAsync("WarningUpgradeLevel2To1", maintain2To1, now);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "处理升级预警推送失败");
+            }
+        }
+
+        /// <summary>
+        /// 发送升级预警通知
+        /// </summary>
+        private async Task SendUpgradeNotificationAsync(string notificationType, List<WarningUpgradeEntity> upgrades, DateTime pushTime)
+        {
+            try
+            {
+                if (!upgrades.Any())
+                    return;
+
+                // 获取通知配置
+                var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+                if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                {
+                    _logger.LogWarning($"升级预警通知配置不存在或未启用: {notificationType}");
+                    return;
+                }
+
+                // 生成消息内容
+                var firstUpgrade = upgrades.First();
+                var bizTypeText = firstUpgrade.BizType == "Install" ? "安装" : "维护";
+                var message = $"{bizTypeText}异常单有{upgrades.Count}条预警数据由{GetLevelText(firstUpgrade.OldWarningLevel.Value)}升级为了{GetLevelText(firstUpgrade.NewWarningLevel)}预警，请及时处理！";
+
+                // 将升级预警ID列表序列化为JSON，存储在Content中
+                var upgradeIds = upgrades.Select(u => u.Id).ToList();
+                var upgradeIdsJson = Newtonsoft.Json.JsonConvert.SerializeObject(upgradeIds);
+                var fullContent = $"{message}|UPGRADE_IDS:{upgradeIdsJson}";
+
+                // 发送通知（需要自定义发送方法，以便在Content中存储ID列表）
+                await SendUpgradeNotificationWithIdsAsync(config, message, fullContent, upgrades, pushTime);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"发送升级预警通知失败: {notificationType}");
+            }
+        }
+
+        /// <summary>
+        /// 发送升级预警通知（带ID列表）
+        /// </summary>
+        private async Task SendUpgradeNotificationWithIdsAsync(
+            NotificationConfigDto config, 
+            string displayMessage, 
+            string fullContent,
+            List<WarningUpgradeEntity> upgrades, 
+            DateTime pushTime)
+        {
+            try
+            {
+                foreach (var user in config.Users)
+                {
+                    var logId = Guid.NewGuid().ToString("N");
+
+                    var logEntity = new JC.Core.Data.Entity.logging.NotificationLogEntity
+                    {
+                        Id = logId,
+                        UserId = user.UserId,
+                        UserRealName = user.UserRealName,
+                        NotificationType = config.NotificationType,
+                        Title = config.Title,
+                        Content = fullContent, // 存储完整内容（包含ID列表）
+                        PlaySound = config.PlaySound,
+                        ShowNotification = config.ShowNotification,
+                        Status = "Queued",
+                        IsRead = false,
+                        CreatedTime = DateTime.Now
+                    };
+
+                    try
+                    {
+                        var result = await _notificationService.SendNotificationToUserAsync(
+                            userId: user.UserId,
+                            title: config.Title,
+                            message: displayMessage, // 显示消息（不包含ID列表）
+                            type: config.Type ?? "warning",
+                            playSound: config.PlaySound,
+                            showNotification: config.ShowNotification,
+                            logId: logId
+                        );
+
+                        logEntity.Status = result.Success
+                            ? (result.UserConnected ? "Success" : "Queued")
+                            : "Failed";
+
+                        if (logEntity.Status == "Failed")
+                        {
+                            logEntity.IsRead = null;
+                        }
+
+                        logEntity.ErrorMessage = result.ErrorMessage;
+                    }
+                    catch (Exception ex)
+                    {
+                        logEntity.Status = "Failed";
+                        logEntity.IsRead = null;
+                        logEntity.ErrorMessage = ex.Message;
+                        _logger.LogError(ex, $"向用户 {user.UserId} 发送升级预警通知时发生异常");
+                    }
+                    finally
+                    {
+                        await _context.NotificationLog.AddAsync(logEntity);
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+
+                // 更新推送状态
+                foreach (var upgrade in upgrades)
+                {
+                    upgrade.IsPushed = true;
+                    upgrade.PushedTime = pushTime;
+                    _context.WarningUpgrade.Update(upgrade);
+                }
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "发送升级预警通知（带ID列表）失败");
+            }
+        }
+
+        /// <summary>
+        /// 获取预警级别文本
+        /// </summary>
+        private string GetLevelText(int level)
+        {
+            return level switch
+            {
+                1 => "一级",
+                2 => "二级",
+                3 => "三级",
+                _ => level.ToString()
+            };
+        }
+
+        /// <summary>
+        /// 获取升级预警详情列表
+        /// </summary>
+        public async Task<PagedResult<WarningUpgradeDto>> GetWarningUpgradeListAsync(WarningUpgradeFilters filters)
+        {
+            var query = _context.WarningUpgrade.AsQueryable();
+
+            // 应用过滤条件
+            if (!string.IsNullOrWhiteSpace(filters.BizType))
+                query = query.Where(u => u.BizType == filters.BizType);
+
+            if (filters.OldWarningLevel.HasValue)
+                query = query.Where(u => u.OldWarningLevel == filters.OldWarningLevel.Value);
+
+            if (filters.NewWarningLevel.HasValue)
+                query = query.Where(u => u.NewWarningLevel == filters.NewWarningLevel.Value);
+
+            if (filters.IsPushed.HasValue)
+                query = query.Where(u => u.IsPushed == filters.IsPushed.Value);
+
+            // 升级类型过滤
+            if (!string.IsNullOrWhiteSpace(filters.UpgradeType))
+            {
+                if (filters.UpgradeType == "3To2")
+                    query = query.Where(u => u.OldWarningLevel == 3 && u.NewWarningLevel == 2);
+                else if (filters.UpgradeType == "2To1")
+                    query = query.Where(u => u.OldWarningLevel == 2 && u.NewWarningLevel == 1);
+            }
+
+            // 关键字搜索（客户信息）
+            if (!string.IsNullOrWhiteSpace(filters.keywords))
+                query = query.Where(u => u.CustomerInfo != null && u.CustomerInfo.Contains(filters.keywords));
+
+            var total = await query.CountAsync();
+
+            // 排序
+            query = query.OrderByDescending(u => u.CreatedTime);
+
+            // 分页
+            var entities = await query
+                .Skip((filters.page - 1) * filters.rows)
+                .Take(filters.rows)
+                .ToListAsync();
+
+            // 转换为DTO
+            var dtos = entities.Select(u => new WarningUpgradeDto
+            {
+                Id = u.Id,
+                AbnormalId = u.AbnormalId,
+                BizId = u.BizId,
+                BizType = u.BizType,
+                BizTypeText = u.BizType == "Install" ? "安装" : "维护",
+                OldWarningLevel = u.OldWarningLevel,
+                OldWarningLevelText = u.OldWarningLevel.HasValue ? GetLevelText(u.OldWarningLevel.Value) : "",
+                NewWarningLevel = u.NewWarningLevel,
+                NewWarningLevelText = GetLevelText(u.NewWarningLevel),
+                WarningRuleId = u.WarningRuleId,
+                CustomerInfo = u.CustomerInfo,
+                CreatedTime = u.CreatedTime,
+                IsPushed = u.IsPushed,
+                PushedTime = u.PushedTime
+            }).ToList();
+
+            return new PagedResult<WarningUpgradeDto>
+            {
+                rows = dtos,
+                records = total,
+                page = filters.page,
+                pagesize = filters.rows
+            };
+        }
+
+        /// <summary>
+        /// 根据通知日志ID获取升级预警详情列表
+        /// </summary>
+        public async Task<PagedResult<WarningUpgradeDto>> GetWarningUpgradeListByNotificationLogIdAsync(string notificationLogId)
+        {
+            if (string.IsNullOrWhiteSpace(notificationLogId))
+                return new PagedResult<WarningUpgradeDto> { rows = new List<WarningUpgradeDto>(), records = 0, page = 1, pagesize = 20 };
+
+            // 查询通知日志
+            var notificationLog = await _context.NotificationLog
+                .FirstOrDefaultAsync(n => n.Id == notificationLogId);
+
+            if (notificationLog == null || string.IsNullOrWhiteSpace(notificationLog.Content))
+                return new PagedResult<WarningUpgradeDto> { rows = new List<WarningUpgradeDto>(), records = 0, page = 1, pagesize = 20 };
+
+            // 从Content中解析升级预警ID列表
+            List<string> upgradeIds = null;
+            if (notificationLog.Content.Contains("|UPGRADE_IDS:"))
+            {
+                var parts = notificationLog.Content.Split(new[] { "|UPGRADE_IDS:" }, StringSplitOptions.None);
+                if (parts.Length > 1)
+                {
+                    try
+                    {
+                        upgradeIds = JsonConvert.DeserializeObject<List<string>>(parts[1]);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, $"解析升级预警ID列表失败: {notificationLogId}");
+                        return new PagedResult<WarningUpgradeDto> { rows = new List<WarningUpgradeDto>(), records = 0, page = 1, pagesize = 20 };
+                    }
+                }
+            }
+
+            if (upgradeIds == null || !upgradeIds.Any())
+                return new PagedResult<WarningUpgradeDto> { rows = new List<WarningUpgradeDto>(), records = 0, page = 1, pagesize = 20 };
+
+            // 根据ID列表查询升级预警数据
+            var entities = await _context.WarningUpgrade
+                .Where(u => upgradeIds.Contains(u.Id))
+                .OrderByDescending(u => u.CreatedTime)
+                .ToListAsync();
+
+            // 转换为DTO
+            var dtos = entities.Select(u => new WarningUpgradeDto
+            {
+                Id = u.Id,
+                AbnormalId = u.AbnormalId,
+                BizId = u.BizId,
+                BizType = u.BizType,
+                BizTypeText = u.BizType == "Install" ? "安装" : "维护",
+                OldWarningLevel = u.OldWarningLevel,
+                OldWarningLevelText = u.OldWarningLevel.HasValue ? GetLevelText(u.OldWarningLevel.Value) : "",
+                NewWarningLevel = u.NewWarningLevel,
+                NewWarningLevelText = GetLevelText(u.NewWarningLevel),
+                WarningRuleId = u.WarningRuleId,
+                CustomerInfo = u.CustomerInfo,
+                CreatedTime = u.CreatedTime,
+                IsPushed = u.IsPushed,
+                PushedTime = u.PushedTime
+            }).ToList();
+
+            return new PagedResult<WarningUpgradeDto>
+            {
+                rows = dtos,
+                records = dtos.Count,
+                page = 1,
+                pagesize = dtos.Count
+            };
         }
 
     }
