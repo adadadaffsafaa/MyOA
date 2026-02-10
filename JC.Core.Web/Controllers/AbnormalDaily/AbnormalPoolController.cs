@@ -250,6 +250,59 @@ namespace JC.Core.Web.Controllers.AbnormalDaily
         }
 
         /// <summary>
+        /// 获取待业务说明数量汇总（首页“待我说明”）
+        /// 说明：必须拥有“业务说明”权限才返回数据，否则返回 0 且 hasRight=false
+        /// </summary>
+        [HttpGet]
+        [IgnoreRightFilter]
+        [Description("获取待业务说明数量")]
+        public async Task<IActionResult> GetPendingBusinessExplainCount()
+        {
+            var userId = GetCurrentUserId();
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Json(new { hasRight = false, pendingCount = 0, installPendingCount = 0, maintainPendingCount = 0 });
+            }
+
+            // 业务说明权限（和异常池页面按钮一致）
+            var hasRight = await _userService.HasRightAsync(userId, "/AbnormalPool/BusinessRemark");
+            if (!hasRight)
+            {
+                return Json(new { hasRight = false, pendingCount = 0, installPendingCount = 0, maintainPendingCount = 0 });
+            }
+
+            AbnormalPoolFilters baseFilters = new();
+            baseFilters.UserId = userId;
+            await InitFilters(baseFilters).ConfigureAwait(false);
+
+            // 安装待业务说明
+            var installFilters = new AbnormalPoolFilters
+            {
+                UserId = baseFilters.UserId,
+                UserIdIdArray = baseFilters.UserIdIdArray,
+                BizType = "Install"
+            };
+            var installCount = await _abnormalPoolService.GetPendingBusinessExplainCountAsync(installFilters);
+
+            // 维护待业务说明
+            var maintainFilters = new AbnormalPoolFilters
+            {
+                UserId = baseFilters.UserId,
+                UserIdIdArray = baseFilters.UserIdIdArray,
+                BizType = "Maintain"
+            };
+            var maintainCount = await _abnormalPoolService.GetPendingBusinessExplainCountAsync(maintainFilters);
+
+            return Json(new
+            {
+                hasRight = true,
+                pendingCount = installCount + maintainCount, // 兼容旧字段
+                installPendingCount = installCount,
+                maintainPendingCount = maintainCount
+            });
+        }
+
+        /// <summary>
         /// 获取异常详情
         /// </summary>
         /// <param name="id">异常池ID</param>

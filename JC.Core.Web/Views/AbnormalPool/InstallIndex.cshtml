@@ -455,12 +455,16 @@
 
             var initWarningLevel = getQueryParam('warningLevel');
             var initDispatchStatus = getQueryParam('dispatchStatus');
+            var initExplainStatus = getQueryParam('explainStatus');
 
             if (initWarningLevel) {
                 $("#warningLevel").val(initWarningLevel);
             }
             if (initDispatchStatus) {
                 $("#dispatchStatus").val(initDispatchStatus);
+            }
+            if (initExplainStatus) {
+                $("#explainStatus").val(initExplainStatus);
             }
 
            var config = {
@@ -534,7 +538,8 @@
             config.postData = {
                 bizType: 'Install',
                 dispatchStatus: initDispatchStatus || '',
-                warningLevel: initWarningLevel ? parseInt(initWarningLevel) : null
+                warningLevel: initWarningLevel ? parseInt(initWarningLevel) : null,
+                explainStatus: initExplainStatus || ''
             };
 
            JucheapGrid.Load(config);

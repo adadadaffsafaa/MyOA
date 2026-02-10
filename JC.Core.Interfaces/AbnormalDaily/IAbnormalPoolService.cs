@@ -82,6 +82,12 @@ namespace JC.Core.Interfaces.AbnormalDaily
         Task<AbnormalSummaryDto> GetAbnormalSummaryAsync(AbnormalPoolFilters filters);
 
         /// <summary>
+        /// 获取待业务说明数量（首页“待我说明”汇总）
+        /// </summary>
+        /// <param name="filters">查询条件（会走异常池同样的权限过滤）</param>
+        Task<int> GetPendingBusinessExplainCountAsync(AbnormalPoolFilters filters);
+
+        /// <summary>
         /// 获取异常详情
         /// </summary>
         /// <param name="id">异常池ID</param>

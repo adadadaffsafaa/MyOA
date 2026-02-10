@@ -1487,6 +1487,15 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
         }
 
         /// <summary>
+        /// 获取待业务说明数量（首页“待我说明”汇总）
+        /// </summary>
+        public async Task<int> GetPendingBusinessExplainCountAsync(AbnormalPoolFilters filters)
+        {
+            var query = await BuildFilteredQueryAsync(filters);
+            return await query.CountAsync(a => a.ExplainStatus == "PendingBusinessExplain");
+        }
+
+        /// <summary>
         /// 获取异常详情
         /// </summary>
         public async Task<AbnormalPoolDetailDto> GetAbnormalDetailAsync(string id, string userId)

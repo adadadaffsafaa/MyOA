@@ -420,6 +420,7 @@
             var initWarningLevel = getQueryParam('warningLevel');
             var initBizType = getQueryParam('bizType');
             var initDispatchStatus = getQueryParam('dispatchStatus');
+            var initExplainStatus = getQueryParam('explainStatus');
 
             if (initWarningLevel) {
                 $("#warningLevel").val(initWarningLevel);
@@ -429,6 +430,9 @@
             }
             if (initDispatchStatus) {
                 $("#dispatchStatus").val(initDispatchStatus);
+            }
+            if (initExplainStatus) {
+                $("#explainStatus").val(initExplainStatus);
             }
 
            var config = {
@@ -540,11 +544,12 @@
            };
 
             // 如果首页带了筛选条件，首次就把条件一起提交到后端
-            if (initWarningLevel || initBizType || initDispatchStatus) {
+            if (initWarningLevel || initBizType || initDispatchStatus || initExplainStatus) {
                 config.postData = {
                     bizType: initBizType || '',
                     dispatchStatus: initDispatchStatus || '',
-                    warningLevel: initWarningLevel ? parseInt(initWarningLevel) : null
+                    warningLevel: initWarningLevel ? parseInt(initWarningLevel) : null,
+                    explainStatus: initExplainStatus || ''
                 };
             }
 

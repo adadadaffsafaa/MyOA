@@ -133,6 +133,10 @@ namespace JC.Core.Web.Controllers
             var AZ = _userService.HasRightAsync(userid, recordur2).Result;
             @ViewBag.InstallModular = AZ.ToString();
 
+            //业务说明（待我说明）入口权限：与异常池“业务说明”按钮一致
+            var businessRemark = _userService.HasRightAsync(userid, "/AbnormalPool/BusinessRemark").Result;
+            @ViewBag.BusinessRemark = businessRemark.ToString();
+
             return View();
         }
 
