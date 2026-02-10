@@ -1543,8 +1543,27 @@ namespace JC.Core.Services.AppServices.AbnormalDaily
                 {
                     if (!dto.NeedBusinessExplain.HasValue)
                         return new StatusDto { Success = false, Message = "请先选择是否需要业务介入说明" };
-
                     abnormal.ExplainStatus = dto.NeedBusinessExplain.Value ? "PendingBusinessExplain" : "Explained";
+                    if (dto.NeedBusinessExplain.Value)
+                    {
+                        string notificationType = "AbnormalRemark";
+                        var config = await _notificationConfigService.GetByNotificationTypeAsync(notificationType);
+
+                        if (config == null || !config.IsEnabled || config.Users == null || !config.Users.Any())
+                        {
+                            await _notificationConfigService.SendNotificationError(config, notificationType);
+                        }
+                        else
+                        {
+                            var sendMessage = config.MessageTemplate?
+                                        .Replace("{BizType}", abnormal.BizType == "Install" ? "安装单" : "维护单")
+                                        .Replace("{WarningLevel}", abnormal.WarningLevel + "级预警")
+                                        .Replace("{BizInfo}", abnormal.BizInfo ?? "")
+                                        .Replace("{ContentName}", userName)
+                                        .Replace("{Content}", dto.Content);
+                            await _notificationConfigService.SendNotificationToUserAsync(config, sendMessage, abnormal.UserName, abnormal.UserId);
+                        }
+                    }
                     abnormal.UpdatedTime = DateTime.Now;
                     _context.AbnormalPool.Update(abnormal);
                 }
