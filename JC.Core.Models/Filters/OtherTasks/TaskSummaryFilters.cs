@@ -8,6 +8,11 @@ namespace JC.Core.Models.Filters.OtherTasks
     public class TaskSummaryFilters : BaseFilter
     {
         /// <summary>
+        /// 当前用户ID
+        /// </summary>
+        public string UserId { get; set; }
+
+        /// <summary>
         /// 角色ID
         /// </summary>
         public string RoleId { get; set; }

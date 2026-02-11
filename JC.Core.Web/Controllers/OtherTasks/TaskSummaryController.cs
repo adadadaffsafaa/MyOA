@@ -41,7 +41,8 @@ namespace JC.Core.Web.Controllers.OtherTasks
         [IgnoreRightFilter]
         public async Task<IActionResult> GetTaskSummaryByRole()
         {
-            var result = await _taskSummaryService.GetTaskSummaryByRoleAsync();
+            var userId = User.Identity.GetLoginUserId();
+            var result = await _taskSummaryService.GetTaskSummaryByRoleAsync(userId);
             return Json(result);
         }
 
@@ -134,6 +135,9 @@ namespace JC.Core.Web.Controllers.OtherTasks
             {
                 filters.TaskType = WebUtility.HtmlDecode(filters.TaskType);
             }
+
+            // 设置当前用户ID
+            filters.UserId = User.Identity.GetLoginUserId();
             
             var result = await _taskSummaryService.GetRoutineTaskDetailListAsync(filters);
             
@@ -159,6 +163,9 @@ namespace JC.Core.Web.Controllers.OtherTasks
             {
                 filters.TaskType = WebUtility.HtmlDecode(filters.TaskType);
             }
+
+            // 设置当前用户ID
+            filters.UserId = User.Identity.GetLoginUserId();
             
             var result = await _taskSummaryService.GetChangeTaskDetailListAsync(filters);
             

@@ -14,8 +14,9 @@ namespace JC.Core.Interfaces.OtherTasks
         /// <summary>
         /// 获取任务汇总数据（按角色分组）
         /// </summary>
+        /// <param name="userId">当前用户ID</param>
         /// <returns></returns>
-        Task<List<TaskSummaryByRoleDto>> GetTaskSummaryByRoleAsync();
+        Task<List<TaskSummaryByRoleDto>> GetTaskSummaryByRoleAsync(string userId);
 
         /// <summary>
         /// 根据查询条件获取常规任务列表（未处理）
