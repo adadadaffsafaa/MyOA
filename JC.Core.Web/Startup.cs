@@ -328,7 +328,7 @@ namespace JC.Core.Web
             .AddOpenIdConnect(OpenIdConnectDefaults.AuthenticationScheme, options =>
             {
                 var isDev = _env.IsDevelopment();
-                if (isDev)
+                if (false)
                 {
                     // 本地跑 Keycloak（http）
                     options.RequireHttpsMetadata = false; // ← 允许 http 元数据
@@ -983,6 +983,8 @@ namespace JC.Core.Web
 
             // 通知服务
             services.AddScoped<INotificationService, NotificationService>();
+            // 微信小程序订阅消息通知（OA -> 网关）
+            services.AddScoped<IWeappSubscribeNotifyClient, WeappSubscribeNotifyClient>();
             // SignalR 通知连接管理器（在线状态 & 未送达补偿）—— 纯内存状态，可单例
             services.AddSingleton<INotificationConnectionManager, NotificationConnectionManager>();
             // 通知日志服务使用 MySQLContext（Scoped），因此自身也应为 Scoped，避免 Scoped 被 Singleton 依赖

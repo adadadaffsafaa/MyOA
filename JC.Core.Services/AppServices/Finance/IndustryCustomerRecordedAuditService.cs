@@ -11,6 +11,7 @@ using JC.Core.Interfaces.Finance;
 using JC.Core.Interfaces.Notifications;
 using JC.Core.Models.Customer;
 using JC.Core.Models.Filters.Customer;
+using JC.Core.Models.Notifications;
 using Jcts.Core.Infrastructure.Utilities;
 using JctsSafe.Core.Infrastructure.Utilities;
 using Microsoft.EntityFrameworkCore;
@@ -31,16 +32,23 @@ namespace JC.Core.Services.AppServices.Finance
         private readonly IDingTalkService _dingTalkService;
         private readonly INotificationConfigService _notificationConfigService;
         private readonly DingTalkSetting _dingTalkSetting;
+        private readonly IWeappSubscribeNotifyClient _weappSubscribeNotifyClient;
 
         /// <summary>
         /// ctor
         /// </summary>
         /// <param name="context"></param>
-        public IndustryCustomerRecordedAuditService(MySQLContext context, IDingTalkService dingTalkService, INotificationConfigService notificationConfigService, IOptionsSnapshot<DingTalkSetting> opt)
+        public IndustryCustomerRecordedAuditService(
+            MySQLContext context, 
+            IDingTalkService dingTalkService, 
+            INotificationConfigService notificationConfigService,
+            IWeappSubscribeNotifyClient weappSubscribeNotifyClient,
+            IOptionsSnapshot<DingTalkSetting> opt)
         {
             _context = context;
             _dingTalkService = dingTalkService;
             _notificationConfigService = notificationConfigService;
+            _weappSubscribeNotifyClient = weappSubscribeNotifyClient;
             _dingTalkSetting = opt.Value;
         }
 
@@ -717,18 +725,26 @@ namespace JC.Core.Services.AppServices.Finance
                 var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == userId);
                 if (user != null)
                 {
-                    if (user.DUserId.IsNotBlank())
+                    var extUserBinding = await _context.ExtUserBindings.FirstOrDefaultAsync(x => !x.IsDeleted && x.LocalUserId == user.Id);
+                    if (extUserBinding != null && extUserBinding.Subject.IsNotBlank())
                     {
-                        var token = _dingTalkService.GetDingTalkAccessToken();
-                        string agentId = _dingTalkSetting.AgentId;
-                        string content =
-                                        $"**{message}入账退回提醒！**\n\n" +
-                                        $"入账类型：{feeType}\n\n" +
-                                        $"入账金额：{entryMoney}\n\n" +
-                                        $"入账时间：{entryTime}\n\n" +
-                                        $"原因：{entryAuditStateRemarks}。";
-                        await _dingTalkService.SendWorkNoticeAsync(token, agentId, user.RealName, userId, user.DUserId, industryCustomerAccountId, 2, content, "入账退回提醒", true);
+                        var payload = new
+                        {
+                            applyType = "OA入账申请退回提醒",
+                            approver = updater,
+                            applyName = feeType,
+                            rejectTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                            rejectReason = entryAuditStateRemarks
+                        };
 
+                        var request = new WeappSubscribeSendRequest
+                        {
+                            BizCode = "APPLICATION_REJECT_NOTICE",
+                            ToKeycloakUserId = extUserBinding.Subject,
+                            Payload = payload
+                        };
+
+                        await _weappSubscribeNotifyClient.SendAsync(request);
                     }
 
                     string notificationType = "EntryBounced";
